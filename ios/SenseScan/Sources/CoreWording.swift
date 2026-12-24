@@ -8,7 +8,7 @@ enum CoreWording {
     /// resolved to: here the localization iOS chose for SenseScan, from its per-app language or the
     /// preferred languages, so the voice always speaks the screens' language.
     static var currentLanguage: WordingLanguage {
-        language(forLocalization: Bundle.main.preferredLocalizations.first)
+        language(forLocalization: ScreenText.bundle.preferredLocalizations.first)
     }
 
     /// Any Spanish localization reads Spanish; every other one, or none, falls back to English.

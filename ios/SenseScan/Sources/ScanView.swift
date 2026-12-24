@@ -19,7 +19,7 @@ enum ScanSource {
     case camera, image, clipboard, shared
 
     /// The screen's title, its first heading.
-    var titleKey: LocalizedStringKey {
+    var titleKey: String {
         switch self {
         case .camera: return "scan_with_camera"
         case .image, .shared: return "read_from_image"
@@ -178,7 +178,7 @@ struct ScanView: View {
         VStack(alignment: .leading, spacing: 16) {
             // The title as the first heading of the content, as Android's ScanActivity; the bar
             // holds only the back arrow, the brand and the actions.
-            ScreenTitle(source.titleKey)
+            ScreenTitle(Text(ScreenText.of(source.titleKey)))
                 .accessibilityFocused($titleFocused)
             // As Android's volumeNoticeLine, first under the title, while the volume is low.
             if let line = scanner.volumeLine {
@@ -189,7 +189,7 @@ struct ScanView: View {
                 CameraPreview(preview: scanner.preview)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .accessibilityElement()
-                    .accessibilityLabel(Text("live_preview"))
+                    .accessibilityLabel(Text(ScreenText.of("live_preview")))
             }
             if !scanner.lastPhrase.isEmpty {
                 Text(scanner.lastPhrase)
@@ -205,7 +205,7 @@ struct ScanView: View {
                 }
             }
             if readingDocument {
-                Button("cancel", role: .cancel) { cancelDocument() }
+                Button(ScreenText.of("cancel"), role: .cancel) { cancelDocument() }
                     .buttonStyle(.bordered)
                     .controlSize(.large)
             }
@@ -243,7 +243,7 @@ struct ScanView: View {
                         // «Abrir enlace». CVS Links.md: link role, no button role, underlined.
                         if let leaflet = scanner.leaflet {
                             Button { confirm(leaflet, from: .leaflet) } label: {
-                                Text("leaflet_link").underline()
+                                Text(ScreenText.of("leaflet_link")).underline()
                             }
                             .accessibilityFocused($leafletFocused)
                             .accessibilityRemoveTraits(.isButton)
@@ -254,9 +254,9 @@ struct ScanView: View {
                         }
                         // Shown, not spoken, as Android's lookup-off hint.
                         if scanner.offersLookupSettings {
-                            Text("lookup_off_hint")
+                            Text(ScreenText.of("lookup_off_hint"))
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            Button("lookup_off_settings_button") {
+                            Button(ScreenText.of("lookup_off_settings_button")) {
                                 settingsStart = .lookup
                                 paused = true
                                 showingSettings = true
@@ -274,17 +274,17 @@ struct ScanView: View {
                 // Android's switches below the content, while scanning only (enterResultState
                 // hides both on the result): «Linterna» when the camera has one, then «Sonidos».
                 if scanner.hasTorch {
-                    Toggle("torch_switch", isOn: Binding(get: { scanner.torchOn },
+                    Toggle(ScreenText.of("torch_switch"), isOn: Binding(get: { scanner.torchOn },
                                                          set: { scanner.toggleTorch($0) }))
                     if let line = scanner.torchBatteryLine {
                         Text(verbatim: line)
                     }
                 }
-                Toggle("sounds_switch", isOn: Binding(get: { scanner.soundsOn },
+                Toggle(ScreenText.of("sounds_switch"), isOn: Binding(get: { scanner.soundsOn },
                                                       set: { scanner.setSounds($0) }))
             }
             if scanner.availability == .denied {
-                Button("open_settings") {
+                Button(ScreenText.of("open_settings")) {
                     if let url = HostApp.current.settingsURL {
                         openURL(url)
                     }
@@ -305,14 +305,14 @@ struct ScanView: View {
                     paused = true
                     focusPlan.onOpened(.help)
                     showingGuide = true
-                } label: { Label("help_button", systemImage: "questionmark.circle") }
+                } label: { Label(ScreenText.of("help_button"), systemImage: "questionmark.circle") }
                 .accessibilityFocused($openerFocused, equals: .help)
                 Button {
                     settingsStart = nil
                     paused = true
                     focusPlan.onOpened(.settings)
                     showingSettings = true
-                } label: { Label("settings", systemImage: "gearshape") }
+                } label: { Label(ScreenText.of("settings"), systemImage: "gearshape") }
                 .accessibilityFocused($openerFocused, equals: .settings)
             }
         }
@@ -323,10 +323,10 @@ struct ScanView: View {
                                     set: { if !$0 { closeLinkConfirmation() } }),
                presenting: confirmingLink) { link in
             // The link the alert was shown for: dismissing may clear the state before this runs.
-            Button("open_link_dialog_open") {
+            Button(ScreenText.of("open_link_dialog_open")) {
                 if let url = URL(string: link.url) { openConfirmed(url) }
             }
-            Button("cancel", role: .cancel) {}
+            Button(ScreenText.of("cancel"), role: .cancel) {}
         }
         .webPageSheet($linkVisit.page, onShown: { linkVisit.end() }, onClose: focusLinkOpener)
         // Android's showSecretDialog: titled with the network or the service, the secret as it is,
@@ -334,11 +334,11 @@ struct ScanView: View {
         .alert(Text(verbatim: shownSecret?.title ?? ""),
                isPresented: Binding(get: { shownSecret != nil }, set: { if !$0 { closeSecret() } }),
                presenting: shownSecret) { shown in
-            Button(LocalizedStringKey(shown.copyKey)) {
+            Button(ScreenText.of(shown.copyKey)) {
                 ResultCopy.copy(shown.secret, sensitive: true)
                 scanner.announceCopied()
             }
-            Button("close", role: .cancel) {}
+            Button(ScreenText.of("close"), role: .cancel) {}
         } message: { shown in
             Text(verbatim: shown.secret)
         }
@@ -355,13 +355,13 @@ struct ScanView: View {
         // Android's low-battery dialog: VoiceOver reads the alert by itself, so nothing is
         // spoken on top of it; closing it resumes the search, focuses the title and says the
         // opening hint if it was held.
-        .alert(Text("low_battery_dialog_title"),
+        .alert(Text(ScreenText.of("low_battery_dialog_title")),
                isPresented: Binding(get: { scanner.lowBatteryMessage != nil },
                                     set: { if !$0 {
                                         scanner.closeLowBatteryDialog()
                                         focusPlan.onLowBatteryClosed()
                                     } })) {
-            Button("low_battery_dialog_ok", role: .cancel) {}
+            Button(ScreenText.of("low_battery_dialog_ok"), role: .cancel) {}
         } message: {
             Text(verbatim: scanner.lowBatteryMessage ?? "")
         }
@@ -388,14 +388,14 @@ struct ScanView: View {
             }, close: { readingPackageText = false })
         }
         // Android's delete confirmation; focus returns as NameFocus.afterDelete says.
-        .alert(Text("label_delete_title"), isPresented: $confirmingNameDelete) {
-            Button("label_delete_confirm", role: .destructive) {
+        .alert(Text(ScreenText.of("label_delete_title")), isPresented: $confirmingNameDelete) {
+            Button(ScreenText.of("label_delete_confirm"), role: .destructive) {
                 scanner.deleteName()
                 focusAfterNameDelete()
             }
-            Button("cancel", role: .cancel) { focusAfterNameDelete() }
+            Button(ScreenText.of("cancel"), role: .cancel) { focusAfterNameDelete() }
         } message: {
-            Text("label_delete_message")
+            Text(ScreenText.of("label_delete_message"))
         }
         .navigationDestination(isPresented: $showingSettings) {
             SettingsView(startSection: settingsStart)
@@ -523,15 +523,15 @@ struct ScanView: View {
         } label: {
             HStack {
                 Image(systemName: "info.circle")
-                Text("details_heading")
+                Text(ScreenText.of("details_heading"))
                     .font(.headline)
                 Spacer()
                 Image(systemName: detailsExpanded ? "chevron.up" : "chevron.down")
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("details_heading"))
-        .accessibilityValue(Text(detailsExpanded ? "details_expanded" : "details_collapsed"))
+        .accessibilityLabel(Text(ScreenText.of("details_heading")))
+        .accessibilityValue(Text(ScreenText.of(detailsExpanded ? "details_expanded" : "details_collapsed")))
         .accessibilityAddTraits(.isHeader)
         if detailsExpanded {
             ForEach(Array(scanner.details.enumerated()), id: \.offset) { _, line in
@@ -549,13 +549,13 @@ struct ScanView: View {
     /// «Elegir de la galería» and «Elegir un archivo», as Android's choices (S11: no paste here).
     @ViewBuilder private var imageChoices: some View {
         Button { pickingPhoto = true } label: {
-            Label("choose_from_gallery", systemImage: "photo.on.rectangle")
+            Label(ScreenText.of("choose_from_gallery"), systemImage: "photo.on.rectangle")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
         Button { pickingFile = true } label: {
-            Label("choose_a_file", systemImage: "folder")
+            Label(ScreenText.of("choose_a_file"), systemImage: "folder")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)
@@ -566,13 +566,13 @@ struct ScanView: View {
     /// otro archivo» or «Elegir otra imagen o archivo» as the primary, then «Pegar del portapapeles».
     @ViewBuilder private var startOverChoices: some View {
         Button { perform(.scanAgain) } label: {
-            Text(LocalizedStringKey(source.againKey(picked: picked)))
+            Text(ScreenText.of(source.againKey(picked: picked)))
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
         Button { perform(.paste) } label: {
-            Label("paste_from_clipboard", systemImage: "doc.on.clipboard")
+            Label(ScreenText.of("paste_from_clipboard"), systemImage: "doc.on.clipboard")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)
@@ -719,7 +719,7 @@ struct ScanView: View {
     @ViewBuilder private func resultButton(_ kind: ResultButton) -> some View {
         let title = kind == .scanAgain ? source.againKey(picked: picked)
             : kind.titleKey(detailsSpeaking: scanner.detailsSpeaking)
-        let button = Button(LocalizedStringKey(title)) {
+        let button = Button(ScreenText.of(title)) {
             perform(kind)
         }
         .accessibilityFocused($focusedButton, equals: kind)

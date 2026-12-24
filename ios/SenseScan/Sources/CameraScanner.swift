@@ -1001,8 +1001,7 @@ final class CameraScanner: NSObject, ObservableObject {
                     // A spreadsheet's «Hoja Ventas, celda B3: …».
                     label = DocumentReads.entryLabel(sheet, description: choice.description)
                 } else {
-                    label = String(format: NSLocalizedString(DocumentReads.entryKey(documentPlace), comment: ""),
-                                   located.page, choice.description)
+                    label = ScreenText.of(DocumentReads.entryKey(documentPlace), located.page, choice.description)
                 }
                 return SeveralCodes.Choice(code: choice.code, description: label)
             }

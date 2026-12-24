@@ -41,7 +41,7 @@ enum LowBattery {
     /// darkness rule fired (`dark`), it says it is dark, as Android's.
     static func withheldMessage(_ percent: Int, dark: Bool) -> String {
         let key = dark ? "torch_withheld_low_battery_dark %lld" : "torch_withheld_low_battery %lld"
-        return String(format: NSLocalizedString(key, comment: ""), percent)
+        return ScreenText.of(key, percent)
     }
 }
 

@@ -15,20 +15,20 @@ struct BrandMark: View {
         HStack(spacing: 8) {
             // Decorative at the image level: inside a toolbar item VoiceOver ignored
             // .accessibilityHidden on the icon and read «BrandIcon» plus an image description.
-            Image(decorative: "BrandIcon")
+            Image(decorative: "BrandIcon", bundle: ScreenText.bundle)
                 .resizable()
                 .frame(width: iconSize, height: iconSize)
                 // About the corner ratio iOS gives app icons on the home screen.
                 .clipShape(RoundedRectangle(cornerRadius: iconSize * 0.22, style: .continuous))
                 .accessibilityHidden(true)
-            Text("app_name")
+            Text(ScreenText.of("app_name"))
                 .font(.headline)
                 .lineLimit(1)
                 .fixedSize()
         }
         // One element, the name only: VoiceOver never reaches the icon on its own.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("app_name"))
+        .accessibilityLabel(Text(ScreenText.of("app_name")))
         .accessibilityAddTraits(nameIsHeading ? .isHeader : [])
         .accessibilityHidden(!nameIsHeading)
     }
@@ -36,14 +36,14 @@ struct BrandMark: View {
 
 /// A screen's title as the first heading of its content, where Android shows it.
 struct ScreenTitle: View {
-    let key: LocalizedStringKey
+    let title: Text
 
-    init(_ key: LocalizedStringKey) {
-        self.key = key
+    init(_ title: Text) {
+        self.title = title
     }
 
     var body: some View {
-        Text(key)
+        title
             .font(.title2.weight(.bold))
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)

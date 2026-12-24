@@ -115,7 +115,7 @@ struct NameSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
-                Text("label_field_label")
+                Text(ScreenText.of("label_field_label"))
                     .font(.headline)
                 TextField("", text: $text, axis: .vertical)
                     .lineLimit(1...3)
@@ -124,7 +124,7 @@ struct NameSheet: View {
                     .autocorrectionDisabled()
                     .submitLabel(.done)
                     .focused($fieldFocused)
-                    .accessibilityLabel(Text("label_field_label"))
+                    .accessibilityLabel(Text(ScreenText.of("label_field_label")))
                     .accessibilityHint(Text(verbatim: error ?? ""))
                     .onSubmit(submit)
                     .onChange(of: text) { _ in error = nil }
@@ -138,15 +138,15 @@ struct NameSheet: View {
             .padding()
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("label_dialog_title")
+                    Text(ScreenText.of("label_dialog_title"))
                         .font(.headline)
                         .accessibilityAddTraits(.isHeader)
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("cancel", action: cancel)
+                    Button(ScreenText.of("cancel"), action: cancel)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("label_save", action: submit)
+                    Button(ScreenText.of("label_save"), action: submit)
                 }
             }
             .navigationBarTitleDisplayMode(.inline)

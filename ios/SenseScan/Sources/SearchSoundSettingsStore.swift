@@ -35,7 +35,7 @@ enum SearchSoundSample {
 
     static func load(_ sound: SearchSound) -> AVAudioPCMBuffer? {
         guard sound == .low,
-              let url = Bundle(for: CameraScanner.self).url(forResource: "search_sound_low", withExtension: "wav"),
+              let url = ScreenText.bundle.url(forResource: "search_sound_low", withExtension: "wav"),
               let file = try? AVAudioFile(forReading: url),
               let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat,
                                             frameCapacity: AVAudioFrameCount(file.length)),

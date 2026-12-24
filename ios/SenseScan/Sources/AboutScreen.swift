@@ -53,7 +53,7 @@ struct AboutScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ScreenTitle(LocalizedStringKey(AboutScreen.headingKeys[0]))
+                ScreenTitle(Text(LocalizedStringKey(AboutScreen.headingKeys[0])))
                     .accessibilityFocused($titleFocused)
                 Text("about_version \(AboutScreen.version(short: info("CFBundleShortVersionString"), build: info("CFBundleVersion")))")
                 Text("about_description")

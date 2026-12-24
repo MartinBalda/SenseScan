@@ -59,12 +59,12 @@ enum WifiJoin {
 
     /// What is said and shown for each outcome.
     static func message(_ outcome: Outcome, wifi: ScannedContentWifi, language: WordingLanguage) -> String {
-        func text(_ key: String) -> String { String(format: NSLocalizedString(key, comment: ""), wifi.ssid) }
+        func text(_ key: String) -> String { ScreenText.of(key, wifi.ssid) }
         switch outcome {
         case .connected: return text("wifi_join_connected %@")
         case .alreadyConnected: return text("wifi_join_already %@")
         case .notConfirmed: return text("wifi_join_not_confirmed %@")
-        case .cancelled: return NSLocalizedString("wifi_join_cancelled", comment: "")
+        case .cancelled: return ScreenText.of("wifi_join_cancelled")
         case .chooseInSettings:
             return CoreWording.text(OutcomeKeys.shared.wifiChooseNetwork, wifi.ssid, language: language)
         case .failed: return CoreWording.text(OutcomeKeys.shared.wifiAddFailed, language: language)
@@ -73,6 +73,6 @@ enum WifiJoin {
 
     /// «Conectando con Casa…», while the iPhone joins.
     static func connectingMessage(_ wifi: ScannedContentWifi) -> String {
-        String(format: NSLocalizedString("wifi_join_connecting %@", comment: ""), wifi.ssid)
+        ScreenText.of("wifi_join_connecting %@", wifi.ssid)
     }
 }
