@@ -52,7 +52,7 @@ jobs:
     # and from 40 for the signed archive and upload.
     timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The full history lets the next step compare the pushed range.
           fetch-depth: 0
@@ -92,15 +92,15 @@ jobs:
           xcrun simctl list runtimes available
           xcrun simctl list devices available
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       # The Kotlin/Native compiler and its LLVM and sysroot live in ~/.konan, outside the Gradle cache.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
@@ -126,7 +126,7 @@ jobs:
           echo "Scheme: $scheme"
           xcodebuild test -scheme "$scheme" -destination "platform=iOS Simulator,name=$device" -quiet
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: SenseScanCore-xcframework
           path: guidance-core/build/XCFrameworks/release/SenseScanCore.xcframework
@@ -201,7 +201,7 @@ jobs:
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
             CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" "${auth[@]}" -quiet
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: SenseScan-unsigned-ipa
           path: ios/SenseScan/build/SenseScan-unsigned.ipa
@@ -286,7 +286,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO -quiet
           bash ci/screenshots.sh build/sim/Build/Products/Debug-iphonesimulator/SenseScan.app build/screenshots
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ inputs.screenshots && !cancelled() }}
         with:
           name: SenseScan-ios-screenshots

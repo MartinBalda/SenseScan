@@ -27,20 +27,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       # Robolectric downloads one Android image per emulated version while the tests run, without
       # retrying, so one refused download fails whole test classes. They are fetched first, kept in
       # the cache, and checked against the checksums in this repository. Maven Central sometimes
       # answers 429 to GitHub's machines; Google's copy of it is the second source.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ hashFiles('.github/robolectric-images.sha512') }}
