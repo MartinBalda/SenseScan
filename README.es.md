@@ -48,6 +48,41 @@ Instale TestFlight, de Apple, y abra el [enlace de la beta pública](https://tes
 
 Consulte [`docs/INTEGRATION.es.md`](docs/INTEGRATION.es.md) para incorporar los módulos de Android en su propia aplicación.
 
+## Arquitectura
+
+Un núcleo compartido decide, y cada plataforma hace el trabajo propio de su teléfono.
+
+- **Núcleo compartido (`:guidance-core`):** decide cómo guiar el teléfono hacia un código, qué significa el código, qué advertencias necesita y con qué palabras se anuncia. No maneja la cámara, el altavoz ni la pantalla. Android y iPhone usan el mismo núcleo, así que ambos dicen lo mismo.
+- **Android:** tres módulos se apoyan en el núcleo.
+  - `:scanner-android` lee códigos con la cámara y desde imágenes.
+  - `:feedback-android` reproduce los tonos, la vibración y la voz.
+  - `:ui-android` reúne esos dos en pantallas listas para usar. Es el módulo que incorpora otra aplicación.
+  - `:app` es la propia aplicación SenseScan, construida sobre `:ui-android`.
+- **iPhone (`ios/SenseScan`):** tiene su propia cámara, sonido, vibración, voz y pantallas, escritos en Swift. Usa el núcleo como el framework `SenseScanCore`, también en la extensión que lee imágenes y documentos compartidos.
+
+Desde la cámara hasta el anuncio:
+
+1. El módulo de la cámara encuentra un código en la imagen.
+2. El núcleo convierte su posición en una señal, y el teléfono la reproduce como sonido y vibración hasta que el código queda bien ubicado.
+3. El núcleo interpreta el código leído: un enlace, un pago, un contacto.
+4. La pantalla muestra el resultado, y el lector de pantalla o la voz de la aplicación lo anuncia. No ocurre nada más sin un toque.
+
+Leer un código no requiere conexión. SenseScan usa la red solo para lo que la persona elige: la búsqueda de producto, desactivada hasta que la activa, y abrir un enlace.
+
+El diagrama muestra qué parte usa a cuál, según lo descrito arriba.
+
+```mermaid
+flowchart TB
+    accTitle: Arquitectura de SenseScan
+    accDescr: La aplicación usa las pantallas de Android. Las pantallas usan los módulos de cámara y de señales, y ambos usan el núcleo compartido. La aplicación para iPhone usa el mismo núcleo directamente.
+    app[":app<br>aplicación Android"] --> ui[":ui-android<br>pantallas"]
+    ui --> scanner[":scanner-android<br>cámara e imágenes"]
+    ui --> feedback[":feedback-android<br>sonido, vibración, voz"]
+    scanner --> core[":guidance-core<br>decisiones y textos compartidos"]
+    feedback --> core
+    ios["ios/SenseScan<br>aplicación para iPhone"] --> core
+```
+
 ## Compilar y probar
 
 ```bash

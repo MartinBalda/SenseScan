@@ -48,6 +48,41 @@ Install Apple's TestFlight, then open the [public beta link](https://testflight.
 
 See [`docs/INTEGRATION.md`](docs/INTEGRATION.md) for how to embed the Android modules in your own app.
 
+## Architecture
+
+One shared core decides, and each platform does the work of its own phone.
+
+- **Shared core (`:guidance-core`):** decides how to guide the phone toward a code, what the code means, which warnings it needs and which words announce it. It does not touch the camera, the speaker or the screen. Android and iPhone use the same core, so both say the same.
+- **Android:** three modules stand on the core.
+  - `:scanner-android` reads codes from the camera and from images.
+  - `:feedback-android` plays the tones, the vibration and the voice.
+  - `:ui-android` joins those two in ready-made screens. This is the module another app embeds.
+  - `:app` is the SenseScan app itself, built on `:ui-android`.
+- **iPhone (`ios/SenseScan`):** has its own camera, sound, vibration, voice and screens, written in Swift. It uses the core as the `SenseScanCore` framework, also in the extension that reads shared images and documents.
+
+From the camera to the announcement:
+
+1. The camera module finds a code in the picture.
+2. The core turns its position into a cue, and the phone plays it as sound and vibration until the code is well placed.
+3. The core interprets the code that was read: a link, a payment, a contact.
+4. The screen shows the result, and the screen reader or the app's voice says it. Nothing else happens without a tap.
+
+Reading a code needs no connection. SenseScan uses the network only for what the person chooses: product lookup, which is off until they turn it on, and opening a link.
+
+The diagram shows which part uses which, as described above.
+
+```mermaid
+flowchart TB
+    accTitle: SenseScan architecture
+    accDescr: The app uses the Android screens. The screens use the scanner and feedback modules, and both use the shared core. The iPhone app uses the same core directly.
+    app[":app<br>Android app"] --> ui[":ui-android<br>screens"]
+    ui --> scanner[":scanner-android<br>camera and images"]
+    ui --> feedback[":feedback-android<br>sound, vibration, voice"]
+    scanner --> core[":guidance-core<br>shared decisions and wording"]
+    feedback --> core
+    ios["ios/SenseScan<br>iPhone app"] --> core
+```
+
 ## Build and test
 
 ```bash
