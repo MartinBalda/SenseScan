@@ -37,7 +37,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       # Robolectric downloads one Android image per emulated version while the tests run, without
-      # retrying, so one refused download fails whole test classes. Fetching them first retries.
+      # retrying, so one refused download fails whole test classes. Fetching them first retries,
+      # also when a download stalls.
       - uses: actions/cache@v4
         with:
           path: ~/.m2/repository/org/robolectric
@@ -56,6 +57,7 @@ jobs:
             for suffix in pom.sha512 pom jar.sha512 jar; do
               file="$artifact-$version-i7.$suffix"
               [ -s "$folder/$file" ] || curl -fsSL --retry 8 --retry-all-errors --retry-max-time 300 \
+                --connect-timeout 20 --speed-limit 10000 --speed-time 30 \
                 -o "$folder/$file" "https://repo1.maven.org/maven2/$path/$file"
             done
             for suffix in pom jar; do
