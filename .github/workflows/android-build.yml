@@ -53,14 +53,16 @@ jobs:
           mkdir -p "$HOME/.m2/repository"
           cd "$HOME/.m2/repository"
           fetch() {
-            curl -fsSL --retry 3 --retry-all-errors --connect-timeout 20 \
-              --speed-limit 10000 --speed-time 30 -o "$2" "$1/$2"
+            curl -fsSL --connect-timeout 20 --speed-limit 10000 --speed-time 30 \
+              "${@:3}" -o "$2" "$1/$2"
           }
           while read -r sum file; do
             mkdir -p "$(dirname "$file")"
             if [ ! -s "$file" ]; then
+              # One try only: a 429 may ask for a long wait, and the second source is ready.
               fetch https://repo1.maven.org/maven2 "$file" ||
-                fetch https://maven-central.storage-download.googleapis.com/maven2 "$file"
+                fetch https://maven-central.storage-download.googleapis.com/maven2 "$file" \
+                  --retry 3 --retry-all-errors
             fi
             # Robolectric looks for the checksum next to each file.
             printf '%s' "$sum" > "$file.sha512"
