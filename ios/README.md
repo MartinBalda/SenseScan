@@ -22,6 +22,8 @@ builds it (`.github/workflows/ios-build.yml`), or Codemagic (`codemagic.yaml`), 
 
 - Screen labels (buttons, headings) are native: `Localizable.strings`, copied from the Android
   `values/strings.xml` and `values-es/strings.xml`. They are not in the shared catalog.
+  Except for the app's own home, about and first steps screens, they are read with `ScreenText.of`,
+  never with a bare `Text("key")`, which would look in the app around the screens.
 - What SenseScan says (guidance, results) comes from the core's catalog
   (`SenseScanWording.shared.catalog`), in Spanish when the device's preferred language is Spanish
   and in English otherwise, as on Android.

@@ -205,3 +205,47 @@ extension GuideTopic {
         }
     }
 }
+
+/// The guide's wording, filled in the language it is shown in: every label it quotes is read
+/// from the app's own strings and every phrase from the core's catalog, so it never quotes a label
+/// the app does not have.
+enum GuideText {
+    static func bundle(_ language: WordingLanguage) -> Bundle {
+        let code = language == .spanish ? "es" : "en"
+        return ScreenText.bundle.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)) ?? ScreenText.bundle
+    }
+
+    /// An app string, as is.
+    static func label(_ key: String, _ language: WordingLanguage) -> String {
+        bundle(language).localizedString(forKey: key, value: nil, table: nil)
+    }
+
+    /// An app string quoted, as the guide quotes a button: «Configuración», "Settings".
+    static func quoted(_ text: String, _ language: WordingLanguage) -> String {
+        language == .spanish ? "«\(text)»" : "\"\(text)\""
+    }
+
+    static func quotedLabel(_ key: String, _ language: WordingLanguage) -> String {
+        quoted(label(key, language), language)
+    }
+
+    static func quotedPhrase(_ key: PhraseKey, _ language: WordingLanguage) -> String {
+        quoted(CoreWording.text(key, language: language), language)
+    }
+
+    /// A guide paragraph with its `%n$@` placeholders filled.
+    static func paragraph(_ key: String, _ language: WordingLanguage, _ args: [String] = []) -> String {
+        let format = label(key, language)
+        return args.isEmpty ? format : String(format: format, arguments: args.map { $0 as CVarArg })
+    }
+
+    /// The result as it is announced, «Enlace a example.com, código QR».
+    static func announced(_ sentence: String, _ language: WordingLanguage) -> String {
+        let format = FormatWordingKt.midSentence(name: CoreWording.text(FormatKeys.shared.qrCode, language: language))
+        return CoreWording.text(ResultKeys.shared.withFormat, strings: [sentence, format], language: language)
+    }
+
+    static func linkExample(_ language: WordingLanguage) -> String {
+        announced(CoreWording.text(ResultKeys.shared.linkSecure, "example.com", language: language), language)
+    }
+}

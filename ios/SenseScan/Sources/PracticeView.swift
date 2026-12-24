@@ -317,7 +317,7 @@ struct PracticeView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    ScreenTitle("practice")
+                    ScreenTitle(Text(ScreenText.of("practice")))
                         .accessibilityFocused($titleFocused)
                     explanation("tone_toggle_explanation")
 

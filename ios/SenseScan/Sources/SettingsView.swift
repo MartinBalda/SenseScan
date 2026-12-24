@@ -115,11 +115,11 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 // The title as the first heading of the content, as Android's settings screen.
-                ScreenTitle("settings")
+                ScreenTitle(Text(ScreenText.of("settings")))
                     .accessibilityFocused($focus, equals: .title)
                 ForEach(SettingsSection.allCases, id: \.self) { section in
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(LocalizedStringKey(section.headingKey))
+                        Text(ScreenText.of(section.headingKey))
                             .font(.title3.weight(.semibold))
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityFocused($focus, equals: .heading(section))
@@ -142,11 +142,11 @@ struct SettingsView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { focus = opening }
         }
         }
-        .alert(Text("lookup_clear"), isPresented: $confirmingClear) {
-            Button("lookup_clear_confirm_delete", role: .destructive) { clearSavedData() }
-            Button("cancel", role: .cancel) {}
+        .alert(Text(ScreenText.of("lookup_clear")), isPresented: $confirmingClear) {
+            Button(ScreenText.of("lookup_clear_confirm_delete"), role: .destructive) { clearSavedData() }
+            Button(ScreenText.of("cancel"), role: .cancel) {}
         } message: {
-            Text("lookup_clear_confirm_message")
+            Text(ScreenText.of("lookup_clear_confirm_message"))
         }
         .sheet(isPresented: $choosingVoice, onDismiss: {
             // Focus moves once the sheet's closing animation is over, as after the alert above.
@@ -173,10 +173,10 @@ struct SettingsView: View {
         switch section {
         case .guidance:
             // Android's «Sonido de búsqueda»: its own heading, a line on what it is, three options.
-            Text("search_sound_heading")
+            Text(ScreenText.of("search_sound_heading"))
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
-            Text("search_sound_description").foregroundStyle(.secondary)
+            Text(ScreenText.of("search_sound_description")).foregroundStyle(.secondary)
             RadioGroup(labelKey: "search_sound_heading", optionKeys: SearchSoundChoice.optionKeys,
                        selected: SearchSoundChoice.selected(channels, searchSound),
                        listenLabelKey: "search_sound_listen", onSelect: { index in
@@ -195,27 +195,27 @@ struct SettingsView: View {
                 speaker.stop()
                 soundPreview.listen(sound)
             }, canListen: { SearchSoundChoice.sound(at: $0) != nil })
-            Toggle("guidance_tones_switch", isOn: binding(.guidanceTones, \.guidanceTones))
-            Toggle("voice_guidance_switch", isOn: binding(.voiceGuidance, \.voiceGuidance))
-            Toggle("vibration_switch", isOn: binding(.haptics, \.haptics))
+            Toggle(ScreenText.of("guidance_tones_switch"), isOn: binding(.guidanceTones, \.guidanceTones))
+            Toggle(ScreenText.of("voice_guidance_switch"), isOn: binding(.voiceGuidance, \.voiceGuidance))
+            Toggle(ScreenText.of("vibration_switch"), isOn: binding(.haptics, \.haptics))
             if let refusal {
                 Text(verbatim: refusal)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             // Android's «Probar vibración»: the pattern of a code read.
-            Button("test_vibration") {
+            Button(ScreenText.of("test_vibration")) {
                 haptics.play(HapticPlanKt.planHaptics(state: .decoded, proximity: 1,
                                                       tuning: CameraScanner.hapticTuning))
             }
             .buttonStyle(.bordered)
         case .lookup:
-            Toggle("lookup_switch", isOn: Binding(
+            Toggle(ScreenText.of("lookup_switch"), isOn: Binding(
                 get: { lookupOn },
                 set: { lookupOn = $0; LookupSettingsStore().isEnabled = $0 }
             ))
-            Text("lookup_switch_description").foregroundStyle(.secondary)
+            Text(ScreenText.of("lookup_switch_description")).foregroundStyle(.secondary)
             // CVS Alerts.md: the native alert takes VoiceOver focus; focus is sent back here after.
-            Button("lookup_clear") {
+            Button(ScreenText.of("lookup_clear")) {
                 clearedNotice = nil
                 confirmingClear = true
             }
@@ -224,13 +224,13 @@ struct SettingsView: View {
             if let clearedNotice {
                 Text(verbatim: clearedNotice)
             }
-            Text("lookup_saved_description").foregroundStyle(.secondary)
+            Text(ScreenText.of("lookup_saved_description")).foregroundStyle(.secondary)
         case .result:
-            Toggle("read_details_switch", isOn: Binding(
+            Toggle(ScreenText.of("read_details_switch"), isOn: Binding(
                 get: { readsDetails },
                 set: { readsDetails = $0; DetailsReadingStore().isEnabled = $0 }
             ))
-            Text("read_details_switch_description").foregroundStyle(.secondary)
+            Text(ScreenText.of("read_details_switch_description")).foregroundStyle(.secondary)
         case .torch:
             RadioGroup(labelKey: section.headingKey, optionKeys: [
                 "torch_mode_automatic", "torch_mode_always_on", "torch_mode_off",
@@ -244,21 +244,21 @@ struct SettingsView: View {
                 soundPreview.finish()
                 choosingVoice = true
             } label: {
-                Text("voice_button_label \(SettingsView.voiceLabel(speech.voiceName))")
+                Text(ScreenText.of("voice_button_label %@", SettingsView.voiceLabel(speech.voiceName)))
             }
             .buttonStyle(.bordered)
             .accessibilityFocused($voiceButtonFocused)
-            Text("speech_rate_label \(SettingsView.formattedRate(Double(speech.rate), locale: .current))")
+            Text(ScreenText.of("speech_rate_label %@", SettingsView.formattedRate(Double(speech.rate), locale: .current)))
             HStack {
-                Button("speech_rate_slower") { changeSpeech(speech.slower()) }.buttonStyle(.bordered)
-                Button("speech_rate_faster") { changeSpeech(speech.faster()) }.buttonStyle(.bordered)
+                Button(ScreenText.of("speech_rate_slower")) { changeSpeech(speech.slower()) }.buttonStyle(.bordered)
+                Button(ScreenText.of("speech_rate_faster")) { changeSpeech(speech.faster()) }.buttonStyle(.bordered)
             }
-            Text("speech_volume_label \(Int(speech.volumeTenths) * 10)")
+            Text(ScreenText.of("speech_volume_label %lld", Int(speech.volumeTenths) * 10))
             HStack {
-                Button("speech_volume_quieter") { changeSpeech(speech.quieter()) }.buttonStyle(.bordered)
-                Button("speech_volume_louder") { changeSpeech(speech.louder()) }.buttonStyle(.bordered)
+                Button(ScreenText.of("speech_volume_quieter")) { changeSpeech(speech.quieter()) }.buttonStyle(.bordered)
+                Button(ScreenText.of("speech_volume_louder")) { changeSpeech(speech.louder()) }.buttonStyle(.bordered)
             }
-            Button("speech_test_voice") {
+            Button(ScreenText.of("speech_test_voice")) {
                 soundPreview.finish()
                 speaker.speakSample(language: CoreWording.currentLanguage)
             }
@@ -266,9 +266,9 @@ struct SettingsView: View {
         case .language:
             // iOS's own per-app language: chosen in the iPhone's settings for
             // SenseScan, which iOS restarts with it; screens and voice both follow it.
-            Text("language_current \(NSLocalizedString(SettingsView.languageNameKey(CoreWording.currentLanguage), comment: ""))")
-            Text("language_description").foregroundStyle(.secondary)
-            Button("language_open_settings") {
+            Text(ScreenText.of("language_current %@", ScreenText.of(SettingsView.languageNameKey(CoreWording.currentLanguage))))
+            Text(ScreenText.of("language_description")).foregroundStyle(.secondary)
+            Button(ScreenText.of("language_open_settings")) {
                 if let url = HostApp.current.settingsURL { openURL(url) }
             }
             .buttonStyle(.bordered)
@@ -350,7 +350,7 @@ extension SettingsView {
         }) {
             return VoiceChoice.label(voice, locale: locale)
         }
-        return String(localized: "voice_system_default")
+        return ScreenText.of("voice_system_default")
     }
 }
 
@@ -387,10 +387,10 @@ private struct VoiceSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    ScreenTitle("voice_dialog_title")
+                    ScreenTitle(Text(ScreenText.of("voice_dialog_title")))
                     // The voices' words are already in the screen's language: shown as they are.
                     RadioGroup(labelKey: "voice_dialog_title",
-                               optionKeys: [String(localized: "voice_system_default")]
+                               optionKeys: [ScreenText.of("voice_system_default")]
                                    + VoiceChoice.labels(options, locale: .current),
                                selected: VoiceChoice.selectedIndex(stored: marked, options: options),
                                verbatim: true, onSelect: { index in
@@ -405,13 +405,13 @@ private struct VoiceSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("cancel") {
+                    Button(ScreenText.of("cancel")) {
                         preview.finish()
                         cancel()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("voice_dialog_accept") {
+                    Button(ScreenText.of("voice_dialog_accept")) {
                         preview.finish()
                         select(preview.marked)
                     }
@@ -460,7 +460,7 @@ struct RadioGroup: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(LocalizedStringKey(labelKey)))
+        .accessibilityLabel(Text(ScreenText.of(labelKey)))
     }
 
     @ViewBuilder private func option(_ index: Int, _ key: String) -> some View {
@@ -468,7 +468,7 @@ struct RadioGroup: View {
             HStack(spacing: 12) {
                 Image(systemName: index == selected ? "largecircle.fill.circle" : "circle")
                     .accessibilityHidden(true)
-                (verbatim ? Text(verbatim: key) : Text(LocalizedStringKey(key)))
+                Text(verbatim: verbatim ? key : ScreenText.of(key))
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
@@ -477,10 +477,10 @@ struct RadioGroup: View {
         }
         .accessibilityRemoveTraits(.isButton)
         .accessibilityAddTraits(index == selected ? .isSelected : [])
-        .accessibilityValue(Text(LocalizedStringKey(RadioGroup.valueKey(checked: index == selected))))
+        .accessibilityValue(Text(ScreenText.of(RadioGroup.valueKey(checked: index == selected))))
         .accessibilityActions {
             if let onListen, canListen(index) {
-                Button(LocalizedStringKey(listenLabelKey)) { onListen(index) }
+                Button(ScreenText.of(listenLabelKey)) { onListen(index) }
             }
         }
     }

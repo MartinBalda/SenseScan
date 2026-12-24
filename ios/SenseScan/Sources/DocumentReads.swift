@@ -157,7 +157,7 @@ enum DocumentReads {
     /// A spreadsheet's several-codes entry, «Hoja Ventas, celda B3: Texto: hola», each format with
     /// its own arguments.
     static func entryLabel(_ sheet: SheetPlace, description: String) -> String {
-        let format = NSLocalizedString(entryKey(sheet), comment: "")
+        let format = ScreenText.of(entryKey(sheet))
         guard let cell = sheet.cell else { return String(format: format, sheet.sheet, description) }
         return String(format: format, sheet.sheet, cell, description)
     }

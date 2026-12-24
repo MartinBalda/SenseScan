@@ -318,7 +318,7 @@ final class PackageTextReader: NSObject, ObservableObject {
     /// is none. A reading that ends after the screen closed or started again is dropped.
     private func readImage(_ image: Data) {
         phase = .searching
-        status = NSLocalizedString("package_text_reading", comment: "")
+        status = ScreenText.of("package_text_reading")
         let runNumber = run.withLock { $0 }
         imageTask?.cancel()
         imageTask = Task { @MainActor [weak self] in
@@ -511,7 +511,7 @@ struct PackageTextView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     // The title as the first heading, as Android's PackageTextActivity.
-                    ScreenTitle("package_text_title")
+                    ScreenTitle(Text(ScreenText.of("package_text_title")))
                         .accessibilityFocused($titleFocused)
                     // First under the title, as Android's volumeNoticeLine, while the volume is low.
                     if let line = reader.volumeLine {
@@ -527,7 +527,7 @@ struct PackageTextView: View {
                     }
                     // The scan screen's «Linterna», while the camera looks for text.
                     if PackageTextChoice.showsTorchSwitch(reader.phase, hasTorch: reader.hasTorch) {
-                        Toggle("torch_switch", isOn: Binding(get: { reader.torchOn },
+                        Toggle(ScreenText.of("torch_switch"), isOn: Binding(get: { reader.torchOn },
                                                              set: { reader.toggleTorch($0) }))
                     }
                     if reader.phase == .list {
@@ -539,13 +539,13 @@ struct PackageTextView: View {
                                 .foregroundStyle(.red)
                                 .accessibilityFocused($errorFocused)
                         }
-                        Button("package_text_use", action: useAsName)
+                        Button(ScreenText.of("package_text_use"), action: useAsName)
                             .buttonStyle(.borderedProminent)
                             .frame(minHeight: 48)
                     }
                     // A camera that failed may work on a second try.
                     if [PackageTextReader.Phase.list, .empty, .failed].contains(reader.phase) {
-                        Button("package_text_again") {
+                        Button(ScreenText.of("package_text_again")) {
                             checked = []
                             selectionError = nil
                             reader.start()
@@ -559,7 +559,7 @@ struct PackageTextView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("cancel", action: close)
+                    Button(ScreenText.of("cancel"), action: close)
                 }
             }
             .brandToolbar()
@@ -622,7 +622,7 @@ struct PackageTextView: View {
         // As the settings' radio buttons: the role and state are read as the value.
         .accessibilityRemoveTraits(.isButton)
         .accessibilityAddTraits(isOn ? .isSelected : [])
-        .accessibilityValue(Text(LocalizedStringKey(isOn ? "checkbox_checked" : "checkbox_unchecked")))
+        .accessibilityValue(Text(ScreenText.of(isOn ? "checkbox_checked" : "checkbox_unchecked")))
     }
 
     /// Nothing checked shows and says «Marca al menos una línea» and opens nothing.

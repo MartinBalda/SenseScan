@@ -118,7 +118,7 @@ enum ResultCopy {
         let notice = content.flatMap { PaymentNotice.text(for: $0, language: language) }
         // Android's copy also carries the Wi-Fi password, read from the code only now.
         let password = content.flatMap { content in raw.flatMap { WifiPassword.toShow(content, raw: $0) } }
-            .map { String(format: NSLocalizedString("copy_wifi_password %@", comment: ""), $0) }
+            .map { ScreenText.of("copy_wifi_password %@", $0) }
         return ([sentence] + [notice].compactMap { $0 } + lines + [password].compactMap { $0 })
             .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
             .joined(separator: "\n")
@@ -198,14 +198,14 @@ enum ResultSecret {
     static func shown(for content: ScannedContent, raw: String) -> Shown? {
         if let wifi = content as? ScannedContentWifi, let password = WifiPassword.toShow(content, raw: raw) {
             let key = WifiPassword.titleKey(wifi)
-            let title = key.hasSuffix("%@") ? String(format: NSLocalizedString(key, comment: ""), wifi.ssid)
-                                            : NSLocalizedString(key, comment: "")
+            let title = key.hasSuffix("%@") ? ScreenText.of(key, wifi.ssid)
+                                            : ScreenText.of(key)
             return Shown(title: title, secret: password, copyKey: "wifi_password_copy", button: .showWifiPassword)
         }
         if let setup = content as? ScannedContentTwoFactorSetup, let key = twoFactorKey(content, raw: raw) {
             let title = twoFactorTitleSubject(setup).map {
-                String(format: NSLocalizedString("two_factor_secret_title %@", comment: ""), $0)
-            } ?? NSLocalizedString("two_factor_secret_title_blank", comment: "")
+                ScreenText.of("two_factor_secret_title %@", $0)
+            } ?? ScreenText.of("two_factor_secret_title_blank")
             return Shown(title: title, secret: key, copyKey: "two_factor_secret_copy", button: .showTwoFactorSecret)
         }
         return nil

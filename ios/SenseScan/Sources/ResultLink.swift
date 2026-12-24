@@ -28,7 +28,7 @@ enum ResultLink {
     /// Android's dialog message: «Vas a abrir example.com.» followed by any warning.
     static func message(_ link: ScannedContentWebLink, language: WordingLanguage) -> String {
         let parts = confirmation(link, language: language)
-        let opening = String(format: NSLocalizedString("open_link_message %@", comment: ""), parts.subject)
+        let opening = ScreenText.of("open_link_message %@", parts.subject)
         return ([opening] + parts.warnings).joined(separator: " ")
     }
 }
