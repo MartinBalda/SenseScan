@@ -271,6 +271,35 @@ SenseScan's screens use 16sp for body text and button labels (the platform defau
 
 SenseScan's screens use their own palette, in light and in dark: a light blue-white window, dark reading text, filled blue buttons, a darker orange accent for dialog buttons, checked radio buttons and the focus ring, opaque switches, a visible keyboard focus ring on buttons, switches and radio buttons, and a white up arrow on every toolbar. Every text pair reaches 4.5:1 and every meaningful mark 3:1. The palette is defined only in `Theme.SenseScan` and its resources (`colors.xml`, `values-night/colors.xml`, the button, switch and focus ring drawables). Your own screens and theme are unaffected, and so are the colors you set on them.
 
+### Use, adapt or replace the screens
+
+There are three ways to use SenseScan in an Android app:
+
+1. **Use the screens as they are.** The fastest way, described in the quick path above. Guidance and accessibility are already solved. Your app can choose the language, the light or dark theme, the sounds, the vibration and the voice.
+2. **Adapt the screens.** For your own colors, define colors with the same names as the ones in `ui-android/src/main/res/values/colors.xml` and `values-night/colors.xml` in your app: Android gives your app's resources priority. Define both the light and the dark values. Keep the contrast, 4.5:1 for text and 3:1 for controls. Those names are not a stable interface, so check them when you update. For a different layout, change the code of `:ui-android`; you then keep your changes up to date yourself.
+3. **Build your own screens.** Use the modules under them directly:
+   - `CodeScanner` (camera) and `ImageCodeReader` (images), from `:scanner-android`.
+   - `ToneRenderer`, `HapticRenderer` and `SpeechRenderer`, from `:feedback-android`.
+   - `GuidanceStateMachine` and the reading of what a code means, from `:guidance-core`.
+
+For your own screens, add these lines to the `dependencySubstitution` block:
+
+```kotlin
+        substitute(module("com.sensescan:scanner-android")).using(project(":scanner-android"))
+        substitute(module("com.sensescan:feedback-android")).using(project(":feedback-android"))
+        substitute(module("com.sensescan:guidance-core")).using(project(":guidance-core"))
+```
+
+And these to your app's dependencies:
+
+```kotlin
+    implementation("com.sensescan:scanner-android")
+    implementation("com.sensescan:feedback-android")
+    implementation("com.sensescan:guidance-core")
+```
+
+Your app then connects those parts and answers for the accessibility of its screens: names and roles for every control, focus on the result, and every spoken hint also as visible text. `ScanActivity` is a complete example.
+
 ### Sample app as a reference
 
 `:app` is a working host. `MainActivity` (the home screen) launches the scan contracts and `ChannelSettingsActivity`, and opts into `SenseScanLanguage` and `SenseScanTheme`. `PracticeActivity` is the tuning bench (tones, vibration, voice and a device capability report, one line per item) and opts in the same way. `ShareImageActivity` accepts an image shared from another app (`image/*`) and reads it with the same image scanner.
