@@ -37,34 +37,35 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       # Robolectric downloads one Android image per emulated version while the tests run, without
-      # retrying, so one refused download fails whole test classes. Fetching them first retries,
-      # also when a download stalls.
+      # retrying, so one refused download fails whole test classes. They are fetched first, kept in
+      # the cache, and checked against the checksums in this repository. Maven Central sometimes
+      # answers 429 to GitHub's machines; Google's copy of it is the second source.
       - uses: actions/cache@v4
         with:
           path: ~/.m2/repository/org/robolectric
-          key: robolectric-${{ hashFiles('gradle/libs.versions.toml', '.github/workflows/android-build.yml') }}
+          key: robolectric-${{ hashFiles('.github/robolectric-images.sha512') }}
+          restore-keys: robolectric-
 
       - name: Fetch the Android images for the tests
         run: |
           set -euo pipefail
-          artifact=android-all-instrumented
-          for version in 8.0.0_r4-robolectric-r1 9-robolectric-4913185-2 10-robolectric-5803371 \
-            11-robolectric-6757853 12-robolectric-7732740 12.1-robolectric-8229987 \
-            13-robolectric-9030017 14-robolectric-10818077 15-robolectric-13954326; do
-            path="org/robolectric/$artifact/$version-i7"
-            folder="$HOME/.m2/repository/$path"
-            mkdir -p "$folder"
-            for suffix in pom.sha512 pom jar.sha512 jar; do
-              file="$artifact-$version-i7.$suffix"
-              [ -s "$folder/$file" ] || curl -fsSL --retry 8 --retry-all-errors --retry-max-time 300 \
-                --connect-timeout 20 --speed-limit 10000 --speed-time 30 \
-                -o "$folder/$file" "https://repo1.maven.org/maven2/$path/$file"
-            done
-            for suffix in pom jar; do
-              file="$folder/$artifact-$version-i7.$suffix"
-              echo "$(cut -d' ' -f1 "$file.sha512")  $file" | sha512sum --check --quiet
-            done
-          done
+          list="$PWD/.github/robolectric-images.sha512"
+          mkdir -p "$HOME/.m2/repository"
+          cd "$HOME/.m2/repository"
+          fetch() {
+            curl -fsSL --retry 3 --retry-all-errors --connect-timeout 20 \
+              --speed-limit 10000 --speed-time 30 -o "$2" "$1/$2"
+          }
+          while read -r sum file; do
+            mkdir -p "$(dirname "$file")"
+            if [ ! -s "$file" ]; then
+              fetch https://repo1.maven.org/maven2 "$file" ||
+                fetch https://maven-central.storage-download.googleapis.com/maven2 "$file"
+            fi
+            # Robolectric looks for the checksum next to each file.
+            printf '%s' "$sum" > "$file.sha512"
+          done < "$list"
+          sha512sum --check --quiet "$list"
 
       - name: Test every module
         run: >-
