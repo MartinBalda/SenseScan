@@ -13,6 +13,9 @@ enum class ResultActionKind {
     MESSAGE_WHATSAPP,
     ADD_CALENDAR,
     CALL,
+
+    /** Hands a passkey sign-in code to the system. Android only: iOS does not offer it. */
+    SIGN_IN_WITH_PASSKEY,
 }
 
 /** The one action a single result puts first, in the Primary style. */
@@ -22,6 +25,7 @@ enum class PrimaryResultAction {
     ADD_CONTACT,
     ADD_CALENDAR,
     CALL,
+    SIGN_IN_WITH_PASSKEY,
 
     /** «Escanear de nuevo» on the camera, «Elegir otra imagen o archivo» on the image screen. */
     SCAN_AGAIN,
@@ -43,7 +47,8 @@ fun resultLinkOf(content: ScannedContent): ScannedContent.WebLink? = when (conte
 /**
  * The content actions [content] gets, in the order they show: «Abrir enlace» for a link, «Conectar»
  * (then «Mostrar contraseña» when [wifiPasswordAvailable]) for Wi-Fi, «Agregar contacto» (then
- * WhatsApp when [whatsAppAvailable]), «Agregar al calendario» and «Llamar». Payment and the other
+ * WhatsApp when [whatsAppAvailable]), «Agregar al calendario», «Llamar» and «Iniciar sesión con este
+ * código» for a passkey sign-in code. Payment and the other
  * untyped kinds get none.
  */
 fun contentActionKindsFor(
@@ -63,6 +68,7 @@ fun contentActionKindsFor(
     is ScannedContent.TwoFactorSetup -> listOfNotNull(ResultActionKind.SHOW_TWO_FACTOR_SECRET.takeIf { twoFactorSecretAvailable })
     is ScannedContent.CalendarEvent -> listOf(ResultActionKind.ADD_CALENDAR)
     is ScannedContent.Phone -> listOf(ResultActionKind.CALL)
+    ScannedContent.PasskeySignIn -> listOf(ResultActionKind.SIGN_IN_WITH_PASSKEY)
     else -> if (resultLinkOf(content) != null) listOf(ResultActionKind.OPEN_LINK) else emptyList()
 }
 
@@ -78,6 +84,7 @@ fun primaryActionFor(content: ScannedContent): PrimaryResultAction =
         ResultActionKind.ADD_CONTACT -> PrimaryResultAction.ADD_CONTACT
         ResultActionKind.ADD_CALENDAR -> PrimaryResultAction.ADD_CALENDAR
         ResultActionKind.CALL -> PrimaryResultAction.CALL
+        ResultActionKind.SIGN_IN_WITH_PASSKEY -> PrimaryResultAction.SIGN_IN_WITH_PASSKEY
         // Never first: Show password and Message on WhatsApp follow Connect / Add contact, and
         // Show secret key is kept behind Scan again on purpose.
         ResultActionKind.SHOW_WIFI_PASSWORD, ResultActionKind.SHOW_TWO_FACTOR_SECRET, ResultActionKind.MESSAGE_WHATSAPP, null ->

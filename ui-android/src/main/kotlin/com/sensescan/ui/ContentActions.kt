@@ -17,6 +17,7 @@ import com.sensescan.guidance.content.WifiAddOutcome
 import com.sensescan.guidance.content.WifiJoinPlan
 import com.sensescan.guidance.content.epochMillisOf
 import com.sensescan.guidance.content.linkWarningDetailsOf
+import com.sensescan.guidance.content.passkeySignInAddressOf
 import com.sensescan.guidance.content.webLinkOf
 import com.sensescan.guidance.content.whatsAppDigitsOf
 import com.sensescan.guidance.content.wifiAddOutcomeOf
@@ -40,9 +41,9 @@ import com.sensescan.guidance.wording.PhraseKey
  * [ImageScanActivity.performContentAction].
  *
  * Per the feature's scope: **Payment, ProductNumber, PlainText, Email, Sms and
- * GeoPoint have no action here at all** -- the tester's approved list names exactly
- * five actionable kinds (link, Wi-Fi, contact, event, phone), and payment in
- * particular is never acted on, announced only.
+ * GeoPoint have no action here at all** -- the actionable kinds are a link, Wi-Fi, a
+ * contact, an event, a phone and a passkey sign-in code, and payment in particular is
+ * never acted on, announced only.
  *
  * The Wi-Fi password is the one secret this file ever touches: [wifiAddNetworkIntent]
  * is the only call site in this feature that calls [wifiPasswordOf], reading it
@@ -289,6 +290,14 @@ internal object ContentActions {
 
     /** [Intent.ACTION_DIAL]: the dialer opens with [number] prefilled, this app never dials by itself. */
     fun dialIntent(number: String): Intent = Intent(Intent.ACTION_DIAL, "tel:$number".toUri())
+
+    /**
+     * Hands the passkey sign-in code [rawValue] to the system's own passkey screen (Google Play
+     * services on most phones), which asks the person to confirm; null when [rawValue] is not
+     * such a code. [Intent.CATEGORY_BROWSABLE] because a scanned code is as untrusted as a web page.
+     */
+    fun passkeySignInIntent(rawValue: String): Intent? =
+        passkeySignInAddressOf(rawValue)?.let { Intent(Intent.ACTION_VIEW, it.toUri()).addCategory(Intent.CATEGORY_BROWSABLE) }
 
     /** `https://wa.me/<digits>`, or null when [phone] has too few digits to plausibly be a real number. */
     fun whatsAppIntent(phone: String): Intent? {

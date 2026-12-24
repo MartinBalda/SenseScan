@@ -39,6 +39,8 @@
     <string name="sensescan_action_message_whatsapp">Message on WhatsApp</string>
     <string name="sensescan_action_add_calendar">Add to calendar</string>
     <string name="sensescan_action_call">Call</string>
+    <!-- A passkey sign-in QR: hands the code to the phone's own passkey screen. -->
+    <string name="sensescan_action_sign_in_with_passkey">Sign in with this code</string>
     <!-- "Open link" confirmation: the real host, then one sentence per warning. -->
     <string name="sensescan_open_link_message">You are about to open %1$s.</string>
     <string name="sensescan_open_link_in_app">It opens in the %1$s app.</string>

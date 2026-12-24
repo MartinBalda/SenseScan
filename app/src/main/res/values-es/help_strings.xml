@@ -104,6 +104,7 @@
     <string name="help_s5_p5">Si un contacto tiene número de teléfono, \"%1$s\" abre un chat con ese número a través de un enlace wa.me. No se envía nada hasta que escribas y envíes un mensaje tú.</string>
     <string name="help_s5_p6">\"%1$s\" abre el editor de calendario del teléfono con el evento ya cargado.</string>
     <string name="help_s5_p7">\"%1$s\" abre el marcador con el número ya cargado. SenseScan nunca hace una llamada por su cuenta.</string>
+    <string name="help_s5_p11">Cuando una computadora muestra un código QR para iniciar sesión con una clave de paso, \"%1$s\" se lo pasa a la pantalla de claves del propio teléfono, donde confirmas con tu huella, tu rostro o tu PIN. SenseScan nunca recibe tu clave. Activa Bluetooth en los dos dispositivos y ten el teléfono cerca de la computadora. Úsalo solo con un código que hayas pedido tú.</string>
     <string name="help_s5_p8">Si ninguna app del teléfono puede hacerlo, escuchas \"%1$s\"</string>
     <string name="help_s5_p9">Las direcciones de correo, los mensajes de texto, las ubicaciones en un mapa, los números de producto y el texto simple solo se leen en voz alta, sin botón. Los códigos de pago nunca se ejecutan: solo escuchas a quién es el pago y, cuando el código lo indica, el monto.</string>
 

@@ -344,6 +344,7 @@ internal fun guideSections(): List<GuideSection> = listOf(
             p(R.string.help_s5_p5, text(UiR.string.sensescan_action_message_whatsapp)),
             p(R.string.help_s5_p6, text(UiR.string.sensescan_action_add_calendar)),
             p(R.string.help_s5_p7, text(UiR.string.sensescan_action_call)),
+            p(R.string.help_s5_p11, text(UiR.string.sensescan_action_sign_in_with_passkey)),
             p(R.string.help_s5_p8, text(OutcomeKeys.noApp)),
             p(R.string.help_s5_p9),
         ),

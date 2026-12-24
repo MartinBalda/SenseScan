@@ -4,6 +4,7 @@ What changed for the people who use SenseScan. This repository starts from the c
 
 ## Unreleased
 
+- Android: "Sign in with this code" passes a passkey sign-in QR code to the phone's own passkey screen, only when you tap it.
 - iPhone app, in public beta on TestFlight as 0.1.0.
 - Product lookup in GS1 Argentina's registry, directly or through the server in `proxy/`. Release builds have it off.
 
