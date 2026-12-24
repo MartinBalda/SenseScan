@@ -29,7 +29,8 @@ enum CodeReaders {
 /// reader finds nothing in, in the place of Android's ZXing retry; the live camera's second look
 /// at a code seen but not read is `SecondReader`'s.
 struct VisionCodeReader: CodeReader {
-    let name = "vision"
+    static let readerName = "vision"
+    var name: String { VisionCodeReader.readerName }
 
     static let symbologies: [VNBarcodeSymbology] = [
         .qr, .aztec, .dataMatrix, .pdf417, .ean13, .ean8, .upce, .code128, .code39, .code93,
@@ -50,17 +51,27 @@ struct VisionCodeReader: CodeReader {
         request.symbologies = VisionCodeReader.symbologies
         try handler.perform([request])
         return (request.results ?? []).map { observation in
-            CameraScanner.DetectedCode(
+            let read = VisionCodeReader.reported(observation.symbology, StillImageReader.readValue(observation))
+            return CameraScanner.DetectedCode(
                 bounds: SecondReader.topLeft(observation.boundingBox),
                 type: "vision.\(observation.symbology.rawValue)",
-                value: StillImageReader.readValue(observation),
-                format: VisionCodeReader.coreFormat(observation.symbology)
+                value: read.value,
+                format: read.format
             )
         }
     }
 
-    /// Vision's symbology as the core format. Vision reports a UPC-A as an EAN-13 starting with 0,
-    /// which the core reads as the same product.
+    /// What Vision read, as ML Kit and Android report it. Vision has no UPC-A: it gives an EAN-13
+    /// with a leading zero, which is dropped to leave the 12 digits printed on the product.
+    static func reported(_ symbology: VNBarcodeSymbology,
+                         _ value: String?) -> (format: SenseScanCore.BarcodeFormat, value: String?) {
+        if symbology == .ean13, let value, value.count == 13, value.hasPrefix("0") {
+            return (.upcA, String(value.dropFirst()))
+        }
+        return (coreFormat(symbology), value)
+    }
+
+    /// Vision's symbology as the core format.
     static func coreFormat(_ symbology: VNBarcodeSymbology) -> SenseScanCore.BarcodeFormat {
         switch symbology {
         case .ean13: return .ean13
