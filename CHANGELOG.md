@@ -5,6 +5,7 @@ What changed for the people who use SenseScan. This repository starts from the c
 ## Unreleased
 
 - Android: "Clear saved data" also deletes the PDFs SenseScan downloaded to open a link. The ones you saved to Downloads stay.
+- iPhone app icon made for Liquid Glass, with light, dark, clear and tinted looks.
 
 ## Android 1.6.6 (code 16) and a new iPhone beta build, 2026-12-31
 
