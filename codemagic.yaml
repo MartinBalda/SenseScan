@@ -37,7 +37,7 @@ definitions:
         pod --version
         pod install
     # ML Kit ships no arm64 simulator slice: the tests run on the
-    # project generated again without the pods, with AVFoundation's detector.
+    # project generated again without the pods, reading with Apple's Vision.
     - &tests
       name: Run the Swift unit tests on an iPhone simulator
       working_directory: ios/SenseScan

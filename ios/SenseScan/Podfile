@@ -1,6 +1,6 @@
 # Google's official ML Kit barcode scanner for the device
 # build. CI runs `pod install` after the simulator steps, which build the plain project with
-# AVFoundation, because ML Kit ships no arm64 simulator slice. Podfile.lock is not committed
+# Vision, because ML Kit ships no arm64 simulator slice. Podfile.lock is not committed
 # while this is a spike; CI logs the version it installed.
 platform :ios, '16.0'
 project 'SenseScan.xcodeproj'

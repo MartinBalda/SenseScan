@@ -9,6 +9,10 @@ struct SenseScanApp: App {
     /// The app icon's «Escanear con la cámara».
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
+    init() {
+        AppCodeReader.install()
+    }
+
     var body: some Scene {
         WindowGroup {
             HomeView()
