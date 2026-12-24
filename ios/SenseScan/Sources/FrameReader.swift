@@ -98,7 +98,9 @@ final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
         deliver(codes)
     }
 
-    /// Tries of the second reader so far: every other one reads the region around the seen code, the rest the whole frame, in case the seen box missed part of the code.
+    /// Tries of the second reader so far: every other one reads the region around the seen code, the
+    /// rest the whole frame, in case the seen box missed part of the code. When Vision is also the
+    /// first reader it has just searched the whole frame, so every try reads the region.
     private var visionTries = 0
 
     /// Vision's reads on a seen-but-unread frame, at most every 300 ms; nil when it is not its
@@ -106,9 +108,9 @@ final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
     private func readAgain(_ pixels: CVPixelBuffer, around seen: [CGRect]) -> [CameraScanner.DetectedCode]? {
         let now = Int64(CACurrentMediaTime() * 1000)
         guard secondReader.shouldTry(seenUnread: true, nowMillis: now) else { return nil }
-        let region = visionTries % 2 == 0 ? seen : []
+        let aroundSeen = visionTries % 2 == 0 || reader.name == VisionCodeReader.readerName
         visionTries += 1
-        let read = secondRead(pixels, region)
+        let read = secondRead(pixels, aroundSeen ? seen : [])
         return read.isEmpty ? nil : read
     }
 }
