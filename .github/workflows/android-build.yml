@@ -36,6 +36,34 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Robolectric downloads one Android image per emulated version while the tests run, without
+      # retrying, so one refused download fails whole test classes. Fetching them first retries.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml', '.github/workflows/android-build.yml') }}
+
+      - name: Fetch the Android images for the tests
+        run: |
+          set -euo pipefail
+          artifact=android-all-instrumented
+          for version in 8.0.0_r4-robolectric-r1 9-robolectric-4913185-2 10-robolectric-5803371 \
+            11-robolectric-6757853 12-robolectric-7732740 12.1-robolectric-8229987 \
+            13-robolectric-9030017 14-robolectric-10818077 15-robolectric-13954326; do
+            path="org/robolectric/$artifact/$version-i7"
+            folder="$HOME/.m2/repository/$path"
+            mkdir -p "$folder"
+            for suffix in pom.sha512 pom jar.sha512 jar; do
+              file="$artifact-$version-i7.$suffix"
+              [ -s "$folder/$file" ] || curl -fsSL --retry 8 --retry-all-errors --retry-max-time 300 \
+                -o "$folder/$file" "https://repo1.maven.org/maven2/$path/$file"
+            done
+            for suffix in pom jar; do
+              file="$folder/$artifact-$version-i7.$suffix"
+              echo "$(cut -d' ' -f1 "$file.sha512")  $file" | sha512sum --check --quiet
+            done
+          done
+
       - name: Test every module
         run: >-
           ./gradlew :guidance-core:jvmTest :scanner-android:testDebugUnitTest
