@@ -16,6 +16,20 @@ final class CodeFormatTests: XCTestCase {
         XCTAssertTrue(CameraScanner.readFormats.contains(.upcA))
     }
 
+    /// Vision reports a UPC-A as an EAN-13 with a leading zero; ML Kit and Android give its 12 digits.
+    func testVisionsLeadingZeroEan13IsAUpcA() {
+        let upcA = VisionCodeReader.reported(.ean13, "0012345678905")
+        XCTAssertEqual(upcA.format, .upcA)
+        XCTAssertEqual(upcA.value, "012345678905")
+        let ean13 = VisionCodeReader.reported(.ean13, "7790001234567")
+        XCTAssertEqual(ean13.format, .ean13)
+        XCTAssertEqual(ean13.value, "7790001234567")
+        let qr = VisionCodeReader.reported(.qr, "0012345678905")
+        XCTAssertEqual(qr.format, .qrCode)
+        XCTAssertEqual(qr.value, "0012345678905")
+        XCTAssertNil(VisionCodeReader.reported(.ean13, nil).value)
+    }
+
     /// A code whose reader names no format, or one the core does not know, is not a read.
     func testACodeWithoutAKnownFormatIsNotRead() {
         for format in [nil, BarcodeFormat.unknown] {

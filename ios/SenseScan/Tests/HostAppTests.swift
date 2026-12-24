@@ -1,0 +1,40 @@
+@testable import SenseScan
+import SenseScanCore
+import UIKit
+import XCTest
+
+/// What only a whole app can do. The share extension cannot, so nothing may depend on it.
+@MainActor
+final class HostAppTests: XCTestCase {
+    /// Where nobody supplies them, as in the share sheet, each one has a harmless answer.
+    func testWithoutAnAppNothingAppOnlyHappens() throws {
+        let none = HostApp()
+        XCTAssertNil(none.wifi)
+        XCTAssertNil(none.settingsURL)
+        XCTAssertEqual(none.interfaceOrientation(), .portrait)
+        none.keepScreenOn(true)
+        XCTAssertFalse(UIApplication.shared.isIdleTimerDisabled)
+        var opened: Bool?
+        none.openInstalledApp(try XCTUnwrap(URL(string: "https://example.com/"))) { opened = $0 }
+        XCTAssertEqual(opened, false)
+    }
+
+    /// The tests run inside SenseScan, which supplies them as it starts.
+    func testTheAppSuppliesThem() {
+        let app = HostApp.current
+        XCTAssertNotNil(app.wifi)
+        XCTAssertEqual(app.settingsURL?.absoluteString, UIApplication.openSettingsURLString)
+        app.keepScreenOn(true)
+        XCTAssertTrue(UIApplication.shared.isIdleTimerDisabled)
+        app.keepScreenOn(false)
+        XCTAssertFalse(UIApplication.shared.isIdleTimerDisabled)
+    }
+
+    /// «Conectarse» is offered only where the network can be joined; the password still is.
+    func testConnectIsOfferedOnlyWhereItWorks() throws {
+        let raw = "WIFI:T:WPA;S:Casa;P:clave 123;;"
+        let wifi = try XCTUnwrap(WifiTextKt.parseWifiContent(text: raw))
+        XCTAssertEqual(ResultActions.kinds(for: wifi, raw: raw, canJoinWifi: false), [.showWifiPassword])
+        XCTAssertEqual(ResultActions.kinds(for: wifi, raw: raw, canJoinWifi: true), [.connectWifi, .showWifiPassword])
+    }
+}
