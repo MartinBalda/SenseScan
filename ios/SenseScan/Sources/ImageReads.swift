@@ -18,7 +18,7 @@ enum ImageReads {
     }
 
     /// The outcome of the codes a reader found in an image; nil means the image did not open.
-    static func outcome(_ detected: [CameraScanner.DetectedCode]?) -> Outcome {
+    static func outcome(_ detected: [DetectedCode]?) -> Outcome {
         guard let detected else { return .openFailed }
         var codes: [GatheredCode] = []
         for code in detected.compactMap(CameraScanner.gathered) where !codes.contains(code) {

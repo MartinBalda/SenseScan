@@ -10,6 +10,7 @@ final class HostAppTests: XCTestCase {
     func testWithoutAnAppNothingAppOnlyHappens() throws {
         let none = HostApp()
         XCTAssertNil(none.wifi)
+        XCTAssertNil(none.help)
         XCTAssertNil(none.settingsURL)
         XCTAssertEqual(none.interfaceOrientation(), .portrait)
         none.keepScreenOn(true)
@@ -23,6 +24,7 @@ final class HostAppTests: XCTestCase {
     func testTheAppSuppliesThem() {
         let app = HostApp.current
         XCTAssertNotNil(app.wifi)
+        XCTAssertNotNil(app.help)
         XCTAssertEqual(app.settingsURL?.absoluteString, UIApplication.openSettingsURLString)
         app.keepScreenOn(true)
         XCTAssertTrue(UIApplication.shared.isIdleTimerDisabled)

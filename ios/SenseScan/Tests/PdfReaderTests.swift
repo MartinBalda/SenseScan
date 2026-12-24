@@ -24,8 +24,8 @@ final class PdfReaderTests: XCTestCase {
         }
     }
 
-    private func code(_ value: String) -> CameraScanner.DetectedCode {
-        CameraScanner.DetectedCode(bounds: .zero, type: "test", value: value, format: .qrCode)
+    private func code(_ value: String) -> DetectedCode {
+        DetectedCode(bounds: .zero, type: "test", value: value, format: .qrCode)
     }
 
     /// Android's `PDF_RENDER_SIDE`: each page is drawn with its longest side at 2000 px.

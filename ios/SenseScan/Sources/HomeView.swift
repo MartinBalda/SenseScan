@@ -224,16 +224,9 @@ struct HomeView: View {
 
     /// Android's `lastResultWithWarnings`: the last result, then one «Aviso: …» line per warning.
     static func lastResult(_ sentence: String, warnings: [String]) -> String {
-        let line = String(format: NSLocalizedString("last_result_description %@", comment: ""), endSentence(sentence))
+        let line = String(format: NSLocalizedString("last_result_description %@", comment: ""), ReadResult.endSentence(sentence))
         return ([line] + warnings.map { String(format: NSLocalizedString("last_result_warning %@", comment: ""), $0) })
             .joined(separator: "\n")
-    }
-
-    /// Android's `endSentence`: a period at the end unless the text already ends a sentence.
-    static func endSentence(_ text: String) -> String {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-        guard let last = trimmed.last, !".?!…".contains(last) else { return trimmed }
-        return trimmed + "."
     }
 
     /// A secondary action in the scan card; without an action its screen is not built yet, so it

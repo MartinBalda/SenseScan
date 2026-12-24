@@ -98,7 +98,7 @@ final class StillImageReaderTests: XCTestCase {
 
     /// The second reader answers when the first reads nothing, sees a code it cannot read, or fails.
     func testTheSecondReaderAnswersForTheFirst() throws {
-        let answers: [() throws -> [CameraScanner.DetectedCode]] = [
+        let answers: [() throws -> [DetectedCode]] = [
             { [] }, { [FakeCodeReader.code(nil)] }, { throw Broken() },
         ]
         for answer in answers {

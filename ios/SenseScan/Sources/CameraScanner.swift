@@ -19,16 +19,6 @@ final class CameraScanner: NSObject, ObservableObject {
         case unknown, requesting, scanning, read, denied, noCamera, failed
     }
 
-    /// What a `CodeReader` or the core locator reports of each code. `bounds` are normalized in the
-    /// sensor's orientation; `value` is nil for a code seen but not read, which guides but never ends the scan.
-    struct DetectedCode {
-        let bounds: CGRect
-        let type: String
-        let value: String?
-        /// The core format; nil for a code only the locator found.
-        var format: BarcodeFormat? = nil
-    }
-
     @Published private(set) var availability: Availability = .unknown
     /// The last phrase the guidance spoke, also shown on screen.
     @Published private(set) var lastPhrase: String = ""
@@ -244,19 +234,15 @@ final class CameraScanner: NSObject, ObservableObject {
     private var userTorchChoice: Bool?
 
     // Tones and vibration, with the core's default tunings.
-    /// Also used by «Practicar», so a practice tone sounds like a scan.
-    static let audioTuning = AudioTuning(minFrequencyHz: 220, maxFrequencyHz: 880, maxPulseHz: 8, glideDeadZone: 0.05)
-    private let audioTuning = CameraScanner.audioTuning
-    /// Also used by «Probar vibración» in «Configuración», so the test feels like a scan.
-    static let hapticTuning = HapticTuning(minOnMillis: 45, minPeriodMillis: 120, maxPeriodMillis: 700)
-    private let hapticTuning = CameraScanner.hapticTuning
+    private let audioTuning = GuidanceTunings.audio
+    private let hapticTuning = GuidanceTunings.haptic
     private let hapticDriver = HapticDriver(gapMillis: 150)
     private let tone = ToneRenderer()
     private let haptics = HapticRenderer()
     /// «Sonido agudo», also played by its preview in «Configuración».
     static let searchTone = ToneRenderer.Tone(SearchTonePlanKt.planSearchTone(
-        guidance: audioTuning,
-        haptics: hapticTuning,
+        guidance: GuidanceTunings.audio,
+        haptics: GuidanceTunings.haptic,
         tuning: SearchToneTuning(pitchAboveGuidance: 4.0 / 3.0, gain: 0.15)
     ))
 
@@ -896,7 +882,7 @@ final class CameraScanner: NSObject, ObservableObject {
             logSpeech(warning.text, box: nil, type: "volume")
         case .vibrate:
             guard channels.haptics else { return }
-            haptics.play(HapticPlanKt.planHaptics(state: .decoded, proximity: 1, tuning: CameraScanner.hapticTuning))
+            haptics.play(HapticPlanKt.planHaptics(state: .decoded, proximity: 1, tuning: GuidanceTunings.haptic))
             Diagnostics.log.notice("volume zero: vibrated")
         }
     }
@@ -1742,14 +1728,6 @@ final class CameraScanner: NSObject, ObservableObject {
         case .landscapeLeft: return 180
         default: return 90
         }
-    }
-
-    /// A box in camera-buffer pixels as the normalized sensor bounds the guidance takes; the
-    /// buffer has the sensor's own orientation.
-    nonisolated static func normalizedBounds(pixelFrame: CGRect, bufferWidth: CGFloat, bufferHeight: CGFloat) -> CGRect {
-        guard bufferWidth > 0, bufferHeight > 0 else { return .zero }
-        return CGRect(x: pixelFrame.minX / bufferWidth, y: pixelFrame.minY / bufferHeight,
-                      width: pixelFrame.width / bufferWidth, height: pixelFrame.height / bufferHeight)
     }
 
     /// Monotonic milliseconds, like Android's `SystemClock.elapsedRealtime()`.

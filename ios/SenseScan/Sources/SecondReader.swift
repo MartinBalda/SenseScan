@@ -54,7 +54,7 @@ enum SecondReader {
     /// The codes Vision reads in the frame, or in the region around `boxes` when there are any,
     /// kept in the sensor's orientation (`.up`) as ML Kit's; empty when it reads none. Only the
     /// count and time are logged, never the content.
-    static func read(_ pixels: CVPixelBuffer, around boxes: [CGRect] = []) -> [CameraScanner.DetectedCode] {
+    static func read(_ pixels: CVPixelBuffer, around boxes: [CGRect] = []) -> [DetectedCode] {
         let started = CACurrentMediaTime()
         let request = VNDetectBarcodesRequest()
         request.symbologies = symbologies
@@ -67,9 +67,9 @@ enum SecondReader {
             Diagnostics.log.notice("vision failed: \(error.localizedDescription, privacy: .public)")
             return []
         }
-        let codes: [CameraScanner.DetectedCode] = (request.results ?? []).compactMap { observation in
+        let codes: [DetectedCode] = (request.results ?? []).compactMap { observation in
             guard let value = StillImageReader.readValue(observation) else { return nil }
-            return CameraScanner.DetectedCode(
+            return DetectedCode(
                 bounds: topLeft(inFrame(observation.boundingBox, region: region)),
                 type: "vision.\(observation.symbology.rawValue)",
                 value: value,

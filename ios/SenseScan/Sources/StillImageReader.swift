@@ -37,12 +37,12 @@ enum StillImageReader {
     }
 
     /// The codes in the image, in the detector's order, or nil when it is not an image that opens.
-    static func read(_ data: Data?) async -> [CameraScanner.DetectedCode]? {
+    static func read(_ data: Data?) async -> [DetectedCode]? {
         guard let data else { return nil }
         return await Task.detached(priority: .userInitiated) { StillImageReader.readNow(data) }.value
     }
 
-    private static func readNow(_ data: Data) -> [CameraScanner.DetectedCode]? {
+    private static func readNow(_ data: Data) -> [DetectedCode]? {
         let started = CACurrentMediaTime()
         Diagnostics.log.notice("image reading, \(availableMegabytes(), privacy: .public) MB free")
         guard let picture = upright(data) else {
@@ -57,14 +57,14 @@ enum StillImageReader {
 
     /// The codes in a picture already decoded, such as a PDF page: the app's reader, then Vision
     /// when that one reads nothing.
-    static func codes(in picture: CGImage) -> [CameraScanner.DetectedCode] {
+    static func codes(in picture: CGImage) -> [DetectedCode] {
         codes(in: picture, first: CodeReaders.make(), second: VisionCodeReader()).codes
     }
 
     /// The codes and the name of the reader that gave them. `second` answers when `first` reads no
     /// code, unless both are the same reader.
     static func codes(in picture: CGImage, first: any CodeReader,
-                      second: any CodeReader) -> (codes: [CameraScanner.DetectedCode], reader: String) {
+                      second: any CodeReader) -> (codes: [DetectedCode], reader: String) {
         let codes = self.codes(in: picture, with: first)
         if first.name == second.name || codes.contains(where: { !($0.value ?? "").isEmpty }) {
             return (codes, first.name)
@@ -72,7 +72,7 @@ enum StillImageReader {
         return (self.codes(in: picture, with: second), second.name)
     }
 
-    private static func codes(in picture: CGImage, with reader: any CodeReader) -> [CameraScanner.DetectedCode] {
+    private static func codes(in picture: CGImage, with reader: any CodeReader) -> [DetectedCode] {
         do {
             return try reader.codes(in: picture)
         } catch {

@@ -12,10 +12,10 @@ protocol CodeReader {
 
     /// The codes in a live frame, kept in the sensor's orientation, with bounds normalized from its
     /// top left. A code seen but not read has no value: it guides, and never ends the scan.
-    func codes(in frame: CMSampleBuffer) throws -> [CameraScanner.DetectedCode]
+    func codes(in frame: CMSampleBuffer) throws -> [DetectedCode]
 
     /// The codes in an upright picture, with bounds normalized from its top left.
-    func codes(in picture: CGImage) throws -> [CameraScanner.DetectedCode]
+    func codes(in picture: CGImage) throws -> [DetectedCode]
 }
 
 /// The reader the camera and the images use.
@@ -37,22 +37,22 @@ struct VisionCodeReader: CodeReader {
         .itf14, .i2of5, .codabar, .gs1DataBar, .gs1DataBarExpanded, .gs1DataBarLimited,
     ]
 
-    func codes(in frame: CMSampleBuffer) throws -> [CameraScanner.DetectedCode] {
+    func codes(in frame: CMSampleBuffer) throws -> [DetectedCode] {
         try codes(with: VNImageRequestHandler(cmSampleBuffer: frame, orientation: .up))
     }
 
     /// Only the codes read: a picture has no guidance for the others.
-    func codes(in picture: CGImage) throws -> [CameraScanner.DetectedCode] {
+    func codes(in picture: CGImage) throws -> [DetectedCode] {
         try codes(with: VNImageRequestHandler(cgImage: picture, orientation: .up)).filter { $0.value != nil }
     }
 
-    private func codes(with handler: VNImageRequestHandler) throws -> [CameraScanner.DetectedCode] {
+    private func codes(with handler: VNImageRequestHandler) throws -> [DetectedCode] {
         let request = VNDetectBarcodesRequest()
         request.symbologies = VisionCodeReader.symbologies
         try handler.perform([request])
         return (request.results ?? []).map { observation in
             let read = VisionCodeReader.reported(observation.symbology, StillImageReader.readValue(observation))
-            return CameraScanner.DetectedCode(
+            return DetectedCode(
                 bounds: SecondReader.topLeft(observation.boundingBox),
                 type: "vision.\(observation.symbology.rawValue)",
                 value: read.value,

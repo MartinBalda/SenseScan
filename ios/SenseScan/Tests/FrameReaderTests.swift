@@ -8,14 +8,14 @@ import XCTest
 final class FrameReaderTests: XCTestCase {
     /// What a frame reader handed on, and what it asked the second reader.
     private final class Seen: @unchecked Sendable {
-        var codes: [[CameraScanner.DetectedCode]] = []
+        var codes: [[DetectedCode]] = []
         var luma: [Int] = []
         var secondAsked: [[CGRect]] = []
     }
 
     private struct Broken: Error {}
 
-    private func frameReader(_ reader: FakeCodeReader, second: [CameraScanner.DetectedCode] = [],
+    private func frameReader(_ reader: FakeCodeReader, second: [DetectedCode] = [],
                              seen: Seen) -> FrameReader {
         FrameReader(reader: reader,
                     secondRead: { _, boxes in seen.secondAsked.append(boxes); return second },

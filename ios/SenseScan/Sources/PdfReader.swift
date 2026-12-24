@@ -33,7 +33,7 @@ enum PdfReader {
     /// draw is skipped and counted, as on Android.
     static func readNow(_ data: Data, maxPages: Int, isCancelled: () -> Bool,
                         progress: (Int, Int) -> Void,
-                        readPage: (CGImage) -> [CameraScanner.DetectedCode]) -> Result<DocumentScan, DocumentFailure> {
+                        readPage: (CGImage) -> [DetectedCode]) -> Result<DocumentScan, DocumentFailure> {
         let started = CACurrentMediaTime()
         guard let document = PDFDocument(data: data) else {
             Diagnostics.log.notice("pdf did not open")

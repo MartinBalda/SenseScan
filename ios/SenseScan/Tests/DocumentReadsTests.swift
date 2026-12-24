@@ -9,15 +9,15 @@ import XCTest
 final class DocumentReadsTests: XCTestCase {
     private let box = CGRect(x: 0.1, y: 0.1, width: 0.2, height: 0.2)
 
-    private func detected(_ value: String?, _ format: BarcodeFormat) -> CameraScanner.DetectedCode {
-        CameraScanner.DetectedCode(bounds: box, type: "test", value: value, format: format)
+    private func detected(_ value: String?, _ format: BarcodeFormat) -> DetectedCode {
+        DetectedCode(bounds: box, type: "test", value: value, format: format)
     }
 
     private func located(_ value: String, _ format: BarcodeFormat, page: Int) -> PageCode {
         PageCode(code: GatheredCode(format: format.ordinal, value: value), page: page)
     }
 
-    private func scan(_ pages: [[CameraScanner.DetectedCode]], skipped: Int = 0,
+    private func scan(_ pages: [[DetectedCode]], skipped: Int = 0,
                       limitReached: Bool = false) -> DocumentScan {
         DocumentScan(pages: pages, skipped: skipped, limitReached: limitReached)
     }

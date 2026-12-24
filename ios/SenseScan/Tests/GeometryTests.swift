@@ -36,13 +36,13 @@ final class GeometryTests: XCTestCase {
 @MainActor
 final class BufferBoundsTests: XCTestCase {
     func testPixelFrameIsNormalizedByTheBufferSize() {
-        let bounds = CameraScanner.normalizedBounds(pixelFrame: CGRect(x: 480, y: 270, width: 960, height: 540),
+        let bounds = DetectedCode.normalizedBounds(pixelFrame: CGRect(x: 480, y: 270, width: 960, height: 540),
                                                     bufferWidth: 1920, bufferHeight: 1080)
         XCTAssertEqual(bounds, CGRect(x: 0.25, y: 0.25, width: 0.5, height: 0.5))
     }
 
     func testEmptyBufferGivesAnEmptyBox() {
-        let bounds = CameraScanner.normalizedBounds(pixelFrame: CGRect(x: 1, y: 1, width: 2, height: 2),
+        let bounds = DetectedCode.normalizedBounds(pixelFrame: CGRect(x: 1, y: 1, width: 2, height: 2),
                                                     bufferWidth: 0, bufferHeight: 0)
         XCTAssertEqual(bounds, .zero)
     }
@@ -53,14 +53,14 @@ final class BufferBoundsTests: XCTestCase {
 @MainActor
 final class KnownFormatTests: XCTestCase {
     func testKnownFormatIsKept() {
-        let code = CameraScanner.DetectedCode(bounds: .zero, type: "mlkit", value: "012345678905", format: .upcA)
+        let code = DetectedCode(bounds: .zero, type: "mlkit", value: "012345678905", format: .upcA)
         XCTAssertEqual(CameraScanner.gathered(code)?.value, "012345678905")
         XCTAssertEqual(CameraScanner.gathered(code)?.format, BarcodeFormat.upcA.ordinal)
     }
 
     /// A code seen but not read has no value: it guides, but never ends the scan.
     func testSeenButUnreadableCodeIsNotRead() {
-        let code = CameraScanner.DetectedCode(bounds: .zero, type: "mlkit", value: nil, format: .ean13)
+        let code = DetectedCode(bounds: .zero, type: "mlkit", value: nil, format: .ean13)
         XCTAssertNil(CameraScanner.gathered(code))
     }
 }

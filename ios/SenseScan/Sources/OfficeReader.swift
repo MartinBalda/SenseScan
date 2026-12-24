@@ -37,7 +37,7 @@ enum OfficeReader {
 
     static func readNow(_ data: Data, kind: OfficeKind, limits: OfficeLimits = OfficeLimits(),
                         isCancelled: () -> Bool, progress: (Int, Int) -> Void,
-                        readImage: (CGImage) -> [CameraScanner.DetectedCode]) -> Result<DocumentScan, DocumentFailure> {
+                        readImage: (CGImage) -> [DetectedCode]) -> Result<DocumentScan, DocumentFailure> {
         let started = CACurrentMediaTime()
         if data.count > limits.maxFileBytes { return .failure(.tooLarge) }
         let archive: ZipArchive

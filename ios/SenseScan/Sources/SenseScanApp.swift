@@ -36,7 +36,8 @@ extension HostApp {
                 Task { @MainActor in finished(opened) }
             }
         },
-        wifi: IPhoneWifi()
+        wifi: IPhoneWifi(),
+        help: { AnyView(GuideView()) }
     )
 }
 
