@@ -32,4 +32,18 @@ class PasskeySignInTest {
     fun `untyped text with a FIDO sign-in code never becomes plain text`() {
         assertEquals(ScannedContent.PasskeySignIn, contentFromUntypedText(code, 2026))
     }
+
+    @Test
+    fun `the address handed to the system is the scanned one with its prefix in capitals`() {
+        assertEquals(code, passkeySignInAddressOf(code))
+        assertEquals("FIDO:/0123456789", passkeySignInAddressOf("  Fido:/0123456789\n"))
+    }
+
+    @Test
+    fun `text that is not a passkey sign-in has no address to hand over`() {
+        assertNull(passkeySignInAddressOf("FIDO:/"))
+        assertNull(passkeySignInAddressOf("FIDO:/12ab34"))
+        assertNull(passkeySignInAddressOf("FIDO:/123?x=https://example.com"))
+        assertNull(passkeySignInAddressOf("https://example.com"))
+    }
 }
