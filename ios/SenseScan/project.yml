@@ -42,7 +42,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: SenseScan
-        # Resources/Assets.xcassets/AppIcon: drawn by tools/ios-icon/make_app_icon.py.
+        # Resources/AppIcon.icon: Liquid Glass layers from Icon Composer (XcodeGen 2.45.1 or later).
+        # Xcode draws the flat icons for iOS before 26 from the same file.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # Only HTTPS, which is exempt, so App Store Connect does not ask about encryption per build.
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: "NO"
@@ -67,6 +68,8 @@ targets:
         excludes:
           - SenseScanApp.swift
       - path: Resources
+        excludes:
+          - AppIcon.icon
       - path: ShareExtension
     dependencies:
       - framework: Frameworks/SenseScanCore.xcframework

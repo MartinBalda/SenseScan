@@ -5,6 +5,7 @@ What changed for the people who use SenseScan. This repository starts from the c
 ## Unreleased
 
 - iPhone app, in public beta on TestFlight as 0.1.0.
+- iPhone app icon made for Liquid Glass, with light, dark, clear and tinted looks.
 - Product lookup in GS1 Argentina's registry, directly or through the server in `proxy/`. Release builds have it off.
 
 ## Android 1.6.5 (code 15), 2026-12-23
