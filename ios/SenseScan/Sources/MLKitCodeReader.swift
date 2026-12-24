@@ -28,21 +28,21 @@ final class MLKitCodeReader: CodeReader {
 
     /// The frame keeps the sensor's orientation (`.up`), so boxes come in the sensor's own frame;
     /// ML Kit reads barcodes in any orientation.
-    func codes(in frame: CMSampleBuffer) throws -> [CameraScanner.DetectedCode] {
+    func codes(in frame: CMSampleBuffer) throws -> [DetectedCode] {
         guard let pixels = CMSampleBufferGetImageBuffer(frame) else { return [] }
         return try codes(in: VisionImage(buffer: frame),
                          width: CVPixelBufferGetWidth(pixels), height: CVPixelBufferGetHeight(pixels))
     }
 
-    func codes(in picture: CGImage) throws -> [CameraScanner.DetectedCode] {
+    func codes(in picture: CGImage) throws -> [DetectedCode] {
         try codes(in: VisionImage(image: UIImage(cgImage: picture)), width: picture.width, height: picture.height)
     }
 
-    private func codes(in image: VisionImage, width: Int, height: Int) throws -> [CameraScanner.DetectedCode] {
+    private func codes(in image: VisionImage, width: Int, height: Int) throws -> [DetectedCode] {
         image.orientation = .up
         return try scanner.results(in: image).map { barcode in
-            CameraScanner.DetectedCode(
-                bounds: CameraScanner.normalizedBounds(pixelFrame: barcode.frame, bufferWidth: CGFloat(width),
+            DetectedCode(
+                bounds: DetectedCode.normalizedBounds(pixelFrame: barcode.frame, bufferWidth: CGFloat(width),
                                                        bufferHeight: CGFloat(height)),
                 // Diagnostic only: `format` already carries the core format.
                 type: "mlkit.\(barcode.format.rawValue)",

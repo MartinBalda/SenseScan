@@ -9,8 +9,8 @@ import XCTest
 final class ImageReadsTests: XCTestCase {
     private let box = CGRect(x: 0.1, y: 0.1, width: 0.2, height: 0.2)
 
-    private func detected(_ value: String?, _ format: BarcodeFormat) -> CameraScanner.DetectedCode {
-        CameraScanner.DetectedCode(bounds: box, type: "test", value: value, format: format)
+    private func detected(_ value: String?, _ format: BarcodeFormat) -> DetectedCode {
+        DetectedCode(bounds: box, type: "test", value: value, format: format)
     }
 
     private func gathered(_ value: String, _ format: BarcodeFormat) -> GatheredCode {

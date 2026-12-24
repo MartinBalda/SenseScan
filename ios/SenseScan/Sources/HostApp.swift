@@ -1,8 +1,9 @@
+import SwiftUI
 import UIKit
 
-/// What only the app around SenseScan's screens can do. A share extension has no application object
-/// and may not join a network or open other apps, so it supplies none of this and each default
-/// answers for it.
+/// What only the app around SenseScan's screens can do or knows. Each default answers for an app
+/// that supplies nothing. A share extension has no application object and may not join a network or
+/// open other apps, so it supplies only its help.
 @MainActor
 struct HostApp {
     /// Holds off the screen lock while scanning: a blind user holds the phone still for a while.
@@ -17,6 +18,8 @@ struct HostApp {
     /// Joins a scanned network. Nil leaves «Conectarse» out: it needs the Hotspot Configuration and
     /// Access Wi-Fi Information capabilities.
     var wifi: (any WifiSystem)?
+    /// The app's own help, which «Ayuda» opens over the scan. Nil leaves «Ayuda» out.
+    var help: (@MainActor () -> AnyView)?
 
     /// Set once, before the first screen.
     static var current = HostApp()

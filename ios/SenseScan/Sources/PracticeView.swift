@@ -104,7 +104,7 @@ final class LivePracticeOutputs: PracticeOutputs {
     func playTone(pan: Float, pitch: Float) {
         let plan = AudioCuePlanKt.planAudioCue(cue: GuidanceCue(pan: pan, pitch: pitch, proximity: 0),
                                                outputMode: ToneRenderer.currentOutputMode(),
-                                               tuning: CameraScanner.audioTuning)
+                                               tuning: GuidanceTunings.audio)
         tone.update(ToneRenderer.Tone(plan))
         tone.start()
     }
@@ -112,7 +112,7 @@ final class LivePracticeOutputs: PracticeOutputs {
     func stopTone() { tone.stop() }
 
     func vibrate(_ state: GuidanceState, proximity: Float) {
-        let plan = HapticPlanKt.planHaptics(state: state, proximity: proximity, tuning: CameraScanner.hapticTuning)
+        let plan = HapticPlanKt.planHaptics(state: state, proximity: proximity, tuning: GuidanceTunings.haptic)
         haptics.play(sequencer.next(state: state, plan: plan))
     }
 

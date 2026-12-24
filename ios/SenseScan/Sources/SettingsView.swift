@@ -205,7 +205,7 @@ struct SettingsView: View {
             // Android's «Probar vibración»: the pattern of a code read.
             Button(ScreenText.of("test_vibration")) {
                 haptics.play(HapticPlanKt.planHaptics(state: .decoded, proximity: 1,
-                                                      tuning: CameraScanner.hapticTuning))
+                                                      tuning: GuidanceTunings.haptic))
             }
             .buttonStyle(.bordered)
         case .lookup:

@@ -18,7 +18,7 @@ enum DocumentPlace: Equatable {
 /// detected there (empty for one that could not be read, so numbers stay right), how many could
 /// not be read, and whether a limit stopped the read.
 struct DocumentScan {
-    var pages: [[CameraScanner.DetectedCode]]
+    var pages: [[DetectedCode]]
     /// The entries that could not be read, among `pages`.
     var skipped = 0
     var limitReached = false

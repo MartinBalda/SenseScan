@@ -37,7 +37,14 @@ struct ReadResult {
     /// A payment also says that SenseScan does not pay (Android's withPaymentNotice).
     static func shownText(_ sentence: String, content: ScannedContent? = nil, language: WordingLanguage) -> String {
         let withNotice = ResultNoticesKt.withPaymentNotice(language: language, text: sentence, content: content)
-        return HomeView.endSentence(CoreWording.text(OutcomeKeys.shared.decodedValue, withNotice, language: language))
+        return endSentence(CoreWording.text(OutcomeKeys.shared.decodedValue, withNotice, language: language))
+    }
+
+    /// Android's `endSentence`: a period at the end unless the text already ends a sentence.
+    static func endSentence(_ text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        guard let last = trimmed.last, !".?!…".contains(last) else { return trimmed }
+        return trimmed + "."
     }
 }
 

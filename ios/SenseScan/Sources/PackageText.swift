@@ -290,7 +290,7 @@ final class PackageTextReader: NSObject, ObservableObject {
         // Zero vibrates now; low is said after the guidance, before the reading starts.
         let volumeWarning = volumeNotice.check()
         if volumeWarning?.action == .vibrate, ChannelSettingsStore().load().haptics {
-            haptics.play(HapticPlanKt.planHaptics(state: .decoded, proximity: 1, tuning: CameraScanner.hapticTuning))
+            haptics.play(HapticPlanKt.planHaptics(state: .decoded, proximity: 1, tuning: GuidanceTunings.haptic))
         }
         let sayVolume = volumeWarning?.action == .speak ? volumeWarning?.text : nil
         speaker.noticeUntilSaid(guidance, language: language) { [weak self] in
@@ -398,7 +398,7 @@ final class PackageTextReader: NSObject, ObservableObject {
         guard reading, runNumber == run.withLock({ $0 }), let settled = stability.feed(lines: read) else { return }
         stop()
         if ChannelSettingsStore().load().haptics {
-            haptics.play(HapticPlanKt.planHaptics(state: .decoded, proximity: 1, tuning: CameraScanner.hapticTuning))
+            haptics.play(HapticPlanKt.planHaptics(state: .decoded, proximity: 1, tuning: GuidanceTunings.haptic))
         }
         showList(settled.map(\.text), orientation: orientation)
     }

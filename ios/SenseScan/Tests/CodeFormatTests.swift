@@ -33,7 +33,7 @@ final class CodeFormatTests: XCTestCase {
     /// A code whose reader names no format, or one the core does not know, is not a read.
     func testACodeWithoutAKnownFormatIsNotRead() {
         for format in [nil, BarcodeFormat.unknown] {
-            let code = CameraScanner.DetectedCode(bounds: .zero, type: "x", value: "123", format: format)
+            let code = DetectedCode(bounds: .zero, type: "x", value: "123", format: format)
             XCTAssertNil(CameraScanner.gathered(code))
         }
     }

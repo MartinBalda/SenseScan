@@ -298,15 +298,17 @@ struct ScanView: View {
         .padding()
         .brandToolbar()
         .toolbar {
-            // Android's camera toolbar ends with Help and Settings. Help opens the guide's index,
-            // as Android's HelpActivity; like «Configuración», it pauses the scan.
+            // Android's camera toolbar ends with Help and Settings. Help opens the app's own,
+            // as Android's ACTION_HELP; like «Configuración», it pauses the scan.
             ToolbarItemGroup(placement: .navigationBarTrailing) {
-                Button {
-                    paused = true
-                    focusPlan.onOpened(.help)
-                    showingGuide = true
-                } label: { Label(ScreenText.of("help_button"), systemImage: "questionmark.circle") }
-                .accessibilityFocused($openerFocused, equals: .help)
+                if HostApp.current.help != nil {
+                    Button {
+                        paused = true
+                        focusPlan.onOpened(.help)
+                        showingGuide = true
+                    } label: { Label(ScreenText.of("help_button"), systemImage: "questionmark.circle") }
+                    .accessibilityFocused($openerFocused, equals: .help)
+                }
                 Button {
                     settingsStart = nil
                     paused = true
@@ -401,7 +403,7 @@ struct ScanView: View {
             SettingsView(startSection: settingsStart)
         }
         .navigationDestination(isPresented: $showingGuide) {
-            GuideView()
+            HostApp.current.help?()
         }
         .photosPicker(isPresented: $pickingPhoto, selection: $photoItem, matching: .images)
         // Not a `.task`, which would move the focus again on the return from «Configuración».

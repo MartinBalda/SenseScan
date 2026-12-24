@@ -5,11 +5,11 @@ import QuartzCore
 /// nobody has read yet are found by the core locator, so the guidance can lead the user to them;
 /// Vision tries those, and the frame's light is measured for the torch.
 final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
-    typealias SecondRead = (_ pixels: CVPixelBuffer, _ boxes: [CGRect]) -> [CameraScanner.DetectedCode]
+    typealias SecondRead = (_ pixels: CVPixelBuffer, _ boxes: [CGRect]) -> [DetectedCode]
 
     private let reader: any CodeReader
     private let secondRead: SecondRead
-    private let deliver: @Sendable ([CameraScanner.DetectedCode]) -> Void
+    private let deliver: @Sendable ([DetectedCode]) -> Void
     /// Frames the reader failed on in a row; one failure in every 100 is logged (the 1st, 101st…), so a broken
     /// detector does not flood the USB log the device tests read.
     private var failures = 0
@@ -39,7 +39,7 @@ final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
 
     init(reader: any CodeReader,
          secondRead: @escaping SecondRead = { SecondReader.read($0, around: $1) },
-         deliver: @escaping @Sendable ([CameraScanner.DetectedCode]) -> Void,
+         deliver: @escaping @Sendable ([DetectedCode]) -> Void,
          luma: @escaping @Sendable (Int) -> Void) {
         self.reader = reader
         self.secondRead = secondRead
@@ -59,7 +59,7 @@ final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
         guard isReading, let pixels = CMSampleBufferGetImageBuffer(frame) else { return }
         if frames % 5 == 0, let mean = GraySampler.meanLuma(pixels) { luma(mean) }
         frames += 1
-        let codes: [CameraScanner.DetectedCode]
+        let codes: [DetectedCode]
         do {
             codes = try reader.codes(in: frame)
             failures = 0
@@ -86,7 +86,7 @@ final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
                 return
             }
             // Each box names its finder (bars, QR, DataMatrix, PDF417) in the log.
-            deliver(zip(boxes, located.kinds).map { CameraScanner.DetectedCode(bounds: $0, type: $1, value: nil) })
+            deliver(zip(boxes, located.kinds).map { DetectedCode(bounds: $0, type: $1, value: nil) })
             return
         }
         // The reader saw a code it could not read (ML Kit, the vCard and MeCard test images):
@@ -105,7 +105,7 @@ final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
 
     /// Vision's reads on a seen-but-unread frame, at most every 300 ms; nil when it is not its
     /// turn or it read nothing, so the unread boxes keep guiding.
-    private func readAgain(_ pixels: CVPixelBuffer, around seen: [CGRect]) -> [CameraScanner.DetectedCode]? {
+    private func readAgain(_ pixels: CVPixelBuffer, around seen: [CGRect]) -> [DetectedCode]? {
         let now = Int64(CACurrentMediaTime() * 1000)
         guard secondReader.shouldTry(seenUnread: true, nowMillis: now) else { return nil }
         let aroundSeen = visionTries % 2 == 0 || reader.name == VisionCodeReader.readerName
