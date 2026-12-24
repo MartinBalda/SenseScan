@@ -50,10 +50,10 @@ Consulte [`docs/INTEGRATION.es.md`](docs/INTEGRATION.es.md) para incorporar los 
 
 ## Arquitectura
 
-Un núcleo compartido decide, y cada plataforma hace el trabajo propio de su teléfono.
+Un núcleo compartido toma las decisiones. Cada aplicación se ocupa de su propia cámara, sonido, vibración, voz y pantallas.
 
 - **Núcleo compartido (`:guidance-core`):** decide cómo guiar el teléfono hacia un código, qué significa el código, qué advertencias necesita y con qué palabras se anuncia. No maneja la cámara, el altavoz ni la pantalla. Android y iPhone usan el mismo núcleo, así que ambos dicen lo mismo.
-- **Android:** tres módulos se apoyan en el núcleo.
+- **Android:** tres módulos se apoyan en el núcleo, y la aplicación se apoya en ellos.
   - `:scanner-android` lee códigos con la cámara y desde imágenes.
   - `:feedback-android` reproduce los tonos, la vibración y la voz.
   - `:ui-android` reúne esos dos en pantallas listas para usar. Es el módulo que incorpora otra aplicación.

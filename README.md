@@ -50,10 +50,10 @@ See [`docs/INTEGRATION.md`](docs/INTEGRATION.md) for how to embed the Android mo
 
 ## Architecture
 
-One shared core decides, and each platform does the work of its own phone.
+One shared core makes the decisions. Each app handles its own camera, sound, vibration, voice and screens.
 
 - **Shared core (`:guidance-core`):** decides how to guide the phone toward a code, what the code means, which warnings it needs and which words announce it. It does not touch the camera, the speaker or the screen. Android and iPhone use the same core, so both say the same.
-- **Android:** three modules stand on the core.
+- **Android:** three modules are built on the core, and the app is built on them.
   - `:scanner-android` reads codes from the camera and from images.
   - `:feedback-android` plays the tones, the vibration and the voice.
   - `:ui-android` joins those two in ready-made screens. This is the module another app embeds.
