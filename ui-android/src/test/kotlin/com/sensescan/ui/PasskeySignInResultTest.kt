@@ -1,18 +1,36 @@
 package com.sensescan.ui
 
+import android.app.Activity
 import android.app.Application
+import android.content.Intent
+import android.net.Uri
+import android.speech.tts.TextToSpeech
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import com.google.mlkit.common.sdkinternal.MlKitContext
 import com.sensescan.guidance.content.ScannedContent
+import com.sensescan.guidance.wording.OutcomeKeys
 import com.sensescan.scanner.BarcodeFormatName
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowTextToSpeech
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The announcement, details and Copy of a passkey sign-in QR (`FIDO:/` and digits). Sample digits only. */
+/**
+ * The announcement, details and Copy of a passkey sign-in QR (`FIDO:/` and digits), and «Sign in
+ * with this code», which hands it to the system only when tapped. Sample digits only.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class PasskeySignInResultTest {
@@ -43,5 +61,78 @@ class PasskeySignInResultTest {
 
         assertTrue(copied.sensitive)
         assertFalse(copied.text.contains("FIDO") || copied.text.contains("0123456789"), copied.text)
+    }
+
+    // -- «Sign in with this code» ------------------------------------------------------------
+
+    private fun camera(): ScanActivity {
+        val activity = Robolectric.buildActivity(ScanActivity::class.java).create().start().get()
+        shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).onInitListener.onInit(TextToSpeech.SUCCESS)
+        activity.simulateDecodedForTest(passkey, raw, BarcodeFormatName.QR_CODE)
+        return activity
+    }
+
+    private fun image(): ImageScanActivity {
+        MlKitContext.initializeIfNeeded(ApplicationProvider.getApplicationContext())
+        val activity = Robolectric.buildActivity(ImageScanActivity::class.java).create().start().get()
+        shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).onInitListener.onInit(TextToSpeech.SUCCESS)
+        activity.simulateDecodedForTest(passkey, raw, BarcodeFormatName.QR_CODE)
+        return activity
+    }
+
+    private fun View.buttons(): List<Button> =
+        (if (this is Button) listOf(this) else emptyList()) +
+            if (this is ViewGroup) (0 until childCount).flatMap { getChildAt(it).buttons() } else emptyList()
+
+    private fun Activity.button(label: String): Button =
+        assertNotNull(findViewById<View>(android.R.id.content).buttons().firstOrNull { it.text.toString() == label }, "a $label button")
+
+    private fun Activity.firstActionAfter(sentenceId: Int): String {
+        val order = readingOrder()
+        return order[order.indexOf(findViewById<TextView>(sentenceId).text.toString()) + 1]
+    }
+
+    private fun assertHandsTheCodeOver(started: Intent?) {
+        assertNotNull(started, "the tap starts something")
+        assertEquals(Intent.ACTION_VIEW, started.action)
+        assertEquals(Uri.parse(raw), started.data)
+        assertTrue(started.hasCategory(Intent.CATEGORY_BROWSABLE))
+    }
+
+    @Test
+    fun `on the camera signing in is the first action and nothing opens before the tap`() {
+        val activity = camera()
+
+        assertEquals("Sign in with this code", activity.firstActionAfter(R.id.decodedValueText))
+        assertNull(shadowOf(activity).nextStartedActivity)
+        activity.button("Sign in with this code").performClick()
+        assertHandsTheCodeOver(shadowOf(activity).nextStartedActivity)
+    }
+
+    @Test
+    fun `on the image screen signing in is the first action and nothing opens before the tap`() {
+        val activity = image()
+
+        assertEquals("Sign in with this code", activity.firstActionAfter(R.id.imageScanOutcomeText))
+        assertNull(shadowOf(activity).nextStartedActivity)
+        activity.button("Sign in with this code").performClick()
+        assertHandsTheCodeOver(shadowOf(activity).nextStartedActivity)
+    }
+
+    @Config(qualifiers = "es")
+    @Test
+    fun `the button is in Spanish`() {
+        assertEquals("Iniciar sesión con este código", camera().firstActionAfter(R.id.decodedValueText))
+    }
+
+    @Test
+    fun `without an app that takes the code the tap says so and never speaks the digits`() {
+        val activity = camera()
+        shadowOf(ApplicationProvider.getApplicationContext<Application>()).checkActivities(true)
+        activity.button("Sign in with this code").performClick()
+
+        val spoken = shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).spokenTextList
+        assertTrue(spoken.contains(resources.wordingText(OutcomeKeys.noApp)), "$spoken")
+        assertFalse(spoken.any { it.contains("0123456789") }, "$spoken")
     }
 }

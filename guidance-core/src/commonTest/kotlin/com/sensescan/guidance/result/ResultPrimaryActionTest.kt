@@ -49,6 +49,12 @@ class ResultPrimaryActionTest {
     }
 
     @Test
+    fun `a passkey sign-in code makes signing in primary and offers nothing else`() {
+        assertEquals(PrimaryResultAction.SIGN_IN_WITH_PASSKEY, primary(ScannedContent.PasskeySignIn))
+        assertEquals(listOf(ResultActionKind.SIGN_IN_WITH_PASSKEY), contentActionKindsFor(ScannedContent.PasskeySignIn))
+    }
+
+    @Test
     fun `an invoice with an official page makes Open link primary`() {
         assertEquals(
             PrimaryResultAction.OPEN_LINK,

@@ -325,7 +325,7 @@ class HelpActivityTest {
             listOf("Argentine DNI", "Older cards are read as plain text.", "marked private"),
             listOf(
                 "Open link", "You are about to open", "Open", "Cancel", "Connect", "Add to contacts",
-                "Message on WhatsApp", "Add to calendar", "Call",
+                "Message on WhatsApp", "Add to calendar", "Call", "Sign in with this code",
             ),
             listOf(
                 "Search sound", "Guidance tones", "Voice guidance", "Vibration",
@@ -458,7 +458,7 @@ class HelpActivityTest {
             listOf("DNI argentino", "Los DNI anteriores se leen como texto.", "se marcan como privados"),
             listOf(
                 "Abrir enlace", "Vas a abrir", "Abrir", "Cancelar", "Conectarse", "Agregar a contactos",
-                "Escribir por WhatsApp", "Agregar al calendario", "Llamar",
+                "Escribir por WhatsApp", "Agregar al calendario", "Llamar", "Iniciar sesión con este código",
             ),
             listOf(
                 "Sonido de búsqueda", "Tonos de guía", "Guía por voz", "Vibración",
