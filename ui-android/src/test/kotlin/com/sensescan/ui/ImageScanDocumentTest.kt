@@ -129,6 +129,16 @@ class ImageScanDocumentTest {
 
     private fun outcomeText(activity: Activity) = activity.findViewById<TextView>(R.id.imageScanOutcomeText).text.toString()
 
+    /** The shipped engine reads on its own thread, so the screen says "Reading…" until its answer arrives. */
+    private fun awaitOutcomeText(activity: Activity): String {
+        val deadline = System.nanoTime() + 10_000_000_000L
+        while (outcomeText(activity).let { it.isEmpty() || it.startsWith("Reading") } && System.nanoTime() < deadline) {
+            Thread.sleep(20)
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        }
+        return outcomeText(activity)
+    }
+
     private fun progressDialog(): AlertDialog = ShadowDialog.getLatestDialog() as AlertDialog
 
     private fun dialogMessage(dialog: AlertDialog) = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
@@ -559,7 +569,7 @@ class ImageScanDocumentTest {
         val activity = Robolectric.buildActivity(ImageScanActivity::class.java, sharedIntent(denied)).create().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
 
-        assertEquals(documentFailureMessage(activity.resources, DocumentFailure.Unreadable), outcomeText(activity))
+        assertEquals(documentFailureMessage(activity.resources, DocumentFailure.Unreadable), awaitOutcomeText(activity))
         assertEquals(listOf("Choose another image or file", "Paste from clipboard"), buttons(activity))
     }
 
@@ -572,7 +582,7 @@ class ImageScanDocumentTest {
         val activity = Robolectric.buildActivity(ImageScanActivity::class.java, sharedIntent(denied)).create().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
 
-        assertEquals("Could not open the image.", outcomeText(activity))
+        assertEquals("Could not open the image.", awaitOutcomeText(activity))
     }
 
     @Test
@@ -584,7 +594,7 @@ class ImageScanDocumentTest {
         activity.onFilePicked(Uri.parse("content://denied.test/report"))
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
 
-        assertTrue(outcomeText(activity).isNotEmpty())
+        assertTrue(awaitOutcomeText(activity).isNotEmpty())
     }
 
     @Test
