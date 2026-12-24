@@ -84,20 +84,58 @@ final class StillImageReaderTests: XCTestCase {
         XCTAssertNil(codes)
     }
 
+    private struct Broken: Error {}
+
+    /// The app's reader answers when it read something, and Vision is not asked.
+    func testTheFirstReaderIsEnoughWhenItReads() throws {
+        let first = FakeCodeReader(name: "first") { [FakeCodeReader.code("hello")] }
+        let second = FakeCodeReader(name: "second") { [FakeCodeReader.code("other")] }
+        let read = StillImageReader.codes(in: try blank(), first: first, second: second)
+        XCTAssertEqual(read.codes.map(\.value), ["hello"])
+        XCTAssertEqual(read.reader, "first")
+        XCTAssertEqual(second.calls, 0)
+    }
+
+    /// The second reader answers when the first reads nothing, sees a code it cannot read, or fails.
+    func testTheSecondReaderAnswersForTheFirst() throws {
+        let answers: [() throws -> [CameraScanner.DetectedCode]] = [
+            { [] }, { [FakeCodeReader.code(nil)] }, { throw Broken() },
+        ]
+        for answer in answers {
+            let second = FakeCodeReader(name: "second") { [FakeCodeReader.code("other")] }
+            let read = StillImageReader.codes(in: try blank(), first: FakeCodeReader(name: "first", answer), second: second)
+            XCTAssertEqual(read.codes.map(\.value), ["other"])
+            XCTAssertEqual(read.reader, "second")
+        }
+    }
+
+    /// An app that reads with Vision alone does not search the same picture twice.
+    func testTheSameReaderIsNotAskedTwice() throws {
+        let first = FakeCodeReader(name: "vision") { [] }
+        let second = FakeCodeReader(name: "vision") { [] }
+        XCTAssertTrue(StillImageReader.codes(in: try blank(), first: first, second: second).codes.isEmpty)
+        XCTAssertEqual(first.calls, 1)
+        XCTAssertEqual(second.calls, 0)
+    }
+
+    private func blank() throws -> CGImage {
+        try XCTUnwrap(StillImageReader.upright(try png(width: 20, height: 20)))
+    }
+
     /// Retail and industrial codes Vision reads on a whole image get their own core format.
     func testVisionFormatsMapToTheCore() {
-        XCTAssertEqual(StillImageReader.coreFormat(.ean13), .ean13)
-        XCTAssertEqual(StillImageReader.coreFormat(.upce), .upcE)
-        XCTAssertEqual(StillImageReader.coreFormat(.i2of5), .itf)
-        XCTAssertEqual(StillImageReader.coreFormat(.itf14), .itf)
-        XCTAssertEqual(StillImageReader.coreFormat(.qr), .qrCode)
-        XCTAssertEqual(StillImageReader.coreFormat(.gs1DataBarExpanded), .gs1DatabarExpanded)
+        XCTAssertEqual(VisionCodeReader.coreFormat(.ean13), .ean13)
+        XCTAssertEqual(VisionCodeReader.coreFormat(.upce), .upcE)
+        XCTAssertEqual(VisionCodeReader.coreFormat(.i2of5), .itf)
+        XCTAssertEqual(VisionCodeReader.coreFormat(.itf14), .itf)
+        XCTAssertEqual(VisionCodeReader.coreFormat(.qr), .qrCode)
+        XCTAssertEqual(VisionCodeReader.coreFormat(.gs1DataBarExpanded), .gs1DatabarExpanded)
     }
 
     /// Every symbology asked of Vision maps to a format the core knows.
     func testEverySymbologyAskedHasACoreFormat() {
-        for symbology in StillImageReader.symbologies {
-            XCTAssertNotEqual(StillImageReader.coreFormat(symbology), .unknown, symbology.rawValue)
+        for symbology in VisionCodeReader.symbologies {
+            XCTAssertNotEqual(VisionCodeReader.coreFormat(symbology), .unknown, symbology.rawValue)
         }
     }
 
