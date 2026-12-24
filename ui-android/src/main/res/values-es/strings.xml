@@ -38,6 +38,8 @@
     <string name="sensescan_action_message_whatsapp">Escribir por WhatsApp</string>
     <string name="sensescan_action_add_calendar">Agregar al calendario</string>
     <string name="sensescan_action_call">Llamar</string>
+    <!-- QR para iniciar sesión con clave de paso: le pasa el código a la pantalla del propio teléfono. -->
+    <string name="sensescan_action_sign_in_with_passkey">Iniciar sesión con este código</string>
     <!-- Confirmación de "Abrir enlace": el dominio real, luego una oración por advertencia. -->
     <string name="sensescan_open_link_message">Vas a abrir %1$s.</string>
     <string name="sensescan_open_link_in_app">Se abre en la app %1$s.</string>

@@ -193,14 +193,15 @@ internal fun iconFor(kind: ResultActionKind, level: ActionLevel): Int {
         ResultActionKind.MESSAGE_WHATSAPP -> R.drawable.sensescan_ic_message_22
         ResultActionKind.ADD_CALENDAR -> if (primary) R.drawable.sensescan_ic_calendar_28 else R.drawable.sensescan_ic_calendar_22
         ResultActionKind.CALL -> if (primary) R.drawable.sensescan_ic_phone_28 else R.drawable.sensescan_ic_phone_22
+        ResultActionKind.SIGN_IN_WITH_PASSKEY -> if (primary) R.drawable.sensescan_ic_key_28 else R.drawable.sensescan_ic_key_22
     }
 }
 
 /**
  * The buttons [content] gets, in the order of [contentActionKindsFor]. The one place that maps a
  * kind to its label and effect, so the two result screens cannot drift. [opensIn] names the app a
- * link opens in, or null for a browser; [rawValue] is read only for a Wi-Fi password or a
- * two-step verification secret key, when "Show password" or "Show secret key" is tapped.
+ * link opens in, or null for a browser; [rawValue] is read only for a Wi-Fi password, a two-step
+ * verification secret key or a passkey sign-in code, when its button is tapped.
  */
 internal fun Context.contentActionSpecs(
     content: ScannedContent,
@@ -244,6 +245,10 @@ internal fun Context.contentActionSpecs(
             }
             ResultActionKind.CALL -> ResultActionSpec(kind, getString(R.string.sensescan_action_call)) {
                 handlers.perform(ContentActions.dialIntent((content as ScannedContent.Phone).number))
+            }
+            ResultActionKind.SIGN_IN_WITH_PASSKEY -> ResultActionSpec(kind, getString(R.string.sensescan_action_sign_in_with_passkey)) {
+                // Handed over only now, at the tap.
+                ContentActions.passkeySignInIntent(rawValue)?.let(handlers.perform)
             }
         }
     }

@@ -104,6 +104,7 @@
     <string name="help_s5_p5">If a contact has a phone number, \"%1$s\" opens a chat with that number through a wa.me link. Nothing is sent until you write and send a message yourself.</string>
     <string name="help_s5_p6">\"%1$s\" opens the phone\'s calendar editor with the event filled in.</string>
     <string name="help_s5_p7">\"%1$s\" opens the dialer with the number filled in. SenseScan never makes a call by itself.</string>
+    <string name="help_s5_p11">When a computer shows a QR code to sign in with a passkey, \"%1$s\" passes it to the phone\'s own passkey screen, where you confirm with your fingerprint, face or PIN. SenseScan never receives your passkey. Turn on Bluetooth on both devices and keep the phone near the computer. Use it only with a code you asked for yourself.</string>
     <string name="help_s5_p8">If no app on the phone can do it, you hear \"%1$s\"</string>
     <string name="help_s5_p9">Email addresses, text messages, map locations, product numbers and plain text are only read out, with no button. Payment codes are never acted on: you only hear who the payment is to and, when the code says so, the amount.</string>
 

@@ -92,9 +92,12 @@ class PasskeySignInResultTest {
         return order[order.indexOf(findViewById<TextView>(sentenceId).text.toString()) + 1]
     }
 
+    /** The next thing opened to be viewed; the camera screen's own permission request is not one. */
+    private fun Activity.nextView(): Intent? =
+        generateSequence { shadowOf(this).nextStartedActivity }.firstOrNull { it.action == Intent.ACTION_VIEW }
+
     private fun assertHandsTheCodeOver(started: Intent?) {
         assertNotNull(started, "the tap starts something")
-        assertEquals(Intent.ACTION_VIEW, started.action)
         assertEquals(Uri.parse(raw), started.data)
         assertTrue(started.hasCategory(Intent.CATEGORY_BROWSABLE))
     }
@@ -104,9 +107,9 @@ class PasskeySignInResultTest {
         val activity = camera()
 
         assertEquals("Sign in with this code", activity.firstActionAfter(R.id.decodedValueText))
-        assertNull(shadowOf(activity).nextStartedActivity)
+        assertNull(activity.nextView(), "nothing opens by itself")
         activity.button("Sign in with this code").performClick()
-        assertHandsTheCodeOver(shadowOf(activity).nextStartedActivity)
+        assertHandsTheCodeOver(activity.nextView())
     }
 
     @Test
@@ -114,9 +117,9 @@ class PasskeySignInResultTest {
         val activity = image()
 
         assertEquals("Sign in with this code", activity.firstActionAfter(R.id.imageScanOutcomeText))
-        assertNull(shadowOf(activity).nextStartedActivity)
+        assertNull(activity.nextView(), "nothing opens by itself")
         activity.button("Sign in with this code").performClick()
-        assertHandsTheCodeOver(shadowOf(activity).nextStartedActivity)
+        assertHandsTheCodeOver(activity.nextView())
     }
 
     @Config(qualifiers = "es")
