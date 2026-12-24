@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        App themes. AppCompat's default button style renders labels in capitals, and
+        TalkBack reads a capitalised word letter by letter or with distorted stress, so
+        every button style used here turns that off: plain buttons, the borderless
+        buttons of button bars and the buttons of alert dialogs.
+    -->
+    <style name="Theme.SenseScan" parent="Theme.AppCompat.DayNight">
+        <item name="buttonStyle">@style/Widget.SenseScan.Button</item>
+        <item name="android:buttonStyle">@style/Widget.SenseScan.Button</item>
+        <item name="buttonBarButtonStyle">@style/Widget.SenseScan.Button.ButtonBar</item>
+        <item name="android:buttonBarButtonStyle">@style/Widget.SenseScan.Button.ButtonBar</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.SenseScan.Dialog.Alert</item>
+        <!--
+          The explicit app palette (see values/colors.xml and values-night/colors.xml, with
+          the computed WCAG contrast ratios). It lives only in this theme and its resources,
+          so a host app's own screens are unaffected. colorAccent colours link buttons,
+          checked radio buttons and the focus ring; dialog buttons use the app blue.
+        -->
+        <item name="colorPrimary">@color/sensescan_color_primary</item>
+        <item name="android:colorPrimary">@color/sensescan_color_primary</item>
+        <item name="colorAccent">@color/sensescan_color_accent</item>
+        <item name="android:colorAccent">@color/sensescan_color_accent</item>
+        <!--
+          Window and dialog backgrounds, and the text colours. textColorSecondary is the
+          reading text, and also colorControlNormal, so the unchecked radio ring has the same
+          contrast as the text next to it.
+        -->
+        <item name="android:windowBackground">@color/sensescan_color_window</item>
+        <item name="android:colorBackground">@color/sensescan_color_window</item>
+        <item name="colorBackgroundFloating">@color/sensescan_color_dialog</item>
+        <item name="android:colorBackgroundFloating">@color/sensescan_color_dialog</item>
+        <item name="android:textColorPrimary">@color/sensescan_text_primary</item>
+        <item name="android:textColorSecondary">@color/sensescan_text_secondary</item>
+        <item name="colorControlNormal">@color/sensescan_text_secondary</item>
+        <item name="android:colorControlNormal">@color/sensescan_text_secondary</item>
+        <!--
+          The default action bar sits on colorPrimary. In the light theme AppCompat draws
+          its title and icons dark, which on #0B5FA5 gives only 2.45:1 to 3.19:1, below
+          the 4.5:1 WCAG 1.4.3 requires; light content gives 6.57:1. Computed with the
+          relative-luminance formula in jshell. The popup follows day/night.
+        -->
+        <item name="actionBarTheme">@style/ThemeOverlay.AppCompat.Dark.ActionBar</item>
+        <item name="actionBarPopupTheme">@style/ThemeOverlay.AppCompat.DayNight</item>
+        <!--
+          The platform Switch draws its track at about 30% alpha, which never reaches
+          WCAG 1.4.11's 3:1 against the window; Widget.SenseScan.Switch uses an opaque
+          track and thumb of its own, tinted by colour state lists. See the computed
+          ratios next to sensescan_switch_track_on/off and sensescan_switch_thumb_on/off
+          in values/colors.xml and values-night/colors.xml. android:switchStyle themes
+          every platform Switch in the app (torchSwitch, soundsSwitch and the four
+          channel switches), not just one.
+        -->
+        <item name="android:switchStyle">@style/Widget.SenseScan.Switch</item>
+        <!--
+          A focused ScrollView (keyboard use, or after the night mode recreate) draws the
+          platform's default focus highlight over its whole area: a 12% white wash that turned
+          the dark window #1E252D into #394047, and a grey one in light. The focus ring is on
+          the controls; the scrolling container shows none.
+        -->
+        <item name="android:scrollViewStyle">@style/Widget.SenseScan.ScrollView</item>
+        <item name="radioButtonStyle">@style/Widget.SenseScan.RadioButton</item>
+        <!--
+          Body text and button labels are 16sp instead of the platform's 14sp. The
+          theme's default text appearance covers every TextView, switch, radio button
+          and check box that sets no size of its own; the button one covers buttons,
+          button bars and alert dialog buttons. Headings (Medium, 20sp, 24sp) set their
+          own appearance and stay as they are.
+        -->
+        <item name="android:textAppearance">@style/TextAppearance.SenseScan.Body</item>
+        <item name="android:textAppearanceSmall">@style/TextAppearance.SenseScan.Body</item>
+        <item name="android:textAppearanceButton">@style/TextAppearance.SenseScan.Button</item>
+    </style>
+
+    <style name="Theme.SenseScan.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <!-- The 14sp AppCompat body and button appearances, at 16sp; colour and weight are kept. -->
+    <style name="TextAppearance.SenseScan.Body" parent="TextAppearance.AppCompat.Body1">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="TextAppearance.SenseScan.Button" parent="TextAppearance.AppCompat.Button">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <!--
+      AppCompat's toolbar title is 20dp, so it ignores the system font size; this one
+      is 20sp. Toolbar titles that are headings use it, and the toolbar grows with it.
+    -->
+    <style name="TextAppearance.SenseScan.ToolbarTitle" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <!--
+      Settings section headings: 18sp like AppCompat's Medium, but bold. With body text at
+      16sp, a regular 18sp heading barely stands out for low-vision readers.
+    -->
+    <style name="TextAppearance.SenseScan.SectionHeading" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!--
+      Plain button: the outlined secondary look, so a screen
+      never gets a stray filled button; a screen's one filled button sets
+      Widget.SenseScan.Button.Primary. Applies to every plain Button in layouts and in code,
+      through the theme's buttonStyle; controls that must stay links (the About links) and the
+      alert dialog buttons choose their own borderless styles. The background keeps AppCompat's
+      inset inside the touch area, so 60dp gives the canvas's 48dp outline. The foreground is
+      the keyboard focus ring, drawn only while the button has focus.
+
+      Why only these attributes: AppCompatButton reads the theme's buttonStyle as its default
+      style, so every attribute another button style leaves unset falls through to this one.
+      Link and ButtonBar inherit their own background, minimum height and centred gravity, and set their own
+      label colour, so nothing here reaches them; a tint, padding or font set here would. The
+      label starts like the other levels; side-by-side pairs centre theirs in the layout.
+    -->
+    <style name="Widget.SenseScan.Button" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/sensescan_button_outlined_background</item>
+        <item name="android:textColor">@color/sensescan_outline_tint</item>
+        <item name="android:minHeight">60dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:foreground">@drawable/sensescan_focus_ring_button</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <!--
+      The four button levels. Each has an explicit parent of
+      Widget.AppCompat.Button: the dotted name would otherwise make it a child of
+      Widget.SenseScan.Button, and an explicit parent overrides that dotted inheritance, so
+      the levels are siblings of the plain button, and nothing here leaks into Link or
+      ButtonBar. Because AppCompatButton still reads the theme's buttonStyle underneath, each
+      level sets its own background, label colour, foreground and text settings. The icon is a
+      compound drawable tinted with the label colour (android:drawableTint), so it follows
+      the state and the theme; icons are decorative and carry no description.
+    -->
+    <style name="Widget.SenseScan.Button.Primary" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/sensescan_button_primary_background</item>
+        <item name="android:textColor">@color/sensescan_button_label_tint</item>
+        <item name="android:drawableTint">@color/sensescan_button_label_tint</item>
+        <item name="android:foreground">@drawable/sensescan_focus_ring_button</item>
+        <item name="android:minHeight">76dp</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <style name="Widget.SenseScan.Button.Secondary" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/sensescan_button_outlined_background</item>
+        <item name="android:textColor">@color/sensescan_outline_tint</item>
+        <item name="android:drawableTint">@color/sensescan_outline_tint</item>
+        <item name="android:foreground">@drawable/sensescan_focus_ring_button</item>
+        <item name="android:minHeight">60dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <style name="Widget.SenseScan.Button.Row" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/sensescan_flat_background</item>
+        <item name="android:textColor">@color/sensescan_text_primary</item>
+        <item name="android:drawableTint">@color/sensescan_text_primary</item>
+        <item name="android:foreground">@drawable/sensescan_focus_ring_row</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:drawablePadding">16dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <style name="Widget.SenseScan.Button.Text" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/sensescan_flat_background</item>
+        <item name="android:textColor">@color/sensescan_text_secondary</item>
+        <item name="android:drawableTint">@color/sensescan_text_secondary</item>
+        <item name="android:foreground">@drawable/sensescan_focus_ring_button</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <!--
+      A control that opens a web page is a link, not a button (the About links): borderless,
+      no fill, the focus ring like the other buttons. The link colour is set on the view.
+    -->
+    <style name="Widget.SenseScan.Button.Link" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:textColor">@color/sensescan_button_text_blue</item>
+        <item name="android:foreground">@drawable/sensescan_focus_ring_button</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <!-- Alert dialog buttons stay borderless text buttons in the app blue, with the focus ring. -->
+    <style name="Widget.SenseScan.Button.ButtonBar" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">@color/sensescan_button_text_blue</item>
+        <item name="android:foreground">@drawable/sensescan_focus_ring_button</item>
+        <item name="android:textAppearance">@style/TextAppearance.SenseScan.Button</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <!--
+      The toolbars sit on the blue colorPrimary in both themes, so their icons are white
+      (6.57:1) in both. AppCompat's DayNight.ActionBar overlay draws them in textColorPrimary,
+      which is dark in the light theme (3.00:1 on the blue bar, at the limit). Applied through
+      app:theme on every toolbar: the up arrow and any overflow icon follow colorControlNormal.
+    -->
+    <style name="ThemeOverlay.SenseScan.Toolbar" parent="ThemeOverlay.AppCompat.DayNight.ActionBar">
+        <item name="colorControlNormal">@color/sensescan_color_on_primary</item>
+        <item name="android:colorControlNormal">@color/sensescan_color_on_primary</item>
+    </style>
+
+    <style name="ThemeOverlay.SenseScan.Dialog.Alert" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="buttonBarButtonStyle">@style/Widget.SenseScan.Button.ButtonBar</item>
+        <item name="android:buttonBarButtonStyle">@style/Widget.SenseScan.Button.ButtonBar</item>
+    </style>
+
+    <style name="Widget.SenseScan.ScrollView" parent="android:Widget.Material.ScrollView">
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+    </style>
+
+    <!--
+      Radio buttons: AppCompat's, plus the keyboard focus ring around the row (the platform
+      only tints it faintly), with the row padded by ring plus gap so the ring clears the
+      content. The unchecked ring takes colorControlNormal, the reading text colour.
+    -->
+    <style name="Widget.SenseScan.RadioButton" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:foreground">@drawable/sensescan_focus_ring_row</item>
+        <item name="android:paddingStart">@dimen/sensescan_focus_ring_row_padding</item>
+        <item name="android:paddingEnd">@dimen/sensescan_focus_ring_row_padding</item>
+        <item name="android:paddingTop">@dimen/sensescan_focus_ring_row_padding</item>
+        <item name="android:paddingBottom">@dimen/sensescan_focus_ring_row_padding</item>
+    </style>
+
+    <!-- See the android:switchStyle comment on Theme.SenseScan above. -->
+    <style name="Widget.SenseScan.Switch" parent="android:Widget.Material.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/sensescan_switch_thumb</item>
+        <item name="android:track">@drawable/sensescan_switch_track</item>
+        <item name="android:trackTint">@color/sensescan_switch_track_tint</item>
+        <item name="android:foreground">@drawable/sensescan_focus_ring_row</item>
+        <item name="android:paddingStart">@dimen/sensescan_focus_ring_row_padding</item>
+        <item name="android:paddingEnd">@dimen/sensescan_focus_ring_row_padding</item>
+        <item name="android:paddingTop">@dimen/sensescan_focus_ring_row_padding</item>
+        <item name="android:paddingBottom">@dimen/sensescan_focus_ring_row_padding</item>
+        <!-- A long label otherwise runs right up to the track (seen on the A21s). -->
+        <item name="android:switchPadding">16dp</item>
+    </style>
+
+</resources>

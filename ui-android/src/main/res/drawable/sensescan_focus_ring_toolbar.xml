@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Keyboard focus ring of a button that sits on the toolbar, set as android:foreground. The
+  usual ring (sensescan_focus_ring_button) is the accent colour, which is too close to the blue
+  toolbar; this one is the toolbar's own white (sensescan_color_on_primary), 2dp thick, with
+  the same gap and corners.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <inset
+            android:insetLeft="@dimen/sensescan_focus_ring_inset_horizontal"
+            android:insetTop="@dimen/sensescan_focus_ring_inset_vertical"
+            android:insetRight="@dimen/sensescan_focus_ring_inset_horizontal"
+            android:insetBottom="@dimen/sensescan_focus_ring_inset_vertical">
+            <shape android:shape="rectangle">
+                <corners android:radius="@dimen/sensescan_focus_ring_radius" />
+                <stroke
+                    android:width="@dimen/sensescan_focus_ring_width"
+                    android:color="@color/sensescan_color_on_primary" />
+            </shape>
+        </inset>
+    </item>
+</selector>

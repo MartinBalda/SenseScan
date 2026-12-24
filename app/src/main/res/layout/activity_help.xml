@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  The in-app guide. Same structure as the practice screen: a Toolbar (here with an up
+  button and no title text) and the scrollable content. The icon comes first and is
+  decorative (TalkBack skips it: the title right below already says what this is); then the
+  title, a heading; then the "First steps" button with its one-line description; then the Topics
+  heading and helpTopics, which HelpActivity fills with one row per topic. The toolbar shows the app icon and name too
+  (toolbar_brand), hidden from TalkBack.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Grows with a large font size; minHeight keeps the standard bar height and the 48dp up arrow. -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        android:background="?attr/colorPrimary"
+        app:theme="@style/ThemeOverlay.SenseScan.Toolbar"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.DayNight">
+
+        <include layout="@layout/toolbar_brand" />
+
+    </androidx.appcompat.widget.Toolbar>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <ImageView
+                android:id="@+id/appIcon"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_gravity="center_horizontal"
+                android:importantForAccessibility="no"
+                android:src="@mipmap/ic_launcher" />
+
+            <TextView
+                android:id="@+id/helpTitleHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_horizontal"
+                android:text="@string/help_title"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <!-- The way into the short onboarding: a secondary button, and under it how long it takes. -->
+            <Button
+                android:id="@+id/helpFirstStepsButton"
+                style="@style/Widget.SenseScan.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:drawableStart="@drawable/sensescan_ic_guide_22"
+                android:text="@string/first_steps_title" />
+
+            <TextView
+                android:id="@+id/helpFirstStepsLine"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/first_steps_index_line"
+                android:textColor="@color/sensescan_text_secondary"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/helpTopicsHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/help_topics_heading"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/helpTopics"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

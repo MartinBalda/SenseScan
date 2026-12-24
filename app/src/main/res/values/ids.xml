@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The button GuideTopicActivity adds at the end of the first guide topic. -->
+    <item name="helpPracticeButton" type="id" />
+    <!-- The "Next: ..." button GuideTopicActivity adds at the end of every topic but the last. -->
+    <item name="guideTopicNextButton" type="id" />
+    <!-- The practice button FirstStepsActivity adds after step 2. -->
+    <item name="firstStepsPracticeButton" type="id" />
+</resources>

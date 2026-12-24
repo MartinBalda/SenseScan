@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tint for the Switch thumb (drawable/sensescan_switch_thumb.xml), same wiring as the track
+  tint. The thumb contrasts with the track it sits on in both states: see values/colors.xml
+  and values-night/colors.xml.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:state_checked="true" android:alpha="0.38" android:color="@color/sensescan_switch_thumb_on" />
+    <item android:state_enabled="false" android:alpha="0.38" android:color="@color/sensescan_switch_thumb_off" />
+    <item android:state_checked="true" android:color="@color/sensescan_switch_thumb_on" />
+    <item android:color="@color/sensescan_switch_thumb_off" />
+</selector>

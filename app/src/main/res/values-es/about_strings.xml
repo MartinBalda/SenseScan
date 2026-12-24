@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La pantalla Acerca de (AboutActivity). -->
+<resources>
+    <string name="about_version">Versión %1$s</string>
+    <string name="about_description">Un escáner accesible de códigos de barras y códigos QR. También lee códigos Data Matrix (GS1) de medicamentos y productos, con la fecha de vencimiento y el lote. El sonido, la vibración y la voz guían la cámara hasta el código, y el resultado se anuncia con palabras.</string>
+
+    <string name="about_license_heading">Licencia</string>
+    <string name="about_license_text">SenseScan se distribuye bajo la Licencia Apache 2.0.</string>
+    <string name="about_license_button">Leer la licencia completa en línea</string>
+    <string name="about_link_role">Enlace</string>
+
+    <string name="about_third_party_heading">Componentes de terceros</string>
+    <string name="about_third_party_mlkit">ML Kit (lectura de códigos de barras): términos de ML Kit de Google.</string>
+    <string name="about_third_party_androidx">AndroidX y CameraX: Licencia Apache 2.0.</string>
+    <string name="about_third_party_zxing">ZXing (núcleo): Licencia Apache 2.0.</string>
+    <string name="about_third_party_psl">Public Suffix List (lista de sufijos públicos): Licencia Pública de Mozilla 2.0.</string>
+    <string name="about_third_party_off">Datos de Open Food Facts: Licencia de Base de Datos Abierta (ODbL). Solo se consultan cuando la búsqueda de productos está activada; la app no incluye esos datos.</string>
+    <string name="about_third_party_note">Cada componente conserva su propia licencia.</string>
+
+    <string name="about_privacy_heading">Privacidad</string>
+    <string name="about_privacy_p1">Los códigos se leen en tu teléfono. SenseScan no tiene analíticas ni seguimiento, y nunca escribe en el registro del dispositivo lo que escaneas.</string>
+    <string name="about_privacy_p2">La búsqueda de productos viene apagada. Cuando la activas en Configuración, solo el número del código de barras se envía a Open Food Facts, o el código nacional de un medicamento español a CIMA (AEMPS), por https. La búsqueda de productos no envía nada mientras está apagada. Los productos que buscaste se guardan en este teléfono por 30 días, nunca se incluyen en copias de seguridad y puedes borrarlos en Configuración con Borrar datos guardados.</string>
+    <string name="about_privacy_policy_button">Política de privacidad</string>
+    <string name="about_privacy_policy_url">https://martinbalda.github.io/sensescan-privacy/es.html</string>
+
+    <string name="about_contact_heading">Contacto</string>
+    <string name="about_contact_text">¿Consultas, problemas o ideas? Escribe a %1$s.</string>
+    <string name="about_feedback_button">Enviar comentarios</string>
+    <string name="about_feedback_note">El botón abre un borrador en tu app de correo. No se envía nada hasta que lo envíes tú.</string>
+    <string name="about_no_mail_app">No se encontró ninguna app de correo. Puedes escribir a %1$s.</string>
+    <string name="about_link_failed">No se pudo abrir el enlace.</string>
+</resources>

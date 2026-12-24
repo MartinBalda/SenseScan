@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  The toolbar of the camera and image screens: the up arrow, then the host app's icon and
+  name (decorative, hidden from TalkBack), and no title text. Each of those screens keeps
+  its own in-content heading as the visible title (the first accessibility heading), so a
+  toolbar title here would make TalkBack read it twice.
+  Installed by installUpToolbar() in UpToolbar.kt.
+-->
+<!-- Grows with a large font size; minHeight keeps the standard bar height and the 48dp up arrow. -->
+<androidx.appcompat.widget.Toolbar xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/toolbar"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="?attr/actionBarSize"
+    android:background="?attr/colorPrimary"
+    app:theme="@style/ThemeOverlay.SenseScan.Toolbar"
+    app:popupTheme="@style/ThemeOverlay.AppCompat.DayNight">
+
+    <include layout="@layout/sensescan_toolbar_brand" />
+
+</androidx.appcompat.widget.Toolbar>

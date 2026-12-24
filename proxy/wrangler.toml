@@ -1,0 +1,14 @@
+# Cloudflare Workers settings for the GS1 proxy.
+# The GS1 login and the app key are secrets, never written here: `npx wrangler secret put <NAME>`
+# for each one the README lists.
+name = "sensescan-proxy"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# No request logs on Cloudflare's side: lookups and addresses are not kept (README, Privacy).
+[observability]
+enabled = false
+
+[vars]
+PROXY_RATE_LIMIT_PER_MINUTE = "30"

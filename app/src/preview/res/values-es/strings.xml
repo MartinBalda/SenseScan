@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nombre en el lanzador de la versión de prueba, instalada junto a la de Play. -->
+    <string name="preview_launcher_label">SenseScan prueba</string>
+</resources>

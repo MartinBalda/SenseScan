@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The in-app guide (HelpActivity). Every on-screen label, spoken phrase and warning the
+  guide quotes is filled in at run time from the app's own string (the %N$s placeholders),
+  so a quoted label cannot drift from what the app shows. HelpActivity lists which string
+  fills each placeholder, paragraph by paragraph.
+-->
+<resources>
+    <string name="help_practice_hint">To try the sounds and vibrations without a camera, open the practice screen.</string>
+
+    <!-- 1. Scanning with the camera -->
+    <string name="help_s1_heading">Scanning with the camera</string>
+    <string name="help_s1_p1">On the home screen, choose \"%1$s\" and point the back camera at a code. You do not need to see the screen: sound, vibration and voice guide you.</string>
+    <string name="help_s1_p2">The tone follows the code. With headphones or a stereo output, it moves to your left or right ear, following where the code is. On the phone\'s own speaker, it pulses faster the further the code is from the center, and slides up when the code is on your right and down when it is on your left.</string>
+    <string name="help_s1_p3">The pitch of the tone follows the height: higher when the code is high in the frame, lower when it is low.</string>
+    <string name="help_s1_p4">Distance is a vibration, not a tone. While a code is in view but not yet centered, the closer it is, the faster the vibration pulses.</string>
+    <string name="help_s1_p5">Each stage has its own vibration. Searching: slow, short pulses. Code in view: pulses that quicken as you get closer. Code centered: a steady buzz, which means hold still. Code read: a short pulse and then a longer one, played once.</string>
+    <string name="help_s1_p6">While nothing is in view, a soft high ping tells you the scan is running. You can switch it off in \"%1$s\"; the searching vibration still tells you.</string>
+    <string name="help_s1_p7">The voice says \"%1$s\" when a code is in view, \"%2$s\" when it is centered, \"%3$s\" when it has been read and \"%4$s\" if you lose it. It also says \"%5$s\" if the flashlight turns on by itself.</string>
+    <string name="help_s1_p8">With voice guidance on, it also tells you where to move the phone: \"%1$s\", \"%2$s\", \"%3$s\", \"%4$s\" and \"%5$s\". It says them only while a code is in view but not yet centered, and not continuously.</string>
+    <string name="help_s1_p8_phone">These words mean moving the phone, not the product. \"Up\" is toward the top edge of the phone, where the front camera is.</string>
+    <string name="help_s1_p9">When you hear \"%1$s\" and feel the steady buzz, keep the phone still. SenseScan confirms a code by reading it twice in a row, so give it a moment.</string>
+    <string name="help_s1_p10">If you hear \"%1$s\", the code is centered and close but the camera still cannot read it after a few seconds: move the phone a little further away.</string>
+    <string name="help_s1_p11">If it keeps tracking something for a long time without being able to read it, you hear \"%1$s\". It may not be a code at all.</string>
+    <string name="help_s1_p12">Each time you open the camera screen, you hear \"%1$s\". If a screen reader such as TalkBack is on, it is announced through TalkBack instead.</string>
+    <string name="help_s1_p14">When the camera zooms in by itself to read a small code, you hear \"%1$s\"; keep the phone still. It also says when it zooms out or returns to the normal view.</string>
+    <string name="help_s1_p15">When you open a scan screen with the volume too low to hear the guidance, SenseScan shows \"%1$s\" or \"%2$s\" and, if the volume is at zero, vibrates once. With TalkBack off, or with \"%3$s\" chosen in \"%4$s\", the guidance follows the media volume.</string>
+    <string name="help_s1_p13">The camera screen also has a \"%1$s\" switch (when the phone has a flashlight), a \"%2$s\" switch that turns all the sounds on or off, and a \"%3$s\" button.</string>
+
+    <!-- 2. More than one code -->
+    <string name="help_s2_heading">More than one code</string>
+    <string name="help_s2_p1">With the camera, SenseScan follows one code at a time and reads only that one.</string>
+    <string name="help_s2_p2">At first it picks the code nearest the center of the frame. After that it keeps following that same code: on each frame it keeps the code nearest to where the followed one was, as long as it is within 15 percent of the frame. Only when no code is that close does it pick again, choosing the one nearest the center.</string>
+    <string name="help_s2_p3">A moment with no code in view does not change the choice. After you read a code and choose \"%1$s\", it starts again from the center.</string>
+    <string name="help_s2_p4">To read a different code, aim so that the one you want is nearest the center and away from the others.</string>
+    <string name="help_s2_p5">In an image, SenseScan finds every code it can. With one code, it shows it. With several, it says, for example, \"%1$s\" and lists one button per code, each named by what the code is, such as \"%2$s\".</string>
+    <string name="help_s2_p6">Choose one and it becomes the result: \"%1$s\" confirms it, and \"%2$s\" tries another image.</string>
+
+    <!-- 3. Reading from an image -->
+    <string name="help_s3_heading">Reading from an image or file</string>
+    <string name="help_s3_p1">If you already have a photo or a screenshot with a code, you do not need the camera.</string>
+    <string name="help_s3_p2">On the home screen, choose \"%1$s\". Then choose \"%2$s\" to pick a photo, or \"%3$s\" for a PDF, a Word, PowerPoint or Excel document, a LibreOffice document, or an image saved as a file.</string>
+    <string name="help_s3_p7">While a document is read you see and hear which page, slide or image it is on, and Cancel stops it. The result says where the code was, for example \"Found on page 3\". Only the first 50 pages are read, and the result tells you when that happens. If a PDF has form fields, SenseScan cannot read them yet and tells you a code may be inside.</string>
+    <string name="help_s3_p3">From another app, share the image, or a PDF, Word, PowerPoint, Excel or LibreOffice document, and choose \"%1$s\" in the share sheet. Documents are shared one at a time. If you share several images, only the first is read, and you are told how many were shared. If the other app does not let SenseScan open the file, you see and hear \"Could not open the shared file.\"</string>
+    <string name="help_s3_p4">A code read from a shared image offers \"%1$s\", which puts what it says on the clipboard, instead of \"%2$s\".</string>
+    <string name="help_s3_p5">If you have copied an image, choose \"%1$s\" on the home screen. On the image screen, \"%2$s\" does the same. If there is nothing to read, you hear \"%3$s\"</string>
+    <string name="help_s3_p6">If the image has no code, you hear \"%1$s\" and can choose \"%2$s\". If it cannot be opened, you hear \"%3$s\"</string>
+
+    <!-- 4. The result -->
+    <string name="help_s4_heading">The result</string>
+    <string name="help_s4_link_warnings_heading">Link warnings</string>
+    <string name="help_s4_products_heading">Products</string>
+    <string name="help_s4_code_types_heading">Code types and payments</string>
+    <string name="help_s4_p1">When a code is read, SenseScan says what it is in a sentence instead of reading the raw text, for example \"%1$s\" or \"%2$s\".</string>
+    <string name="help_s4_p2">The sentence ends with the kind of code, such as \"%1$s\" or \"%2$s\".</string>
+    <string name="help_s4_p3">A link is announced by its real domain. A Wi-Fi password is never spoken, and is shown only if you ask for it.</string>
+    <string name="help_s4_p4">If a link looks suspicious, the sentence goes on with \"%1$s\" and one sentence for each warning. The same warnings appear in the details as \"%2$s\" lines, and again before the link is opened. They apply to web links and to product links.</string>
+    <string name="help_s4_w1">\"%1$s\" means the address does not use https, so what you send or receive could be seen by others.</string>
+    <string name="help_s4_w2">\"%1$s\" means the address is made of numbers instead of a website name.</string>
+    <string name="help_s4_w3">\"%1$s\" means the name is written with special characters that can look like the ordinary letters of another website.</string>
+    <string name="help_s4_w4">\"%1$s\" means that what comes before the \"@\" can look like a website, but the link really goes to what comes after it.</string>
+    <string name="help_s4_w5">\"%1$s\" means the connection uses a port number that ordinary websites rarely use.</string>
+    <string name="help_s4_w6">\"%1$s\" means another domain appears first in the name, so the link can look like that site, while the real domain is the last part.</string>
+    <string name="help_s4_w7">\"%1$s\" means the name resembles a known brand, such as PayPal, but the link is not that brand\'s official site.</string>
+    <string name="help_s4_p5">A warning is a reason to be careful, not proof that a link is dangerous. When in doubt, do not open it.</string>
+    <string name="help_s4_p6">Below the sentence, the \"%1$s\" list shows every field of the code, one line each, such as \"%2$s\", \"%3$s\" and \"%4$s\" for a link. Swipe through it line by line. The sentence stays short; the details have the rest.</string>
+    <string name="help_s4_p7">A Data Matrix code on a product or medicine (the GS1 standard) is announced as \"%1$s\", then \"%2$s\" and the date (\"%3$s\" if it has already passed, or \"%4$s\" for a best-before date), then \"%5$s\" and the batch number, when the code has them. SenseScan never guesses what the product is. The product code is in the details.</string>
+    <string name="help_s4_p7b">On food sold by weight, a GS1 DataBar Expanded code also says the net weight and the price, when it has them. A price whose code carries no currency is said without naming one.</string>
+    <string name="help_s4_p11">The barcode on the front of the current Argentine ID card is announced as \"%1$s\" and the names, and every other field is in the details. Older cards are read as plain text. The copied data is marked private, and nothing is looked up or sent.</string>
+    <string name="help_s4_p12">A barcode that holds only text, such as Code 128, Code 39, Code 93, Codabar or ITF, is announced with its text, its type and this note: \"%1$s\"</string>
+    <string name="help_s4_p12b">An ITF barcode of 14 digits or more that is not a shipping carton number, or a Code 128 of 36 digits or more, is announced with its digits, its type and this note instead: \"%1$s\"</string>
+    <string name="help_s4_p13">SenseScan also reads GS1 DataBar (including Expanded) and MaxiCode codes, mostly from images. The code of an email or a text message keeps its subject and message in the sentence and in the details.</string>
+    <string name="help_s4_p14">The PDF417 code on a US or Canadian driver\'s license, the large rectangular code on the back, is announced as \"%1$s\" and the name, and every other field is in the details. The license\'s other barcodes do not carry this data. The copied data is marked private, and nothing is looked up, logged or sent.</string>
+    <string name="help_s4_p15">Payment requests are only read, never paid: SenseScan reads a SEPA transfer code (EPC) and a Swiss QR-bill aloud, and never pays.</string>
+    <string name="help_s4_p25">The \"%1$s\" button, right after the sentence, reads the details aloud; a Wi-Fi password is never read. To hear them after every result, turn on \"%2$s\" in Settings.</string>
+    <string name="help_s4_p22">Can I pay with SenseScan? No. %1$s</string>
+    <string name="help_s4_p23">Payment codes and payment requests are announced so you know what they contain: who is to be paid and how much. After the announcement you hear that SenseScan does not pay.</string>
+    <string name="help_s4_p23b">A Pix code from Brazil or a UPI code from India is announced as a Pix or UPI payment, with the amount in reais or Indian rupees; your bank or wallet app shows what it debits when you pay. An Italian pagoPA notice is announced with its amount in euros.</string>
+    <string name="help_s4_p23c">Bitcoin, Litecoin, Dogecoin, Ethereum and Solana payment links name the network, the amount and only the last four characters of the address, like a card; the full address is in the details. SenseScan says when an address has wrong check digits, when an Ethereum link asks to authorize a contract instead of paying, and when a website builds the payment. It cannot tell who owns an address.</string>
+    <string name="help_s4_p23d">A payment code SenseScan cannot read is announced as such, without its numbers, because nobody can tell who the money goes to. Text or a link with hidden characters gets a warning, and the details name each one, such as \"[invisible space]\".</string>
+    <string name="help_s4_p14b">The PDF417 code on the back of an Ontario or Quebec health card is announced as \"%1$s\" with the province, and the name; the health number and every other field are in the details. The copied data is marked private, and nothing is looked up, logged or sent.</string>
+    <string name="help_s4_p14c">The Italian tax code (codice fiscale) on the back of the CIE identity card or the health card is announced as \"%1$s\", without the code; the code, the date of birth and the sex are in the details. The code does not carry the person\'s name. The copied data is marked private, and nothing is looked up, logged or sent.</string>
+    <string name="help_s4_p14d">A code whose content is binary data, such as a train ticket or a signed document, is never shown or read aloud as text: it is announced as \"%1$s\" or as binary data, because its content is meaningless as text and often carries the passenger\'s name. Nothing of its content is copied, logged or sent.</string>
+    <string name="help_s4_p14e">A two-step verification setup code, the QR a service shows to link an authenticator app, is announced as \"%1$s\" with the service and the account. Its secret key is never read aloud or shown; it appears only when you tap \"%2$s\".</string>
+    <string name="help_s4_p14f">A Google Authenticator export, which holds many accounts at once, is announced without its contents. For both, the copied data is marked private, and nothing is logged or sent.</string>
+    <string name="help_s4_p16">An Argentine electronic invoice QR (ARCA) and a Spanish invoice QR are announced with their date, their total and the tax number of the issuer (CUIT or NIF), and keep the \"%1$s\" button. The Chilean electronic stamp (PDF417) of a receipt or invoice has its date, total and issuer RUT, never the receiver.</string>
+    <string name="help_s4_p8">If product lookup is on (see Settings), a product number is looked up on Open Food Facts. If it answers within two seconds, its name, brand and quantity are said instead of the number. The details end with \"%1$s\". If it is not found you hear \"%2$s\" and with no internet, \"%3$s\"</string>
+    <string name="help_s4_p17">If the product database does not answer, you hear \"%1$s\".</string>
+    <string name="help_s4_p18">A Spanish medicine is looked up in CIMA, the official database of the Spanish medicines agency (AEMPS), when product lookup is on. You hear its name, its laboratory and whether it needs a prescription, and the \"%1$s\" link opens its patient information. If it is not found you hear \"%2$s\"</string>
+    <string name="help_s4_p10">Products that were looked up are saved on this phone for 30 days, so you can read them again with no internet and also when product lookup is off. In Settings, \"%1$s\" deletes them.</string>
+    <string name="help_s4_p19">If a product is not found, or has no name, the \"%1$s\" button saves a name you type or dictate. It stays only on this phone, and each time you scan that code you hear \"%2$s\", with no internet needed. \"%3$s\" and \"%4$s\" then appear, and \"%5$s\" in Settings deletes every saved name.</string>
+    <string name="help_s4_p20">The \"%1$s\" button, next to it, reads the text printed on the package with the camera, or from the same picture when you chose one. The lines come listed biggest first, each with a checkbox. Check the ones you want and press \"%2$s\": the checked lines go into the name dialog, ready to edit, and nothing is saved until you confirm.</string>
+    <string name="help_s4_p24">Embossed dates, stamped without ink, can rarely be read. If the product has a Data Matrix code, scan it: it often carries the expiration date.</string>
+    <string name="help_s4_p21">If the text has an expiration date, you hear it above the list, but it is never saved, because the same code is on every pack. If the text is upside down or turned sideways, you hear which way to turn the product. The reading happens on the phone; no text is stored or sent. For a document, the button is not offered.</string>
+    <string name="help_s4_p9">On the camera screen, \"%1$s\" sends the code back to the home screen, which shows it as \"%2$s\" with one \"%3$s\" line for each warning. \"%4$s\" goes back to searching.</string>
+
+    <!-- 5. Actions -->
+    <string name="help_s5_heading">Actions</string>
+    <string name="help_s5_p1">Some results have a button. Nothing happens until you press it, and each action ends in a screen or a dialog where you decide.</string>
+    <string name="help_s5_p2">\"%1$s\" first asks, for example, \"%2$s\" with the real domain and any warnings, and opens the link only if you choose \"%3$s\". \"%4$s\" does nothing.</string>
+    <string name="help_s5_p10">When a link would open in an app instead of a browser, such as wa.me in WhatsApp, the result names the app and the button reads \"%1$s\".</string>
+    <string name="help_s5_p3">\"%1$s\" opens Android\'s own dialog to save the Wi-Fi network (Android 11 and later). On older versions, or for networks that cannot be added that way, it opens the Wi-Fi settings and tells you which network to choose. SenseScan never joins a network by itself. When the code has a password, \"%2$s\" opens a dialog with it, and \"%3$s\" copies only the password.</string>
+    <string name="help_s5_p4">\"%1$s\" opens the phone\'s contact editor with the details filled in. Nothing is saved until you save it there.</string>
+    <string name="help_s5_p5">If a contact has a phone number, \"%1$s\" opens a chat with that number through a wa.me link. Nothing is sent until you write and send a message yourself.</string>
+    <string name="help_s5_p6">\"%1$s\" opens the phone\'s calendar editor with the event filled in.</string>
+    <string name="help_s5_p7">\"%1$s\" opens the dialer with the number filled in. SenseScan never makes a call by itself.</string>
+    <string name="help_s5_p8">If no app on the phone can do it, you hear \"%1$s\"</string>
+    <string name="help_s5_p9">Email addresses, text messages, map locations, product numbers and plain text are only read out, with no button. Payment codes are never acted on: you only hear who the payment is to and, when the code says so, the amount.</string>
+
+    <!-- 6. Settings -->
+    <string name="help_s6_heading">Settings</string>
+    <string name="help_s6_p1">Open \"%1$s\" from the home screen, or with the settings icon at the top right, on the camera screen and the image screen. Your choices are kept for next time.</string>
+    <string name="help_s6_p2">First, \"%1$s\" is what you hear while you search: \"%2$s\", \"%3$s\" or \"%4$s\". Then \"%5$s\" has three switches: \"%6$s\", \"%7$s\" and \"%8$s\". Any of them can be off, for example you can use vibration only, but they cannot all be off: \"%9$s\"</string>
+    <string name="help_s6_p3">\"%1$s\" lets you feel the vibration. If the phone\'s notification vibration is off, a warning tells you, because then the vibration cannot be felt.</string>
+    <string name="help_s6_p4">Under \"%1$s\", choose \"%2$s\" (the default), \"%3$s\" or \"%4$s\". Once you switch the flashlight by hand on the camera screen, it stops being automatic for that scan. Below 20 percent battery and not charging, the flashlight never lights by itself; the app tells you once, and the switch still works.</string>
+    <string name="help_s6_p5">Under \"%1$s\", the voice button opens \"%2$s\": tapping a voice plays a sample in it, \"%9$s\" keeps it and \"%10$s\" keeps the one you had. \"%3$s\" and \"%4$s\" change the speed, \"%5$s\" and \"%6$s\" the volume, and \"%7$s\" plays a sample. A voice marked \"%8$s\" needs a connection.</string>
+    <string name="help_s6_p5b">Under \"%1$s\", choose \"%2$s\" (the default) or \"%3$s\": the phone volume that controls the guidance\'s voice and tones. \"%2$s\" is the volume screen readers usually use; choose \"%3$s\" if yours speaks with the media volume. Vibration does not change.</string>
+    <string name="help_s6_p6">Under \"%1$s\", choose \"%2$s\", \"%3$s\" or \"%4$s\". Under \"%5$s\", choose \"%6$s\", \"%7$s\" or \"%8$s\". They change SenseScan only, not the rest of the phone.</string>
+    <string name="help_s6_p7">Under \"%1$s\", \"%2$s\" is off by default. Its explanation reads \"%3$s\"</string>
+    <string name="help_s6_p7b">When it is on, only the barcode number goes to Open Food Facts, over https.</string>
+    <string name="help_s6_p8">Each request carries the app name and version that the service asks for. For a Spanish medicine, only its national code goes to CIMA (AEMPS), also over https. Nothing is sent while the switch is off.</string>
+
+    <!-- 7. Accessibility tips -->
+    <string name="help_s7_heading">Accessibility tips</string>
+    <string name="help_s7_p1">TalkBack: every screen of SenseScan has headings. In this guide, each topic has its own screen: choose a topic in \"%1$s\" and, when you finish, use \"%2$s\" to go to the next one, or Back to return to the list. With TalkBack on, the hint when the camera opens and the results of reading an image are announced through TalkBack, so you do not hear two voices at once.</string>
+    <string name="help_s7_p2">Braille displays: results are plain text. The sentence, and every line of the details, can be read on a braille display, one line at a time.</string>
+    <string name="help_s7_p3">The strength of the vibration depends on the phone. Some phones have a weak motor, and the pulses can be hard to tell apart. Try \"%1$s\" in Settings, and the practice screen, to find out what you can feel. If you cannot feel it, you can use the tones and the voice instead.</string>
+    <string name="help_s7_p4">Headphones give the clearest left and right. Without them, the pulse and the slide of the tone carry the same information.</string>
+    <string name="help_s7_p5">In a dark room, leave the flashlight on \"%1$s\": it turns on by itself after the camera has seen darkness for a moment, and you hear \"%2$s\".</string>
+    <string name="help_s7_p6">If something in this guide does not match what you hear, or you have an idea, use \"%1$s\" in \"%2$s\".</string>
+    <string name="help_topics_heading">Topics</string>
+    <!-- The button that ends a topic screen: the next topic's heading fills %1$s. -->
+    <string name="help_next_topic">Next: %1$s</string>
+    <!-- The plain word of that button, quoted by the TalkBack paragraph. -->
+    <string name="help_next_word">Next</string>
+
+    <!--
+      First steps (FirstStepsActivity): six steps, each a heading and one paragraph. Every label the
+      paragraphs quote is filled in at run time from the app's own string (the %N$s placeholders), like
+      the guide topics, so a quoted label cannot drift from what the app shows. FirstStepsContent lists
+      which string fills each placeholder.
+    -->
+    <string name="first_steps_title">First steps</string>
+    <!-- The screen title and heading name the app: the first launch opens this screen first, so TalkBack users hear where they are. The index button keeps first_steps_title. -->
+    <string name="first_steps_screen_title">First steps in SenseScan</string>
+    <string name="first_steps_skip">Skip</string>
+    <string name="first_steps_start">Get started</string>
+    <!-- The line under the "First steps" button of the guide index. -->
+    <string name="first_steps_index_line">The essentials, in a minute and a half.</string>
+    <!-- A step heading: %1$d is its number, %2$s its title. -->
+    <string name="first_steps_step_heading">%1$d. %2$s</string>
+    <string name="first_steps_s1_heading">Scan with the camera</string>
+    <string name="first_steps_s1_p1">On the home screen, choose \"%1$s\" and point the back camera at the code. You do not need to see the screen: sound, vibration and voice guide you. When you hear \"%2$s\" and feel a continuous vibration, keep the phone still.</string>
+    <string name="first_steps_s2_heading">Practice</string>
+    <string name="first_steps_s2_p1">If it is your first time, practice to learn what the sounds and vibrations mean before you scan.</string>
+    <string name="first_steps_s3_heading">Read from an image or file</string>
+    <string name="first_steps_s3_p1">If you have a photo, a screenshot or a document with a code, choose \"%1$s\". You can also share it from another app and choose \"%2$s\".</string>
+    <string name="first_steps_s4_heading">The result</string>
+    <string name="first_steps_s4_p1">SenseScan tells you what the code is in one sentence, for example \"%1$s\". If a link looks suspicious, it warns you. The details are further down.</string>
+    <string name="first_steps_s5_heading">The actions</string>
+    <string name="first_steps_s5_p1">Some results have buttons, such as \"%1$s\" or \"%2$s\". Nothing happens until you tap one, and each action ends in a screen or a dialog where you decide.</string>
+    <string name="first_steps_s6_heading">Settings and help</string>
+    <string name="first_steps_s6_p1">In \"%1$s\" you adjust the sounds, the vibration and the voice. To learn more about each topic, open \"%2$s\" on the home screen.</string>
+</resources>

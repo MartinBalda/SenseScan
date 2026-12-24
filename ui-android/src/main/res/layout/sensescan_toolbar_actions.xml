@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  The two icon buttons at the end of the camera and image screens' toolbar, in reading order:
+  Help (a question mark; shown only when the host app supplies a help screen, see
+  SenseScanHelp) and then Settings (a gear) at the far end. Each is 48dp square, labelled for
+  TalkBack with the same words as a visible label would carry, and white like the up arrow.
+  Added by installUpToolbar(withActions = true) in UpToolbar.kt, so other screens sharing the
+  toolbar do not get them. They never take the screen's first focus.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sensescanToolbarActions"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageButton
+        android:id="@+id/toolbarHelpButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/sensescan_help_button"
+        android:foreground="@drawable/sensescan_focus_ring_toolbar"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
+        android:scaleType="center"
+        android:src="@drawable/sensescan_ic_help"
+        app:tint="@color/sensescan_color_on_primary"
+        android:visibility="gone" />
+
+    <ImageButton
+        android:id="@+id/toolbarSettingsButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/sensescan_channel_settings_button"
+        android:foreground="@drawable/sensescan_focus_ring_toolbar"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
+        android:scaleType="center"
+        android:src="@drawable/sensescan_ic_settings"
+        app:tint="@color/sensescan_color_on_primary" />
+</LinearLayout>

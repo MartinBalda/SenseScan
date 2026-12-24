@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Ver values/strings.xml: cada nombre lleva el prefijo sensescan_ para no colisionar
+  con recursos del host cuando esta biblioteca se fusiona en su APK. Movido desde
+  :app por T11a; el texto no cambia, solo el nombre del recurso.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Idioma de estos textos, para la voz. No es texto traducible: cada carpeta values fija el suyo. -->
+    <string name="sensescan_speech_language" translatable="false">es</string>
+
+    <!-- ScanActivity (antes LiveGuidanceActivity en la app de ejemplo): la cámara real
+         activando el flujo completo de guía. -->
+    <string name="sensescan_live_guidance_title">Escanear con la cámara</string>
+    <string name="sensescan_torch_withheld_low_battery">Batería baja (%1$d %%). No encendí la linterna para ahorrar batería. Puedes encenderla con el interruptor Linterna.</string>
+    <string name="sensescan_torch_withheld_low_battery_dark">Está oscuro y la batería está baja (%1$d %%). No encendí la linterna para ahorrar batería. Si no logras leer el código, enciéndela con el interruptor Linterna.</string>
+    <string name="sensescan_low_battery_dialog_title">Batería baja</string>
+    <string name="sensescan_low_battery_dialog_ok">Entendido</string>
+    <string name="sensescan_live_preview_content_description">Vista previa de la cámara en vivo</string>
+    <!-- Confirma el valor escaneado hacia quien llamó, a través de ScanContract. -->
+    <string name="sensescan_use_this_code_button">Aceptar y volver</string>
+    <string name="sensescan_scan_again_button">Escanear de nuevo</string>
+
+    <!-- Lista de detalles de ScannedContentDetails.kt, "cada campo en su propia
+         línea" en la pantalla de resultado. Lo que se dice no cambia (la frase de
+         arriba); estas etiquetas solo se muestran en pantalla, una línea "Etiqueta:
+         valor" por campo, cada una su propia parada de TalkBack. -->
+    <string name="sensescan_content_details_heading">Detalles</string>
+    <string name="sensescan_details_expanded">expandido</string>
+    <string name="sensescan_details_collapsed">contraído</string>
+
+    <!-- Acciones aprobadas por la persona que prueba la app, cada una solo con un
+         toque explícito; ver ContentActions.kt. Pago, ProductNumber, PlainText, Email,
+         Sms y GeoPoint no tienen ningún botón de acción. -->
+    <string name="sensescan_action_open_link">Abrir enlace</string>
+    <!-- 1.5.2: "Abrir enlace" cuando el enlace se abre en una app que no es un navegador; %1$s es el nombre de la app. -->
+    <string name="sensescan_action_open_link_in_app">Abrir en %1$s</string>
+    <string name="sensescan_action_connect_wifi">Conectarse</string>
+    <string name="sensescan_action_add_contact">Agregar a contactos</string>
+    <string name="sensescan_action_message_whatsapp">Escribir por WhatsApp</string>
+    <string name="sensescan_action_add_calendar">Agregar al calendario</string>
+    <string name="sensescan_action_call">Llamar</string>
+    <!-- Confirmación de "Abrir enlace": el dominio real, luego una oración por advertencia. -->
+    <string name="sensescan_open_link_message">Vas a abrir %1$s.</string>
+    <string name="sensescan_open_link_in_app">Se abre en la app %1$s.</string>
+    <string name="sensescan_open_link_dialog_open">Abrir</string>
+    <string name="sensescan_open_link_dialog_cancel">Cancelar</string>
+
+    <!-- Punto de entrada que ofrece una app anfitriona (ver la pantalla
+         principal de :app) para abrir ImageScanContract. -->
+    <string name="sensescan_read_from_image_button">Leer código de una imagen o archivo</string>
+    <string name="sensescan_read_from_clipboard_button">Leer código del portapapeles</string>
+
+    <!-- ImageScanActivity: lee un código de una imagen fija, sin cámara. -->
+    <string name="sensescan_image_scan_title">Leer código de una imagen</string>
+    <string name="sensescan_image_scan_choose_another_button">Elegir otra imagen o archivo</string>
+    <string name="sensescan_image_scan_choose_another_image_button">Elegir otra imagen</string>
+    <string name="sensescan_image_scan_choose_another_file_button">Elegir otro archivo</string>
+    <string name="sensescan_image_scan_or_file_title">Leer código de una imagen o archivo</string>
+    <string name="sensescan_image_scan_file_title">Leer código de un archivo</string>
+    <string name="sensescan_image_scan_choose_gallery_button">Elegir de la galería</string>
+    <string name="sensescan_image_scan_choose_file_button">Elegir un archivo</string>
+
+    <string name="sensescan_document_progress_title">Leyendo el documento</string>
+    <string name="sensescan_document_entry_page">Página %1$d: %2$s</string>
+    <string name="sensescan_document_entry_slide">Diapositiva %1$d: %2$s</string>
+    <string name="sensescan_document_entry_image">Imagen %1$d: %2$s</string>
+    <string name="sensescan_image_scan_paste_button">Pegar del portapapeles</string>
+
+    <!-- Modo compartido, activado a través de ImageScanActivity.intentForSharedImage. -->
+    <string name="sensescan_image_scan_copy_button">Copiar</string>
+    <string name="sensescan_clipboard_label">SenseScan</string>
+    <string name="sensescan_copy_wifi_password">Contraseña: %1$s</string>
+    <!-- "Mostrar contraseña" en un resultado Wi-Fi abre un diálogo; el título nombra la red. -->
+    <string name="sensescan_action_show_wifi_password">Mostrar contraseña</string>
+    <string name="sensescan_wifi_password_title">Contraseña de %1$s</string>
+    <string name="sensescan_wifi_password_title_blank">Contraseña de Wi-Fi</string>
+    <string name="sensescan_wifi_password_copy">Copiar contraseña</string>
+    <string name="sensescan_action_show_two_factor_secret">Mostrar clave secreta</string>
+    <string name="sensescan_two_factor_secret_title">Clave secreta de %1$s</string>
+    <string name="sensescan_two_factor_secret_title_blank">Clave secreta</string>
+    <string name="sensescan_two_factor_secret_copy">Copiar clave</string>
+
+    <!-- Also used by the sample app's tuning screen, which depends on this module. -->
+    <string name="sensescan_channel_settings_button">Configuración</string>
+
+    <!-- Descripción de repuesto para el botón "arriba" de la barra de herramientas de
+         ajustes, solo si AppCompat no la estableció ya; coincide con el texto de AppCompat. -->
+    <string name="sensescan_navigate_up_description">Navegar hacia arriba</string>
+    <string name="sensescan_help_button">Ayuda</string>
+
+    <!-- Ajustes de canales (renombrado a "Configuración" a pedido de la persona que
+         probó la app, T12b; la pantalla sigue cubriendo sonido, vibración y voz). -->
+    <string name="sensescan_channel_settings_title">Configuración</string>
+    <string name="sensescan_channel_guidance_tones_switch">Tonos de guía. Tono que sigue la posición del código.</string>
+    <string name="sensescan_search_sound_heading">Sonido de búsqueda</string>
+    <string name="sensescan_search_sound_description">Lo que escuchas mientras buscas un código.</string>
+    <string name="sensescan_search_sound_high">Sonido agudo</string>
+    <string name="sensescan_search_sound_low">Sonido grave</string>
+    <string name="sensescan_search_sound_off">Sin sonido</string>
+    <string name="sensescan_channel_vibration_switch">Vibración. Patrones de vibración que te guían hacia el código.</string>
+    <string name="sensescan_channel_voice_guidance_switch">Guía por voz. Indicaciones habladas como izquierda, arriba o más cerca.</string>
+
+    <!-- Advertencia de vibración, debajo del interruptor de vibración. -->
+    <string name="sensescan_vibration_off_warning">La vibración de las notificaciones está desactivada en los ajustes del teléfono, por eso la guía por vibración no se puede sentir.</string>
+    <string name="sensescan_test_vibration_button">Probar vibración</string>
+
+    <!-- Ajustes de linterna, debajo de los interruptores de canales y antes de la sección de voz. -->
+    <string name="sensescan_guidance_section_heading">Guía</string>
+    <string name="sensescan_torch_section_heading">Linterna</string>
+    <string name="sensescan_torch_mode_automatic">Automática: se enciende cuando está oscuro</string>
+    <string name="sensescan_torch_mode_always_on">Siempre encendida</string>
+    <string name="sensescan_torch_mode_off">Apagada</string>
+
+    <!-- Audio channel, below the Voice section. -->
+    <string name="sensescan_audio_channel_section_heading">Canal de audio</string>
+    <string name="sensescan_audio_channel_description">La voz y los tonos de la guía suenan con el volumen que elijas aquí. Accesibilidad es el volumen que suelen usar los lectores de pantalla; elige Multimedia si el tuyo habla con el volumen multimedia. La vibración no cambia.</string>
+    <string name="sensescan_audio_channel_accessibility">Accesibilidad</string>
+    <string name="sensescan_audio_channel_media">Multimedia</string>
+
+    <!-- Scan screen's torch switch; TalkBack reads its state with this label. -->
+    <string name="sensescan_torch_switch">Linterna</string>
+
+    <!-- Scan screen's sounds switch (WCAG 1.4.2); TalkBack reads its state with
+         this label, e.g. "Sonidos, activado". -->
+    <string name="sensescan_sounds_switch">Sonidos</string>
+
+    <!-- Ajustes de voz, debajo de los interruptores de canales en la misma pantalla. -->
+    <string name="sensescan_voice_section_heading">Voz</string>
+    <string name="sensescan_voice_button_label">Voz: %1$s</string>
+    <string name="sensescan_voice_dialog_title">Elegir voz</string>
+    <string name="sensescan_voice_system_default">Predeterminada del sistema</string>
+    <string name="sensescan_voice_listen_sample">Escuchar muestra</string>
+    <string name="sensescan_search_sound_listen">Escuchar sonido</string>
+    <string name="sensescan_voice_requires_internet_suffix"> (requiere internet)</string>
+    <string name="sensescan_speech_rate_label">Velocidad: %1$sx</string>
+    <string name="sensescan_speech_rate_slower">Más lenta</string>
+    <string name="sensescan_speech_rate_faster">Más rápida</string>
+    <string name="sensescan_speech_volume_label">Volumen: %1$d %%</string>
+    <string name="sensescan_speech_volume_quieter">Bajar</string>
+    <string name="sensescan_speech_volume_louder">Subir</string>
+    <string name="sensescan_speech_test_voice">Probar voz</string>
+
+    <!-- Idioma propio de SenseScan (SenseScanLanguage), independiente del idioma de la
+         app anfitriona y del teléfono. "English" y "Español" son el nombre de cada
+         idioma en sí mismo, no una traducción de la palabra "idioma": coinciden con
+         el valor en inglés a propósito. -->
+    <string name="sensescan_language_section_heading">Idioma</string>
+    <string name="sensescan_language_system">Idioma del sistema</string>
+    <string name="sensescan_language_english" tools:ignore="IdenticalTranslation">English</string>
+    <string name="sensescan_language_spanish" tools:ignore="IdenticalTranslation">Español</string>
+
+    <!-- Tema propio de SenseScan (SenseScanTheme), independiente del modo oscuro de la
+         app anfitriona y del teléfono. -->
+    <string name="sensescan_theme_section_heading">Tema</string>
+    <string name="sensescan_theme_system">Sistema</string>
+    <string name="sensescan_theme_dark">Oscuro</string>
+    <string name="sensescan_theme_light">Claro</string>
+
+    <!-- Búsqueda de productos por código de barras: desactivada de forma predeterminada
+         (decisión de la persona que probó la app). -->
+    <string name="sensescan_lookup_section_heading">Búsqueda de productos</string>
+    <string name="sensescan_read_details_button">Leer detalles</string>
+    <string name="sensescan_stop_reading_button">Detener lectura</string>
+    <string name="sensescan_result_section_heading">Resultado</string>
+    <string name="sensescan_read_details_switch">Leer los detalles después del resultado</string>
+    <string name="sensescan_read_details_switch_description">La voz lee la sección Detalles justo después de la frase del resultado. La contraseña de una red Wi-Fi nunca se lee.</string>
+    <string name="sensescan_lookup_switch">Buscar productos en internet</string>
+    <string name="sensescan_lookup_switch_description">Envía el número del código de barras a Open Food Facts y a sus bases hermanas (cosméticos, comida para mascotas y otros productos) para identificar el producto. Los medicamentos españoles se buscan en CIMA (AEMPS) por su código nacional.</string>
+    <string name="sensescan_lookup_clear_button">Borrar datos guardados</string>
+    <string name="sensescan_lookup_saved_description">Los productos que buscas se guardan en este teléfono por 30 días, para poder leerlos de nuevo sin internet. Los nombres que les pones a los productos se guardan hasta que los borres, y \"Borrar datos guardados\" también los borra.</string>
+    <string name="sensescan_lookup_clear_confirm_message">¿Borrar los datos de productos y los nombres guardados en este teléfono?</string>
+    <string name="sensescan_lookup_clear_confirm_delete">Borrar</string>
+
+    <string name="sensescan_label_save_button">Guardar un nombre para este producto</string>
+    <string name="sensescan_label_read_text_button">Escanear el texto del producto</string>
+    <string name="sensescan_label_change_button">Cambiar nombre</string>
+    <string name="sensescan_label_delete_button">Borrar nombre</string>
+    <string name="sensescan_label_dialog_title">Nombre de este producto</string>
+    <string name="sensescan_label_field_label">Nombre</string>
+    <string name="sensescan_label_save">Guardar</string>
+    <string name="sensescan_label_delete_title">¿Borrar este nombre?</string>
+    <string name="sensescan_label_delete_message">Se borrará de este teléfono el nombre que guardaste para este producto.</string>
+
+    <!-- Es un enlace (abre una página web), así que se anuncia como enlace, no como botón. -->
+    <string name="sensescan_lookup_leaflet_link">Prospecto</string>
+
+    <!-- Se muestra (nunca se dice en voz alta) al leer un código de producto con la búsqueda desactivada y nada guardado. -->
+    <string name="sensescan_lookup_off_hint">La búsqueda de productos está desactivada.</string>
+    <string name="sensescan_lookup_off_settings_button">Activar en Configuración</string>
+
+    <!-- Abrir un enlace escaneado que lleva a un PDF (PdfLinkFlow). Cada línea se muestra en el diálogo y se anuncia. -->
+    <string name="sensescan_pdf_title_checking">Abriendo enlace</string>
+    <string name="sensescan_pdf_title">Documento PDF</string>
+    <string name="sensescan_pdf_save_downloads">Guardar en Descargas</string>
+    <string name="sensescan_pdf_open_browser">Abrir en el navegador</string>
+    <string name="sensescan_pdf_close">Cerrar</string>
+    <!-- Rol que TalkBack anuncia en el control de navegador del diálogo: abre una página web, así que es un enlace. -->
+    <string name="sensescan_pdf_link_role">Enlace</string>
+    <!-- Pantalla de texto del producto (1.5): leer el texto impreso en un producto y usar parte como nombre. -->
+    <string name="sensescan_package_text_title">Texto del producto</string>
+    <string name="sensescan_package_text_reading">Leyendo el texto…</string>
+    <string name="sensescan_package_text_use_button">Usar como nombre</string>
+    <string name="sensescan_package_text_again_button">Escanear texto de nuevo</string>
+</resources>

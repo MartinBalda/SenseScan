@@ -1,0 +1,23 @@
+# Google's official ML Kit barcode scanner for the device
+# build. CI runs `pod install` after the simulator steps, which build the plain project with
+# AVFoundation, because ML Kit ships no arm64 simulator slice. Podfile.lock is not committed
+# while this is a spike; CI logs the version it installed.
+platform :ios, '16.0'
+project 'SenseScan.xcodeproj'
+
+target 'SenseScan' do
+  pod 'GoogleMLKit/BarcodeScanning'
+end
+
+# The share extension reads shared images with the same readers.
+target 'SenseScanShare' do
+  pod 'GoogleMLKit/BarcodeScanning'
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+    end
+  end
+end

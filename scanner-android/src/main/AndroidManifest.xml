@@ -1,0 +1,32 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Declared here rather than in the host app: any app that adopts this module needs
+      the camera, and manifest merging carries this permission (and feature) into
+      whatever application merges this module. The runtime request itself is the host
+      app's responsibility; this only declares that the capability is needed.
+    -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!--
+      Both feature declarations below are deliberate, and neither one is redundant.
+
+      Requesting the CAMERA permission makes the build imply a REQUIRED
+      android.hardware.camera feature, which on Play would hide any app merging this
+      module from every device without a rear-facing camera. Declaring that same
+      feature explicitly with required="false" overrides the implication.
+
+      android.hardware.camera.any then states what the module actually needs: a camera
+      on either face, still optional, so a device with no camera at all can install an
+      app that merges this module even though live guidance would have nothing to bind
+      to on it.
+    -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+
+</manifest>

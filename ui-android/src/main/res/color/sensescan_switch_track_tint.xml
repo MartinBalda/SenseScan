@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tint for the Switch track (drawable/sensescan_switch_track.xml), wired through
+  Theme.SenseScan's android:switchStyle (see values/themes.xml). Opaque colours, unlike the
+  platform's ~30% alpha track; computed ratios are in values/colors.xml and
+  values-night/colors.xml. A disabled switch is dimmed to 38%, exempt from contrast.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:state_checked="true" android:alpha="0.38" android:color="@color/sensescan_switch_track_on" />
+    <item android:state_enabled="false" android:alpha="0.38" android:color="@color/sensescan_switch_track_off" />
+    <item android:state_checked="true" android:color="@color/sensescan_switch_track_on" />
+    <item android:color="@color/sensescan_switch_track_off" />
+</selector>

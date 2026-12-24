@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  sensescan_ic_message at 22dp. A compound drawable of a button is drawn at its intrinsic size,
+  and a layer item with an explicit width and height gives the wrapper that size (API 23+;
+  the minimum is 26), so the 24dp vector is scaled instead of copied. Tinting the wrapper
+  tints the vector, so the button's android:drawableTint still applies.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="22dp"
+        android:height="22dp"
+        android:drawable="@drawable/sensescan_ic_message" />
+</layer-list>

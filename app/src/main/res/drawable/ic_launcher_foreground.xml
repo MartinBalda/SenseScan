@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  H6: the launcher icon's foreground layer. Everything sits inside the 66dp safe zone
+  (21..87) of the 108dp adaptive canvas, so no launcher mask can crop it: white QR corner
+  marks (contrast 11.27:1 on the navy background) and amber sound waves #FFB74D
+  (6.51:1). The idea: find the code by sound.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Three QR finder-style corner marks: top-left, top-right, bottom-left. -->
+    <path
+        android:pathData="M27,43 L27,27 L43,27 M65,27 L81,27 L81,43 M27,65 L27,81 L43,81"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,34 h6 v6 h-6 z M68,34 h6 v6 h-6 z M34,68 h6 v6 h-6 z" />
+
+    <!-- Sound waves spreading towards the free corner, where the fourth mark would be. -->
+    <path
+        android:fillColor="#FFB74D"
+        android:pathData="M52,49 a3,3 0 1 1 0,6 a3,3 0 1 1 0,-6 z" />
+    <path
+        android:pathData="M62,52 A10,10 0 0 1 52,62 M70,52 A18,18 0 0 1 52,70 M78,52 A26,26 0 0 1 52,78"
+        android:strokeColor="#FFB74D"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+</vector>

@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Every string here is prefixed sensescan_: library resources merge into whatever
+  app depends on :ui-android, and an unprefixed name (for example "decoded_value")
+  could collide with a same-named resource the host app already defines. Moved from
+  :app; wording is unchanged, only the resource names gained the
+  prefix.
+-->
+<resources>
+    <!-- Language of these strings, for the speech voice. Not translatable text: each values folder sets its own. -->
+    <string name="sensescan_speech_language" translatable="false">en</string>
+
+    <!-- ScanActivity (formerly the sample app's LiveGuidanceActivity): the real camera
+         driving the full guidance pipeline. -->
+    <string name="sensescan_live_guidance_title">Scan with the camera</string>
+    <string name="sensescan_torch_withheld_low_battery">Battery low (%1$d%%). The flashlight was not turned on, to save battery. You can turn it on with the Flashlight switch.</string>
+    <string name="sensescan_torch_withheld_low_battery_dark">It is dark and the battery is low (%1$d%%). The flashlight was not turned on, to save battery. If you cannot read the code, turn it on with the Flashlight switch.</string>
+    <string name="sensescan_low_battery_dialog_title">Battery low</string>
+    <string name="sensescan_low_battery_dialog_ok">OK</string>
+    <string name="sensescan_live_preview_content_description">Live camera preview</string>
+    <!-- Confirms the decoded value back to the caller through ScanContract. -->
+    <string name="sensescan_use_this_code_button">Accept and go back</string>
+    <string name="sensescan_scan_again_button">Scan again</string>
+
+    <!-- ScannedContentDetails.kt's "every field on its own line" result-screen
+         detail list. Speech is unchanged (the sentence above); these labels are shown
+         on screen only, one "Label: value" line per field, each its own TalkBack stop. -->
+    <string name="sensescan_content_details_heading">Details</string>
+    <string name="sensescan_details_expanded">expanded</string>
+    <string name="sensescan_details_collapsed">collapsed</string>
+
+    <!-- The tester-approved actions, each only on an explicit tap; see
+         ContentActions.kt. Payment, ProductNumber, PlainText, Email, Sms and
+         GeoPoint have no action button at all. -->
+    <string name="sensescan_action_open_link">Open link</string>
+    <!-- 1.5.2: "Open link" when the link opens in an app other than a browser; %1$s is the app's name. -->
+    <string name="sensescan_action_open_link_in_app">Open in %1$s</string>
+    <string name="sensescan_action_connect_wifi">Connect</string>
+    <string name="sensescan_action_add_contact">Add to contacts</string>
+    <string name="sensescan_action_message_whatsapp">Message on WhatsApp</string>
+    <string name="sensescan_action_add_calendar">Add to calendar</string>
+    <string name="sensescan_action_call">Call</string>
+    <!-- "Open link" confirmation: the real host, then one sentence per warning. -->
+    <string name="sensescan_open_link_message">You are about to open %1$s.</string>
+    <string name="sensescan_open_link_in_app">It opens in the %1$s app.</string>
+    <string name="sensescan_open_link_dialog_open">Open</string>
+    <string name="sensescan_open_link_dialog_cancel">Cancel</string>
+
+    <!-- Entry point offered by a host app (see :app's main screen)
+         that launches ImageScanContract; ImageScanActivity itself does not use it. -->
+    <string name="sensescan_read_from_image_button">Read code from an image or file</string>
+    <string name="sensescan_read_from_clipboard_button">Read code from the clipboard</string>
+
+    <!-- ImageScanActivity: reads a code from a still image, no camera involved. -->
+    <string name="sensescan_image_scan_title">Read a code from an image</string>
+    <string name="sensescan_image_scan_choose_another_button">Choose another image or file</string>
+    <string name="sensescan_image_scan_choose_another_image_button">Choose another image</string>
+    <string name="sensescan_image_scan_choose_another_file_button">Choose another file</string>
+    <!-- D2: the screen opened from the home button first offers the two ways to pick what to read. -->
+    <string name="sensescan_image_scan_or_file_title">Read a code from an image or file</string>
+    <string name="sensescan_image_scan_file_title">Read a code from a file</string>
+    <string name="sensescan_image_scan_choose_gallery_button">Choose from gallery</string>
+    <string name="sensescan_image_scan_choose_file_button">Choose a file</string>
+
+    <!-- D2: reading a document (PDF, Word, PowerPoint, Excel, LibreOffice). -->
+    <string name="sensescan_document_progress_title">Reading the document</string>
+    <!-- Prefix of each button when several codes were found: "Page 3: ..." -->
+    <string name="sensescan_document_entry_page">Page %1$d: %2$s</string>
+    <string name="sensescan_document_entry_slide">Slide %1$d: %2$s</string>
+    <string name="sensescan_document_entry_image">Image %1$d: %2$s</string>
+
+    <!-- Clipboard mode: the action on the image screen. -->
+    <string name="sensescan_image_scan_paste_button">Paste from clipboard</string>
+
+    <!-- Shared mode, entered through ImageScanActivity.intentForSharedImage. -->
+    <!-- No caller is waiting for a result, so the one-code outcome copies instead. -->
+    <string name="sensescan_image_scan_copy_button">Copy</string>
+    <!-- Label attached to the clipboard entry itself; not shown by Android 12. -->
+    <string name="sensescan_clipboard_label">SenseScan</string>
+    <!-- Copy of a Wi-Fi network adds the password on its own line. -->
+    <string name="sensescan_copy_wifi_password">Password: %1$s</string>
+    <!-- "Show password" on a Wi-Fi result opens a dialog; the heading names the network. -->
+    <string name="sensescan_action_show_wifi_password">Show password</string>
+    <string name="sensescan_wifi_password_title">Password for %1$s</string>
+    <string name="sensescan_wifi_password_title_blank">Wi-Fi password</string>
+    <string name="sensescan_wifi_password_copy">Copy password</string>
+    <string name="sensescan_action_show_two_factor_secret">Show secret key</string>
+    <string name="sensescan_two_factor_secret_title">Secret key for %1$s</string>
+    <string name="sensescan_two_factor_secret_title_blank">Secret key</string>
+    <string name="sensescan_two_factor_secret_copy">Copy key</string>
+
+    <!-- Also used by the sample app's tuning screen, which depends on this module. -->
+    <string name="sensescan_channel_settings_button">Settings</string>
+
+    <!-- Fallback content description for the settings screen's toolbar up button, only
+         used if AppCompat did not already set one itself; matches AppCompat's own wording. -->
+    <string name="sensescan_navigate_up_description">Navigate up</string>
+    <string name="sensescan_help_button">Help</string>
+
+    <!-- Channel settings (the screen
+         still covers sound, vibration and voice underneath that label). -->
+    <string name="sensescan_channel_settings_title">Settings</string>
+    <string name="sensescan_channel_guidance_tones_switch">Guidance tones. Tone that follows the code\'s position.</string>
+    <string name="sensescan_search_sound_heading">Search sound</string>
+    <string name="sensescan_search_sound_description">What you hear while you look for a code.</string>
+    <string name="sensescan_search_sound_high">High-pitched sound</string>
+    <string name="sensescan_search_sound_low">Low-pitched sound</string>
+    <string name="sensescan_search_sound_off">No sound</string>
+    <string name="sensescan_channel_vibration_switch">Vibration. Vibration patterns that guide you to the code.</string>
+    <string name="sensescan_channel_voice_guidance_switch">Voice guidance. Spoken directions such as left, up or closer.</string>
+
+    <!-- Vibration warning, below the vibration switch. -->
+    <string name="sensescan_vibration_off_warning">Notification vibration is turned off in the phone\'s settings, so vibration guidance cannot be felt.</string>
+    <string name="sensescan_test_vibration_button">Test vibration</string>
+
+    <!-- Torch settings, below the channel switches and above the Voice section. -->
+    <string name="sensescan_guidance_section_heading">Guidance</string>
+    <string name="sensescan_torch_section_heading">Flashlight</string>
+    <string name="sensescan_torch_mode_automatic">Automatic: turns on when it is dark</string>
+    <string name="sensescan_torch_mode_always_on">Always on</string>
+    <string name="sensescan_torch_mode_off">Off</string>
+
+    <!-- Audio channel, below the Voice section. -->
+    <string name="sensescan_audio_channel_section_heading">Audio channel</string>
+    <string name="sensescan_audio_channel_description">The guidance\'s voice and tones play at the volume you choose here. Accessibility is the volume screen readers usually use; choose Media if yours speaks with the media volume. Vibration does not change.</string>
+    <string name="sensescan_audio_channel_accessibility">Accessibility</string>
+    <string name="sensescan_audio_channel_media">Media</string>
+
+    <!-- Scan screen's torch switch; TalkBack reads its state with this label. -->
+    <string name="sensescan_torch_switch">Flashlight</string>
+
+    <!-- Scan screen's sounds switch (WCAG 1.4.2); TalkBack reads its state with
+         this label, e.g. "Sounds, on". -->
+    <string name="sensescan_sounds_switch">Sounds</string>
+
+    <!-- Voice settings, below the channel switches on the same screen. -->
+    <string name="sensescan_voice_section_heading">Voice</string>
+    <string name="sensescan_voice_button_label">Voice: %1$s</string>
+    <string name="sensescan_voice_dialog_title">Choose voice</string>
+    <string name="sensescan_voice_system_default">System default</string>
+    <string name="sensescan_voice_listen_sample">Listen to sample</string>
+    <string name="sensescan_search_sound_listen">Listen to sound</string>
+    <!-- Short names of known text-to-speech engines, said after a voice in the voice list when more than one engine is installed. Brand names, the same in every language. -->
+    <string name="sensescan_voice_engine_google" translatable="false">Google</string>
+    <string name="sensescan_voice_engine_samsung" translatable="false">Samsung</string>
+    <string name="sensescan_voice_requires_internet_suffix"> (requires internet)</string>
+    <string name="sensescan_speech_rate_label">Speed: %1$sx</string>
+    <string name="sensescan_speech_rate_slower">Slower</string>
+    <string name="sensescan_speech_rate_faster">Faster</string>
+    <string name="sensescan_speech_volume_label">Volume: %1$d%%</string>
+    <string name="sensescan_speech_volume_quieter">Quieter</string>
+    <string name="sensescan_speech_volume_louder">Louder</string>
+    <string name="sensescan_speech_test_voice">Test voice</string>
+
+    <!-- Theme settings: SenseScan's own appearance (SenseScanTheme), independent of
+         the host app's and the phone's dark mode. -->
+    <string name="sensescan_theme_section_heading">Theme</string>
+    <string name="sensescan_theme_system">System</string>
+    <string name="sensescan_theme_dark">Dark</string>
+    <string name="sensescan_theme_light">Light</string>
+
+    <!-- Language settings: SenseScan's own language (SenseScanLanguage), independent of
+         the host app's and the phone's. "English" and "Español" are each language's own
+         name, not a translation of the word "language": see values-es, where they read
+         the same on purpose (IdenticalTranslation). -->
+    <string name="sensescan_language_section_heading">Language</string>
+    <string name="sensescan_language_system">System language</string>
+    <string name="sensescan_language_english">English</string>
+    <string name="sensescan_language_spanish">Español</string>
+
+    <!--
+      Product lookup by barcode: off by default (a product decision).
+      lookupSwitchDescription is a separate one-line TextView below the switch, unlike
+      the channel switches above which fold their description into the switch's own
+      text; this feature explicitly asks for "a one-line explanation under it".
+    -->
+    <string name="sensescan_lookup_section_heading">Product lookup</string>
+    <string name="sensescan_lookup_switch">Look up products on the internet</string>
+    <string name="sensescan_lookup_switch_description">Sends the barcode number to Open Food Facts and its sister databases (beauty, pet food and other products) to name the product. Spanish medicines are looked up in CIMA (AEMPS) by their national code.</string>
+
+    <!-- The Details section read aloud, on request (button) or after every result (Settings, off by default). -->
+    <string name="sensescan_read_details_button">Read details</string>
+    <string name="sensescan_stop_reading_button">Stop reading</string>
+    <string name="sensescan_result_section_heading">Result</string>
+    <string name="sensescan_read_details_switch">Read details after the result</string>
+    <string name="sensescan_read_details_switch_description">The voice reads the Details section right after the result sentence. A Wi-Fi password is never read.</string>
+
+    <!-- Saved products: an action button (it opens no page), its explanation, its confirmation and its result. -->
+    <string name="sensescan_lookup_clear_button">Clear saved data</string>
+    <string name="sensescan_lookup_saved_description">Products looked up are saved on this phone for 30 days so they can be read again without internet. The names you give to products are saved until you delete them, and \"Clear saved data\" deletes them too.</string>
+    <string name="sensescan_lookup_clear_confirm_message">Delete the product data and the names saved on this phone?</string>
+    <string name="sensescan_lookup_clear_confirm_delete">Delete</string>
+
+    <!-- Personal labels: the owner's own name for a barcode, kept only on the phone. All of these are actions (buttons), none opens a page. -->
+    <string name="sensescan_label_save_button">Save a name for this product</string>
+    <string name="sensescan_label_read_text_button">Scan the package text</string>
+    <string name="sensescan_label_change_button">Change name</string>
+    <string name="sensescan_label_delete_button">Delete name</string>
+    <string name="sensescan_label_dialog_title">Name for this product</string>
+    <string name="sensescan_label_field_label">Name</string>
+    <string name="sensescan_label_save">Save</string>
+    <string name="sensescan_label_delete_title">Delete this name?</string>
+    <string name="sensescan_label_delete_message">The name you saved for this product will be deleted from this phone.</string>
+
+    <!-- The spoken lookup outcomes and detail lines moved to the shared catalog (LookupKeys in :guidance-core). -->
+    <!-- A link (it opens a web page), so it is announced as a link, not a button. -->
+    <string name="sensescan_lookup_leaflet_link">Patient information</string>
+
+    <!-- Shown (never spoken) when a product code is read with the lookup switch off and nothing saved. -->
+    <string name="sensescan_lookup_off_hint">Product lookup is off.</string>
+    <string name="sensescan_lookup_off_settings_button">Turn on in Settings</string>
+
+    <!-- Opening a scanned link that leads to a PDF (PdfLinkFlow). Every line is shown in the dialog and announced. -->
+    <string name="sensescan_pdf_title_checking">Opening link</string>
+    <string name="sensescan_pdf_title">PDF document</string>
+    <string name="sensescan_pdf_save_downloads">Save to Downloads</string>
+    <string name="sensescan_pdf_open_browser">Open in browser</string>
+    <string name="sensescan_pdf_close">Close</string>
+    <!-- Role TalkBack announces for the dialog's browser control: it opens a web page, so it is a link. -->
+    <string name="sensescan_pdf_link_role">Link</string>
+    <!-- Package text screen (1.5): read the text printed on a package and use some of it as a name. -->
+    <string name="sensescan_package_text_title">Package text</string>
+    <string name="sensescan_package_text_reading">Reading the text…</string>
+    <string name="sensescan_package_text_use_button">Use as name</string>
+    <string name="sensescan_package_text_again_button">Scan text again</string>
+</resources>

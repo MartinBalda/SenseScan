@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SenseScan privacy policy</title>
+<style>
+  :root { color-scheme: light dark; --bg: #ffffff; --fg: #1a1a1a; --link: #0b4f9c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121212; --fg: #ececec; --link: #8ab8f5; } }
+  body { background: var(--bg); color: var(--fg); font: 1.125rem/1.6 system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 1rem; overflow-wrap: anywhere; }
+  a { color: var(--link); }
+  a:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<nav aria-label="Language"><a href="es.html" hreflang="es" lang="es">Leer en español</a></nav>
+<main>
+<h1>SenseScan privacy policy</h1>
+<p>Effective date: <time datetime="2026-12-24">December 24, 2026</time>.</p>
+
+<h2>Who we are</h2>
+<p>SenseScan is an accessible barcode and QR scanner app for Android and iPhone by Martín Baldassarre. It is open source under the Apache License 2.0.</p>
+<p>This policy covers the SenseScan app on both systems. Where they differ, it says "on Android" or "on the iPhone". Apps that embed the SenseScan library have their own privacy policies.</p>
+
+<h2>Summary</h2>
+<ul>
+<li>No account.</li>
+<li>No ads.</li>
+<li>No analytics or tracking by SenseScan.</li>
+<li>No data is sold.</li>
+<li>What you scan stays on your phone, except in two cases. If you turn on product lookup, a product's barcode number is sent to Open Food Facts and its sister databases, and a Spanish medicine's national code is sent to CIMA, run by the Spanish Agency of Medicines and Medical Devices (AEMPS).</li>
+<li>SenseScan opens a scanned link only if you confirm it. On Android, after you confirm, it contacts that site before opening the link, to check whether it leads to a PDF document.</li>
+</ul>
+
+<h2>Camera and images</h2>
+<p>Camera frames, gallery images, shared images and clipboard images are processed on your device to read codes. SenseScan never stores or sends them.</p>
+<p>The clipboard is read only when you tap the clipboard button.</p>
+<p>Documents you choose or share with SenseScan (PDF, Word, PowerPoint, Excel and LibreOffice files) are read on your device to find codes in their pages and images. SenseScan never sends them. On Android, to read some of them it keeps a temporary copy in its private storage and deletes it when it finishes.</p>
+<p>When you choose "Scan the package text", SenseScan reads, on your device, the text printed on the package: on Android with Google ML Kit, and on the iPhone with Apple's Vision. The text and the camera images are never stored or sent. Only a name you decide to save is kept, as described below. A date read from the package is said but never saved.</p>
+
+<h2>What is stored on your phone</h2>
+<p>SenseScan stores your settings: language, theme, guidance channels, voice, flashlight, the product lookup switch, and whether hints were shown. There is no scan history.</p>
+<p>SenseScan also saves the products it looked up, so they can be read again without internet and when product lookup is off. For each product that was found, it saves the name, brand and quantity, with the barcode number and the day of the lookup (the date only, never the time). For each Spanish medicine that was found, it saves the name, the laboratory, whether it needs a prescription and the web link and date of its package insert, with its national code and the day of the lookup. Saved medicines follow the same rules as the saved products described below. Products and medicines that were not found are not saved. There is no count of scans and no list of when you scanned.</p>
+<p>A saved product is looked up again after 30 days when you have internet. Without internet, or with product lookup off, an older saved product is still used. At most 500 products and medicines are kept in total; when there are more, the oldest are dropped.</p>
+<p>Saved products are kept in a private file that is excluded from Android's backup, so they are never backed up or copied to a new phone. Android's automatic backup may still back up your settings to your Google account. You control that in Android settings.</p>
+<p>On the iPhone, saved products are kept in a private file that is excluded from the iPhone's backup. Your settings may be included in the backups you make of your iPhone, in iCloud or on a computer. You control that in the iPhone's settings.</p>
+<p>SenseScan also saves the names you give to products it cannot find, with the barcode number: 1 to 80 characters, up to 1000 names, with no expiration. They are kept in a private file excluded from Android's backup and from the iPhone's, work with product lookup off and are never sent anywhere: a code with a saved name is not looked up online either. You can delete one name with "Delete name" on the result.</p>
+<p>You can delete the saved products and names at any time with "Clear saved data" in SenseScan's settings. Uninstalling the app or, on Android, clearing its storage removes the settings, the saved products and the saved names.</p>
+
+<h2>Product lookup (optional, off by default)</h2>
+<p>When you turn product lookup on, the barcode number of product codes is sent over HTTPS to Open Food Facts to get the product name.</p>
+<p>Before asking Open Food Facts, SenseScan checks the products saved on your phone. A product saved 30 days ago or less is read from the phone and nothing is sent. With product lookup off, SenseScan uses saved products only and never sends anything.</p>
+<p>If the product is not food, Open Food Facts may redirect the request to one of its sister databases: Open Beauty Facts, Open Pet Food Facts or Open Products Facts. They belong to the same project and receive the same data.</p>
+<p>Open Food Facts and its sister databases receive the number and, as with any internet request, your IP address. Read <a href="https://world.openfoodfacts.org/privacy">the Open Food Facts privacy policy</a>.</p>
+<p>Medicines are never looked up in Open Food Facts. If a Spanish medicine's code contains its national code, SenseScan sends only that six-digit national code over HTTPS to CIMA, the AEMPS public medicines database, to get the medicine's name and its package insert. AEMPS receives the national code and your IP address. Read <a href="https://www.aemps.gob.es/aviso-legal/">the AEMPS legal notice</a>.</p>
+
+<h2>Google ML Kit</h2>
+<p>The code reader uses Google's ML Kit on your device. On Android, the package text reader uses it too. On the iPhone, Apple's Vision also reads codes and text, on the device.</p>
+<p>ML Kit sends Google technical diagnostics and usage data:</p>
+<ul>
+<li>device information: manufacturer, model and operating system version;</li>
+<li>the app identifier and version;</li>
+<li>per-installation identifiers;</li>
+<li>performance metrics and API settings;</li>
+<li>on the iPhone, also the type of operation, such as starting the reader or detecting a code, and error codes;</li>
+<li>on Android, because SenseScan uses automatic zoom: a scanning session identifier, zoom changes and the position of the detected code within the frame.</li>
+</ul>
+<p>ML Kit does not send the images, the content of codes or the text it reads. For Android, Google states that this data travels over HTTPS and is not shared with third parties.</p>
+<p>More information: <a href="https://developers.google.com/ml-kit/android-data-disclosure">ML Kit data disclosure for Android</a>, <a href="https://developers.google.com/ml-kit/ios-data-disclosure">ML Kit data disclosure for iPhone</a> and <a href="https://policies.google.com/privacy">the Google privacy policy</a>.</p>
+
+<h2>Actions you choose</h2>
+<p>Opening a link, Wi-Fi, contacts, calendar, the phone dialer, WhatsApp, and sending feedback by email hand the data to the app you choose. This happens only after you tap. The policies of those apps apply.</p>
+<p>On Android, when you confirm that you want to open a scanned link, SenseScan first asks that site what kind of file is at the address, following its redirects. That site receives your IP address, as it would when a browser opens it. If it is a PDF document, SenseScan downloads it into the app's private storage and opens it with the PDF app you choose. Downloaded PDFs stay in the app's temporary storage: those older than one day are deleted when another one is downloaded, and Android may also delete them. If you choose "Save to Downloads", the PDF is copied to your Downloads folder.</p>
+<p>On the iPhone, when you confirm, the link opens in the app it belongs to, if you have it, or in a Safari page inside SenseScan. SenseScan does not contact the site first, does not download files and cannot see what you do on that page. The site receives your IP address, as it would when a browser opens it.</p>
+<p>On the iPhone, when you choose to join a Wi-Fi network from its code, iOS asks you first. SenseScan then checks the name of the Wi-Fi network your iPhone is connected to, only to tell you whether it worked. It does not save or send that name.</p>
+<p>If you ask Siri to open the scan, Apple processes your request under its own privacy policy.</p>
+<p>If you email feedback, your message is used only to reply.</p>
+
+<h2>iPhone beta (TestFlight)</h2>
+<p>The iPhone app is a beta, installed with Apple's TestFlight. Apple collects crash reports, usage information and the feedback you send from TestFlight, and shares them with the developer, who uses them only to improve SenseScan. If you join through the public link, the developer does not receive your name or email address, unless you choose to give them. Read <a href="https://www.apple.com/legal/privacy/">the Apple privacy policy</a>.</p>
+
+<h2>Children</h2>
+<p>SenseScan is not directed at children. The app does not send personal data to the developer.</p>
+
+<h2>Changes</h2>
+<p>Updates are published on this page with a new date. The history is in <a href="https://github.com/MartinBalda/sensescan-privacy">the policy change history on GitHub</a>.</p>
+
+<h2>Contact</h2>
+<p>Email: <a href="mailto:sensescan.app@gmail.com">sensescan.app@gmail.com</a></p>
+</main>
+</body>
+</html>

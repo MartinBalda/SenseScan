@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SenseScan palette, light mode. values-night/colors.xml
+  overrides every entry that needs a different value in dark mode; the toolbar colours
+  (colorPrimary, colorOnPrimary) are the same literal colour in both
+  modes, because the toolbar is a solid coloured bar in either theme, not a "surface" that
+  is expected to flip.
+
+  Every pair below is checked against the WCAG 2.2 relative-luminance formula
+  (https://www.w3.org/TR/WCAG22/#dfn-relative-luminance), computed with node using:
+
+    lin(c) = c/255 <= 0.03928 ? (c/255)/12.92 : (((c/255)+0.055)/1.055)^2.4
+    L      = 0.2126*lin(R) + 0.7152*lin(G) + 0.0722*lin(B)
+    ratio  = (max + 0.05) / (min + 0.05)
+
+  The tests (PaletteContract) recompute the key pairs from the resolved colours, so a
+  palette change that breaks one of them fails there. Text needs 4.5:1 (WCAG 1.4.3), every
+  meaningful non-text mark 3:1 (WCAG 1.4.11).
+-->
+<resources>
+
+    <!--
+      Toolbar background and colorPrimary throughout the app. colorOnPrimary is the toolbar
+      title and, through ThemeOverlay.SenseScan.Toolbar, the up arrow and the other toolbar
+      icons:
+
+        #0B5FA5 vs #FFFFFF = 6.57 : 1, passes 4.5:1 (1.4.3) and 3:1 (1.4.11)
+    -->
+    <color name="sensescan_color_primary">#0B5FA5</color>
+
+    <color name="sensescan_color_on_primary">#FFFFFF</color>
+
+    <!--
+      Window background (android:windowBackground and android:colorBackground): a very
+      light blue-white instead of the platform's grey-white, so the light theme is not dull.
+      The dialog is plain white, lifted off the window.
+    -->
+    <color name="sensescan_color_window">#F3F7FC</color>
+    <color name="sensescan_color_dialog">#FFFFFF</color>
+
+    <!--
+      Text. Primary (android:textColorPrimary): body text, labels, headings. Secondary
+      (android:textColorSecondary): reading text, and colorControlNormal, i.e. the unchecked
+      radio ring.
+
+        primary   #1A1F24 vs window #F3F7FC = 15.43 : 1, vs dialog #FFFFFF = 16.60 : 1
+        secondary #3D4650 vs window #F3F7FC =  8.91 : 1, vs dialog #FFFFFF =  9.59 : 1
+
+      Both are the base colour of a state list (color/sensescan_text_*.xml) that dims to 38%
+      when disabled, as the platform does; a disabled control is exempt from contrast.
+    -->
+    <color name="sensescan_color_text_primary">#1A1F24</color>
+    <color name="sensescan_color_text_secondary">#3D4650</color>
+
+    <!--
+      Accent: dialog buttons, checked radio buttons, the focus ring, other activated
+      controls (colorAccent). The old #C56000 was 4.16:1 on a white dialog, below the 4.5:1
+      the dialog button text needs.
+
+        #A84E00 vs dialog #FFFFFF = 5.59 : 1, passes 4.5:1 (1.4.3)
+        #A84E00 vs window #F3F7FC = 5.20 : 1, passes 4.5:1 and 3:1 (focus ring, 1.4.11)
+    -->
+    <color name="sensescan_color_accent">#A84E00</color>
+
+    <!--
+      Filled buttons (Widget.SenseScan.Button). The fill is the toolbar blue:
+
+        fill  #0B5FA5 vs window #F3F7FC = 6.11 : 1, passes 3:1 (the button edge, 1.4.11)
+        label #FFFFFF vs fill   #0B5FA5 = 6.57 : 1, passes 4.5:1 (1.4.3)
+    -->
+    <color name="sensescan_color_button_fill">#0B5FA5</color>
+    <color name="sensescan_color_button_label">#FFFFFF</color>
+
+    <!--
+      Outlined (secondary) buttons: the 2dp outline, the label and the icon share one colour.
+
+        #0B5FA5 vs window #F3F7FC = 6.11 : 1, passes 4.5:1 (label, 1.4.3) and 3:1 (outline, icon, 1.4.11)
+        #0B5FA5 vs dialog #FFFFFF = 6.57 : 1
+    -->
+    <color name="sensescan_color_outline">#0B5FA5</color>
+
+    <!--
+      Switches. The platform draws the track at about 30% alpha, which measured 1.39 to
+      2.34 : 1 against the window and never reached 3:1; the track is opaque here
+      (drawable/sensescan_switch_track.xml). On and off differ in hue and in the thumb
+      position, not in luminance (0B5FA5 vs 6B7480 = 1.39 : 1), so the state is also
+      announced by TalkBack.
+
+        track on  #0B5FA5 vs window #F3F7FC = 6.11 : 1
+        track off #6B7480 vs window #F3F7FC = 4.40 : 1
+        thumb     #FFFFFF on the on track  = 6.57 : 1, on the off track = 4.74 : 1
+    -->
+    <color name="sensescan_switch_track_on">#0B5FA5</color>
+    <color name="sensescan_switch_track_off">#6B7480</color>
+    <color name="sensescan_switch_thumb_on">#FFFFFF</color>
+    <color name="sensescan_switch_thumb_off">#FFFFFF</color>
+
+    <!--
+      Home cards, from the canvas board "Fondos". The scan
+      actions and the More options rows each sit on a white card over the window; the border is
+      decorative grouping (space and the heading also convey it), so it needs no 3:1.
+
+        text primary   #1A1F24 vs card #FFFFFF = 16.60 : 1, secondary #3D4650 = 9.59 : 1 (1.4.3)
+        button fill / outline / icon #0B5FA5 vs card #FFFFFF = 6.57 : 1 (1.4.11, label 1.4.3)
+        focus ring     #A84E00 vs card #FFFFFF = 5.59 : 1 (1.4.11)
+    -->
+    <color name="sensescan_color_card">#FFFFFF</color>
+    <color name="sensescan_color_card_border">#DDE4EC</color>
+
+    <!-- Validation error text under a field (personal label dialog): about 6.4:1 on the light dialog. -->
+    <color name="sensescan_color_error">#B3261E</color>
+</resources>

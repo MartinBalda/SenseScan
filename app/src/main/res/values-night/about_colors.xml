@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dark-mode link colour (see values/about_colors.xml for the formula):
+
+    #90CAF9 on the dark window background (#1E252D):
+      ratio = 8.84 : 1
+-->
+<resources>
+    <color name="about_link">#90CAF9</color>
+</resources>

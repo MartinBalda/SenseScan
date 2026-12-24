@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+      The inset AppCompat's button background leaves around the fill inside the 48dp touch
+      area (abc_button_inset_horizontal_material / _vertical_material), kept so the filled
+      button is the size of the platform one.
+    -->
+    <dimen name="sensescan_button_inset_horizontal">4dp</dimen>
+    <dimen name="sensescan_button_inset_vertical">6dp</dimen>
+    <dimen name="sensescan_button_corner_radius">8dp</dimen>
+    <!-- The primary fill is 64dp, not 48dp: 8dp scaled by 64/48, on the 4dp grid. -->
+    <dimen name="sensescan_button_primary_corner_radius">12dp</dimen>
+
+    <!--
+      Keyboard focus ring: solid accent, at least 2dp thick (WCAG 2.4.13), with a gap of at
+      least 1dp between the ring and the fill so the two read as separate marks. Ring plus gap
+      has to fit the button inset above, so the ring is drawn inside the 48dp touch area and
+      the fill does not move. The ring insets are inset minus gap minus ring:
+        horizontal 4dp - 2dp - 2dp = 0dp, vertical 6dp - 2dp - 2dp = 2dp.
+    -->
+    <dimen name="sensescan_focus_ring_width">2dp</dimen>
+    <dimen name="sensescan_focus_ring_gap">2dp</dimen>
+    <dimen name="sensescan_focus_ring_inset_horizontal">0dp</dimen>
+    <dimen name="sensescan_focus_ring_inset_vertical">2dp</dimen>
+    <dimen name="sensescan_focus_ring_radius">11dp</dimen>
+
+    <!--
+      Switches and radio buttons are whole rows with the content flush to the edge, so their
+      ring is drawn around the row and the row is padded by ring plus gap to keep the content
+      clear of it.
+    -->
+    <dimen name="sensescan_focus_ring_row_padding">4dp</dimen>
+
+    <!-- Cards have no shadow in either theme; the 1dp border is their edge. -->
+    <dimen name="sensescan_card_elevation">0dp</dimen>
+    <!-- Space between a secret dialog's title and its key or password. -->
+    <dimen name="sensescan_secret_dialog_key_gap">20dp</dimen>
+
+</resources>

@@ -1,0 +1,52 @@
+# Contributing to SenseScan
+
+Thank you for helping. SenseScan is made first for blind and low-vision people, so accessibility decides whether a change is right. You can write issues and pull requests in English or Spanish.
+
+## Report a problem
+
+Open an issue and say:
+
+- The app version, from **About**, and the phone and system version. On Android, **About** can copy the device information.
+- The screen reader you use, if any, and its version.
+- What you did, what you heard or felt, and what you expected.
+
+Do not attach photos of real documents, invoices, tickets or cards, and do not paste what their codes say: they hold personal data. Make a code with invented data instead. Report security problems as [SECURITY.md](SECURITY.md) explains, not in an issue.
+
+## Set up
+
+- JDK 17 and the Android SDK. Set `ANDROID_HOME`, or write `sdk.dir` in `local.properties`, which Git ignores.
+- The iPhone app also needs a Mac; see [ios/README.md](ios/README.md).
+
+Run the checks before you open a pull request:
+
+```bash
+./gradlew :guidance-core:jvmTest
+./gradlew :scanner-android:testDebugUnitTest
+./gradlew :feedback-android:testDebugUnitTest
+./gradlew :ui-android:testDebugUnitTest
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug :ui-android:lintDebug :app:lintDebug
+```
+
+- Lint is set up for `:ui-android` and `:app` only.
+- The core also compiles for iOS, which Windows and Linux cannot do. Its `jvmTest` therefore runs two guards: one rejects JVM-only APIs in `commonMain`, the other rejects names that Kotlin/Native does not allow.
+- On Windows, a Gradle home whose path has an accent makes the test workers fail. Set `GRADLE_USER_HOME` to a path without accents.
+- If a Robolectric test fails with `FileSystemAlreadyExistsException`, run it once more.
+
+## Rules for a change
+
+- **Accessibility:**
+  - Every spoken hint is also visible text.
+  - Every control has a name and a role. A control that opens a web page is a link; a control that does something is a button.
+  - A section title is a heading.
+  - Nothing depends only on color, sound or vibration.
+  - Check screen changes with TalkBack or VoiceOver on a real phone, and say in the pull request what you checked.
+- **Announce, never act:** what a code holds is only said or shown. Anything else happens after an explicit tap, through the system's own confirmation.
+- **Privacy:** no accounts, no tracking, no new network request without a clear choice by the person.
+- **Tests first:** add a test that fails, then the change that makes it pass.
+- **Shared code:** decisions and texts that both platforms need go in `:guidance-core`.
+- **Languages:** code, comments and commits are in English. Every text in the app exists in English and Spanish. Spanish is neutral Latin American, with "tú", and says "escuchar", not "oír".
+- **Commits:** use [Conventional Commits](https://www.conventionalcommits.org/), for example `fix(content): keep the amount of a payment code`. Keep each pull request about one thing.
+- **Secrets:** never commit keys, passwords or `keystore.properties`.
+
+By contributing, you agree that your work is licensed under the [Apache License 2.0](LICENSE).

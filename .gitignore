@@ -1,0 +1,69 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+# Android build output
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+release/
+
+# Local configuration (machine-specific paths, never commit)
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Keystores and signing material
+*.jks
+*.keystore
+keystore.properties
+
+# Logs and OS noise
+*.log
+.DS_Store
+Thumbs.db
+
+# Test and coverage output
+/reports/
+/test-results/
+
+# Local settings and notes of development assistants
+.atl/
+.claude/
+.engram/
+.codegraph/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+/odd/
+
+# Kotlin compiler local cache
+.kotlin/
+
+# iOS: the core XCFramework is built by CI and copied into the Swift check package
+ios/CoreCheck/SenseScanCore.xcframework/
+ios/**/.build/
+ios/**/.swiftpm/
+# iOS app: CI copies the core XCFramework in and generates the Xcode project with XcodeGen
+ios/SenseScan/Frameworks/
+ios/SenseScan/SenseScan.xcodeproj/
+ios/SenseScan/build/
+ios/SenseScan/Pods/
+ios/SenseScan/SenseScan.xcworkspace/
+ios/SenseScan/Podfile.lock
+ios/**/DerivedData/
+ios/**/xcuserdata/

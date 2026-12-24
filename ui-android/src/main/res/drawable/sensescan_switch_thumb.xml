@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Switch thumb: a circle filled with the thumb colour and ringed 2dp in the track colour of
+  the same state, with the platform's pressed feedback kept as a ripple confined to the circle.
+  The thumb is 22dp and the track 14dp, so the thumb overhangs the track onto the window, as
+  on the canvas. The ring keeps that overhang visible: in dark, the off thumb fill is the
+  window colour, so without the ring it would vanish (1:1). The ring reaches 3:1 against the
+  window and the fill 3:1 against the ring and track; see the ratios in values/colors.xml and
+  values-night/colors.xml. Both colours are state lists, so the style sets no thumbTint
+  (a tint would paint fill and ring alike).
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?android:attr/colorControlHighlight">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/sensescan_switch_thumb_tint" />
+            <stroke
+                android:width="2dp"
+                android:color="@color/sensescan_switch_track_tint" />
+            <size android:width="22dp" android:height="22dp" />
+        </shape>
+    </item>
+</ripple>

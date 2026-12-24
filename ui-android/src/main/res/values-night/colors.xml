@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SenseScan palette, dark mode: overrides of values/colors.xml (see it for the formula and
+  for colorPrimary and colorOnPrimary, which are the same in both modes).
+  The pairs below were computed with node using the same formula.
+-->
+<resources>
+
+    <!--
+      Window #1E252D, dialog #2A333D (a lifted surface).
+    -->
+    <color name="sensescan_color_window">#1E252D</color>
+    <color name="sensescan_color_dialog">#2A333D</color>
+
+    <!--
+        primary   #F1F4F8 vs window #1E252D = 14.02 : 1, vs dialog #2A333D = 11.61 : 1
+        secondary #C9D1DA vs window #1E252D = 10.03 : 1, vs dialog #2A333D =  8.31 : 1
+    -->
+    <color name="sensescan_color_text_primary">#F1F4F8</color>
+    <color name="sensescan_color_text_secondary">#C9D1DA</color>
+
+    <!--
+        accent #FFB74D vs window #1E252D = 8.94 : 1 (focus ring, 1.4.11; text 1.4.3)
+        accent #FFB74D vs dialog #2A333D = 7.40 : 1 (dialog button text, 1.4.3)
+    -->
+    <color name="sensescan_color_accent">#FFB74D</color>
+
+    <!--
+        fill  #90CAF9 vs window #1E252D = 8.84 : 1 (button edge, 1.4.11)
+        label #0B1F33 vs fill   #90CAF9 = 9.54 : 1 (1.4.3)
+    -->
+    <color name="sensescan_color_button_fill">#90CAF9</color>
+    <color name="sensescan_color_button_label">#0B1F33</color>
+
+    <!--
+        outline #90CAF9 vs window #1E252D = 8.84 : 1 (label 1.4.3, outline and icon 1.4.11)
+        outline #90CAF9 vs dialog #2A333D = 7.32 : 1
+    -->
+    <color name="sensescan_color_outline">#90CAF9</color>
+
+    <!--
+        track on  #90CAF9 vs window #1E252D = 8.84 : 1 (on and off differ in hue, 1.72 : 1)
+        track off #8A96A3 vs window #1E252D = 5.14 : 1
+        thumb on  #0B1F33 on the on track  = 9.54 : 1
+        thumb off #1E252D on the off track = 5.14 : 1
+    -->
+    <color name="sensescan_switch_track_on">#90CAF9</color>
+    <color name="sensescan_switch_track_off">#8A96A3</color>
+    <color name="sensescan_switch_thumb_on">#0B1F33</color>
+    <color name="sensescan_switch_thumb_off">#1E252D</color>
+
+    <!--
+      Home cards, canvas board "Fondos" (dark): a lifted surface with a quiet border and no
+      shadow (the canvas draws none in dark).
+
+        text primary   #F1F4F8 vs card #28313B = 11.95 : 1, secondary #C9D1DA = 8.55 : 1 (1.4.3)
+        button fill / outline / icon #90CAF9 vs card #28313B = 7.54 : 1 (1.4.11, label 1.4.3)
+        camera label   #0B1F33 vs fill #90CAF9 = 9.54 : 1
+        focus ring     #FFB74D vs card #28313B = 7.62 : 1 (1.4.11)
+    -->
+    <color name="sensescan_color_card">#28313B</color>
+    <color name="sensescan_color_card_border">#36404B</color>
+
+    <!-- About 7.5:1 on the dark dialog. -->
+    <color name="sensescan_color_error">#FFB4AB</color>
+</resources>

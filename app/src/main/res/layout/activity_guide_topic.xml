@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  One topic of the in-app guide. Same structure as the guide index: a Toolbar (with an up
+  button and no title text, plus the decorative brand) and the scrollable content. The title is
+  the topic's heading; guideTopicContent comes after it and GuideTopicActivity fills it with
+  that topic's paragraphs and buttons, in reading order.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Grows with a large font size; minHeight keeps the standard bar height and the 48dp up arrow. -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        android:background="?attr/colorPrimary"
+        app:theme="@style/ThemeOverlay.SenseScan.Toolbar"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.DayNight">
+
+        <include layout="@layout/toolbar_brand" />
+
+    </androidx.appcompat.widget.Toolbar>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/guideTopicTitleHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/guideTopicContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

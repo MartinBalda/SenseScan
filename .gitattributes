@@ -1,0 +1,22 @@
+# Normalise line endings so the repository stays portable across platforms.
+* text=auto eol=lf
+
+# The Gradle wrapper script is executed by a POSIX shell. CRLF endings break it
+# on Linux and CI, so it must keep LF regardless of the checkout platform.
+gradlew text eol=lf
+
+# Windows batch files require CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files must never be line-ending converted.
+*.jar binary
+*.apk binary
+*.aab binary
+*.keystore binary
+*.jks binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.ttf binary
+*.otf binary

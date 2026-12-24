@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  The tuning bench, moved off the home screen (H2): the user can practise what each
+  sound and vibration means without them crowding the real actions. Same structure as
+  activity_main.xml: a Toolbar whose own title is disabled, with practiceTitleHeading
+  marked as an accessibility heading in code (the default action bar title cannot be).
+  Above it the toolbar shows the app icon and name (toolbar_brand), hidden from TalkBack.
+
+  Order: how the tone buttons work first, then one Play/Stop toggle per tone position, the vibration
+  states, the spoken phrases, and last the capability report (diagnostic output, not a
+  control.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Grows with a large font size; minHeight keeps the standard bar height and the 48dp up arrow. -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        android:background="?attr/colorPrimary"
+        app:theme="@style/ThemeOverlay.SenseScan.Toolbar"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.DayNight">
+
+        <!-- The brand line sits above the title so a large font never overflows the bar. -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include layout="@layout/toolbar_brand" />
+
+            <TextView
+                android:id="@+id/practiceTitleHeading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/practice_title"
+                android:textAppearance="@style/TextAppearance.SenseScan.ToolbarTitle"
+                android:textColor="@color/sensescan_color_on_primary" />
+
+        </LinearLayout>
+
+    </androidx.appcompat.widget.Toolbar>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+        <TextView
+            android:id="@+id/toneToggleExplanation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/tone_toggle_explanation" />
+
+        <TextView
+            android:id="@+id/horizontalStepperHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:text="@string/horizontal_stepper_heading"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/horizontalStepperExplanation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/horizontal_stepper_explanation" />
+
+        <LinearLayout
+            android:id="@+id/panToneButtons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/verticalStepperHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:text="@string/vertical_stepper_heading"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/verticalStepperExplanation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/vertical_stepper_explanation" />
+
+        <LinearLayout
+            android:id="@+id/pitchToneButtons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/proximityStepperHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:text="@string/proximity_stepper_heading"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/proximityStepperExplanation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/proximity_stepper_explanation" />
+
+        <TextView
+            android:id="@+id/proximityLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/moveCloserButton"
+                android:gravity="center"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="48dp"
+                android:text="@string/move_code_closer" />
+
+            <Button
+                android:id="@+id/moveFartherButton"
+                android:gravity="center"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:minWidth="48dp"
+                android:text="@string/move_code_farther" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/stateSelectorHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:text="@string/state_selector_heading"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/stateSelectorExplanation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/state_selector_explanation" />
+
+        <TextView
+            android:id="@+id/stateLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <Button
+            android:id="@+id/stateSearchingButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/state_searching" />
+
+        <Button
+            android:id="@+id/stateSightedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/state_sighted" />
+
+        <Button
+            android:id="@+id/stateAlignedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/state_aligned" />
+
+        <Button
+            android:id="@+id/stateDecodedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/state_decoded" />
+
+        <Button
+            android:id="@+id/stopVibrationButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minWidth="48dp"
+            android:text="@string/stop_vibration" />
+
+        <TextView
+            android:id="@+id/speechSectionHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:text="@string/speech_section_heading"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/speechSectionExplanation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/speech_section_explanation" />
+
+        <TextView
+            android:id="@+id/speechStatusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <Button
+            android:id="@+id/speakSightedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/speak_code_sighted" />
+
+        <Button
+            android:id="@+id/speakAlignedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/speak_code_aligned" />
+
+        <Button
+            android:id="@+id/speakDecodedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/speak_code_decoded" />
+
+        <Button
+            android:id="@+id/speakLostButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/speak_code_lost" />
+
+        <TextView
+            android:id="@+id/directionSectionHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:text="@string/direction_section_heading"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/directionSectionExplanation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/direction_section_explanation" />
+
+        <Button
+            android:id="@+id/speakDirectionLeftButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/speak_direction_left" />
+
+        <Button
+            android:id="@+id/speakDirectionRightButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/speak_direction_right" />
+
+        <Button
+            android:id="@+id/speakDirectionUpButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/speak_direction_up" />
+
+        <Button
+            android:id="@+id/speakDirectionDownButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/speak_direction_down" />
+
+        <Button
+            android:id="@+id/speakDirectionCloserButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/speak_direction_closer" />
+
+        <Button
+            android:id="@+id/speakTooCloseButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/speak_too_close" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The body of the "name for this product" dialog: a visible label tied to the field with
+  labelFor (not a hint only, which vanishes once typing starts), the field, and the error
+  line under it. The error is visible text and ScanActivity/ImageScanActivity's controller
+  also announces it; it stays GONE until Save finds a problem.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="24dp">
+
+    <TextView
+        android:id="@+id/personalLabelFieldLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:labelFor="@+id/personalLabelField"
+        android:text="@string/sensescan_label_field_label"
+        android:textAppearance="@style/TextAppearance.SenseScan.Body" />
+
+    <EditText
+        android:id="@+id/personalLabelField"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences"
+        android:maxLines="3"
+        android:minHeight="48dp" />
+
+    <TextView
+        android:id="@+id/personalLabelFieldError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/sensescan_color_error"
+        android:textAppearance="@style/TextAppearance.SenseScan.Body"
+        android:visibility="gone"
+        tools:text="Write a name first."
+        tools:visibility="visible" />
+</LinearLayout>

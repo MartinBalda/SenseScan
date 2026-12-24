@@ -1,0 +1,74 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Product lookup by barcode: only ever used when the user turns the switch on
+      (ChannelSettingsActivity, off by default); see LookupSettingsStore and
+      ProductLookupClient. Declared here because :ui-android owns the feature; it
+      merges into any host app's own manifest like every other library permission.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application>
+
+        <!--
+          ScanActivity: launchable by Intent for now (T11b adds an
+          ActivityResultContract). Not exported: only the host app itself, in the
+          same process, is expected to launch it.
+
+          Its theme is set here rather than inherited from the host application.
+          AppCompatActivity refuses to start under a non-AppCompat theme, and a host
+          on Material Components or Compose would otherwise also strip the no-capitals
+          buttons and the contrast-checked palette this screen depends on.
+        -->
+        <activity
+            android:name=".ScanActivity"
+            android:exported="false"
+            android:label="@string/sensescan_live_guidance_title"
+            android:theme="@style/Theme.SenseScan.NoActionBar" />
+
+        <!--
+          PackageTextActivity (package text, 1.5): reads the text printed on a package and offers
+          its lines as a product name. Not exported; opened with PackageTextActivity.intentFor*.
+        -->
+        <activity
+            android:name=".PackageTextActivity"
+            android:exported="false"
+            android:label="@string/sensescan_package_text_title"
+            android:theme="@style/Theme.SenseScan.NoActionBar" />
+
+        <activity
+            android:name=".ChannelSettingsActivity"
+            android:exported="false"
+            android:label="@string/sensescan_channel_settings_title"
+            android:theme="@style/Theme.SenseScan.NoActionBar" />
+
+        <!--
+          ImageScanActivity: the WCAG 2.5.4 alternative to ScanActivity, no
+          camera involved. Not exported for the same reason as ScanActivity above; its
+          theme is declared explicitly for the same reason too.
+        -->
+        <activity
+            android:name=".ImageScanActivity"
+            android:exported="false"
+            android:label="@string/sensescan_image_scan_title"
+            android:theme="@style/Theme.SenseScan.NoActionBar" />
+
+        <!--
+          Hands a downloaded PDF (cacheDir/pdf/ only, see res/xml/sensescan_file_paths.xml)
+          to the installed PDF reader with a one-time read grant. A subclass, so a host
+          app that declares its own androidx FileProvider never clashes with this one.
+        -->
+        <provider
+            android:name=".links.SenseScanPdfFileProvider"
+            android:authorities="${applicationId}.sensescan.pdfprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/sensescan_file_paths" />
+        </provider>
+
+    </application>
+
+</manifest>

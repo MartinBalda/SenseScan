@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Root is a plain vertical LinearLayout holding a Toolbar followed by the scrollable
+  content, the same structure ChannelSettingsActivity's layout uses and for the same
+  reason: the Toolbar's own title is disabled (setDisplayShowTitleEnabled(false));
+  mainTitleHeading below is marked as an accessibility heading in code instead
+  (ViewCompat.setAccessibilityHeading, see MainActivity), which the default action bar
+  title cannot be. On entry TalkBack announces the window title (from the app's
+  own android:label, "SenseScan") and the heading is reached again by swiping or
+  heading navigation, not read a second time on entry. A decorative icon (hidden from
+  TalkBack) precedes the heading, so "SenseScan" is not spoken twice.
+
+  The home screen (H2) holds only the real actions, in reading order: scan with the
+  camera, read from an image, the last result and status, practice, settings. The tuning
+  bench (tone, steppers, vibration, voice, capability report) lives in PracticeActivity.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Grows with a large font size; minHeight keeps the standard bar height and the 48dp up arrow. -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        android:background="?attr/colorPrimary"
+        app:theme="@style/ThemeOverlay.SenseScan.Toolbar"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.DayNight">
+
+        <!-- The icon is decorative; the heading next to it stays the one readable "SenseScan". -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/appBrandIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="8dp"
+                android:importantForAccessibility="no"
+                android:src="@mipmap/ic_launcher" />
+
+            <TextView
+                android:id="@+id/mainTitleHeading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textAppearance="@style/TextAppearance.SenseScan.ToolbarTitle"
+                android:textColor="@color/sensescan_color_on_primary" />
+
+        </LinearLayout>
+
+    </androidx.appcompat.widget.Toolbar>
+
+    <!--
+      Landscape: one ScrollView around two side-by-side columns, so large system fonts
+      scroll the whole screen and nothing scrolls sideways. The ids, styles and texts are the
+      portrait ones, so MainActivity works unchanged. Left: the real actions and the last
+      result. Right: the "More options" heading, the rows and About. The columns follow each
+      other in the view tree, so reading and focus order is the left column, then the right.
+      The portrait divider above the heading is not needed here: the vertical line between the
+      columns separates the groups.
+    -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+        <LinearLayout
+            android:id="@+id/homeLeftColumn"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+        <!--
+          The scan card: the camera, image and clipboard buttons, then the last result and the
+          status, on one card. A plain container (no focus, no click, no description), so the
+          reading and focus order are those of the views inside it.
+        -->
+        <LinearLayout
+            android:id="@+id/homeScanCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/sensescan_card_background"
+            android:elevation="@dimen/sensescan_card_elevation"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="16dp">
+
+        <!--
+          Placed first: the fastest path to real guidance with the real camera.
+        -->
+        <Button
+            android:id="@+id/liveGuidanceButton"
+            style="@style/Widget.SenseScan.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/sensescan_ic_camera_28"
+            android:text="@string/live_guidance_button" />
+
+        <!--
+          The WCAG 2.5.4 alternative to liveGuidanceButton, right after it (two parallel ways to read a code,
+          rather than a detour inside the camera screen). Launches ImageScanContract,
+          reporting its result through the same lastResultText below.
+        -->
+        <Button
+            android:id="@+id/imageScanButton"
+            style="@style/Widget.SenseScan.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:drawableStart="@drawable/sensescan_ic_image_22"
+            android:text="@string/sensescan_read_from_image_button" />
+
+        <!--
+          Reads an image the user copied (no gallery step). Launches
+          ClipboardImageScanContract; the result goes through the same handling as above.
+        -->
+        <Button
+            android:id="@+id/clipboardImageButton"
+            style="@style/Widget.SenseScan.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:drawableStart="@drawable/sensescan_ic_clipboard_22"
+            android:text="@string/sensescan_read_from_clipboard_button" />
+
+        <!--
+          The last result and the status line share one block: 12dp below the
+          last button whichever lines are shown, inset like the button outlines so the text lines
+          up with them, and 4dp between the lines only while both show (showDividers="middle").
+        -->
+        <LinearLayout
+            android:id="@+id/homeResultLines"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:divider="@drawable/home_result_lines_gap"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/sensescan_button_inset_horizontal"
+            android:paddingEnd="@dimen/sensescan_button_inset_horizontal"
+            android:showDividers="middle">
+
+            <!--
+              The confirmed result of the last scan through ScanContract or
+              ImageScanContract, or a cancellation notice. Before the first scan it says nothing was
+              scanned yet. Not a live region: MainActivity shows it, then announces it with
+              announceForAccessibility, since this screen has no other speech competing
+              for attention at that moment.
+            -->
+            <TextView
+                android:id="@+id/lastResultText"
+                android:text="@string/last_result_none"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <!--
+              Whether the last scan attempt backed out with an unused decoded value on
+              screen, or was cancelled before anything was decoded; shown separately from
+              lastResultText above so backing out never overwrites (and looks like it
+              discarded) a previously confirmed result. Hidden while empty, like lastResultText.
+              Not a live region: announced explicitly with announceForAccessibility, the
+              same technique lastResultText already uses.
+            -->
+            <TextView
+                android:id="@+id/scanStatusText"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+        </LinearLayout>
+
+        </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Decorative: hidden from TalkBack. -->
+        <View
+            android:id="@+id/homeColumnsDivider"
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:alpha="0.3"
+            android:background="?android:attr/textColorSecondary"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:id="@+id/homeRightColumn"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+        <!--
+          A visible heading for the rows. The accessibility heading flag is set in code
+          (MainActivity, ViewCompat.setAccessibilityHeading): android:accessibilityHeading
+          needs API 28 and the minimum is 26.
+        -->
+        <TextView
+            android:id="@+id/homeMoreOptionsHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="@string/home_more_options_heading"
+            android:textAppearance="@style/TextAppearance.SenseScan.SectionHeading" />
+
+        <!-- The rows card: the heading above it names the group; no focus, no click, no description. -->
+        <LinearLayout
+            android:id="@+id/homeMoreOptionsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/sensescan_card_background"
+            android:elevation="@dimen/sensescan_card_elevation"
+            android:orientation="vertical"
+            android:padding="4dp">
+
+        <!--
+          H2: the way to the tuning bench (tone, vibration and voice practice), which used
+          to sit in this screen under the real actions.
+        -->
+        <Button
+            android:id="@+id/practiceButton"
+            style="@style/Widget.SenseScan.Button.Row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/sensescan_ic_practice"
+            android:drawableEnd="@drawable/sensescan_ic_chevron_20"
+            android:text="@string/practice_button" />
+
+        <!--
+          Opens the screen that lets the user change the channel settings (tones, voice,
+          vibration, language, theme) used by the live scan. The practice screen ignores
+          them on purpose (see PracticeActivity).
+        -->
+        <Button
+            android:id="@+id/channelSettingsButton"
+            style="@style/Widget.SenseScan.Button.Row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:drawableStart="@drawable/sensescan_ic_settings"
+            android:drawableEnd="@drawable/sensescan_ic_chevron_20"
+            android:text="@string/sensescan_channel_settings_button" />
+
+        <!--
+          The in-app guide and the About screen close the home screen, in that order.
+        -->
+        <Button
+            android:id="@+id/helpButton"
+            style="@style/Widget.SenseScan.Button.Row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:drawableStart="@drawable/sensescan_ic_help"
+            android:drawableEnd="@drawable/sensescan_ic_chevron_20"
+            android:text="@string/help_title" />
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/aboutButton"
+            style="@style/Widget.SenseScan.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/about_title" />
+
+        </LinearLayout>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Switch track: a solid 40dp by 14dp pill, white so the track tint colours it exactly. The
+  platform track is drawn at about 30% alpha, which never reached 3:1 against the window;
+  this one has no alpha of its own (color/sensescan_switch_track_tint.xml is opaque too).
+  The Switch stretches its track to the thumb's 22dp height, which made the pill a squarish
+  rectangle; the 4dp inset above and below keeps the visible pill at 14dp, centred on the
+  thumb, as on the canvas.
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="4dp"
+    android:insetBottom="4dp">
+    <shape android:shape="rectangle">
+        <corners android:radius="7dp" />
+        <solid android:color="#FFFFFF" />
+        <size android:width="40dp" android:height="14dp" />
+    </shape>
+</inset>

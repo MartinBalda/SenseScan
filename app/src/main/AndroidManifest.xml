@@ -1,0 +1,158 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.SenseScan">
+
+        <!--
+          NoActionBar, same reason and same theme ChannelSettingsActivity already
+          uses: the visible "SenseScan" title is a plain TextView in MainActivity's own
+          Toolbar (mainTitleHeading) so it can be marked as an accessibility heading,
+          which the default action bar title cannot be.
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.SenseScan.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          H2: the tuning bench, moved off the home screen. Same theme as MainActivity, for
+          the same reason (its title is a heading TextView in its own Toolbar). Not
+          exported: it is reached only from the home screen.
+        -->
+        <activity
+            android:name=".PracticeActivity"
+            android:exported="false"
+            android:label="@string/practice_title"
+            android:theme="@style/Theme.SenseScan.NoActionBar" />
+
+        <!--
+          The in-app guide and the About screen: reached from the home screen, and the guide also
+          from the Help icon in the camera and image screens' toolbar. That icon starts the
+          library's help action restricted to this app's own package, so the activity stays
+          unexported.
+        -->
+        <activity
+            android:name=".HelpActivity"
+            android:exported="false"
+            android:label="@string/help_title"
+            android:theme="@style/Theme.SenseScan.NoActionBar">
+            <intent-filter>
+                <action android:name="io.github.martinbalda.sensescan.action.HELP" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".GuideTopicActivity"
+            android:exported="false"
+            android:label="@string/help_title"
+            android:theme="@style/Theme.SenseScan.NoActionBar" />
+
+        <!-- First steps: opened once by the home screen on a fresh install, and from the guide index. -->
+        <activity
+            android:name=".FirstStepsActivity"
+            android:exported="false"
+            android:label="@string/first_steps_screen_title"
+            android:theme="@style/Theme.SenseScan.NoActionBar" />
+
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false"
+            android:label="@string/about_title"
+            android:theme="@style/Theme.SenseScan.NoActionBar" />
+
+        <!-- ScanActivity and ChannelSettingsActivity moved to :ui-android
+             are declared in that module's own AndroidManifest.xml, which merges into
+             this one; this app depends on :ui-android exactly as a third-party app
+             would. -->
+
+        <!--
+          The share target. Its own KDoc explains why it uses a plain platform
+          theme instead of a SenseScan one (it shows nothing, so there is nothing to
+          theme) and why the intent filter lives here rather than in :ui-android.
+        -->
+        <activity
+            android:name=".ShareImageActivity"
+            android:exported="true"
+            android:label="@string/share_image_activity_label"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <!-- D3: the documents SenseScan can read codes from (see DocumentKind). -->
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+                <data android:mimeType="application/vnd.oasis.opendocument.text" />
+                <data android:mimeType="application/vnd.oasis.opendocument.spreadsheet" />
+                <data android:mimeType="application/vnd.oasis.opendocument.presentation" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
+    </application>
+
+    <!-- Package visibility (API 30+): About asks whether any mail app can handle a mailto draft. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+        <!-- Package visibility (API 30+): a scanned link names the app that opens it, and tells browsers apart. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="http" />
+        </intent>
+        <!--
+            Package visibility (API 30+): the intents above only show browsers. An app that opens a
+            link through its own host filter (wa.me in WhatsApp) is invisible unless it is declared,
+            and the link would be said to open in the browser. One place, one app per line.
+            Robolectric does not enforce package visibility, so LinkAppsQueriesTest guards this list.
+        -->
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <package android:name="org.telegram.messenger" />
+        <package android:name="org.thunderdog.challegram" />
+        <package android:name="org.thoughtcrime.securesms" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.facebook.orca" />
+        <package android:name="com.twitter.android" />
+        <package android:name="com.reddit.frontpage" />
+        <package android:name="com.pinterest" />
+        <package android:name="com.linkedin.android" />
+        <package android:name="com.discord" />
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.ss.android.ugc.trill" />
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.google.android.apps.maps" />
+        <package android:name="com.spotify.music" />
+        <package android:name="com.netflix.mediaclient" />
+        <package android:name="com.mercadolibre" />
+        <package android:name="com.mercadopago.wallet" />
+        <package android:name="us.zoom.videomeetings" />
+        <package android:name="com.microsoft.teams" />
+    </queries>
+
+</manifest>

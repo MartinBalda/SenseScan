@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Label of Widget.SenseScan.Button. Disabled: the primary text colour at 38%, exempt from contrast. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:alpha="0.38" android:color="@color/sensescan_color_text_primary" />
+    <item android:color="@color/sensescan_color_button_label" />
+</selector>

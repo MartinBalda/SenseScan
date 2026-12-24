@@ -1,0 +1,17 @@
+{
+  "name": "sensescan-proxy",
+  "private": true,
+  "description": "Holds the GS1 Argentina login and answers product lookups for the SenseScan apps.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test test/*.test.ts",
+    "deploy": "npx --yes wrangler@4 deploy",
+    "secret": "npx --yes wrangler@4 secret put",
+    "load-secrets": "node scripts/load-secrets.ts"
+  }
+}

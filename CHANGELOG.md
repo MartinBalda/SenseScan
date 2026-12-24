@@ -1,0 +1,44 @@
+# Changelog
+
+What changed for the people who use SenseScan. This repository starts from the code of Android 1.6.5 with some later work; earlier versions are listed for reference.
+
+## Unreleased
+
+- iPhone app, in public beta on TestFlight as 0.1.0.
+- Product lookup in GS1 Argentina's registry, directly or through the server in `proxy/`. Release builds have it off.
+
+## Android 1.6.5 (code 15), 2026-12-23
+
+- Search sound: choose high-pitched, low-pitched or none, and hear it when you select it.
+- Voices: one list with all your voice engines. Tap a voice to hear it before keeping it.
+- Audio channel: the guidance can follow the media volume, for screen readers that use it, such as Jieshuo.
+- In the dark with a low battery, SenseScan says why the flashlight stayed off.
+- Social media links say whose chat, profile or channel they open.
+- Passkey sign-in QR codes are explained.
+- A payment code whose amount is not valid says so.
+
+## Android 1.6.4 (code 14)
+
+- Weighed food: GS1 DataBar Expanded codes say the net weight and the price.
+
+## Android 1.6.3 (code 13)
+
+- Two-step verification QR codes say the service and account; the secret key shows only on tap.
+- New payment codes: Pix, UPI, pagoPA and crypto links, with the amount in its currency. SenseScan never pays.
+- Warnings for hidden characters in text and links, and for payment codes it cannot read.
+- Device information, with a copy button, is in About.
+
+## Android 1.6.2 (code 12)
+
+- When product lookup answers within two seconds, you hear the product name and quantity instead of the number.
+- If you read a code and go back without accepting it, home says so.
+
+## Android 1.6.1 (code 11)
+
+- Rounder buttons and switches; only the main action is filled.
+- Codes with binary data, such as train tickets, are no longer read as symbols.
+
+## Android 1.6.0 (code 10)
+
+- Clearer buttons, with icons, and results with the main action first.
+- New "First steps" guide on first use; the full guide is split by topic.

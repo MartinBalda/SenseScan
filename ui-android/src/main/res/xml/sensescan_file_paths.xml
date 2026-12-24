@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the PDFs PdfLinkFlow downloads (cacheDir/pdf/) can be shared with a PDF reader. -->
+<paths>
+    <cache-path name="sensescan_pdf" path="pdf/" />
+</paths>

@@ -1,0 +1,22 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Required by HapticRenderer. Declared here rather than in each host app so that
+        manifest merging grants it to any app that depends on this module; without it,
+        Vibrator.vibrate throws a SecurityException. It is a normal permission, so no
+        runtime prompt is involved.
+    -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!--
+        Required by SpeechRenderer.loadAllVoices: from Android 11 an app sees only the
+        text-to-speech engines it declares it queries, so without this the voice list
+        could not reach engines other than the default.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+</manifest>

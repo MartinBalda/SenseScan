@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  T12a-2. Deliberately three pieces, in this order: a heading, the outcome text (kept
+  as a single TextView so ImageScanActivity.render can update it as one thing), and a
+  container ImageScanActivity fills with one button per action ("Accept and go back" and
+  "Choose another image" for a single read, one button per code plus "Choose another
+  image" for several, or just "Choose another image" for none/failure). No camera
+  preview, tone or ping: this screen never shows or plays either.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include layout="@layout/sensescan_up_toolbar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/imageScanHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sensescan_image_scan_title"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <!--
+          A thumbnail of the chosen image, so a person with low vision can confirm which image
+          was read. Shown only once an image (not a document) has loaded; GONE otherwise. It is
+          decoded small and kept in memory only (ImageScanActivity.render).
+          TalkBack: decorative, like the camera's frozen preview (activity_scan.xml), so both
+          scan screens behave the same and the result is the next stop after the title.
+        -->
+        <ImageView
+            android:id="@+id/imageScanThumbnail"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/sensescan_thumbnail_background"
+            android:cropToPadding="true"
+            android:importantForAccessibility="no"
+            android:padding="1dp"
+            android:scaleType="centerInside"
+            android:visibility="gone"
+            tools:ignore="ContentDescription" />
+
+        <!-- Shown while the volume is too low to hear the guidance; GONE otherwise. -->
+        <TextView
+            android:id="@+id/volumeNoticeLine"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!--
+          The single outcome ("Reading the image…", the result, or a failure/none
+          message). ImageScanActivity.announceOutcome is the one place that decides
+          whether TalkBack or the app's own TTS reads this text, never both.
+        -->
+        <!--
+          Canvas "Propuesta final": the outcome and the ordered actions share one card, the same
+          surface as the home cards. Not focusable and described by nothing, so it is invisible to
+          TalkBack. ImageScanActivity shows it only while it holds a sentence or an action.
+        -->
+        <LinearLayout
+            android:id="@+id/imageScanResultCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/sensescan_card_background"
+            android:elevation="@dimen/sensescan_card_elevation"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/imageScanOutcomeText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:textSize="18sp" />
+
+        <!--
+          Every action of a single result in reading order, which is also the visual and the
+          focus order: the primary action, Read details, the other content actions, the name button
+          and its confirmation, Accept and go back, Copy, Choose another image or file (unless it is
+          the primary action) and Paste from clipboard. ImageScanActivity.rebuildActions fills it
+          and moves the views from the stash below into it. For the other outcomes it holds only
+          that outcome's buttons.
+        -->
+        <LinearLayout
+            android:id="@+id/imageScanActionsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical" />
+
+        </LinearLayout>
+
+        <!--
+          Where the views that take part in the ordered actions wait when there is no single result
+          to order them for. Never visible; findViewById still reaches what is inside.
+        -->
+        <LinearLayout
+            android:id="@+id/imageScanActionsStash"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!--
+              Speaks the Details section on request, right after the primary action. Hidden
+              until a result with details is on screen; the details are on screen too.
+            -->
+            <Button
+                android:id="@+id/readDetailsButton"
+                style="@style/Widget.SenseScan.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minWidth="48dp"
+                android:text="@string/sensescan_read_details_button"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <!--
+              Personal labels: "Save a name" / "Change name" + "Delete name", filled and cleared by
+              PersonalLabelController. Its own container, right after the lookup, so the position
+              is explicit and not an index into the action buttons.
+            -->
+            <LinearLayout
+                android:id="@+id/personalLabelButtons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!--
+              Personal labels: the visible confirmation ("Name saved" / "Name deleted") of the
+              last save or delete, under the buttons that caused it. It stays until another
+              code is read; PersonalLabelController also says it once.
+            -->
+            <TextView
+                android:id="@+id/personalLabelStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textSize="18sp"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+        </LinearLayout>
+
+        <!--
+          Result details, top to bottom in the order TalkBack reads
+          them, with no traversal overrides: the heading, then what identifies the code (format
+          and number), then the product lookup, then the rest of the content's details (expiry,
+          batch, ...). The personal-label button and its confirmation moved up into the
+          actions.
+
+          Every field of the chosen code's content is one "Label: value" TextView, filled by
+          ImageScanActivity.rebuildDetails via ScannedContentDetails.kt. Only shown for the
+          one-code outcome; GONE or empty otherwise (reading, none, failure, or the
+          several-codes list before one is chosen).
+        -->
+        <!--
+          Canvas "Propuesta final": the Details toggle and its lines share one card. It is shown
+          exactly when the toggle is (ImageScanActivity.rebuildDetails); like the result card it
+          takes no focus and says nothing.
+        -->
+        <LinearLayout
+            android:id="@+id/imageScanDetailsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/sensescan_card_background"
+            android:elevation="@dimen/sensescan_card_elevation"
+            android:orientation="vertical"
+            android:padding="4dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+        <!--
+          A full-width row, like the home rows: the info icon first, the label, and the chevron at
+          the far end (compound drawables sit at the edges of a view as wide as its parent).
+        -->
+        <TextView
+            android:id="@+id/imageScanDetailsHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/sensescan_ic_info"
+            android:drawableEnd="@drawable/sensescan_ic_expand_less"
+            android:drawablePadding="16dp"
+            android:drawableTint="@color/sensescan_text_secondary"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="start|center_vertical"
+            android:minHeight="48dp"
+            android:padding="8dp"
+            android:text="@string/sensescan_content_details_heading"
+            android:textSize="16sp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <!-- Everything under the toggle folds away with it. The actions above never do. -->
+        <LinearLayout
+            android:id="@+id/imageScanDetailsRegion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="8dp">
+
+        <!-- The Format line and the line that carries the code number. -->
+        <LinearLayout
+            android:id="@+id/imageScanIdentity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <!-- The product lookup's lines (name, brand, quantity, source), or its one status line. -->
+        <LinearLayout
+            android:id="@+id/imageScanLookup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <!-- Shown only for a product code read with the lookup switch off and nothing saved. Never spoken. -->
+        <TextView
+            android:id="@+id/lookupOffHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/sensescan_lookup_off_hint"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <!-- It opens another screen of this app, so it is a button, not a link. -->
+        <Button
+            android:id="@+id/lookupOffSettingsButton"
+            style="@style/Widget.SenseScan.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/sensescan_lookup_off_settings_button"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <!-- Expiry, batch, serial and every other field of the content. -->
+        <LinearLayout
+            android:id="@+id/imageScanMoreDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>
+
+</LinearLayout>

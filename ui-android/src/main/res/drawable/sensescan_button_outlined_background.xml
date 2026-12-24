@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Outlined button background, for the plain and the secondary button: AppCompat's button inset
+  around the outline, inside the touch area, so the focus ring fits in it; the canvas's 8dp
+  corners; 12dp by 4dp of label padding inside the outline (16dp by 10dp from the view edge,
+  as on the canvas); no fill; and a 2dp stroke coloured by a state list (the outline colour,
+  dimmed when disabled). The ripple is confined to the shape by the mask. The keyboard focus
+  ring is the foreground, drawn 2dp outside the stroke (drawable/sensescan_focus_ring_button.xml).
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="@dimen/sensescan_button_inset_horizontal"
+    android:insetTop="@dimen/sensescan_button_inset_vertical"
+    android:insetRight="@dimen/sensescan_button_inset_horizontal"
+    android:insetBottom="@dimen/sensescan_button_inset_vertical">
+    <ripple android:color="?android:attr/colorControlHighlight">
+        <item>
+            <shape android:shape="rectangle">
+                <corners android:radius="@dimen/sensescan_button_corner_radius" />
+                <stroke
+                    android:width="2dp"
+                    android:color="@color/sensescan_outline_tint" />
+                <padding
+                    android:left="12dp"
+                    android:top="4dp"
+                    android:right="12dp"
+                    android:bottom="4dp" />
+            </shape>
+        </item>
+        <item android:id="@android:id/mask">
+            <shape android:shape="rectangle">
+                <corners android:radius="@dimen/sensescan_button_corner_radius" />
+                <solid android:color="#FFFFFFFF" />
+            </shape>
+        </item>
+    </ripple>
+</inset>

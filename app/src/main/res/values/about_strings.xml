@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The About screen (AboutActivity). -->
+<resources>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_description">An accessible barcode and QR code scanner. It also reads Data Matrix (GS1) codes on medicines and products, with the expiration date and batch. Sound, vibration and voice guide the camera to the code, and the result is announced in words.</string>
+
+    <string name="about_license_heading">License</string>
+    <!-- The copyright holder's name is not translated. -->
+    <string name="about_copyright" translatable="false">Copyright 2026 Martín Baldassarre</string>
+    <string name="about_license_text">SenseScan is licensed under the Apache License 2.0.</string>
+    <string name="about_license_button">Read the full license online</string>
+    <string name="about_link_role">Link</string>
+
+    <string name="about_third_party_heading">Third-party components</string>
+    <string name="about_third_party_mlkit">ML Kit (barcode scanning): Google\'s ML Kit terms.</string>
+    <string name="about_third_party_androidx">AndroidX and CameraX: Apache License 2.0.</string>
+    <string name="about_third_party_zxing">ZXing (core): Apache License 2.0.</string>
+    <string name="about_third_party_psl">Public Suffix List: Mozilla Public License 2.0.</string>
+    <string name="about_third_party_off">Open Food Facts data: Open Database License (ODbL). It is queried only when product lookup is on; no data is bundled with the app.</string>
+    <string name="about_third_party_note">Each component keeps its own license.</string>
+
+    <string name="about_privacy_heading">Privacy</string>
+    <string name="about_privacy_p1">Codes are read on your phone. SenseScan has no analytics or tracking, and it never writes what you scan to the device log.</string>
+    <string name="about_privacy_p2">Product lookup is off by default. When you turn it on in Settings, only the barcode number is sent to Open Food Facts, or the national code of a Spanish medicine to CIMA (AEMPS), over https. Product lookup sends nothing while it is off. Products that were looked up are saved on this phone for 30 days, never backed up, and you can delete them in Settings with Clear saved data.</string>
+    <string name="about_privacy_policy_button">Privacy policy</string>
+    <!-- The published policy has one page per language; the language picks the page. -->
+    <string name="about_privacy_policy_url">https://martinbalda.github.io/sensescan-privacy/</string>
+
+    <string name="about_contact_heading">Contact</string>
+    <string name="about_contact_text">Questions, problems or ideas? Write to %1$s.</string>
+    <string name="about_feedback_button">Send feedback</string>
+    <string name="about_feedback_note">The button opens a draft in your mail app. Nothing is sent until you send it.</string>
+    <string name="about_no_mail_app">No mail app found. You can write to %1$s.</string>
+    <string name="about_link_failed">Could not open the link.</string>
+</resources>

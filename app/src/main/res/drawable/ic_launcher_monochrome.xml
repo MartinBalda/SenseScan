@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  H6: the same shapes as ic_launcher_foreground in a single colour, for the themed icon on
+  Android 13+ (the system tints the alpha of this layer with the user's wallpaper colours).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Three QR finder-style corner marks: top-left, top-right, bottom-left. -->
+    <path
+        android:pathData="M27,43 L27,27 L43,27 M65,27 L81,27 L81,43 M27,65 L27,81 L43,81"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M34,34 h6 v6 h-6 z M68,34 h6 v6 h-6 z M34,68 h6 v6 h-6 z" />
+
+    <!-- Sound waves spreading towards the free corner, where the fourth mark would be. -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M52,49 a3,3 0 1 1 0,6 a3,3 0 1 1 0,-6 z" />
+    <path
+        android:pathData="M62,52 A10,10 0 0 1 52,62 M70,52 A18,18 0 0 1 52,70 M78,52 A26,26 0 0 1 52,78"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+</vector>

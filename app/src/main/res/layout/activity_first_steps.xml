@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  First steps (FirstStepsActivity). Same structure as the guide screens: a Toolbar (the decorative
+  brand, and the "Skip" action that FirstStepsActivity shows only on first launch) and the
+  scrollable content. The title comes first, an accessibility heading; firstStepsContent comes
+  after it, and FirstStepsActivity puts the six steps (a heading and a paragraph each, with the
+  practice button after step 2) before its last child, the "Get started" button, which only the
+  first launch shows. Visual order is reading order and focus order.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Grows with a large font size; minHeight keeps the standard bar height and the 48dp up arrow. -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        android:background="?attr/colorPrimary"
+        app:theme="@style/ThemeOverlay.SenseScan.Toolbar"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.DayNight">
+
+        <include layout="@layout/toolbar_brand" />
+
+        <!-- A text action, at least 48dp in both directions, white on the toolbar like the up arrow. -->
+        <Button
+            android:id="@+id/firstStepsSkipButton"
+            style="@style/Widget.AppCompat.Button.Borderless"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:foreground="@drawable/sensescan_focus_ring_toolbar"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:text="@string/first_steps_skip"
+            android:textAllCaps="false"
+            android:textColor="@color/sensescan_color_on_primary"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+    </androidx.appcompat.widget.Toolbar>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/firstStepsTitleHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/first_steps_screen_title"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/firstStepsContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Last, and only on first launch: the way out of the onboarding. -->
+                <Button
+                    android:id="@+id/firstStepsStartButton"
+                    style="@style/Widget.SenseScan.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:drawableEnd="@drawable/sensescan_ic_arrow_forward_28"
+                    android:text="@string/first_steps_start"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

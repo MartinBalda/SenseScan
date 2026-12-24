@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Background of the primary button, the only filled one: the fill and ripple inside the same
+  4dp by 6dp inset as the outlined buttons. The width matches (the approved canvas, "Propuesta
+  final"), the focus ring sits in the inset clear of the fill, and the visible gap after the
+  primary matches the gap between outlined buttons; with no vertical inset it was 6dp shorter. The style's 76dp minimum height leaves a 64dp fill.. The keyboard focus ring is the foreground
+  (drawable/sensescan_focus_ring_button.xml).
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="@dimen/sensescan_button_inset_horizontal"
+    android:insetTop="@dimen/sensescan_button_inset_vertical"
+    android:insetRight="@dimen/sensescan_button_inset_horizontal"
+    android:insetBottom="@dimen/sensescan_button_inset_vertical">
+    <ripple android:color="?android:attr/colorControlHighlight">
+        <item>
+            <shape android:shape="rectangle">
+                <corners android:radius="@dimen/sensescan_button_primary_corner_radius" />
+                <solid android:color="@color/sensescan_button_fill_tint" />
+                <padding
+                    android:left="8dp"
+                    android:top="4dp"
+                    android:right="8dp"
+                    android:bottom="4dp" />
+            </shape>
+        </item>
+    </ripple>
+</inset>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  The app icon and the name "SenseScan", at the start of the toolbar right after the up arrow.
+  Decorative: noHideDescendants keeps TalkBack from announcing "SenseScan" before every screen
+  title. Home does not use this layout; it keeps its own readable heading (activity_main.xml).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/appBrand"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:importantForAccessibility="noHideDescendants"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/appBrandIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no"
+        android:src="@mipmap/ic_launcher" />
+
+    <!-- Sp and wrap_content, so the name grows with the font size and is never clipped. -->
+    <TextView
+        android:id="@+id/appBrandName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="@string/app_name"
+        android:textAppearance="@style/TextAppearance.SenseScan.ToolbarTitle"
+        android:textColor="@color/sensescan_color_on_primary"
+        android:textSize="16sp" />
+</LinearLayout>

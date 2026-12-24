@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Keyboard focus ring of a switch or a radio button: the same accent ring around the whole
+  row (the platform only tints them faintly). The style pads the row by ring plus gap
+  (sensescan_focus_ring_row_padding) so the content stays clear of the ring.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/sensescan_focus_ring_radius" />
+            <stroke
+                android:width="@dimen/sensescan_focus_ring_width"
+                android:color="@color/sensescan_color_accent" />
+        </shape>
+    </item>
+</selector>

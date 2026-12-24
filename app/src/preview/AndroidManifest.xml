@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The preview build's launcher label, so it is told apart from the Play version installed next
+  to it. Inside the app the brand still reads SenseScan (app_name is unchanged).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:label="@string/preview_launcher_label"
+        tools:replace="android:label" />
+</manifest>

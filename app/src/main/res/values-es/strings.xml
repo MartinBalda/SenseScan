@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SenseScan is a product name and is not translated. -->
+    <string name="app_name">SenseScan</string>
+
+    <!-- Etiqueta que muestra el panel de compartir del sistema para ShareImageActivity. -->
+    <string name="share_image_activity_label">Leer con SenseScan</string>
+    <!-- D3: se muestra (y TalkBack la lee) cuando la app que compartió el archivo no dejó que SenseScan lo abra. -->
+    <string name="share_open_failed">No se pudo abrir el archivo compartido.</string>
+
+    <!-- Informe de capacidades -->
+    <string name="capability_report_heading">Información del dispositivo</string>
+    <string name="device_info_copy_button">Copiar informe</string>
+    <string name="device_info_copied">Informe del dispositivo copiado al portapapeles.</string>
+    <string name="device_info_app_version">SenseScan %1$s (código %2$d)</string>
+    <string name="device_info_app_language">Idioma de la app: %1$s</string>
+    <string name="capability_line_device">Dispositivo: %1$s</string>
+    <string name="capability_line_sdk">SDK de Android: %1$d</string>
+    <string name="capability_line_audio_output">Salida de audio: %1$s</string>
+    <string name="audio_output_stereo">Estéreo</string>
+    <string name="audio_output_mono">Mono</string>
+    <string name="capability_line_vibrator_present">Vibrador presente: %1$s</string>
+    <string name="capability_line_amplitude_control">Control de amplitud: %1$s</string>
+    <string name="capability_value_yes">Sí</string>
+    <string name="capability_value_no">No</string>
+    <string name="capability_primitives_heading">Primitivas de vibración</string>
+    <string name="capability_primitives_unavailable">La compatibilidad con primitivas de vibración no se puede comprobar por debajo de Android 11.</string>
+    <string name="capability_primitive_supported">%1$s: compatible</string>
+    <string name="capability_primitive_not_supported">%1$s: no compatible</string>
+
+    <!-- Ver VibrationSettingsProbe: lectura de mejor esfuerzo del ajuste de vibración de notificaciones. -->
+    <string name="capability_line_notification_vibration">Ajuste de vibración de notificaciones: %1$s</string>
+    <string name="notification_vibration_state_on">activado</string>
+    <string name="notification_vibration_state_off">desactivado</string>
+    <string name="notification_vibration_state_unknown">desconocido</string>
+
+    <!-- Selector horizontal (paneo simulado) -->
+    <string name="horizontal_stepper_heading">Tono: izquierda y derecha</string>
+    <string name="horizontal_stepper_explanation">El tono se mueve hacia tu oído izquierdo o derecho, según dónde esté el código.</string>
+
+
+
+    <string-array name="pan_descriptors">
+        <item>extremo izquierdo</item>
+        <item>izquierda</item>
+        <item>izquierda del centro</item>
+        <item>ligeramente a la izquierda</item>
+        <item>centro</item>
+        <item>ligeramente a la derecha</item>
+        <item>derecha del centro</item>
+        <item>derecha</item>
+        <item>extremo derecho</item>
+    </string-array>
+
+    <!-- Selector vertical (tono simulado) -->
+    <string name="vertical_stepper_heading">Tono: arriba y abajo</string>
+    <string name="vertical_stepper_explanation">El tono es más agudo cuando el código está arriba en el cuadro y más grave cuando está abajo.</string>
+
+
+
+    <string-array name="pitch_descriptors">
+        <item>parte inferior del encuadre</item>
+        <item>zona baja</item>
+        <item>centro</item>
+        <item>zona alta</item>
+        <item>parte superior del encuadre</item>
+    </string-array>
+
+    <!-- Selector de distancia. La proximidad controla el ritmo de la vibración, no el tono. -->
+    <string name="proximity_stepper_heading">Vibración: distancia</string>
+    <string name="proximity_stepper_explanation">Cuanto más cerca está el código, más rápidos son los pulsos de la vibración que estás probando.</string>
+    <string name="proximity_label">Proximidad: %1$s</string>
+    <string name="move_code_closer">Acercar el código</string>
+    <string name="move_code_farther">Alejar el código</string>
+    <string-array name="proximity_descriptors">
+        <item>lejos</item>
+        <item>acercándose</item>
+        <item>a media distancia</item>
+        <item>casi a punto</item>
+        <item>a distancia de lectura</item>
+    </string-array>
+
+    <!-- Selector de estado, para poder sentir cada patrón de vibración a demanda. -->
+    <string name="state_selector_heading">Vibración: estados de la guía</string>
+    <string name="state_selector_explanation">Cada estado de la guía tiene su propia vibración. Toca uno para sentirla.</string>
+    <string name="state_label">Reproduciendo: %1$s</string>
+    <string name="state_none">nada</string>
+    <string name="state_searching">Patrón de búsqueda</string>
+    <string name="state_sighted">Patrón de código detectado</string>
+    <string name="state_aligned">Patrón de código centrado</string>
+    <string name="state_decoded">Patrón de código leído</string>
+    <string name="stop_vibration">Detener vibración</string>
+    <string name="vibration_unavailable">Este dispositivo no tiene vibrador</string>
+
+    <!-- Alternadores de tono: un botón por posición; la etiqueta es la acción que hará la próxima vez. -->
+    <string name="navigate_up_description">Navegar hacia arriba</string>
+    <string name="play_tone_position">Reproducir tono: %1$s</string>
+    <string name="stop_tone_position">Detener tono: %1$s</string>
+    <string name="tone_playing_announcement">Reproduciendo tono: %1$s</string>
+    <string name="tone_stopped_announcement">Tono detenido</string>
+    <string name="tone_toggle_explanation">Cada botón de abajo se llama \"Reproducir tono\" más una posición. Tócalo para escuchar ese tono, y su etiqueta pasa a \"Detener tono\". Tócalo otra vez y el tono se detiene. Si tocas otro botón, pasas a ese tono y se detiene el que sonaba.</string>
+
+
+
+    <!-- Anuncios de voz. En el flujo real de escaneo la voz responde a cambios de estado, no a botones. -->
+    <string name="speech_section_heading">Voz: frases de la guía</string>
+    <string name="speech_section_explanation">Las frases que la app dice mientras te guía. Toca una para escucharla.</string>
+    <string name="speech_status_initializing">Iniciando el motor de voz…</string>
+    <string name="speech_status_ready_language_supported">Voz lista en tu idioma</string>
+    <string name="speech_status_ready_language_unsupported">Voz lista, pero no en tu idioma; se usará el idioma predeterminado del motor</string>
+    <string name="speech_status_unavailable">Voz no disponible en este dispositivo</string>
+    <string name="speak_code_sighted">Decir: código encontrado</string>
+    <string name="speak_code_aligned">Decir: mantén la posición</string>
+    <string name="speak_code_decoded">Decir: escaneado</string>
+    <string name="speak_code_lost">Decir: código perdido</string>
+
+    <!-- Botón propio de esta pantalla de calibración hacia la pantalla de escaneo en
+         vivo, ahora ScanActivity en :ui-android. -->
+    <string name="live_guidance_button">Escanear con la cámara</string>
+
+    <!-- H2: el camino de la pantalla de inicio a la de práctica, y el título de esa pantalla. -->
+    <string name="home_more_options_heading">Más opciones</string>
+    <string name="practice_button">Practicar sonidos y vibraciones</string>
+    <string name="practice_title">Practicar sonidos y vibraciones</string>
+
+    <!-- Inicio, antes de escanear nada. -->
+    <string name="last_result_none">Aún no escaneaste ningún código.</string>
+
+    <!-- El resultado de un escaneo lanzado a través de ScanContract. -->
+    <string name="last_result_label">Último resultado: %1$s: %2$s</string>
+    <!-- Se muestra en lugar de last_result_label cuando ScanResult.description está
+         presente: ya es la frase humana que dijo la pantalla de escaneo, así que
+         reemplaza el formato con formato y valor en bruto en vez de unirse a él. -->
+    <string name="last_result_description">Último resultado: %1$s</string>
+    <!-- Se muestra cuando ScanResult.dni está presente: el tipo, los apellidos (%1$s) y los
+         nombres (%2$s) del titular, nunca números, porque el último resultado queda visible
+         en la pantalla de inicio. -->
+    <string name="last_result_dni">Último resultado: DNI argentino, %1$s %2$s</string>
+    <string name="scan_cancelled">Escaneo cancelado.</string>
+    <!-- Una línea bajo el último resultado por cada aviso de ScanResult.warnings. -->
+    <string name="last_result_warning">Aviso: %1$s</string>
+
+    <!-- ScanOutcome.ReadNotUsed: se leyó y mostró un código, pero volviste sin
+         tocar "Aceptar y volver". Se muestra en scanStatusText, nunca en
+         lastResultText, para que el resultado confirmado anterior no cambie. -->
+    <string name="scan_read_not_used">Leíste un código, pero volviste sin aceptarlo.</string>
+
+
+    <string name="direction_section_heading">Voz: indicaciones de dirección</string>
+    <string name="direction_section_explanation">Las indicaciones que da la voz mientras mueves el teléfono hacia un código. Toca una para escucharla.</string>
+    <string name="speak_direction_left">Decir: izquierda</string>
+    <string name="speak_direction_right">Decir: derecha</string>
+    <string name="speak_direction_up">Decir: arriba</string>
+    <string name="speak_direction_down">Decir: abajo</string>
+    <string name="speak_direction_closer">Decir: más cerca</string>
+    <string name="speak_too_close">Decir: aléjate un poco</string>
+
+    <!-- La guía de uso y la pantalla Acerca de: sus títulos, que también son los botones de la pantalla de inicio. -->
+    <string name="help_title">Cómo usar SenseScan</string>
+    <string name="about_title">Acerca de</string>
+    <string name="about_heading">Acerca de SenseScan</string>
+</resources>

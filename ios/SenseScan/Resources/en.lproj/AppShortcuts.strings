@@ -1,0 +1,3 @@
+/* Siri phrases for the camera scan. */
+"Scan with ${applicationName}" = "Scan with ${applicationName}";
+"Read a code with ${applicationName}" = "Read a code with ${applicationName}";

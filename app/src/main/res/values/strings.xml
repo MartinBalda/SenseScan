@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SenseScan</string>
+
+    <!-- Label the system share sheet shows for ShareImageActivity; TalkBack reads it. -->
+    <string name="share_image_activity_label">Read with SenseScan</string>
+    <!-- D3: shown (and read by TalkBack) when the app that shared a file did not let SenseScan open it. -->
+    <string name="share_open_failed">Could not open the shared file.</string>
+
+    <!-- Capability report -->
+    <string name="capability_report_heading">Device information</string>
+    <string name="device_info_copy_button">Copy report</string>
+    <string name="device_info_copied">Device report copied to the clipboard.</string>
+    <string name="device_info_app_version">SenseScan %1$s (code %2$d)</string>
+    <string name="device_info_app_language">App language: %1$s</string>
+    <string name="capability_line_device">Device: %1$s</string>
+    <string name="capability_line_sdk">Android SDK: %1$d</string>
+    <string name="capability_line_audio_output">Audio output: %1$s</string>
+    <string name="audio_output_stereo">Stereo</string>
+    <string name="audio_output_mono">Mono</string>
+    <string name="capability_line_vibrator_present">Vibrator present: %1$s</string>
+    <string name="capability_line_amplitude_control">Amplitude control: %1$s</string>
+    <string name="capability_value_yes">Yes</string>
+    <string name="capability_value_no">No</string>
+    <string name="capability_primitives_heading">Vibration primitives</string>
+    <string name="capability_primitives_unavailable">Vibration primitive support cannot be checked below Android 11.</string>
+    <string name="capability_primitive_supported">%1$s: supported</string>
+    <string name="capability_primitive_not_supported">%1$s: not supported</string>
+
+    <!-- See VibrationSettingsProbe: best-effort read of the system's notification vibration setting. -->
+    <string name="capability_line_notification_vibration">Notification vibration setting: %1$s</string>
+    <string name="notification_vibration_state_on">on</string>
+    <string name="notification_vibration_state_off">off</string>
+    <string name="notification_vibration_state_unknown">unknown</string>
+
+    <!-- Horizontal stepper (simulated pan) -->
+    <string name="horizontal_stepper_heading">Tone: left and right</string>
+    <string name="horizontal_stepper_explanation">The tone moves to your left or right ear, following where the code is.</string>
+
+
+
+    <string-array name="pan_descriptors">
+        <item>far left</item>
+        <item>left</item>
+        <item>left of center</item>
+        <item>slightly left</item>
+        <item>center</item>
+        <item>slightly right</item>
+        <item>right of center</item>
+        <item>right</item>
+        <item>far right</item>
+    </string-array>
+
+    <!-- Vertical stepper (simulated pitch) -->
+    <string name="vertical_stepper_heading">Tone: up and down</string>
+    <string name="vertical_stepper_explanation">The tone is higher when the code is high in the frame and lower when it is low.</string>
+
+
+
+    <string-array name="pitch_descriptors">
+        <item>bottom of frame</item>
+        <item>lower area</item>
+        <item>middle</item>
+        <item>upper area</item>
+        <item>top of frame</item>
+    </string-array>
+
+    <!-- Proximity stepper. Proximity drives the haptic pulse rate, not the tone. -->
+    <string name="proximity_stepper_heading">Vibration: distance</string>
+    <string name="proximity_stepper_explanation">The closer the code, the faster the pulses of the vibration pattern you are playing.</string>
+    <string name="proximity_label">Proximity: %1$s</string>
+    <string name="move_code_closer">Move code closer</string>
+    <string name="move_code_farther">Move code farther away</string>
+    <string-array name="proximity_descriptors">
+        <item>far away</item>
+        <item>getting closer</item>
+        <item>halfway</item>
+        <item>nearly there</item>
+        <item>close enough to read</item>
+    </string-array>
+
+    <!-- Guidance state selector, so each vibration pattern can be felt on demand. -->
+    <string name="state_selector_heading">Vibration: guidance states</string>
+    <string name="state_selector_explanation">Each state of the guidance has its own vibration. Press one to feel it.</string>
+    <string name="state_label">Playing: %1$s</string>
+    <string name="state_none">nothing</string>
+    <string name="state_searching">Searching pattern</string>
+    <string name="state_sighted">Sighted pattern</string>
+    <string name="state_aligned">Aligned pattern</string>
+    <string name="state_decoded">Decoded pattern</string>
+    <string name="stop_vibration">Stop vibration</string>
+    <string name="vibration_unavailable">This device has no vibrator</string>
+
+    <!-- Tone toggles: one button per position; the label is the action it will do next. -->
+    <string name="navigate_up_description">Navigate up</string>
+    <string name="play_tone_position">Play tone: %1$s</string>
+    <string name="stop_tone_position">Stop tone: %1$s</string>
+    <string name="tone_playing_announcement">Playing tone: %1$s</string>
+    <string name="tone_stopped_announcement">Tone stopped</string>
+    <string name="tone_toggle_explanation">Each button below is named \"Play tone\" plus a position. Press it to hear that tone, and its label changes to \"Stop tone\". Press it again and the tone stops. Press a different button to switch to that tone, which stops the one that was playing.</string>
+
+
+
+    <!--
+      Speech announcements. Pressing these buttons triggers the same SpeechEvent the
+      real scan flow would trigger from a state change, but here it is a deliberate
+      user action — TalkBack will also speak the button's own label when it is
+      pressed, and that is expected on this tuning screen. In the real scan flow
+      speech is driven by state changes, not by button presses.
+    -->
+    <string name="speech_section_heading">Voice: guidance phrases</string>
+    <string name="speech_section_explanation">The phrases the app speaks while it guides you. Press one to hear it.</string>
+    <string name="speech_status_initializing">Speech engine starting…</string>
+    <string name="speech_status_ready_language_supported">Speech ready in your language</string>
+    <string name="speech_status_ready_language_unsupported">Speech ready, but not in your language; using the engine\'s default language</string>
+    <string name="speech_status_unavailable">Speech unavailable on this device</string>
+    <string name="speak_code_sighted">Speak: code found</string>
+    <string name="speak_code_aligned">Speak: hold still</string>
+    <string name="speak_code_decoded">Speak: scanned</string>
+    <string name="speak_code_lost">Speak: code lost</string>
+
+    <!--
+      This tuning screen's own button to the live scan screen, now `:ui-android`'s
+      ScanActivity. live_guidance_button is this button's own label,
+      distinct from ScanActivity's title, which moved with it.
+    -->
+    <string name="live_guidance_button">Scan with the camera</string>
+
+    <!-- H2: the way from the home screen to the practice screen, and that screen's title. -->
+    <string name="home_more_options_heading">More options</string>
+    <string name="practice_button">Practice sounds and vibrations</string>
+    <string name="practice_title">Practice sounds and vibrations</string>
+
+    <!-- Home, before anything was scanned. -->
+    <string name="last_result_none">You have not scanned a code yet.</string>
+
+    <!-- The result of a scan launched through ScanContract. -->
+    <string name="last_result_label">Last result: %1$s: %2$s</string>
+    <!-- Shown instead of last_result_label when ScanResult.description is present: it
+         is already the human sentence the scan screen spoke, so it replaces the
+         format-and-raw-value wording rather than joining it. -->
+    <string name="last_result_description">Last result: %1$s</string>
+    <!-- Shown when ScanResult.dni is present: the type, the holder's surnames (%1$s)
+         and given names (%2$s), never numbers, because the last result stays visible on
+         the home screen. -->
+    <string name="last_result_dni">Last result: Argentine DNI, %1$s %2$s</string>
+    <string name="scan_cancelled">Scan canceled.</string>
+    <!-- One line under the last result per ScanResult.warnings entry. -->
+    <string name="last_result_warning">Warning: %1$s</string>
+
+    <!-- ScanOutcome.ReadNotUsed: a code had been read and shown, but the user
+         backed out instead of tapping "Accept and go back". Shown on scanStatusText, never
+         on lastResultText, so the previous confirmed result stays exactly as it was. -->
+    <string name="scan_read_not_used">You read a code but went back without accepting it.</string>
+
+
+    <string name="direction_section_heading">Voice: direction cues</string>
+    <string name="direction_section_explanation">The directions the voice gives while you move the phone toward a code. Press one to hear it.</string>
+    <string name="speak_direction_left">Speak: left</string>
+    <string name="speak_direction_right">Speak: right</string>
+    <string name="speak_direction_up">Speak: up</string>
+    <string name="speak_direction_down">Speak: down</string>
+    <string name="speak_direction_closer">Speak: closer</string>
+    <string name="speak_too_close">Speak: move back a little</string>
+
+    <!-- The in-app guide and the About screen: their titles, which are also the home screen buttons. -->
+    <string name="help_title">How to use SenseScan</string>
+    <string name="about_title">About</string>
+    <string name="about_heading">About SenseScan</string>
+</resources>

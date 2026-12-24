@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Label, icon and 2dp outline of Widget.SenseScan.Button.Secondary. Disabled: the outline colour at 38%, exempt from contrast. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:alpha="0.38" android:color="@color/sensescan_color_outline" />
+    <item android:color="@color/sensescan_color_outline" />
+</selector>

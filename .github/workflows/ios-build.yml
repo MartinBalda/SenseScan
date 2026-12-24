@@ -1,0 +1,285 @@
+# Compiles guidance-core for iOS and runs its common tests on the iOS simulator.
+# Windows cannot build Kotlin/Native iOS targets, so this is the only place they are checked. Android builds and tests stay local.
+name: iOS build
+
+on:
+  push:
+    branches: [main]
+    # Documentation-only pushes do not spend macOS minutes.
+    paths:
+      - "guidance-core/**"
+      - "ios/**"
+      - "gradle/**"
+      - "gradlew"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+    inputs:
+      screenshots:
+        description: "Take simulator screenshots for the designers (slow)"
+        type: boolean
+        default: false
+      testflight:
+        description: "Sign the app and upload it to TestFlight"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  # Lets the change detection find the last green run of this workflow.
+  actions: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guidance-core-ios:
+    runs-on: macos-latest
+    # Kept short: a run that hangs should not hold a macOS runner.
+    # Raised from 30 for the app build and two simulator boots,
+    # and from 40 for the signed archive and upload.
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The full history lets the next step compare the pushed range.
+          fetch-depth: 0
+
+      # Saves macOS minutes: the core tests run only when the core, the build or this workflow
+      # changed since the last green run on the branch. Comparing with the previous push instead
+      # would let a push that only touches iOS turn green over an earlier failed core push.
+      # A manual run, a first run or a rewritten history runs them anyway.
+      - name: Detect core changes
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          core=true
+          last=""
+          if [ "${{ github.event_name }}" = "push" ]; then
+            # -f encodes the branch name, so no character in it can change the query.
+            last=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/ios-build.yml/runs" \
+              -f branch="$BRANCH" -f status=success -F per_page=1 --jq '.workflow_runs[0].head_sha // empty' 2>/dev/null || true)
+          fi
+          if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null; then
+            if ! git diff --name-only "$last" "$GITHUB_SHA" \
+              | grep -qE '^(guidance-core/|gradle/|gradlew$|[^/]*\.gradle\.kts$|gradle\.properties$|\.github/workflows/ios-build\.yml$)'; then
+              core=false
+            fi
+          fi
+          echo "Last green run: ${last:-none}. Core checks: $core"
+          echo "core=$core" >> "$GITHUB_OUTPUT"
+
+      # Records which simulators this runner image offers, for choosing screenshot devices.
+      - name: List the available simulators
+        # Only informational: a simulator service hiccup must not fail the build.
+        continue-on-error: true
+        run: |
+          xcode-select -p
+          xcrun simctl list runtimes available
+          xcrun simctl list devices available
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # The Kotlin/Native compiler and its LLVM and sysroot live in ~/.konan, outside the Gradle cache.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Compile for iOS devices and run the common tests on the iOS simulator
+        if: steps.changes.outputs.core == 'true'
+        run: ./gradlew :guidance-core:compileKotlinIosArm64 :guidance-core:iosSimulatorArm64Test --stacktrace
+
+      # Package the core for the iOS app and check it from Swift.
+      - name: Build the SenseScanCore XCFramework
+        run: ./gradlew :guidance-core:assembleSenseScanCoreReleaseXCFramework --stacktrace
+
+      - name: Check the core from Swift on an iPhone SE simulator
+        if: steps.changes.outputs.core == 'true'
+        run: |
+          cp -R guidance-core/build/XCFrameworks/release/SenseScanCore.xcframework ios/CoreCheck/
+          device=$(xcrun simctl list devices available | grep -m1 -o 'iPhone SE (3rd generation) (' | sed 's/ ($//')
+          [ -n "$device" ] || device=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9]+[^(]*' | sed 's/ *$//')
+          echo "Simulator: $device"
+          cd ios/CoreCheck
+          # A package with several targets gets a "<name>-Package" scheme; with one, just "<name>".
+          scheme=$(xcodebuild -list -json | python3 -c 'import json,sys; s=json.load(sys.stdin)["workspace"]["schemes"]; print("CoreCheck-Package" if "CoreCheck-Package" in s else s[0])')
+          echo "Scheme: $scheme"
+          xcodebuild test -scheme "$scheme" -destination "platform=iOS Simulator,name=$device" -quiet
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SenseScanCore-xcframework
+          path: guidance-core/build/XCFrameworks/release/SenseScanCore.xcframework
+          retention-days: 14
+
+      # The SwiftUI app, generated by XcodeGen around the core XCFramework.
+      - name: Generate the SenseScan Xcode project
+        id: generate
+        working-directory: ios/SenseScan
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          set -euo pipefail
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen --version
+          rm -rf Frameworks/SenseScanCore.xcframework
+          mkdir -p Frameworks
+          cp -R ../../guidance-core/build/XCFrameworks/release/SenseScanCore.xcframework Frameworks/
+          xcodegen generate
+
+      # Google's official ML Kit pod, for the device build only. The IPA comes first, so
+      # it is there even if a simulator step fails or hangs; it now also needs CocoaPods and
+      # the network, and the pod is unpinned (its version is in the log).
+      - name: Add ML Kit with CocoaPods
+        working-directory: ios/SenseScan
+        run: |
+          set -euo pipefail
+          command -v pod >/dev/null || sudo gem install cocoapods
+          pod --version
+          pod install
+
+      # Unsigned: it can be signed with a free Apple ID in Sideloadly.
+      - name: Build the unsigned device IPA
+        working-directory: ios/SenseScan
+        run: |
+          set -euo pipefail
+          xcodebuild build -workspace SenseScan.xcworkspace -scheme SenseScan -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build/device \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -quiet
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload
+          cp -R build/device/Build/Products/Release-iphoneos/SenseScan.app build/ipa/Payload/
+          (cd build/ipa && zip -qry ../SenseScan-unsigned.ipa Payload)
+          ls -l build/SenseScan-unsigned.ipa
+
+      # Only when asked by hand. Xcode signs with the App Store Connect API
+      # key (cloud-managed certificate and profile, so no Mac or certificate file is needed). The
+      # archive is made here, with the ML Kit pods, and uploaded only after the Swift tests pass
+      # ("Upload to TestFlight" below). The build number is this workflow's run number, which only
+      # grows. The key is written to the runner's temporary folder and deleted when each step ends.
+      - name: Archive and sign for TestFlight
+        id: archive
+        if: ${{ inputs.testflight }}
+        working-directory: ios/SenseScan
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            [ -n "${!name}" ] || { echo "::error::The secret $name is missing."; exit 1; }
+          done
+          key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$ASC_KEY_P8" > "$key"
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key"
+                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild archive -workspace SenseScan.xcworkspace -scheme SenseScan -configuration Release \
+            -destination "generic/platform=iOS" -archivePath build/SenseScan.xcarchive \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" "${auth[@]}" -quiet
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SenseScan-unsigned-ipa
+          path: ios/SenseScan/build/SenseScan-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      # The simulator steps need the plain project: ML Kit ships no arm64 simulator slice, so
+      # the project is generated again without the pods and keeps AVFoundation's detector.
+      # A failed pod install or device build must not skip the unit tests, so these steps only
+      # need the first generation to have worked.
+      - name: Generate the project again without ML Kit
+        id: regenerate
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        working-directory: ios/SenseScan
+        run: xcodegen generate
+
+      # The Swift unit tests. They run on every push, unlike the core checks: each Swift
+      # change starts with a test. The IPA is already built above.
+      - name: Run the Swift unit tests on an iPhone SE simulator
+        id: swift_tests
+        if: ${{ !cancelled() && steps.regenerate.outcome == 'success' }}
+        working-directory: ios/SenseScan
+        run: |
+          set -euo pipefail
+          # `|| true`: under pipefail a lookup that finds nothing would end the step before the
+          # fallback; an empty name is checked instead.
+          device=$(xcrun simctl list devices available | grep -m1 -o 'iPhone SE (3rd generation) (' | sed 's/ ($//' || true)
+          [ -n "$device" ] || device=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9]+[^(]*' | sed 's/ *$//' || true)
+          [ -n "$device" ] || { echo "No iPhone simulator available"; exit 1; }
+          echo "Simulator: $device"
+          xcodebuild test -project SenseScan.xcodeproj -scheme SenseScan \
+            -destination "platform=iOS Simulator,name=$device" -derivedDataPath build/test \
+            CODE_SIGNING_ALLOWED=NO -quiet
+
+      # Home screen screenshots on an iPhone SE (3rd generation) and a large iPhone with a Dynamic Island.
+      # Only on a manual run with "screenshots" ticked; pushes skip them to save macOS minutes.
+      # A failing unit test or device build never costs the designers their screenshots; a failed
+      # plain project or a cancelled run skips them.
+      # A build whose Swift tests failed is never uploaded.
+      - name: Upload to TestFlight
+        if: ${{ inputs.testflight && !cancelled() && steps.archive.outcome == 'success' && steps.swift_tests.outcome == 'success' }}
+        working-directory: ios/SenseScan
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            [ -n "${!name}" ] || { echo "::error::The secret $name is missing."; exit 1; }
+          done
+          key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$ASC_KEY_P8" > "$key"
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key"
+                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/SenseScan.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/testflight "${auth[@]}"
+          echo "Uploaded build $GITHUB_RUN_NUMBER to App Store Connect; TestFlight shows it once Apple processes it."
+
+      - name: Build for the simulator and take screenshots
+        if: ${{ inputs.screenshots && !cancelled() && steps.regenerate.outcome == 'success' }}
+        working-directory: ios/SenseScan
+        run: |
+          set -euo pipefail
+          xcodebuild build -project SenseScan.xcodeproj -scheme SenseScan -configuration Debug \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO -quiet
+          bash ci/screenshots.sh build/sim/Build/Products/Debug-iphonesimulator/SenseScan.app build/screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.screenshots && !cancelled() }}
+        with:
+          name: SenseScan-ios-screenshots
+          path: ios/SenseScan/build/screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14

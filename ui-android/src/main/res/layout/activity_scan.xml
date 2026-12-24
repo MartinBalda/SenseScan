@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Minimal by design: T9b wires the real camera into the full guidance pipeline so the
+  tester can judge real guidance; T10 replaces this screen with a polished one. Order
+  still matters for TalkBack, so the permission notice comes first (it explains why
+  nothing else works yet, if the camera was denied), the preview next, then the result
+  and the recovery action.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include layout="@layout/sensescan_up_toolbar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!--
+          H9: the visible title, first in traversal order so TalkBack starts here and not on
+          the camera preview, and an accessibility heading (ScanActivity marks it in code; the
+          default action bar title cannot be one, so the theme has no action bar and the toolbar above
+          shows only the up arrow, never a title).
+        -->
+        <TextView
+            android:id="@+id/scanTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/sensescan_live_guidance_title"
+            android:textAppearance="@style/TextAppearance.AppCompat.Headline" />
+
+        <!-- Shown while the volume is too low to hear the guidance; GONE otherwise. -->
+        <TextView
+            android:id="@+id/volumeNoticeLine"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="16sp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/permissionRationaleText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            tools:visibility="visible"
+            tools:ignore="UnusedAttribute" />
+
+        <!--
+          Not a control, just a visual aid for low-vision users. Everything the blind
+          tester needs comes from tone, haptics and speech, which do not depend on this
+          view at all. Compatible mode (a TextureView): the default SurfaceView froze a second
+          after opening on some phones (a POCO C75) while the analysis kept running.
+        -->
+        <androidx.camera.view.PreviewView
+            android:id="@+id/previewView"
+            app:implementationMode="compatible"
+            android:layout_width="match_parent"
+            android:layout_height="300dp"
+            android:layout_marginTop="16dp"
+            android:contentDescription="@string/sensescan_live_preview_content_description" />
+
+        <!--
+          M4: the still frame of the last picture, shown in the preview's place once a code is
+          read. The preview's SurfaceView keeps a stale frame that redraws stretched when the
+          ScrollView moves, so it is hidden on the result and this fixed-scale image stands in
+          for it. Same size and position as the preview; centerCrop is how PreviewView fills
+          (FILL_CENTER). Not for accessibility: the preview is hidden from TalkBack on a result.
+        -->
+        <ImageView
+            android:id="@+id/frozenPreview"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="16dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            tools:ignore="ContentDescription" />
+
+        <!--
+          The "No code found yet" hint as text, in the result's place below the preview, so it is
+          also readable on screen and on a braille display. ScanActivity shows it with the spoken
+          hint and hides it on a result, on "Scan again" and when a scan starts. Deliberately no
+          accessibilityLiveRegion: the hint is announced once by ScanActivity, a live region
+          would read it twice.
+        -->
+        <TextView
+            android:id="@+id/noCodeHintText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <!--
+          No accessibilityLiveRegion here, deliberately: the app's own TTS
+          (SpeechRenderer.speakDecoded, queued after "Scanned") is the single voice for
+          the decoded value. A live region would make TalkBack announce this text the
+          moment it changes, competing with that TTS, which is exactly what the
+          tester reported: only "Scanned" was heard, and the value was lost. The text
+          is still a normal, focusable TextView, so TalkBack reads it on request when
+          the user explores the screen afterwards.
+        -->
+        <!--
+          Canvas "Propuesta final": the sentence and the ordered actions share one card, the same
+          surface as the home cards. Not focusable and described by nothing, so it is invisible to
+          TalkBack. ScanActivity shows it only while it holds a sentence or an action.
+        -->
+        <LinearLayout
+            android:id="@+id/resultCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/sensescan_card_background"
+            android:elevation="@dimen/sensescan_card_elevation"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/decodedValueText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:textSize="18sp" />
+
+        <!--
+          Every action of a single result in reading order, which is also the visual and the
+          focus order: the primary action, Read details, the other content actions, the name buttons
+          and their confirmation, Accept and go back, Copy, and Scan again unless it is the primary
+          action. ScanActivity.layoutActions fills it and moves the views below into it; the content
+          actions, Copy and the leaflet link are built in code. Empty while scanning and for the
+          list of several codes, where it holds only the choices.
+        -->
+        <LinearLayout
+            android:id="@+id/resultActionsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical" />
+
+        </LinearLayout>
+
+        <!--
+          Where the views that take part in the ordered actions wait when there is no single result
+          to order them for. Never visible; findViewById still reaches what is inside.
+        -->
+        <LinearLayout
+            android:id="@+id/resultActionsStash"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!--
+              Speaks the Details section on request, right after the primary action. Hidden
+              until a result with details is on screen; the details are on screen too.
+            -->
+            <Button
+                android:id="@+id/readDetailsButton"
+                style="@style/Widget.SenseScan.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minWidth="48dp"
+                android:text="@string/sensescan_read_details_button"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <!--
+              Confirms the decoded value back to the caller through ScanContract.
+              GONE while scanning; ScanActivity sets it VISIBLE once a code is decoded and
+              GONE again on "Scan again", and restores that across rotation. It sits after the
+              name buttons and before Copy in the ordered actions.
+            -->
+            <Button
+                android:id="@+id/useThisCodeButton"
+                style="@style/Widget.SenseScan.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minWidth="48dp"
+                android:text="@string/sensescan_use_this_code_button"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <!--
+              Personal labels: "Save a name" / "Change name" + "Delete name", filled and cleared by
+              PersonalLabelController. Its own container, right after the lookup, so the position
+              is explicit and not an index into the action buttons.
+            -->
+            <LinearLayout
+                android:id="@+id/personalLabelButtons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!--
+              Personal labels: the visible confirmation ("Name saved" / "Name deleted") of the
+              last save or delete, right under the buttons that caused it. It stays until the
+              next scan or "Scan again"; PersonalLabelController also says it once, the same
+              single-voice way the lookup result is.
+            -->
+            <TextView
+                android:id="@+id/personalLabelStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textSize="18sp"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+        </LinearLayout>
+
+        <!--
+          Result details, top to bottom in the order TalkBack reads
+          them, with no traversal overrides: the heading, then what identifies the code (format
+          and number), then the product lookup, then the rest of the content's details (expiry,
+          batch, ...). The personal-label buttons and their confirmation moved up into the
+          actions.
+
+          Every field of the decoded content is one "Label: value" TextView, filled by
+          ScanActivity.finishDecoding via ScannedContentDetails.kt. Speech is unchanged: these
+          lines are reached only by swiping, never announced on their own, so the heading and
+          containers start empty or GONE and stay that way until a decode has fields to show.
+        -->
+        <!--
+          Canvas "Propuesta final": the Details toggle and its lines share one card. It is shown
+          exactly when the toggle is (ScanActivity.setDetailsShown); like the result card it takes
+          no focus and says nothing.
+        -->
+        <LinearLayout
+            android:id="@+id/resultDetailsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/sensescan_card_background"
+            android:elevation="@dimen/sensescan_card_elevation"
+            android:orientation="vertical"
+            android:padding="4dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+        <!--
+          A full-width row, like the home rows: the info icon first, the label, and the chevron at
+          the far end (compound drawables sit at the edges of a view as wide as its parent).
+        -->
+        <TextView
+            android:id="@+id/resultDetailsHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/sensescan_ic_info"
+            android:drawableEnd="@drawable/sensescan_ic_expand_less"
+            android:drawablePadding="16dp"
+            android:drawableTint="@color/sensescan_text_secondary"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="start|center_vertical"
+            android:minHeight="48dp"
+            android:padding="8dp"
+            android:text="@string/sensescan_content_details_heading"
+            android:textSize="16sp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <!-- Everything under the toggle folds away with it. The actions above never do. -->
+        <LinearLayout
+            android:id="@+id/resultDetailsRegion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="8dp">
+
+        <!-- The Format line and the line that carries the code number. -->
+        <LinearLayout
+            android:id="@+id/resultIdentity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <!-- The product lookup's lines (name, brand, quantity, source), or its one status line. -->
+        <LinearLayout
+            android:id="@+id/resultLookup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <!-- Shown only for a product code read with the lookup switch off and nothing saved. Never spoken. -->
+        <TextView
+            android:id="@+id/lookupOffHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/sensescan_lookup_off_hint"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <!-- It opens another screen of this app, so it is a button, not a link. -->
+        <Button
+            android:id="@+id/lookupOffSettingsButton"
+            style="@style/Widget.SenseScan.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/sensescan_lookup_off_settings_button"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <!-- Expiry, batch, serial and every other field of the content. -->
+        <LinearLayout
+            android:id="@+id/resultMoreDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        </LinearLayout>
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/scanAgainButton"
+            style="@style/Widget.SenseScan.Button.Secondary"
+            android:drawableStart="@drawable/sensescan_ic_camera_22"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="48dp"
+            android:text="@string/sensescan_scan_again_button" />
+
+        <!--
+          Torch switch. A switch rather than a button naming an action: the tester
+          heard "Turn torch on" while believing the torch was lit, because a label that
+          names the next action makes the user infer the state backwards. TalkBack reads
+          a switch's state directly ("Torch, on"). Platform Switch, as on the settings
+          screen, because SwitchCompat announced inverted states there. Hidden (GONE)
+          once the bound camera reports no flash unit; see ScanActivity.
+        -->
+        <Switch
+            android:id="@+id/torchSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:text="@string/sensescan_torch_switch"
+            android:visibility="gone"
+            tools:ignore="UseSwitchCompatOrMaterialXml"
+            tools:visibility="visible" />
+
+        <!--
+          The torch was turned on by hand on a low battery: plain text right below the switch,
+          announced once by ScanActivity when it appears. Deliberately no accessibilityLiveRegion
+          (it would be read twice). GONE otherwise.
+        -->
+        <TextView
+            android:id="@+id/torchBatteryLine"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <!--
+          T12b (WCAG 1.4.2): silences or restores guidance tones and the search ping
+          without leaving this screen, governed by the same no-guidance-left rule as
+          every other channel; see ScanActivity's KDoc. Always visible, unlike
+          torchSwitch above, since sound is never hardware-dependent.
+        -->
+        <Switch
+            android:id="@+id/soundsSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:text="@string/sensescan_sounds_switch"
+            tools:ignore="UseSwitchCompatOrMaterialXml" />
+
+    </LinearLayout>
+
+</ScrollView>
+
+</LinearLayout>

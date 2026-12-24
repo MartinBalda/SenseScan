@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "SenseScan needs camera access to find and read codes.";
+"NSContactsUsageDescription" = "SenseScan adds the contact you scanned when you save it.";
+"NSCalendarsUsageDescription" = "SenseScan adds the event you scanned when you save it.";

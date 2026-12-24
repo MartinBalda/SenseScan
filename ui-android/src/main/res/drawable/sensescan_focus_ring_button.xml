@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Keyboard focus ring of a button, set as android:foreground so it is drawn over the same
+  48dp area as the fill and only while the view has focus. Solid accent, 2dp thick, with a
+  2dp gap to the fill; see the sizes in values/dimens.xml. The system TalkBack focus rectangle
+  is separate and untouched.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <inset
+            android:insetLeft="@dimen/sensescan_focus_ring_inset_horizontal"
+            android:insetTop="@dimen/sensescan_focus_ring_inset_vertical"
+            android:insetRight="@dimen/sensescan_focus_ring_inset_horizontal"
+            android:insetBottom="@dimen/sensescan_focus_ring_inset_vertical">
+            <shape android:shape="rectangle">
+                <corners android:radius="@dimen/sensescan_focus_ring_radius" />
+                <stroke
+                    android:width="@dimen/sensescan_focus_ring_width"
+                    android:color="@color/sensescan_color_accent" />
+            </shape>
+        </inset>
+    </item>
+</selector>

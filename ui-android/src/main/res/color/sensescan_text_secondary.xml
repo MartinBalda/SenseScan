@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  android:textColorSecondary and colorControlNormal: the reading text colour, which is also the
+  ring of an unchecked radio button. Dimmed to 38% when disabled like the platform's.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:alpha="0.38" android:color="@color/sensescan_color_text_secondary" />
+    <item android:color="@color/sensescan_color_text_secondary" />
+</selector>

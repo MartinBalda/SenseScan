@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fill of Widget.SenseScan.Button.Primary (drawable/sensescan_button_primary_background.xml).
+  Disabled: the primary text colour at 12%, a faint plate, like the platform's disabled button.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:alpha="0.12" android:color="@color/sensescan_color_text_primary" />
+    <item android:color="@color/sensescan_color_button_fill" />
+</selector>

@@ -1,0 +1,165 @@
+# Codemagic: the agreed fallback for the iOS build when GitHub's macOS minutes run out. It mirrors .github/workflows/ios-build.yml and is started by hand
+# from Codemagic, never by a push. The personal plan includes 500 Mac mini M2 minutes a month.
+#
+# ios-tests: the Swift unit tests on a simulator and the device build with ML Kit.
+# ios-screenshots: the Swift unit tests, then simulator screenshots of every screen for the designers.
+# ios-testflight: the tests and device build, then the signed build is uploaded to TestFlight. Signing uses the App
+# Store Connect API key from the "app_store_connect" group (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8,
+# APPLE_TEAM_ID), with cloud-managed certificates as on GitHub.
+
+definitions:
+  environment: &environment
+    # The same Xcode as GitHub's runner, known to build. Apple wants the iOS 27 SDK (Xcode 27) for
+    # uploads from April 2027 (ITMS-90725); Codemagic already offers 27.x.
+    xcode: 26.6
+    java: 17
+    cocoapods: default
+  scripts:
+    - &core
+      name: Build the SenseScanCore XCFramework
+      script: ./gradlew :guidance-core:assembleSenseScanCoreReleaseXCFramework --stacktrace
+    - &generate
+      name: Generate the SenseScan Xcode project
+      working_directory: ios/SenseScan
+      script: |
+        set -euo pipefail
+        command -v xcodegen >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+        xcodegen --version
+        rm -rf Frameworks/SenseScanCore.xcframework
+        mkdir -p Frameworks
+        cp -R ../../guidance-core/build/XCFrameworks/release/SenseScanCore.xcframework Frameworks/
+        xcodegen generate
+    - &pods
+      name: Add ML Kit with CocoaPods
+      working_directory: ios/SenseScan
+      script: |
+        set -euo pipefail
+        pod --version
+        pod install
+    # ML Kit ships no arm64 simulator slice: the tests run on the
+    # project generated again without the pods, with AVFoundation's detector.
+    - &tests
+      name: Run the Swift unit tests on an iPhone simulator
+      working_directory: ios/SenseScan
+      script: |
+        set -euo pipefail
+        xcodegen generate
+        device=$(xcrun simctl list devices available | grep -m1 -o 'iPhone SE (3rd generation) (' | sed 's/ ($//' || true)
+        [ -n "$device" ] || device=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9]+[^(]*' | sed 's/ *$//' || true)
+        [ -n "$device" ] || { echo "No iPhone simulator available"; exit 1; }
+        echo "Simulator: $device"
+        xcodebuild test -project SenseScan.xcodeproj -scheme SenseScan \
+          -destination "platform=iOS Simulator,name=$device" -derivedDataPath build/test \
+          CODE_SIGNING_ALLOWED=NO -quiet
+
+workflows:
+  ios-tests:
+    name: iOS tests and device build
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment: *environment
+    scripts:
+      - *core
+      - *generate
+      - *pods
+      - name: Build the unsigned device app
+        working_directory: ios/SenseScan
+        script: |
+          set -euo pipefail
+          xcodebuild build -workspace SenseScan.xcworkspace -scheme SenseScan -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build/device \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -quiet
+      - *tests
+
+  # Simulator screenshots for the designers (ci/screenshots.sh), as GitHub's
+  # "screenshots" input did. No pods, as the simulator tests: ML Kit has no arm64 simulator slice.
+  # The PNGs are the build's artifacts.
+  ios-screenshots:
+    name: iOS tests and simulator screenshots
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment: *environment
+    scripts:
+      - *core
+      - *generate
+      - *tests
+      - name: Build for the simulator and take screenshots
+        working_directory: ios/SenseScan
+        script: |
+          set -euo pipefail
+          # The SCREENSHOT_SCREENS parsing, before minutes go to the simulator build.
+          bash ci/test-screen-list.sh
+          xcodebuild build -project SenseScan.xcodeproj -scheme SenseScan -configuration Debug \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO -quiet
+          # SCREENSHOT_SCREENS (for example "practice home") limits the capture to those screens;
+          # unset, all eight are captured (practice twice: its top and its end).
+          bash ci/screenshots.sh build/sim/Build/Products/Debug-iphonesimulator/SenseScan.app build/screenshots
+    artifacts:
+      - ios/SenseScan/build/screenshots/*.png
+
+  ios-testflight:
+    name: iOS tests and TestFlight upload
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      <<: *environment
+      groups:
+        - app_store_connect
+    scripts:
+      - *core
+      - *generate
+      - *pods
+      # The build number is Codemagic's own counter plus 1000, above every GitHub build (58 so far).
+      # App Store Connect needs each new build number of a version to be higher than the last, so
+      # a later GitHub upload must also go above the Codemagic ones.
+      # Signing with a key that stays the same on every machine (Codemagic's documented path):
+      # Xcode's automatic signing made a new development certificate on each fresh machine and
+      # then refused to make another without the first one's private key, which left with that
+      # machine. CERTIFICATE_PRIVATE_KEY is the private key of the App Store distribution
+      # certificate; the certificate and profile are fetched, or created once, with it.
+      - name: Archive and sign for TestFlight
+        working_directory: ios/SenseScan
+        script: |
+          set -euo pipefail
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID CERTIFICATE_PRIVATE_KEY; do
+            [ -n "${!name:-}" ] || { echo "The variable $name is missing from the app_store_connect group."; exit 1; }
+          done
+          secrets="$(mktemp -d)"
+          trap 'rm -rf "$secrets"' EXIT
+          # Each key as a PEM file whatever the line breaks of the pasted value: Codemagic's field
+          # may keep Windows line ends or join the lines. Only line counts are logged, never a key.
+          pem() {
+            local value="$1" label="$2" body
+            echo "$label lines received: $(printf '%s' "$value" | wc -l | tr -d ' ')" >&2
+            body=$(printf '%s' "$value" | tr -d '\r' | sed -e "s/-----BEGIN $label-----//" -e "s/-----END $label-----//" | tr -d ' \n\t')
+            echo "-----BEGIN $label-----"; printf '%s' "$body" | fold -w 64; echo; echo "-----END $label-----"
+          }
+          pem "$ASC_KEY_P8" "PRIVATE KEY" > "$secrets/AuthKey.p8"
+          pem "$CERTIFICATE_PRIVATE_KEY" "PRIVATE KEY" > "$secrets/certificate.key"
+          keychain initialize
+          # The app and its share extension, each with its own
+          # bundle ID and App Store profile; both are created the first time they are missing.
+          for bundle in io.github.martinbalda.sensescan io.github.martinbalda.sensescan.share; do
+            app-store-connect fetch-signing-files "$bundle" \
+              --platform IOS --type IOS_APP_STORE --create \
+              --issuer-id "$ASC_ISSUER_ID" --key-id "$ASC_KEY_ID" --private-key "@file:$secrets/AuthKey.p8" \
+              --certificate-key "@file:$secrets/certificate.key"
+          done
+          keychain add-certificates
+          xcode-project use-profiles --project SenseScan.xcodeproj
+          xcode-project build-ipa --workspace SenseScan.xcworkspace --scheme SenseScan \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$((BUILD_NUMBER + 1000))"
+      # A build whose Swift tests fail is never uploaded: the script stops the workflow first.
+      - *tests
+      - name: Upload to TestFlight
+        working_directory: ios/SenseScan
+        script: |
+          set -euo pipefail
+          secrets="$(mktemp -d)"
+          trap 'rm -rf "$secrets"' EXIT
+          body=$(printf '%s' "$ASC_KEY_P8" | tr -d '\r' | sed -e 's/-----BEGIN PRIVATE KEY-----//' -e 's/-----END PRIVATE KEY-----//' | tr -d ' \n\t')
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s' "$body" | fold -w 64; echo; echo "-----END PRIVATE KEY-----"; } > "$secrets/AuthKey.p8"
+          app-store-connect publish --path build/ios/ipa/*.ipa \
+            --issuer-id "$ASC_ISSUER_ID" --key-id "$ASC_KEY_ID" --private-key "@file:$secrets/AuthKey.p8"
+          echo "Uploaded build $((BUILD_NUMBER + 1000)) to App Store Connect; TestFlight shows it once Apple processes it."

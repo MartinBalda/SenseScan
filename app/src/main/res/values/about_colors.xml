@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Link colour of the About links. WCAG 1.4.3 (normal text, >= 4.5:1), same formula as
+  ui-android's values/colors.xml. It is the button fill colour, so the links and the buttons
+  share one blue:
+
+    #0B5FA5 on the light window background (#F3F7FC): L = 0.109722 vs 0.926045
+      ratio = 6.11 : 1
+-->
+<resources>
+    <color name="about_link">#0B5FA5</color>
+</resources>

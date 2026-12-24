@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  The host app's icon and name, at the start of the toolbar right after the up arrow. Both are
+  filled at runtime by bindToolbarBrand() in UpToolbar.kt from the host's applicationInfo, so
+  the library never hardcodes one app's brand. The brand is decorative:
+  noHideDescendants keeps TalkBack from announcing the app name before every screen title.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sensescanBrand"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:importantForAccessibility="noHideDescendants"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/sensescanBrandIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no" />
+
+    <!-- Sp and wrap_content, so the name grows with the font size and is never clipped. -->
+    <TextView
+        android:id="@+id/sensescanBrandName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:textAppearance="@style/TextAppearance.SenseScan.ToolbarTitle"
+        android:textColor="@color/sensescan_color_on_primary"
+        android:textSize="16sp" />
+</LinearLayout>

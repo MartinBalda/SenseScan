@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Label of the alert dialog buttons and of link buttons: the app blue (sensescan_color_outline,
+  6.57:1 on the light dialog, 7.32:1 on the dark one), dimmed to 38% when disabled, so dialogs
+  and links match the rest of the app. The focus ring keeps the accent.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:alpha="0.38" android:color="@color/sensescan_color_outline" />
+    <item android:color="@color/sensescan_color_outline" />
+</selector>
