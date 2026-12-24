@@ -33,6 +33,13 @@ Run the checks before you open a pull request:
 - On Windows, a Gradle home whose path has an accent makes the test workers fail. Set `GRADLE_USER_HOME` to a path without accents.
 - If a Robolectric test fails with `FileSystemAlreadyExistsException`, run it once more.
 
+## How a change is accepted
+
+1. Make the change in your own copy of the repository (a fork) and open a pull request. For a large change, open an issue first, so we agree on the idea before you write it.
+2. GitHub Actions builds the project and runs the tests. The first time you contribute, the maintainer has to approve that run.
+3. The maintainer reviews the change and, when it affects how the app behaves, tries it on real phones with a screen reader.
+4. Only the maintainer merges changes and publishes versions. A change can be declined even when its tests pass.
+
 ## Rules for a change
 
 - **Accessibility:**

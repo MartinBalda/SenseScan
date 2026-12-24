@@ -1,5 +1,5 @@
-# Codemagic: the agreed fallback for the iOS build when GitHub's macOS minutes run out. It mirrors .github/workflows/ios-build.yml and is started by hand
-# from Codemagic, never by a push. The personal plan includes 500 Mac mini M2 minutes a month.
+# Codemagic: an alternative to GitHub Actions for the iOS build. It mirrors .github/workflows/ios-build.yml and is
+# started by hand from Codemagic, never by a push.
 #
 # ios-tests: the Swift unit tests on a simulator and the device build with ML Kit.
 # ios-screenshots: the Swift unit tests, then simulator screenshots of every screen for the designers.

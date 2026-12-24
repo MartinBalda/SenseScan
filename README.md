@@ -94,6 +94,8 @@ flowchart TB
 ./gradlew :app:assembleDebug :ui-android:lintDebug :app:lintDebug
 ```
 
+GitHub Actions runs the same checks on every proposed change ([`android-build.yml`](.github/workflows/android-build.yml)).
+
 ### iPhone build
 
 The iPhone app needs a Mac with Xcode 26, XcodeGen and CocoaPods:
@@ -107,7 +109,9 @@ xcodegen generate
 pod install
 ```
 
-ML Kit has no simulator build for Apple silicon, so the simulator tests use the project without the pods. [`codemagic.yaml`](codemagic.yaml) has every step, and the TestFlight upload.
+ML Kit has no simulator build for Apple silicon, so the simulator tests use the project without the pods.
+
+GitHub Actions builds and tests the iPhone app when its code changes ([`ios-build.yml`](.github/workflows/ios-build.yml)). Codemagic is an alternative, started by hand ([`codemagic.yaml`](codemagic.yaml)). Both can upload the app to TestFlight, with the project owner's keys.
 
 ### Android release build
 

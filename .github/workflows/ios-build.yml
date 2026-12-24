@@ -1,11 +1,21 @@
 # Compiles guidance-core for iOS and runs its common tests on the iOS simulator.
-# Windows cannot build Kotlin/Native iOS targets, so this is the only place they are checked. Android builds and tests stay local.
+# Windows cannot build Kotlin/Native iOS targets, so this is the only place they are checked. Android has its own workflow, android-build.yml.
 name: iOS build
 
 on:
   push:
     branches: [main]
-    # Documentation-only pushes do not spend macOS minutes.
+    # Documentation-only pushes do not need a build.
+    paths:
+      - "guidance-core/**"
+      - "ios/**"
+      - "gradle/**"
+      - "gradlew"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - ".github/workflows/ios-build.yml"
+  # Proposed changes. From a fork, GitHub gives this event no secrets and a read-only token.
+  pull_request:
     paths:
       - "guidance-core/**"
       - "ios/**"
@@ -47,10 +57,10 @@ jobs:
           # The full history lets the next step compare the pushed range.
           fetch-depth: 0
 
-      # Saves macOS minutes: the core tests run only when the core, the build or this workflow
+      # Saves time: the core tests run only when the core, the build or this workflow
       # changed since the last green run on the branch. Comparing with the previous push instead
       # would let a push that only touches iOS turn green over an earlier failed core push.
-      # A manual run, a first run or a rewritten history runs them anyway.
+      # A manual run, a pull request, a first run or a rewritten history runs them anyway.
       - name: Detect core changes
         id: changes
         env:
@@ -227,7 +237,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO -quiet
 
       # Home screen screenshots on an iPhone SE (3rd generation) and a large iPhone with a Dynamic Island.
-      # Only on a manual run with "screenshots" ticked; pushes skip them to save macOS minutes.
+      # Only on a manual run with "screenshots" ticked; pushes skip them to save time.
       # A failing unit test or device build never costs the designers their screenshots; a failed
       # plain project or a cancelled run skips them.
       # A build whose Swift tests failed is never uploaded.
