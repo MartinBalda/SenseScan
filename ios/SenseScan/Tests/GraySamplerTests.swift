@@ -18,8 +18,8 @@ final class GraySamplerTests: XCTestCase {
     }()
 
     /// A 1440x1080 BGRA buffer, light grey, with a code-like pattern of 4 px modules in
-    /// x 400..760 and y 300..600.
-    private func cameraFrame() throws -> CVPixelBuffer {
+    /// x 400..760 and y 300..600. Also used by `FrameReaderTests`.
+    static func cameraFrame() throws -> CVPixelBuffer {
         try frame { x, y in GraySamplerTests.isBar(x, y, top: 300, bottom: 600) }
     }
 
@@ -31,7 +31,7 @@ final class GraySamplerTests: XCTestCase {
     /// modules in x 500..700 and y 400..600: three finder patterns, the nested squares the matrix
     /// locator looks for.
     private func qrFrame() throws -> CVPixelBuffer {
-        try frame { x, y in GraySamplerTests.isQrCorner(x, y, left: 500, top: 400, module: 8) }
+        try Self.frame { x, y in GraySamplerTests.isQrCorner(x, y, left: 500, top: 400, module: 8) }
     }
 
     /// The three finder patterns of a 25-module QR code whose top left is (`left`, `top`).
@@ -45,7 +45,7 @@ final class GraySamplerTests: XCTestCase {
         return false
     }
 
-    private func frame(dark isDark: (Int, Int) -> Bool) throws -> CVPixelBuffer {
+    private static func frame(dark isDark: (Int, Int) -> Bool) throws -> CVPixelBuffer {
         var made: CVPixelBuffer?
         let status = CVPixelBufferCreate(nil, 1440, 1080, kCVPixelFormatType_32BGRA, nil, &made)
         let buffer = try XCTUnwrap(made, "CVPixelBufferCreate failed: \(status)")
@@ -67,7 +67,7 @@ final class GraySamplerTests: XCTestCase {
     }
 
     func testSamplesEverySecondPixelToGrey() throws {
-        let gray = try XCTUnwrap(GraySampler.sample(try cameraFrame(), step: 2))
+        let gray = try XCTUnwrap(GraySampler.sample(try Self.cameraFrame(), step: 2))
         XCTAssertEqual(gray.width, 720)
         XCTAssertEqual(gray.height, 540)
         XCTAssertEqual(gray.data.count, 720 * 540)
@@ -76,7 +76,7 @@ final class GraySamplerTests: XCTestCase {
     }
 
     func testLocatesTheBarsInTheSampledFrame() throws {
-        let found = GraySampler.locate(in: try cameraFrame(), step: 2).boxes
+        let found = GraySampler.locate(in: try Self.cameraFrame(), step: 2).boxes
         let box = try XCTUnwrap(found.first)
         XCTAssertEqual(box.midX, 580.0 / 1440, accuracy: 0.05)
         XCTAssertEqual(box.midY, 450.0 / 1080, accuracy: 0.05)
@@ -96,7 +96,7 @@ final class GraySamplerTests: XCTestCase {
     /// A 300 px QR code and a shorter 360x150 px bar region: one size order across both
     /// locators, so the larger QR code comes first.
     func testListsTheBoxesLargestFirstAcrossBothLocators() throws {
-        let buffer = try frame { x, y in
+        let buffer = try Self.frame { x, y in
             GraySamplerTests.isBar(x, y, top: 700, bottom: 850)
                 || GraySamplerTests.isQrCorner(x, y, left: 900, top: 100, module: 12)
         }
@@ -110,7 +110,7 @@ final class GraySamplerTests: XCTestCase {
     /// Each box names the finder that saw it, in the same order, so the device log tells which
     /// one guided toward a medicine box with only a barcode.
     func testEachBoxNamesTheFinderThatSawIt() throws {
-        let buffer = try frame { x, y in
+        let buffer = try Self.frame { x, y in
             GraySamplerTests.isBar(x, y, top: 700, bottom: 850)
                 || GraySamplerTests.isQrCorner(x, y, left: 900, top: 100, module: 12)
         }
