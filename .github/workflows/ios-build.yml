@@ -92,10 +92,14 @@ jobs:
           xcrun simctl list runtimes available
           xcrun simctl list devices available
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "17"
+      # The JDK already on the runner image: setup-java 6 does not find it on Apple silicon and downloads
+      # another one, which leaves the build depending on Adoptium's server.
+      - name: Use the JDK 17 of the runner image
+        run: |
+          test -x "$JAVA_HOME_17_arm64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_17_arm64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_arm64/bin" >> "$GITHUB_PATH"
+          "$JAVA_HOME_17_arm64/bin/java" -version
 
       - uses: gradle/actions/setup-gradle@v5
 
