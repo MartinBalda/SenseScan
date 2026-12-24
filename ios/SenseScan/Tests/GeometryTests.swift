@@ -32,7 +32,7 @@ final class GeometryTests: XCTestCase {
 }
 
 /// ML Kit reports boxes in pixels of the camera buffer; the guidance takes the same normalized
-/// sensor bounds AVFoundation's metadata gives.
+/// sensor bounds a reader gives.
 @MainActor
 final class BufferBoundsTests: XCTestCase {
     func testPixelFrameIsNormalizedByTheBufferSize() {
@@ -48,7 +48,7 @@ final class BufferBoundsTests: XCTestCase {
     }
 }
 
-/// A code whose format the detector already knows skips the AVFoundation type mapping, so an
+/// A code read keeps the format its reader reports, so an
 /// ML Kit UPC-A keeps its 12 digits.
 @MainActor
 final class KnownFormatTests: XCTestCase {

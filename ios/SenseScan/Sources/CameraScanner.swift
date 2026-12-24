@@ -19,15 +19,13 @@ final class CameraScanner: NSObject, ObservableObject {
         case unknown, requesting, scanning, read, denied, noCamera, failed
     }
 
-    /// What a detector copies off each code before the main-actor hop: AVFoundation's metadata,
-    /// or ML Kit's frames. `bounds` are normalized in the sensor's orientation;
-    /// `value` is nil for a code seen but not read, which guides but never ends the scan.
+    /// What a `CodeReader` or the core locator reports of each code. `bounds` are normalized in the
+    /// sensor's orientation; `value` is nil for a code seen but not read, which guides but never ends the scan.
     struct DetectedCode {
         let bounds: CGRect
         let type: String
         let value: String?
-        /// Set when the detector already reports the core format (ML Kit); otherwise it comes
-        /// from the AVFoundation `type`.
+        /// The core format; nil for a code only the locator found.
         var format: BarcodeFormat? = nil
     }
 
@@ -146,13 +144,13 @@ final class CameraScanner: NSObject, ObservableObject {
     private(set) lazy var preview = CameraPreview.PreviewView(session: session)
 
     private let sessionQueue = DispatchQueue(label: "sensescan.camera.session")
-    private let metadataOutput = AVCaptureMetadataOutput()
-    #if canImport(MLKitBarcodeScanning)
-    /// ML Kit reads every camera frame and reports codes it sees but cannot read yet,
-    /// so guidance can start before the read, as on Android.
+    /// Every camera frame is searched, also for codes nobody can read yet, so guidance can start
+    /// before the read, as on Android.
     private let videoOutput = AVCaptureVideoDataOutput()
     private let videoQueue = DispatchQueue(label: "sensescan.camera.frames")
-    private lazy var frameReader = MLKitFrameReader(
+    private lazy var codeReader = CodeReaders.make()
+    private lazy var frameReader = FrameReader(
+        reader: codeReader,
         deliver: { [weak self] codes in Task { @MainActor in self?.handle(codes: codes) } },
         luma: { [weak self] mean in Task { @MainActor in self?.onLuma(mean) } }
     )
@@ -163,7 +161,6 @@ final class CameraScanner: NSObject, ObservableObject {
     private var hasStill = false
     /// The capture in flight, held until its still has been read; nil when none is.
     private var stillCapture: StillCapture?
-    #endif
     private let stillPolicy = StillCapturePolicy(
         afterMillis: StillCapturePolicy.companion.DEFAULT_AFTER_MILLIS,
         everyMillis: StillCapturePolicy.companion.DEFAULT_EVERY_MILLIS,
@@ -263,8 +260,8 @@ final class CameraScanner: NSObject, ObservableObject {
         tuning: SearchToneTuning(pitchAboveGuidance: 4.0 / 3.0, gain: 0.15)
     ))
 
-    /// AVFoundation only calls the delegate while it sees codes, so a timer feeds the empty
-    /// frames that let the state machine notice a lost code, as Android's empty frames do.
+    /// `FrameReader` hands on only frames with codes, so a timer feeds the empty frames that let the
+    /// state machine notice a lost code, as Android's empty frames do.
     private var emptyFrameTimer: Timer?
     private var lastDetectionMillis: Int64 = 0
     private var lastState: GuidanceState = .searching
@@ -465,13 +462,9 @@ final class CameraScanner: NSObject, ObservableObject {
         emptyFrameTimer?.invalidate()
         emptyFrameTimer = nil
         stillGeneration += 1
-        #if canImport(MLKitBarcodeScanning)
         stillCapture = nil
-        #endif
         CameraScanner.keepScreenOn(false)
-        #if canImport(MLKitBarcodeScanning)
         if configured { frameReader.setReading(false) }
-        #endif
         if keepingSession {
             log.notice("session kept running for a pause")
             return
@@ -528,9 +521,7 @@ final class CameraScanner: NSObject, ObservableObject {
         giveVolumeWarning(volumeWarning)
         // A blind user holds the phone still for a while; the screen must not lock mid-scan.
         CameraScanner.keepScreenOn(true)
-        #if canImport(MLKitBarcodeScanning)
         frameReader.setReading(true)
-        #endif
         let session = self.session
         let requested = CACurrentMediaTime()
         firstFrameAwaitedSince = requested
@@ -550,15 +541,10 @@ final class CameraScanner: NSObject, ObservableObject {
 
     private func configureIfNeeded() -> Bool {
         if configured { return true }
-        #if canImport(MLKitBarcodeScanning)
-        let output: AVCaptureOutput = videoOutput
-        #else
-        let output: AVCaptureOutput = metadataOutput
-        #endif
         guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
               let input = try? AVCaptureDeviceInput(device: camera),
               session.canAddInput(input),
-              session.canAddOutput(output)
+              session.canAddOutput(videoOutput)
         else { return false }
 
         session.beginConfiguration()
@@ -567,24 +553,15 @@ final class CameraScanner: NSObject, ObservableObject {
         session.automaticallyConfiguresApplicationAudioSession = CameraScanner.configuresAppAudioSession
         session.sessionPreset = .high
         session.addInput(input)
-        session.addOutput(output)
-        #if canImport(MLKitBarcodeScanning)
+        session.addOutput(videoOutput)
         hasStill = session.canAddOutput(photoOutput)
         if hasStill { session.addOutput(photoOutput) }
-        #endif
         useFourThreeFormat(camera)
-        #if canImport(MLKitBarcodeScanning)
         useLargestStill(camera)
         videoOutput.alwaysDiscardsLateVideoFrames = true
         videoOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
         videoOutput.setSampleBufferDelegate(frameReader, queue: videoQueue)
-        log.notice("detector mlkit")
-        #else
-        metadataOutput.setMetadataObjectsDelegate(self, queue: .main)
-        let wanted = CameraScanner.barcodeTypes
-        metadataOutput.metadataObjectTypes = metadataOutput.availableMetadataObjectTypes.filter { wanted.contains($0) }
-        log.notice("detector avfoundation")
-        #endif
+        log.notice("detector \(self.codeReader.name, privacy: .public)")
         session.commitConfiguration()
         self.camera = camera
         hasTorch = camera.hasTorch && camera.isTorchModeSupported(.on)
@@ -596,7 +573,6 @@ final class CameraScanner: NSObject, ObservableObject {
     /// The still's settings. The torch, when on, stays as it is: a flash would turn it off and on.
     /// The shutter is silenced where iOS 18 allows it; where the law keeps it,
     /// asking for silence would make capturePhoto throw, so it is asked only when supported.
-    /// Outside the ML Kit block so the simulator tests, built without ML Kit, can reach it.
     nonisolated static func stillSettings(flashOff: Bool, shutterSuppressionSupported: Bool) -> AVCapturePhotoSettings {
         let settings = AVCapturePhotoSettings()
         if flashOff { settings.flashMode = .off }
@@ -607,7 +583,6 @@ final class CameraScanner: NSObject, ObservableObject {
         return settings
     }
 
-    #if canImport(MLKitBarcodeScanning)
     /// The largest still the chosen format allows, logged so the device check shows whether the
     /// 4:3 analysis format caps it. Called inside the session configuration.
     private func useLargestStill(_ camera: AVCaptureDevice) {
@@ -684,7 +659,6 @@ final class CameraScanner: NSObject, ObservableObject {
             showSeveral(readable)
         }
     }
-    #endif
 
     /// Switches the camera to a 4:3 format, so it sees the sensor's full width as Android does, then logs the focus distance and the zoom Apple's advice would give, to decide on
     /// a starting zoom from an iPhone. Called inside the session configuration; the
@@ -858,9 +832,7 @@ final class CameraScanner: NSObject, ObservableObject {
         noCodeHint.reset()
         stillPolicy.reset()
         stillGeneration += 1
-        #if canImport(MLKitBarcodeScanning)
         stillCapture = nil
-        #endif
         lastSelectedBox = nil
         frameDecider.reset()
         zoomPolicy.reset()
@@ -967,16 +939,10 @@ final class CameraScanner: NSObject, ObservableObject {
         if selected != nil { lastSelectedBox = selected }
         // A code seen and not read for a while gets a high-resolution still.
         // Only while a still can start, so a skipped one does not use up the policy's slot.
-        #if canImport(MLKitBarcodeScanning)
         let stillCanStart = hasStill && stillCapture == nil
-        #else
-        let stillCanStart = false
-        #endif
         let seenUnread = selected != nil && target == nil && stillCanStart
         if stillPolicy.onFrame(seenUnread: seenUnread, nowMillis: now) {
-            #if canImport(MLKitBarcodeScanning)
             captureStill(source: index.map { codes[$0].type } ?? "none")
-            #endif
         }
         let decision = frameDecider.onFrame(readable: readable, target: target, nowMillis: now)
         var delivered: GatheredCode?
@@ -1005,34 +971,8 @@ final class CameraScanner: NSObject, ObservableObject {
     /// format is stored as the core `BarcodeFormat` ordinal, so `finishReading` gets it back.
     static func gathered(_ code: DetectedCode) -> GatheredCode? {
         guard let value = code.value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-        let (format, text) = code.format.map { ($0, value) } ?? coreFormat(type: code.type, value: value)
-        guard format != .unknown else { return nil }
-        return GatheredCode(format: format.ordinal, value: text)
-    }
-
-    /// AVFoundation's code type as the core format. AVFoundation reports a UPC-A as an EAN-13
-    /// with a leading zero, where ML Kit reports UPC-A with 12 digits, so that zero is dropped to
-    /// read like Android.
-    static func coreFormat(type: String, value: String) -> (BarcodeFormat, String) {
-        switch AVMetadataObject.ObjectType(rawValue: type) {
-        case .qr: return (.qrCode, value)
-        case .ean13:
-            if value.count == 13, value.hasPrefix("0") { return (.upcA, String(value.dropFirst())) }
-            return (.ean13, value)
-        case .ean8: return (.ean8, value)
-        case .upce: return (.upcE, value)
-        case .code39, .code39Mod43: return (.code39, value)
-        case .code93: return (.code93, value)
-        case .code128: return (.code128, value)
-        case .codabar: return (.codabar, value)
-        case .itf14, .interleaved2of5: return (.itf, value)
-        case .dataMatrix: return (.dataMatrix, value)
-        case .pdf417: return (.pdf417, value)
-        case .aztec: return (.aztec, value)
-        case .gs1DataBar, .gs1DataBarLimited: return (.gs1Databar, value)
-        case .gs1DataBarExpanded: return (.gs1DatabarExpanded, value)
-        default: return (.unknown, value)
-        }
+        guard let format = code.format, format != .unknown else { return nil }
+        return GatheredCode(format: format.ordinal, value: value)
     }
 
     /// The read ends the scan: the camera stops, «Scanned» was already said by the announcer on
@@ -1760,7 +1700,7 @@ final class CameraScanner: NSObject, ObservableObject {
         }
     }
 
-    /// Measurement log for how early AVFoundation reports a code, read with Console.app or
+    /// Measurement log for how early a code is reported, read with Console.app or
     /// `idevicesyslog`. Also logs the upright box so the orientation mapping can be checked: a code
     /// near the top of the screen must log a small centerY.
     private func logTransition(to state: GuidanceState, box: NormalizedRect?, now: Int64, type: String?) {
@@ -1780,7 +1720,7 @@ final class CameraScanner: NSObject, ObservableObject {
 
     // MARK: Geometry
 
-    /// Metadata bounds are normalized in the camera sensor's own orientation, which is landscape
+    /// Detected bounds are normalized in the camera sensor's own orientation, which is landscape
     /// with the Home side on the right. The core's `normalizeDetection` takes integer pixels, so the
     /// box is expressed on a 10,000-unit grid; the result is normalized again, so the grid size
     /// does not matter.
@@ -1832,7 +1772,7 @@ final class CameraScanner: NSObject, ObservableObject {
     }
 
     /// A box in camera-buffer pixels as the normalized sensor bounds the guidance takes; the
-    /// buffer has the sensor's own orientation, like AVFoundation's metadata bounds.
+    /// buffer has the sensor's own orientation.
     nonisolated static func normalizedBounds(pixelFrame: CGRect, bufferWidth: CGFloat, bufferHeight: CGFloat) -> CGRect {
         guard bufferWidth > 0, bufferHeight > 0 else { return .zero }
         return CGRect(x: pixelFrame.minX / bufferWidth, y: pixelFrame.minY / bufferHeight,
@@ -1842,31 +1782,11 @@ final class CameraScanner: NSObject, ObservableObject {
     /// Monotonic milliseconds, like Android's `SystemClock.elapsedRealtime()`.
     static func nowMillis() -> Int64 { Int64(CACurrentMediaTime() * 1000) }
 
-    /// The formats Android reads with ML Kit, as far as AVFoundation offers them. Micro QR and
-    /// MicroPDF417 are left out: the core has no format for them and Android does not read them.
-    static let barcodeTypes: Set<AVMetadataObject.ObjectType> = [
-        .qr, .aztec, .dataMatrix, .pdf417,
-        .ean13, .ean8, .upce, .code128, .code39, .code39Mod43, .code93,
-        .itf14, .interleaved2of5, .codabar, .gs1DataBar, .gs1DataBarExpanded, .gs1DataBarLimited,
-    ]
-
-    /// Every core format `coreFormat` can return, to turn a stored ordinal back into the format.
+    /// Every core format a reader can report, to turn a stored ordinal back into the format.
     static let readFormats: [BarcodeFormat] = [
         .qrCode, .ean13, .ean8, .upcA, .upcE, .code39, .code93, .code128, .codabar,
         .itf, .dataMatrix, .pdf417, .aztec, .gs1Databar, .gs1DatabarExpanded,
     ]
-}
-
-extension CameraScanner: AVCaptureMetadataOutputObjectsDelegate {
-    nonisolated func metadataOutput(_ output: AVCaptureMetadataOutput,
-                                    didOutput metadataObjects: [AVMetadataObject],
-                                    from connection: AVCaptureConnection) {
-        // Copy plain values off the AVFoundation objects before hopping to the main actor.
-        let codes = metadataObjects
-            .compactMap { $0 as? AVMetadataMachineReadableCodeObject }
-            .map { DetectedCode(bounds: $0.bounds, type: $0.type.rawValue, value: $0.stringValue) }
-        Task { @MainActor in self.handle(codes: codes) }
-    }
 }
 
 /// Whether the torch was lit when the camera last stopped. Only a running camera's stop counts,

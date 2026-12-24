@@ -213,7 +213,7 @@ jobs:
           retention-days: 14
 
       # The simulator steps need the plain project: ML Kit ships no arm64 simulator slice, so
-      # the project is generated again without the pods and keeps AVFoundation's detector.
+      # the project is generated again without the pods and reads with Apple's Vision.
       # A failed pod install or device build must not skip the unit tests, so these steps only
       # need the first generation to have worked.
       - name: Generate the project again without ML Kit
