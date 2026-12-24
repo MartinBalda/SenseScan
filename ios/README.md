@@ -13,7 +13,7 @@ builds it (`.github/workflows/ios-build.yml`), or Codemagic (`codemagic.yaml`), 
   - `Sources/`: the app: camera scan, reading from images and documents, results and their actions,
     package text, practice, settings and the guide.
   - `ShareExtension/`: SenseScan in the share sheet. It builds the app's own sources, all but its
-    entry point.
+    entry point and its Wi-Fi; what only an app can do is in `Sources/HostApp.swift`.
   - `Tests/`: the Swift unit tests, run on a simulator in CI.
   - `Resources/`: screen labels in `en.lproj` and `es.lproj`, the permission texts and the app icon.
   - `ci/screenshots.sh`: simulator screenshots for the visual review (I8).

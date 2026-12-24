@@ -6,8 +6,10 @@ import SenseScanCore
 /// the same code Android runs; the first one is the primary.
 enum ResultActions {
     /// With the code as read, Wi-Fi offers «Mostrar contraseña» only when it holds one.
-    /// Once the iPhone is on the network ([wifiJoined]), «Conectarse» has nothing left to do.
-    static func kinds(for content: ScannedContent, raw: String? = nil, wifiJoined: Bool = false) -> [ResultButton] {
+    /// «Conectarse» is left out where SenseScan cannot join a network ([canJoinWifi], see `HostApp`),
+    /// and once the iPhone is on this one ([wifiJoined]), when it has nothing left to do.
+    static func kinds(for content: ScannedContent, raw: String? = nil, canJoinWifi: Bool = true,
+                      wifiJoined: Bool = false) -> [ResultButton] {
         let wifi = content as? ScannedContentWifi
         let wifiPassword = wifi.map { wifi in raw.map { WifiPassword.toShow(wifi, raw: $0) != nil } ?? wifi.hasPassword }
         let contact = content as? ScannedContentContact
@@ -21,20 +23,15 @@ enum ResultActions {
             whatsAppAvailable: contact.map { whatsAppURL($0) != nil } ?? false,
             twoFactorSecretAvailable: twoFactorKey ?? false)
         return kinds.compactMap { button(for: $0, content: content) }
-            .filter { !(wifiJoined && $0 == .connectWifi) }
+            .filter { $0 != .connectWifi || (canJoinWifi && !wifiJoined) }
     }
 
-    /// The button for one of the core's actions, or nil when iOS does not offer it: «Conectarse»
-    /// is not in the share sheet, and «Llamar» needs a number with something to dial.
+    /// The button for one of the core's actions, or nil when iOS does not offer it: «Llamar» needs
+    /// a number with something to dial.
     private static func button(for kind: ResultActionKind, content: ScannedContent) -> ResultButton? {
         switch kind {
         case .openLink: return .openLink
-        case .connectWifi:
-            #if SENSESCAN_EXTENSION
-            return nil
-            #else
-            return .connectWifi
-            #endif
+        case .connectWifi: return .connectWifi
         case .showWifiPassword: return .showWifiPassword
         case .showTwoFactorSecret: return .showTwoFactorSecret
         case .addContact: return .addContact

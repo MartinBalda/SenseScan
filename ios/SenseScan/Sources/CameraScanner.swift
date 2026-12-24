@@ -463,7 +463,7 @@ final class CameraScanner: NSObject, ObservableObject {
         emptyFrameTimer = nil
         stillGeneration += 1
         stillCapture = nil
-        CameraScanner.keepScreenOn(false)
+        HostApp.current.keepScreenOn(false)
         if configured { frameReader.setReading(false) }
         if keepingSession {
             log.notice("session kept running for a pause")
@@ -520,7 +520,7 @@ final class CameraScanner: NSObject, ObservableObject {
         torchMemory.started()
         giveVolumeWarning(volumeWarning)
         // A blind user holds the phone still for a while; the screen must not lock mid-scan.
-        CameraScanner.keepScreenOn(true)
+        HostApp.current.keepScreenOn(true)
         frameReader.setReading(true)
         let session = self.session
         let requested = CACurrentMediaTime()
@@ -1737,38 +1737,12 @@ final class CameraScanner: NSObject, ObservableObject {
     /// orientation. The scan screen follows the device orientation, as on Android, and the
     /// interface orientation already holds against small tilts.
     static func uprightRotationDegrees() -> Int32 {
-        switch currentInterfaceOrientation() {
+        switch HostApp.current.interfaceOrientation() {
         case .landscapeRight: return 0
         case .portraitUpsideDown: return 270
         case .landscapeLeft: return 180
         default: return 90
         }
-    }
-
-    /// The screen lock, held off while scanning. The share extension has no camera and no
-    /// application object to ask, so it leaves the lock alone.
-    static func keepScreenOn(_ on: Bool) {
-        #if !SENSESCAN_EXTENSION
-        UIApplication.shared.isIdleTimerDisabled = on
-        #endif
-    }
-
-    static func currentInterfaceOrientation() -> UIInterfaceOrientation {
-        #if SENSESCAN_EXTENSION
-        return .portrait
-        #else
-        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        return scene?.interfaceOrientation ?? .portrait
-        #endif
-    }
-
-    /// iOS's settings page for SenseScan, which «Abrir Configuración» opens; the share extension cannot ask for it, so it has none.
-    static var appSettingsURL: URL? {
-        #if SENSESCAN_EXTENSION
-        return nil
-        #else
-        return URL(string: UIApplication.openSettingsURLString)
-        #endif
     }
 
     /// A box in camera-buffer pixels as the normalized sensor bounds the guidance takes; the

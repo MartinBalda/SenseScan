@@ -56,8 +56,9 @@ targets:
         # iOS 16 only: from iOS 17 the new-event screen needs no calendar access.
         INFOPLIST_KEY_NSCalendarsUsageDescription: "SenseScan adds the event you scanned when you save it."
 
-  # The share extension. It builds the app's own sources, all
-  # but the app's entry point, and shows the image screen over the app that shared the item.
+  # The share extension. It builds the app's own sources, all but the app's entry point and its
+  # Wi-Fi, which needs capabilities the extension does not have, and shows the image screen over
+  # the app that shared the item.
   SenseScanShare:
     type: app-extension
     platform: iOS
@@ -66,6 +67,7 @@ targets:
       - path: Sources
         excludes:
           - SenseScanApp.swift
+          - IPhoneWifi.swift
       - path: Resources
       - path: ShareExtension
     dependencies:
@@ -96,9 +98,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.martinbalda.sensescan.share
         PRODUCT_NAME: SenseScanShare
         TARGETED_DEVICE_FAMILY: "1"
-        # Xcode requires extensions to use only extension-safe APIs. The few app-only calls the
-        # shared sources make (screen lock, interface orientation, the app's iOS settings page)
-        # are left out of this target by SENSESCAN_EXTENSION.
+        # Xcode requires extensions to use only extension-safe APIs. The app-only calls (screen
+        # lock, interface orientation, Wi-Fi) are in HostApp, which only the app fills in;
+        # SENSESCAN_EXTENSION still leaves out Siri's shortcut and the app icon's action.
         APPLICATION_EXTENSION_API_ONLY: "YES"
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SENSESCAN_EXTENSION"
         GENERATE_INFOPLIST_FILE: "YES"
