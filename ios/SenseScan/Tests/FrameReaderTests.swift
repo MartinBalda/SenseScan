@@ -74,6 +74,31 @@ final class FrameReaderTests: XCTestCase {
         XCTAssertEqual(seen.codes.first?.map(\.value), [nil])
     }
 
+    /// Two frames far enough apart for the second reader to run on both.
+    private func twoSecondReads(_ reader: FakeCodeReader) throws -> [[CGRect]] {
+        let seen = Seen()
+        let frames = frameReader(reader, seen: seen)
+        let frame = try barsFrame()
+        frames.read(frame)
+        Thread.sleep(forTimeInterval: Double(SecondReaderSchedule.intervalMillis) / 1000 + 0.05)
+        frames.read(frame)
+        return seen.secondAsked
+    }
+
+    /// Every other try reads the whole frame, in case the box seen missed part of the code.
+    func testEveryOtherSecondReadTakesTheWholeFrame() throws {
+        let asked = try twoSecondReads(FakeCodeReader { [FakeCodeReader.code(nil)] })
+        XCTAssertEqual(asked, [[FakeCodeReader.code(nil).bounds], []])
+    }
+
+    /// When Vision is the reader it has just searched the whole frame, so it looks again only
+    /// around the box.
+    func testVisionDoesNotSearchTheWholeFrameTwice() throws {
+        let box = FakeCodeReader.code(nil).bounds
+        let asked = try twoSecondReads(FakeCodeReader(name: VisionCodeReader().name) { [FakeCodeReader.code(nil)] })
+        XCTAssertEqual(asked, [[box], [box]])
+    }
+
     func testACodeReadGoesStraightThrough() throws {
         let seen = Seen()
         frameReader(FakeCodeReader { [FakeCodeReader.code("hello")] }, seen: seen).read(try barsFrame())
