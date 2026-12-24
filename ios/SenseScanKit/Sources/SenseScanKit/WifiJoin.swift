@@ -6,16 +6,16 @@ import SenseScanCore
 
 /// What joining needs from the iPhone; a test stands in for it.
 @MainActor
-protocol WifiSystem {
+@_spi(SenseScanApp) public protocol WifiSystem {
     /// Asks iOS to join the network; a nil password is an open one.
     func apply(ssid: String, password: String?, hidden: Bool) async -> WifiJoin.Answer
     /// The name of the network the iPhone is on, or nil when iOS does not say.
     func currentNetwork() async -> String?
 }
 
-enum WifiJoin {
+@_spi(SenseScanApp) public enum WifiJoin {
     /// How iOS answered the request; `applied` does not mean the iPhone joined yet.
-    enum Answer { case applied, already, denied, failed }
+    public enum Answer { case applied, already, denied, failed }
 
     enum Outcome {
         case connected, alreadyConnected, notConfirmed, chooseInSettings, failed, cancelled

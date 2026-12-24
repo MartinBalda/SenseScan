@@ -1,5 +1,6 @@
 import CoreHaptics
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// Android's waveform shape (off, on, off, on…) as Core Haptics events.

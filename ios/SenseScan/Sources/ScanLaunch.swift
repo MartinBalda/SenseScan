@@ -1,7 +1,5 @@
 import SwiftUI
-#if !SENSESCAN_EXTENSION
 import UIKit
-#endif
 
 /// A camera scan asked for from outside the home screen: Siri,
 /// Shortcuts, Spotlight or the Action button through [ScanWithCameraIntent], or «Escanear con la
@@ -23,7 +21,6 @@ final class ScanLaunch: ObservableObject {
         return requested
     }
 
-    #if !SENSESCAN_EXTENSION
     static let quickActionType = "io.github.martinbalda.sensescan.scan"
 
     /// The app icon's action, named like the home screen's button.
@@ -40,5 +37,4 @@ final class ScanLaunch: ObservableObject {
         request()
         return true
     }
-    #endif
 }

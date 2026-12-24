@@ -6,7 +6,7 @@ import Vision
 /// What reads the codes in a camera frame or a picture. SenseScan finds and guides by itself
 /// (`FrameReader`); the reader only says what a code holds, so an app can bring its own, such as
 /// ML Kit, or use Apple's Vision, which needs no other library.
-protocol CodeReader {
+@_spi(SenseScanApp) public protocol CodeReader {
     /// Names the reader in the device log.
     var name: String { get }
 
@@ -19,10 +19,10 @@ protocol CodeReader {
 }
 
 /// The reader the camera and the images use.
-enum CodeReaders {
+@_spi(SenseScanApp) public enum CodeReaders {
     /// Makes one: the camera keeps its own for the whole scan, and each picture gets a new one, as
     /// they are read on different queues. Set once, before the first screen.
-    nonisolated(unsafe) static var make: () -> any CodeReader = { VisionCodeReader() }
+    public nonisolated(unsafe) static var make: () -> any CodeReader = { VisionCodeReader() }
 }
 
 /// Apple's Vision reading every format SenseScan's core knows. It reads the pictures the app's

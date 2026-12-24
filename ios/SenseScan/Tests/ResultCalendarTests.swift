@@ -1,5 +1,6 @@
 import EventKit
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
 import XCTest
 

@@ -3,6 +3,7 @@ import CoreMedia
 import MLKitBarcodeScanning
 import MLKitVision
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanKit
 import UIKit
 
 /// ML Kit, as on Android. Compiled only into the device build, where CocoaPods adds it; the

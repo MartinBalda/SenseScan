@@ -4,7 +4,7 @@ import UIKit
 
 /// What a read code says: the short sentence that is spoken and
 /// the «Detalles» lines shown under it, both built by the core as on Android.
-struct ReadResult {
+@_spi(SenseScanApp) public struct ReadResult {
     let sentence: String
     /// The code as read, kept for the Wi-Fi password, which is read from it only on request.
     let raw: String
@@ -41,7 +41,7 @@ struct ReadResult {
     }
 
     /// Android's `endSentence`: a period at the end unless the text already ends a sentence.
-    static func endSentence(_ text: String) -> String {
+    public static func endSentence(_ text: String) -> String {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
         guard let last = trimmed.last, !".?!…".contains(last) else { return trimmed }
         return trimmed + "."

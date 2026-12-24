@@ -1,5 +1,5 @@
 # XcodeGen spec for the native iOS app.
-# CI copies the static SenseScanCore.xcframework into Frameworks/ and runs `xcodegen generate`;
+# CI copies the static SenseScanCore.xcframework into ../SenseScanKit/Frameworks/ and runs `xcodegen generate`;
 # the generated SenseScan.xcodeproj is not committed.
 name: SenseScan
 
@@ -18,6 +18,11 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
 
+packages:
+  # The camera, sounds, voice and screens, with the core inside: ios/SenseScanKit.
+  SenseScanKit:
+    path: ../SenseScanKit
+
 targets:
   SenseScan:
     type: application
@@ -27,9 +32,7 @@ targets:
       - path: Sources
       - path: Resources
     dependencies:
-      # Static framework: linked into the app binary, never embedded.
-      - framework: Frameworks/SenseScanCore.xcframework
-        embed: false
+      - package: SenseScanKit
       # SenseScan in the share sheet, embedded in the app's PlugIns.
       - target: SenseScanShare
     settings:
@@ -56,23 +59,25 @@ targets:
         # iOS 16 only: from iOS 17 the new-event screen needs no calendar access.
         INFOPLIST_KEY_NSCalendarsUsageDescription: "SenseScan adds the event you scanned when you save it."
 
-  # The share extension. It builds the app's own sources, all but the app's entry point and its
-  # Wi-Fi, which needs capabilities the extension does not have, and shows the image screen over
-  # the app that shared the item.
+  # The share extension: SenseScanKit's image screen over the app that shared the item. From the
+  # app it builds only the reader and the help, with the practice and first steps help opens.
   SenseScanShare:
     type: app-extension
     platform: iOS
     deploymentTarget: "16.0"
     sources:
       - path: Sources
-        excludes:
-          - SenseScanApp.swift
-          - IPhoneWifi.swift
+        includes:
+          - AppText.swift
+          - FirstSteps.swift
+          - GuideContent.swift
+          - GuideView.swift
+          - MLKitCodeReader.swift
+          - PracticeView.swift
       - path: Resources
       - path: ShareExtension
     dependencies:
-      - framework: Frameworks/SenseScanCore.xcframework
-        embed: false
+      - package: SenseScanKit
     info:
       path: ShareExtension/Info.plist
       properties:
@@ -98,11 +103,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.martinbalda.sensescan.share
         PRODUCT_NAME: SenseScanShare
         TARGETED_DEVICE_FAMILY: "1"
-        # Xcode requires extensions to use only extension-safe APIs. The app-only calls (screen
-        # lock, interface orientation, Wi-Fi) are in HostApp, which only the app fills in;
-        # SENSESCAN_EXTENSION still leaves out Siri's shortcut and the app icon's action.
+        # Xcode requires extensions to use only extension-safe APIs. SenseScanKit has no app-only
+        # call: those are in HostApp, which only the app fills in.
         APPLICATION_EXTENSION_API_ONLY: "YES"
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SENSESCAN_EXTENSION"
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: "NO"
         INFOPLIST_KEY_NSCameraUsageDescription: "SenseScan needs camera access to find and read codes."
@@ -119,9 +122,8 @@ targets:
       - path: Tests
     dependencies:
       - target: SenseScan
-      # Only for `import SenseScanCore`: the code is already in the app the tests run in.
-      - framework: Frameworks/SenseScanCore.xcframework
-        embed: false
+      # Only for the imports: the code is already in the app the tests run in.
+      - package: SenseScanKit
         link: false
     settings:
       base:

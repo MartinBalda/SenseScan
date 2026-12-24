@@ -2,6 +2,7 @@ import SenseScanCore
 import UniformTypeIdentifiers
 import XCTest
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanKit
 
 /// An image or file shared from another app is read as a
 /// picked one, in SenseScan's share sheet screen.

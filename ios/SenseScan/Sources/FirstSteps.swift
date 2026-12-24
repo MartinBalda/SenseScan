@@ -1,4 +1,5 @@
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanKit
 import SwiftUI
 
 /// Remembers that «Primeros pasos» opened by itself, as Android's FirstStepsStore, so a fresh

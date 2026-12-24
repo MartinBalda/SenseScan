@@ -10,7 +10,7 @@ import Vision
 /// Reads the codes in a picked image: the app's reader (ML Kit, as on Android), then Apple's Vision
 /// in the place of Android's ZXing retry when the first reads nothing.
 /// Only the time and counts are logged, never the content.
-enum StillImageReader {
+@_spi(SenseScanApp) public enum StillImageReader {
     /// The longest side the image is read at, as Android's `ImageCodeReader.MAX_SIDE`: a 12 MP
     /// photo is decoded scaled down, so reading it takes neither seconds nor hundreds of megabytes.
     static let maxSide: CGFloat = 2048
@@ -135,7 +135,7 @@ enum StillImageReader {
     /// A reader's text value, or, for a PDF417 whose content is binary so the reader gives no
     /// text, the Ontario health card in its bytes; any other code keeps the reader's value, so an
     /// empty one still counts as seen, not read.
-    static func readValue(text: String?, isPdf417: Bool, bytes: @autoclosure () -> Data?) -> String? {
+    public static func readValue(text: String?, isPdf417: Bool, bytes: @autoclosure () -> Data?) -> String? {
         if let text, !text.isEmpty { return text }
         guard isPdf417 else { return text }
         return ontarioText(bytes()) ?? text

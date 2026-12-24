@@ -1,6 +1,7 @@
 import CoreMedia
 import CoreVideo
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// What a camera frame gives whichever library reads the codes: the guidance toward a code nobody

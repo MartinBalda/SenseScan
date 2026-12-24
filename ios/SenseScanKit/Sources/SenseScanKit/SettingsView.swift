@@ -72,10 +72,10 @@ enum SettingsFocus: Hashable {
 /// sections are disabled, so VoiceOver reads them as dimmed, and show what iOS does today: no
 /// lookup, no automatic details, the automatic torch, the app voice at its normal speed and
 /// volume, and the system's language and theme.
-struct SettingsView: View {
+@_spi(SenseScanApp) public struct SettingsView: View {
     /// A section to open at, with VoiceOver focus on its heading, as Android's lookup shortcut
     /// scrolls to «Búsqueda de productos».
-    var startSection: SettingsSection? = nil
+    var startSection: SettingsSection?
     @AccessibilityFocusState private var focus: SettingsFocus?
     /// The stored channels; each accepted switch saves them, and the next scan reads them.
     @State private var channels = ChannelSettingsStore().load()
@@ -110,7 +110,11 @@ struct SettingsView: View {
     @State private var soundPreview = SearchSoundPreview()
     @Environment(\.scenePhase) private var scenePhase
 
-    var body: some View {
+    public init() { self.init(startSection: nil) }
+
+    init(startSection: SettingsSection?) { self.startSection = startSection }
+
+    public var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
