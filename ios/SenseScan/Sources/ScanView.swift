@@ -285,7 +285,7 @@ struct ScanView: View {
             }
             if scanner.availability == .denied {
                 Button("open_settings") {
-                    if let url = CameraScanner.appSettingsURL {
+                    if let url = HostApp.current.settingsURL {
                         openURL(url)
                     }
                 }
@@ -762,9 +762,7 @@ struct ScanView: View {
             if let link = scanner.resultContent.flatMap(ResultLink.of) { confirm(link, from: .openLink) }
         case .connectWifi:
             // iOS asks before joining; its dialog closes over this button.
-            #if !SENSESCAN_EXTENSION
-            scanner.joinWifi(IPhoneWifi())
-            #endif
+            if let wifi = HostApp.current.wifi { scanner.joinWifi(wifi) }
         case .showWifiPassword, .showTwoFactorSecret:
             // Read from the code only now; never kept, spoken or logged.
             if let content = scanner.resultContent, let raw = scanner.resultRaw {
@@ -924,8 +922,11 @@ struct ScanView: View {
     /// The result's buttons for what was read: content actions first.
     private var resultOrder: [ResultButton] {
         // The name buttons follow the content actions, as Android's name container.
-        let actions = (scanner.resultContent.map { ResultActions.kinds(for: $0, raw: scanner.resultRaw, wifiJoined: scanner.wifiJoined != nil) } ?? [])
-            + scanner.labelState.buttons
+        let contentActions = scanner.resultContent.map {
+            ResultActions.kinds(for: $0, raw: scanner.resultRaw, canJoinWifi: HostApp.current.wifi != nil,
+                                wifiJoined: scanner.wifiJoined != nil)
+        } ?? []
+        let actions = contentActions + scanner.labelState.buttons
         return ResultButton.order(hasDetails: !scanner.details.isEmpty, actions: actions)
     }
 

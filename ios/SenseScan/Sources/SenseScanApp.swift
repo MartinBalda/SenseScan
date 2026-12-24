@@ -11,6 +11,7 @@ struct SenseScanApp: App {
 
     init() {
         AppCodeReader.install()
+        HostApp.current = .senseScan
     }
 
     var body: some Scene {
@@ -19,6 +20,24 @@ struct SenseScanApp: App {
                 .preferredColorScheme(ThemeChoice(stored: theme).colorScheme)
         }
     }
+}
+
+extension HostApp {
+    /// This app's own, with its application object and its Wi-Fi capabilities.
+    static let senseScan = HostApp(
+        keepScreenOn: { UIApplication.shared.isIdleTimerDisabled = $0 },
+        interfaceOrientation: {
+            let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+            return scene?.interfaceOrientation ?? .portrait
+        },
+        settingsURL: URL(string: UIApplication.openSettingsURLString),
+        openInstalledApp: { url, finished in
+            UIApplication.shared.open(url, options: [.universalLinksOnly: true]) { opened in
+                Task { @MainActor in finished(opened) }
+            }
+        },
+        wifi: IPhoneWifi()
+    )
 }
 
 /// Puts «Escanear con la cámara» on the app icon and passes it on when it opens the app; SwiftUI

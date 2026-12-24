@@ -42,13 +42,7 @@ enum WebLinks {
     /// cannot open other apps, so the share sheet always shows the page.
     @MainActor
     static func openInstalledApp(_ url: URL, finished: @escaping @MainActor (Bool) -> Void) {
-        #if SENSESCAN_EXTENSION
-        finished(false)
-        #else
-        UIApplication.shared.open(url, options: [.universalLinksOnly: true]) { opened in
-            Task { @MainActor in finished(opened) }
-        }
-        #endif
+        HostApp.current.openInstalledApp(url, finished)
     }
 }
 

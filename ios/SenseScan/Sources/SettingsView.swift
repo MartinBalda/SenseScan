@@ -269,7 +269,7 @@ struct SettingsView: View {
             Text("language_current \(NSLocalizedString(SettingsView.languageNameKey(CoreWording.currentLanguage), comment: ""))")
             Text("language_description").foregroundStyle(.secondary)
             Button("language_open_settings") {
-                if let url = CameraScanner.appSettingsURL { openURL(url) }
+                if let url = HostApp.current.settingsURL { openURL(url) }
             }
             .buttonStyle(.bordered)
         case .theme:
