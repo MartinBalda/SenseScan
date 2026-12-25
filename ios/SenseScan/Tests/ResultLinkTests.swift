@@ -47,11 +47,11 @@ final class ResultLinkTests: XCTestCase {
     func testTheResultsWarningsAreItsLinks() {
         let insecure = ScannedContentWebLink(host: "example.com", secure: false, url: "http://example.com/",
                                              registrableDomain: "example.com")
-        XCTAssertEqual(ResultLink.warnings(insecure, language: .spanish),
+        XCTAssertEqual(ScanWarning.of(insecure, language: .spanish).map(\.message),
                        ResultLink.confirmation(insecure, language: .spanish).warnings)
-        XCTAssertFalse(ResultLink.warnings(insecure, language: .spanish).isEmpty)
-        XCTAssertEqual(ResultLink.warnings(ScannedContentPlainText(value: "hola"), language: .spanish), [])
-        XCTAssertEqual(ResultLink.warnings(nil, language: .spanish), [])
+        XCTAssertFalse(ScanWarning.of(insecure, language: .spanish).isEmpty)
+        XCTAssertEqual(ScanWarning.of(ScannedContentPlainText(value: "hola"), language: .spanish), [])
+        XCTAssertEqual(ScanWarning.of(insecure, language: .spanish).map(\.kind), [.notHttps])
     }
 
     /// A GS1 Digital Link and the ARCA and Spanish invoices offer their own page; a GS1 product
