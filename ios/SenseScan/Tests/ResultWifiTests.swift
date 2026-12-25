@@ -48,7 +48,7 @@ final class ResultWifiTests: XCTestCase {
         let copied = ResultCopy.text(sentence: "Red Casa", details: [], content: wifi, language: .spanish,
                                      wording: nil, raw: raw)
         // The line follows the screen language, as the other screen texts do.
-        let line = String(format: NSLocalizedString("copy_wifi_password %@", comment: ""), "clave 123")
+        let line = ScreenText.of("copy_wifi_password %@", "clave 123")
         XCTAssertEqual(copied, "Red Casa\n\(line)")
         XCTAssertTrue(ResultCopy.isSensitive(wifi))
     }
