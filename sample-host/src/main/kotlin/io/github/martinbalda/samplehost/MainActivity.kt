@@ -18,10 +18,14 @@ class MainActivity : ComponentActivity() {
     private val scan = registerForActivityResult(ScanOutcomeContract(), ::show)
     private val readImage = registerForActivityResult(ImageScanOutcomeContract(), ::show)
 
+    /** The answer, from the moment it arrives until this screen is back in front. */
+    private var waiting: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+        waiting = savedInstanceState?.getString(WAITING)
         findViewById<View>(R.id.scanWithCamera).setOnClickListener { scan.launch(Unit) }
         findViewById<View>(R.id.readFromImage).setOnClickListener { readImage.launch(Unit) }
         findViewById<View>(R.id.settings).setOnClickListener {
@@ -30,7 +34,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun show(outcome: ScanOutcome) {
-        val text = when (outcome) {
+        waiting = when (outcome) {
             // `value` is what an app acts on; `description` is the sentence SenseScan said.
             is ScanOutcome.Used -> with(outcome.result) {
                 (listOf(description ?: "$formatName: $value") + warnings.map { it.message }).joinToString("\n")
@@ -39,13 +43,23 @@ class MainActivity : ComponentActivity() {
             ScanOutcome.Cancelled -> getString(R.string.nothing_read)
             is ScanOutcome.Error -> outcome.message
         }
-        // The answer is a live region: TalkBack says it when it changes, but only once this screen is
-        // back in front.
-        val answer = findViewById<TextView>(R.id.answer)
-        answer.postDelayed({ answer.text = text }, RETURN_DELAY_MILLIS)
+    }
+
+    /** The answer is a live region: TalkBack says it when it changes, once this screen is in front. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) return
+        waiting?.let { findViewById<TextView>(R.id.answer).text = it }
+        waiting = null
+    }
+
+    /** Turning the phone on the way back makes a new screen, which must not lose the answer. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(WAITING, waiting)
     }
 
     private companion object {
-        const val RETURN_DELAY_MILLIS = 500L
+        const val WAITING = "waiting"
     }
 }

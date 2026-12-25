@@ -302,7 +302,7 @@ Your app then connects those parts and is responsible for the accessibility of i
 
 ### Sample apps as a reference
 
-`:sample-host` is the smallest app that embeds SenseScan, to copy from: one screen that opens the camera, an image or the settings, and shows the answer. It depends on `:ui-android` only.
+`:sample-host` is the smallest app that embeds SenseScan, to copy from: one screen that opens the camera, an image or the settings, and shows the answer. Of SenseScan it uses only `:ui-android`; `androidx.activity` is its own.
 
 `:app` is the SenseScan app itself, a complete host. `MainActivity` (the home screen) launches the scan contracts and `ChannelSettingsActivity`, and opts into `SenseScanLanguage` and `SenseScanTheme`. `PracticeActivity` is the tuning bench (tones, vibration, voice and a device capability report, one line per item) and opts in the same way. `ShareImageActivity` accepts an image shared from another app (`image/*`) and reads it with the same image scanner.
 
