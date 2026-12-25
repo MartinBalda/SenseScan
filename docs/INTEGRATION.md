@@ -30,7 +30,7 @@ dependencies {
 
 ### 2. Launch a scan
 
-`:ui-android` exposes `ScanContract` (returns `ScanResult?`, `null` on any non-confirmed exit) and `ScanOutcomeContract` (returns a `ScanOutcome` that tells a plain cancellation apart from "a code was read but not confirmed"). Register the launcher as an activity/fragment property, before the host reaches `STARTED` -- this mirrors how `app/.../MainActivity.kt` does it:
+`:ui-android` exposes `ScanContract` (returns `ScanResult?`, `null` on any non-confirmed exit) and `ScanOutcomeContract` (returns a `ScanOutcome` that tells a plain cancellation apart from "a code was read but not confirmed"). Register the launcher as an activity/fragment property, before the host reaches `STARTED` -- this mirrors how `:sample-host`'s `MainActivity.kt` does it:
 
 ```kotlin
 private val scanLauncher =
@@ -300,9 +300,11 @@ And these to your app's dependencies:
 
 Your app then connects those parts and is responsible for the accessibility of its screens: names and roles for every control, focus on the result, and every spoken hint also as visible text. `ScanActivity` is a complete example.
 
-### Sample app as a reference
+### Sample apps as a reference
 
-`:app` is a working host. `MainActivity` (the home screen) launches the scan contracts and `ChannelSettingsActivity`, and opts into `SenseScanLanguage` and `SenseScanTheme`. `PracticeActivity` is the tuning bench (tones, vibration, voice and a device capability report, one line per item) and opts in the same way. `ShareImageActivity` accepts an image shared from another app (`image/*`) and reads it with the same image scanner.
+`:sample-host` is the smallest app that embeds SenseScan, to copy from: one screen that opens the camera, an image or the settings, and shows the answer. It depends on `:ui-android` only.
+
+`:app` is the SenseScan app itself, a complete host. `MainActivity` (the home screen) launches the scan contracts and `ChannelSettingsActivity`, and opts into `SenseScanLanguage` and `SenseScanTheme`. `PracticeActivity` is the tuning bench (tones, vibration, voice and a device capability report, one line per item) and opts in the same way. `ShareImageActivity` accepts an image shared from another app (`image/*`) and reads it with the same image scanner.
 
 ### Settings screen
 

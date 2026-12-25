@@ -25,7 +25,7 @@ Run the checks before you open a pull request:
 ./gradlew :feedback-android:testDebugUnitTest
 ./gradlew :ui-android:testDebugUnitTest
 ./gradlew :app:testDebugUnitTest
-./gradlew :app:assembleDebug :ui-android:lintDebug :app:lintDebug
+./gradlew :app:assembleDebug :sample-host:assembleDebug :ui-android:lintDebug :app:lintDebug
 ```
 
 - Lint is set up for `:ui-android` and `:app` only.

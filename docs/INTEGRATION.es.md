@@ -30,7 +30,7 @@ dependencies {
 
 ### 2. Lanzar un escaneo
 
-`:ui-android` expone `ScanContract` (devuelve `ScanResult?`, `null` en cualquier salida no confirmada) y `ScanOutcomeContract` (devuelve un `ScanOutcome` que distingue una cancelación simple de "se leyó un código pero no se confirmó"). Registre el lanzador como propiedad de la actividad o del fragmento, antes de que el anfitrión llegue a `STARTED`; así lo hace `app/.../MainActivity.kt`:
+`:ui-android` expone `ScanContract` (devuelve `ScanResult?`, `null` en cualquier salida no confirmada) y `ScanOutcomeContract` (devuelve un `ScanOutcome` que distingue una cancelación simple de "se leyó un código pero no se confirmó"). Registre el lanzador como propiedad de la actividad o del fragmento, antes de que el anfitrión llegue a `STARTED`; así lo hace `MainActivity.kt` en `:sample-host`:
 
 ```kotlin
 private val scanLauncher =
@@ -300,9 +300,11 @@ Y estas a las dependencias de su aplicación:
 
 Su aplicación conecta entonces esas partes y responde por la accesibilidad de sus pantallas: nombre y función en cada control, el foco en el resultado y cada aviso hablado también como texto visible. `ScanActivity` es un ejemplo completo.
 
-### Aplicación de muestra como referencia
+### Aplicaciones de muestra como referencia
 
-`:app` es un anfitrión funcional. `MainActivity` (la pantalla de inicio) lanza los contratos de escaneo y `ChannelSettingsActivity`, y adopta `SenseScanLanguage` y `SenseScanTheme`. `PracticeActivity` es el banco de pruebas (tonos, vibración, voz y un informe de capacidades del dispositivo, una línea por elemento) y los adopta del mismo modo. `ShareImageActivity` acepta una imagen compartida desde otra aplicación (`image/*`) y la lee con el mismo escáner de imágenes.
+`:sample-host` es la aplicación más pequeña que incorpora SenseScan, para copiar de ella: una pantalla que abre la cámara, una imagen o los ajustes y muestra la respuesta. Depende solo de `:ui-android`.
+
+`:app` es la propia aplicación SenseScan, un anfitrión completo. `MainActivity` (la pantalla de inicio) lanza los contratos de escaneo y `ChannelSettingsActivity`, y adopta `SenseScanLanguage` y `SenseScanTheme`. `PracticeActivity` es el banco de pruebas (tonos, vibración, voz y un informe de capacidades del dispositivo, una línea por elemento) y los adopta del mismo modo. `ShareImageActivity` acepta una imagen compartida desde otra aplicación (`image/*`) y la lee con el mismo escáner de imágenes.
 
 ### Pantalla de ajustes
 

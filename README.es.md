@@ -44,6 +44,7 @@ Instale TestFlight, de Apple, y abra el [enlace de la beta pública](https://tes
 | `:feedback-android` | Renderizado de tonos, hápticos y voz (texto a voz). |
 | `:ui-android` | Las pantallas listas para usar (`ScanActivity`, `ImageScanActivity`, `ChannelSettingsActivity`) y los `ActivityResultContract` con los que una aplicación anfitriona las lanza (`ScanOutcomeContract`, `ImageScanOutcomeContract` y los más simples `ScanContract`, `ImageScanContract`). Los resultados incluyen `ScanWarning` y los fallos, un `ScanErrorReason`. `SenseScanSettings` permite leer y cambiar los ajustes desde el código (la búsqueda de productos se puede leer o desactivar, nunca activar). |
 | `:app` | Un ejemplo de aplicación anfitriona (pantalla de inicio) y un banco de pruebas pensado primero para TalkBack (`PracticeActivity`) para el mapeo sensorial. |
+| `:sample-host` | La aplicación Android más pequeña que incorpora SenseScan, para copiar de ella. No se publica. |
 | `ios/SenseScanKit` | La cámara, el sonido, la vibración, la voz y las pantallas listas del iPhone, un paquete Swift sobre el framework `SenseScanCore`. Lo usa la aplicación SenseScan y puede usarlo cualquier otra: `ScanScreen` abre el escaneo y devuelve un `ScanOutcome`. |
 | `ios/SampleHost` | La aplicación para iPhone más pequeña que incorpora SenseScan, para copiar de ella. No se publica. |
 | `ios/SenseScan` | La aplicación para iPhone, en SwiftUI, con su extensión para compartir. No es un módulo de Gradle: XcodeGen genera su proyecto a partir de `project.yml`. |

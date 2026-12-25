@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SenseScan sample</string>
+    <string name="scan_with_camera">Scan with the camera</string>
+    <string name="read_from_image">Read from an image or file</string>
+    <string name="sensescan_settings">SenseScan settings</string>
+    <string name="nothing_yet">Nothing read yet.</string>
+    <string name="read_not_used">A code was read but not accepted.</string>
+    <string name="nothing_read">Nothing was read.</string>
+</resources>

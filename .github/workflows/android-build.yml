@@ -75,5 +75,6 @@ jobs:
           :feedback-android:testDebugUnitTest :ui-android:testDebugUnitTest
           :app:testDebugUnitTest --continue
 
-      - name: Build the debug app and run lint
-        run: ./gradlew :app:assembleDebug :ui-android:lintDebug :app:lintDebug
+      # :sample-host uses :ui-android as another app would.
+      - name: Build the debug apps and run lint
+        run: ./gradlew :app:assembleDebug :sample-host:assembleDebug :ui-android:lintDebug :app:lintDebug
