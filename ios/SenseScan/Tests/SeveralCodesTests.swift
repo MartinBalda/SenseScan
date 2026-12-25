@@ -31,7 +31,7 @@ final class SeveralCodesTests: XCTestCase {
 
     /// Leaving the list without choosing is a read not used, as Android reports it.
     func testLeavingTheListIsAReadNotUsed() {
-        XCTAssertEqual(ScanOutcome.of(accepted: false, result: SeveralCodes.message(count: 2, language: .spanish),
+        XCTAssertEqual(ScanOutcome.of(accepted: false, result: nil, codesShown: true,
                                       availability: .read, lastPhrase: ""), .readNotUsed)
     }
 }
