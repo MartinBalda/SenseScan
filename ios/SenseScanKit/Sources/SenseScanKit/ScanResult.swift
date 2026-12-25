@@ -1,8 +1,9 @@
 import Foundation
 import SenseScanCore
 
-/// The code the person accepted, as Android's `ScanResult`.
-public struct ScanResult: Equatable {
+/// The code the person accepted, as Android's `ScanResult`. Its content can be personal, such as an
+/// identity card or a Wi-Fi password, so printing a result shows none of it.
+public struct ScanResult: Equatable, CustomDebugStringConvertible {
     /// The code as read: what an app acts on.
     public let value: String
     /// The name of the kind of code, such as «Código QR», in SenseScan's language.
@@ -13,6 +14,8 @@ public struct ScanResult: Equatable {
     public let warnings: [ScanWarning]
     /// The fields of a current Argentine identity card (DNI); nil for anything else.
     public let dni: ScanDni?
+
+    public var debugDescription: String { "ScanResult(redacted)" }
 
     init(value: String, formatName: String, description: String, warnings: [ScanWarning] = [], dni: ScanDni? = nil) {
         self.value = value

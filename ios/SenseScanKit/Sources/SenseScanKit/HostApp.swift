@@ -4,7 +4,7 @@ import UIKit
 /// What only the app around SenseScan's screens can do or knows. An app sets it once as it starts:
 /// `HostApp.current = HostApp(UIApplication.shared)`. Each default answers for an app that supplies
 /// nothing. A share extension has no application object and may not join a network or open other
-/// apps, so it supplies only its help.
+/// apps, so it keeps those defaults.
 @MainActor
 public struct HostApp {
     /// Holds off the screen lock while scanning: a blind user holds the phone still for a while.

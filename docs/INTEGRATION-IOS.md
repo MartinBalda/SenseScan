@@ -82,10 +82,10 @@ func handle(_ outcome: ScanOutcome) {
         // result.value is the content of the code: act on this.
         // result.description is the sentence SenseScan showed and said.
         // result.warnings is what it warned about a link; empty when nothing.
-        print(result.value)
+        use(result.value) // your own code
     case .readNotUsed: break // a code was read, but the person went back without accepting it
     case .cancelled: break // the person left before anything was read
-    case .error(let error): print(error.message) // or decide by error.reason
+    case .error(let error): show(error.message) // or decide by error.reason
     }
 }
 ```
@@ -119,7 +119,7 @@ if settings.isProductLookupEnabled { settings.disableProductLookup() }
 settings.clearSavedProducts()
 ```
 
-`GuidanceChannels` refuses tones, vibration and voice all off: check before you build one. A scan already open keeps the settings it started with.
+`GuidanceChannels` comes from the shared core, so this code also needs `import SenseScanCore`. It refuses tones, vibration and voice all off: check before you build one. A scan already open keeps the settings it started with.
 
 SenseScan keeps its settings and files apart from yours.
 
