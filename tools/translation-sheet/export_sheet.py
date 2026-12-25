@@ -13,7 +13,9 @@ from openpyxl.styles import Alignment, Font, Protection
 from openpyxl.utils import get_column_letter
 
 NATIVE_MODULES = ["ui-android", "feedback-android", "app"]
-IOS_RESOURCES = Path("ios") / "SenseScan" / "Resources"
+# The scan screens' module and the app. A file only one of them has is empty for the other.
+IOS_RESOURCES = [Path("ios") / "SenseScanKit" / "Sources" / "SenseScanKit" / "Resources",
+                 Path("ios") / "SenseScan" / "Resources"]
 IOS_FILES = ["Localizable.strings", "InfoPlist.strings", "AppShortcuts.strings"]
 FORMS = {"one": "uno", "other": "varios"}
 WIDTHS = [55, 9, 45, 45, 30, 35, 30, 40]
@@ -125,9 +127,9 @@ def collect_rows(catalog, repo):
                 add(context, form, en, es, None, f"{module}/{name}")
     # The iPhone's own labels. A text equal to an Android one joins its row, also when the iPhone
     # numbers nothing (%s) where Android numbers (%1$s); the rest are new rows.
-    for file in IOS_FILES:
-        english = read_strings(repo / IOS_RESOURCES / "en.lproj" / file)
-        spanish = read_strings(repo / IOS_RESOURCES / "es.lproj" / file)
+    for resources, file in [(folder, name) for folder in IOS_RESOURCES for name in IOS_FILES]:
+        english = read_strings(repo / resources / "en.lproj" / file)
+        spanish = read_strings(repo / resources / "es.lproj" / file)
         native_read += len(english)
         for name, (en, en_comment) in english.items():
             es, es_comment = spanish.get(name, ("", None))

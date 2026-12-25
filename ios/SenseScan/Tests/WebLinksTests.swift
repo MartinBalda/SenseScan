@@ -1,4 +1,5 @@
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// A web page opens inside the app, as Android's Custom Tab.

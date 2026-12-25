@@ -1,3 +1,4 @@
+@_spi(SenseScanApp) import SenseScanKit
 import SwiftUI
 import UIKit
 
@@ -131,15 +132,15 @@ struct HomeView: View {
             Button {
                 showingScan = true
             } label: {
-                Label("scan_with_camera", systemImage: "camera")
+                Label(ScreenText.of("scan_with_camera"), systemImage: "camera")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .accessibilityFocused($scanButtonFocused)
 
-            cardButton("read_from_image", systemImage: "photo") { showingImageScan = true }
-            cardButton("read_from_clipboard", systemImage: "doc.on.clipboard") { showingClipboardScan = true }
+            cardButton(ScreenText.of("read_from_image"), systemImage: "photo") { showingImageScan = true }
+            cardButton(ScreenText.of("read_from_clipboard"), systemImage: "doc.on.clipboard") { showingClipboardScan = true }
 
             if let lastResultLine {
                 Text(verbatim: lastResultLine)
@@ -165,11 +166,11 @@ struct HomeView: View {
                 .accessibilityAddTraits(.isHeader)
 
             VStack(spacing: 0) {
-                optionRow("practice", systemImage: "waveform") { showingPractice = true }
+                optionRow(AppText.of("practice"), systemImage: "waveform") { showingPractice = true }
                 Divider()
-                optionRow("settings", systemImage: "gearshape") { showingSettings = true }
+                optionRow(ScreenText.of("settings"), systemImage: "gearshape") { showingSettings = true }
                 Divider()
-                optionRow("help", systemImage: "questionmark.circle") { showingHelp = true }
+                optionRow(AppText.of("help"), systemImage: "questionmark.circle") { showingHelp = true }
             }
             .background(cardBackground)
 
@@ -231,7 +232,7 @@ struct HomeView: View {
 
     /// A secondary action in the scan card; without an action its screen is not built yet, so it
     /// is disabled.
-    private func cardButton(_ title: LocalizedStringKey, systemImage: String,
+    private func cardButton(_ title: String, systemImage: String,
                             action: (() -> Void)? = nil) -> some View {
         Button { action?() } label: {
             Label(title, systemImage: systemImage)
@@ -244,7 +245,7 @@ struct HomeView: View {
 
     /// A row in the «More options» card; without an action its screen is not built yet, so it is
     /// disabled. The chevron is decorative.
-    private func optionRow(_ title: LocalizedStringKey, systemImage: String,
+    private func optionRow(_ title: String, systemImage: String,
                            action: (() -> Void)? = nil) -> some View {
         Button { action?() } label: {
             HStack(spacing: 12) {

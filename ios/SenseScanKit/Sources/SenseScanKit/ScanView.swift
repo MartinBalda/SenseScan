@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 /// guidance last spoke shown below it, so every spoken hint is also visible text.
 /// Where the code comes from. An image has no camera: its screen offers the two pickers, and
 /// «Elegir otra imagen» or «Elegir otro archivo» takes the place of «Escanear de nuevo».
-enum ScanSource {
+@_spi(SenseScanApp) public enum ScanSource {
     /// `clipboard` is the home's «Leer código del portapapeles»: an image read at once from
     /// the clipboard, then the same screen as a picked image.
     /// `shared` is SenseScan's share sheet screen: an image or file another app shared,
@@ -75,7 +75,7 @@ enum ImageStage: Equatable {
     }
 }
 
-struct ScanView: View {
+@_spi(SenseScanApp) public struct ScanView: View {
     var source: ScanSource
     /// Told how the screen ended when it closes, by «Aceptar y volver» or by going back.
     var onFinish: (ScanOutcome) -> Void
@@ -87,7 +87,7 @@ struct ScanView: View {
     /// How «Aceptar y volver» closes the share sheet screen, which has no screen to go back to.
     var close: (() -> Void)?
 
-    init(source: ScanSource = .camera, shared: SharedInput.Loader? = nil, sharedImages: Int = 1,
+    public init(source: ScanSource = .camera, shared: SharedInput.Loader? = nil, sharedImages: Int = 1,
          close: (() -> Void)? = nil, onFinish: @escaping (ScanOutcome) -> Void = { _ in }) {
         self.source = source
         self.shared = shared
@@ -174,7 +174,7 @@ struct ScanView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
 
-    var body: some View {
+    public var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             // The title as the first heading of the content, as Android's ScanActivity; the bar
             // holds only the back arrow, the brand and the actions.

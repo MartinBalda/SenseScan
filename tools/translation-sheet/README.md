@@ -10,7 +10,8 @@ It holds two sources in one sheet:
   (`src/main/res/values/strings.xml` and `values-es/strings.xml`), including plurals and
   string arrays; strings marked `translatable="false"` are skipped. Their context is the XML
   comment directly above the string (the Spanish file's first), or a generic one.
-- the iPhone's own screen labels in `ios/SenseScan/Resources` (`Localizable.strings`,
+- the iPhone's own screen labels, those of the scan screens in
+  `ios/SenseScanKit/Sources/SenseScanKit/Resources` and the app's in `ios/SenseScan/Resources` (`Localizable.strings`,
   `InfoPlist.strings` and the Siri phrases of `AppShortcuts.strings`, `en.lproj` and `es.lproj`). Their markers are written as Android's (`%@` as
   `%s`, `%lld` as `%d`), and a text equal to an Android one, also when only the numbering of its
   markers differs, joins that row. Their context starts with «iPhone:» and their hidden name with `ios/`.

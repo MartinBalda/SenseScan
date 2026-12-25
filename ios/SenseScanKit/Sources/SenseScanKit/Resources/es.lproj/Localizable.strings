@@ -1,0 +1,145 @@
+/* Textos de pantalla, copiados de values-es/strings.xml de la app de Android. */
+"app_name" = "SenseScan";
+"scan_with_camera" = "Escanear con la cámara";
+"read_from_image" = "Leer código de una imagen o archivo";
+"read_from_clipboard" = "Leer código del portapapeles";
+"settings" = "Configuración";
+
+/* Pantalla de escaneo con la cámara. */
+"live_preview" = "Vista previa de la cámara en vivo";
+/* Botón que aparece si se negó el permiso de la cámara; no existe en Android, donde el sistema vuelve a preguntar. */
+"open_settings" = "Abrir Configuración";
+"scan_again" = "Escanear de nuevo";
+"use_this_code" = "Aceptar y volver";
+"help_button" = "Ayuda";
+"torch_switch" = "Linterna";
+"sounds_switch" = "Sonidos";
+
+/* Detalles del resultado, copiados de values-es/strings.xml. */
+"read_details" = "Leer detalles";
+"stop_reading" = "Detener lectura";
+"details_heading" = "Detalles";
+"details_expanded" = "expandido";
+"details_collapsed" = "contraído";
+
+/* Configuración, copiados de values-es/strings.xml. */
+"guidance_section_heading" = "Guía";
+"search_sound_heading" = "Sonido de búsqueda";
+"search_sound_description" = "Lo que escuchas mientras buscas un código.";
+"search_sound_high" = "Sonido agudo";
+"search_sound_low" = "Sonido grave";
+"search_sound_off" = "Sin sonido";
+"search_sound_listen" = "Escuchar sonido";
+"guidance_tones_switch" = "Tonos de guía. Tono que sigue la posición del código.";
+"voice_guidance_switch" = "Guía por voz. Indicaciones habladas como izquierda, arriba o más cerca.";
+"vibration_switch" = "Vibración. Patrones de vibración que te guían hacia el código.";
+"test_vibration" = "Probar vibración";
+"lookup_section_heading" = "Búsqueda de productos";
+"lookup_switch" = "Buscar productos en internet";
+"lookup_switch_description" = "Envía el número del código de barras a Open Food Facts y a sus bases hermanas (cosméticos, comida para mascotas y otros productos) para identificar el producto. Los medicamentos españoles se buscan en CIMA (AEMPS) por su código nacional.";
+"lookup_clear" = "Borrar datos guardados";
+"lookup_saved_description" = "Los productos que buscas se guardan en este iPhone por 30 días, para poder leerlos de nuevo sin internet. Los nombres que les pones a los productos se guardan hasta que los borres, y \"Borrar datos guardados\" también los borra.";
+"result_section_heading" = "Resultado";
+"read_details_switch" = "Leer los detalles después del resultado";
+"read_details_switch_description" = "La voz lee la sección Detalles justo después de la frase del resultado. La contraseña de una red Wi-Fi nunca se lee.";
+"torch_section_heading" = "Linterna";
+"torch_mode_automatic" = "Automática: se enciende cuando está oscuro";
+"torch_mode_always_on" = "Siempre encendida";
+"torch_mode_off" = "Apagada";
+"voice_section_heading" = "Voz";
+"voice_button_label %@" = "Voz: %@";
+"voice_system_default" = "Predeterminada del sistema";
+"voice_dialog_title" = "Elegir voz";
+"voice_dialog_accept" = "Aceptar";
+"voice_listen_sample" = "Escuchar muestra";
+"speech_rate_label %@" = "Velocidad: %@x";
+"speech_rate_slower" = "Más lenta";
+"speech_rate_faster" = "Más rápida";
+"speech_volume_label %lld" = "Volumen: %lld %%";
+"speech_volume_quieter" = "Bajar";
+"speech_volume_louder" = "Subir";
+"speech_test_voice" = "Probar voz";
+"language_section_heading" = "Idioma";
+"language_system" = "Idioma del sistema";
+"language_english" = "English";
+"language_spanish" = "Español";
+"theme_section_heading" = "Tema";
+"theme_system" = "Sistema";
+"theme_dark" = "Oscuro";
+"theme_light" = "Claro";
+
+/* Idioma: el idioma propio de la app que ofrece iOS. */
+"language_current %@" = "Idioma actual: %@";
+"language_description" = "SenseScan usa el idioma que elijas para esta app en la Configuración del iPhone. Si el iPhone tiene un solo idioma, primero agrega otro en Configuración, General, Idioma y región. Al cambiarlo, iOS reinicia SenseScan.";
+"language_open_settings" = "Elegir el idioma de SenseScan";
+
+/* Opciones de Linterna y Tema: rol y estado, con las palabras de TalkBack. */
+"radio_checked" = "Botón de opción, marcado";
+"radio_unchecked" = "Botón de opción, no marcado";
+
+/* «Texto del producto» lines: role and state, as the radio options. */
+"checkbox_checked" = "Casilla de verificación, marcada";
+"checkbox_unchecked" = "Casilla de verificación, no marcada";
+
+/* Búsqueda de productos, copiados de values-es/strings.xml. */
+"lookup_clear_confirm_message" = "¿Borrar los datos de productos y los nombres guardados en este iPhone?";
+"lookup_clear_confirm_delete" = "Borrar";
+"cancel" = "Cancelar";
+"lookup_off_hint" = "La búsqueda de productos está desactivada.";
+"lookup_off_settings_button" = "Activar en Configuración";
+
+/* Resultado. */
+"copy" = "Copiar";
+"open_link" = "Abrir enlace";
+"open_link_message %@" = "Vas a abrir %@.";
+"open_link_dialog_open" = "Abrir";
+"call" = "Llamar";
+"connect_wifi" = "Conectarse";
+"wifi_join_connected %@" = "Conectado a %@.";
+"wifi_join_already %@" = "Ya estás conectado a %@.";
+"wifi_join_not_confirmed %@" = "No se pudo confirmar la conexión con %@. Revisa Wi-Fi en los Ajustes del iPhone.";
+"wifi_join_connecting %@" = "Conectando con %@…";
+"wifi_join_cancelled" = "Se canceló la conexión.";
+"show_wifi_password" = "Mostrar contraseña";
+"wifi_password_title %@" = "Contraseña de %@";
+"wifi_password_title_blank" = "Contraseña de Wi-Fi";
+"wifi_password_copy" = "Copiar contraseña";
+"copy_wifi_password %@" = "Contraseña: %@";
+"close" = "Cerrar";
+"show_two_factor_secret" = "Mostrar clave secreta";
+"two_factor_secret_title %@" = "Clave secreta de %@";
+"two_factor_secret_title_blank" = "Clave secreta";
+"two_factor_secret_copy" = "Copiar clave";
+"add_contact" = "Agregar a contactos";
+"message_whatsapp" = "Escribir por WhatsApp";
+"add_calendar" = "Agregar al calendario";
+"leaflet_link" = "Prospecto";
+"low_battery_dialog_title" = "Batería baja";
+"low_battery_dialog_ok" = "Entendido";
+"torch_withheld_low_battery %lld" = "Batería baja (%lld %%). No encendí la linterna para ahorrar batería. Puedes encenderla con el interruptor Linterna.";
+"torch_withheld_low_battery_dark %lld" = "Está oscuro y la batería está baja (%lld %%). No encendí la linterna para ahorrar batería. Si no logras leer el código, enciéndela con el interruptor Linterna.";
+"label_save_button" = "Guardar un nombre para este producto";
+"label_change_button" = "Cambiar nombre";
+"label_delete_button" = "Borrar nombre";
+"label_dialog_title" = "Nombre de este producto";
+"label_field_label" = "Nombre";
+"label_save" = "Guardar";
+"label_delete_title" = "¿Borrar este nombre?";
+"label_delete_message" = "Se borrará de este iPhone el nombre que guardaste para este producto.";
+"label_delete_confirm" = "Borrar";
+"package_text_button" = "Escanear el texto del producto";
+"package_text_title" = "Texto del producto";
+"package_text_reading" = "Leyendo el texto…";
+"package_text_use" = "Usar como nombre";
+"package_text_again" = "Escanear texto de nuevo";
+"choose_from_gallery" = "Elegir de la galería";
+"choose_a_file" = "Elegir un archivo";
+"choose_another_image_or_file" = "Elegir otra imagen o archivo";
+"paste_from_clipboard" = "Pegar del portapapeles";
+"choose_another_image" = "Elegir otra imagen";
+"choose_another_file" = "Elegir otro archivo";
+"document_entry_page" = "Página %1$d: %2$@";
+"document_entry_slide" = "Diapositiva %1$d: %2$@";
+"document_entry_sheet" = "Hoja %1$@: %2$@";
+"document_entry_sheet_cell" = "Hoja %1$@, celda %2$@: %3$@";
+"document_entry_image" = "Imagen %1$d: %2$@";

@@ -1,4 +1,5 @@
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// «Cómo usar SenseScan», as Android's HelpActivity and HelpContent.
@@ -21,7 +22,7 @@ final class GuideTests: XCTestCase {
         let keys = GuideTopic.allCases.map(\.headingKey)
             + ["help_title", "help_topics_heading", "help_next_topic %@", "first_steps_title", "first_steps_index_line"]
         for language in ["en", "es"] {
-            let path = try XCTUnwrap(Bundle(for: CameraScanner.self).path(forResource: "Localizable", ofType: "strings",
+            let path = try XCTUnwrap(AppText.bundle.path(forResource: "Localizable", ofType: "strings",
                                                                           inDirectory: nil, forLocalization: language))
             let table = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
             for key in keys { XCTAssertNotNil(table[key], "\(language): \(key)") }
@@ -30,7 +31,7 @@ final class GuideTests: XCTestCase {
 
     // «Cómo usar SenseScan» is the help row's own words on the home screen.
     func testTheGuideTitleIsTheHomeRowsLabel() throws {
-        let path = try XCTUnwrap(Bundle(for: CameraScanner.self).path(forResource: "Localizable", ofType: "strings",
+        let path = try XCTUnwrap(AppText.bundle.path(forResource: "Localizable", ofType: "strings",
                                                   inDirectory: nil, forLocalization: "es"))
         let table = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
         XCTAssertEqual(table["help_title"], table["help"])

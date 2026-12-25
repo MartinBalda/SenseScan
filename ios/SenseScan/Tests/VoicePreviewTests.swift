@@ -1,4 +1,5 @@
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// «Elegir voz» as the iPhone's own Settings lists voices: a double tap marks a voice, and its sample plays only

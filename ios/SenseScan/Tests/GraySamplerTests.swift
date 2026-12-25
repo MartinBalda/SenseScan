@@ -1,6 +1,7 @@
 import CoreVideo
 import SenseScanCore
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// A camera-sized BGRA frame, sampled to grey and searched by the core locator, the path ML Kit

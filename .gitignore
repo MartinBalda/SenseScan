@@ -59,7 +59,7 @@ ios/CoreCheck/SenseScanCore.xcframework/
 ios/**/.build/
 ios/**/.swiftpm/
 # iOS app: CI copies the core XCFramework in and generates the Xcode project with XcodeGen
-ios/SenseScan/Frameworks/
+ios/SenseScanKit/Frameworks/
 ios/SenseScan/SenseScan.xcodeproj/
 ios/SenseScan/build/
 ios/SenseScan/Pods/

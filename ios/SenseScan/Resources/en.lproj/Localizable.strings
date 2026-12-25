@@ -1,157 +1,17 @@
-/* Screen labels, copied from the Android app's values/strings.xml. Spoken guidance comes from the shared core. */
-"app_name" = "SenseScan";
+/* The app's own screens, copied from the Android app's values. The scan screens' labels are in
+   SenseScanKit. This one is also there: Siri's shortcut and the app icon's action can only read
+   the app's texts. */
 "scan_with_camera" = "Scan with the camera";
-"read_from_image" = "Read code from an image or file";
-"read_from_clipboard" = "Read code from the clipboard";
+
 "last_result_none" = "You have not scanned a code yet.";
 "more_options" = "More options";
 "practice" = "Practice sounds and vibrations";
-"settings" = "Settings";
 "help" = "How to use SenseScan";
 "about" = "About";
-
-/* Camera scan screen. */
-"live_preview" = "Live camera preview";
-/* Shown when camera access was denied. Not on Android, where the system asks again. */
-"open_settings" = "Open Settings";
-"scan_again" = "Scan again";
-"use_this_code" = "Accept and go back";
-"help_button" = "Help";
 "last_result_description %@" = "Last result: %@";
 "last_result_warning %@" = "Warning: %@";
 "scan_read_not_used" = "You read a code but went back without accepting it.";
 "scan_cancelled" = "Scan canceled.";
-"torch_switch" = "Flashlight";
-"sounds_switch" = "Sounds";
-
-/* Result details, copied from values/strings.xml. */
-"read_details" = "Read details";
-"stop_reading" = "Stop reading";
-"details_heading" = "Details";
-"details_expanded" = "expanded";
-"details_collapsed" = "collapsed";
-
-/* Settings, copied from values/strings.xml. */
-"guidance_section_heading" = "Guidance";
-"search_sound_heading" = "Search sound";
-"search_sound_description" = "What you hear while you look for a code.";
-"search_sound_high" = "High-pitched sound";
-"search_sound_low" = "Low-pitched sound";
-"search_sound_off" = "No sound";
-"search_sound_listen" = "Listen to sound";
-"guidance_tones_switch" = "Guidance tones. Tone that follows the code's position.";
-"voice_guidance_switch" = "Voice guidance. Spoken directions such as left, up or closer.";
-"vibration_switch" = "Vibration. Vibration patterns that guide you to the code.";
-"test_vibration" = "Test vibration";
-"lookup_section_heading" = "Product lookup";
-"lookup_switch" = "Look up products on the internet";
-"lookup_switch_description" = "Sends the barcode number to Open Food Facts and its sister databases (beauty, pet food and other products) to name the product. Spanish medicines are looked up in CIMA (AEMPS) by their national code.";
-"lookup_clear" = "Clear saved data";
-"lookup_saved_description" = "Products looked up are saved on this iPhone for 30 days so they can be read again without internet. The names you give to products are saved until you delete them, and \"Clear saved data\" deletes them too.";
-"result_section_heading" = "Result";
-"read_details_switch" = "Read details after the result";
-"read_details_switch_description" = "The voice reads the Details section right after the result sentence. A Wi-Fi password is never read.";
-"torch_section_heading" = "Flashlight";
-"torch_mode_automatic" = "Automatic: turns on when it is dark";
-"torch_mode_always_on" = "Always on";
-"torch_mode_off" = "Off";
-"voice_section_heading" = "Voice";
-"voice_button_label %@" = "Voice: %@";
-"voice_system_default" = "System default";
-"voice_dialog_title" = "Choose voice";
-"voice_dialog_accept" = "OK";
-"voice_listen_sample" = "Listen to sample";
-"speech_rate_label %@" = "Speed: %@x";
-"speech_rate_slower" = "Slower";
-"speech_rate_faster" = "Faster";
-"speech_volume_label %lld" = "Volume: %lld%%";
-"speech_volume_quieter" = "Quieter";
-"speech_volume_louder" = "Louder";
-"speech_test_voice" = "Test voice";
-"language_section_heading" = "Language";
-"language_system" = "System language";
-"language_english" = "English";
-"language_spanish" = "Español";
-"theme_section_heading" = "Theme";
-"theme_system" = "System";
-"theme_dark" = "Dark";
-"theme_light" = "Light";
-
-/* Language: iOS's own per-app language. */
-"language_current %@" = "Current language: %@";
-"language_description" = "SenseScan uses the language you choose for this app in the iPhone's Settings. If the iPhone has only one language, first add another in Settings, General, Language & Region. When you change it, iOS restarts SenseScan.";
-"language_open_settings" = "Choose SenseScan's language";
-
-/* Torch and Theme options: role and state, in TalkBack's words. */
-"radio_checked" = "Radio button, checked";
-"radio_unchecked" = "Radio button, not checked";
-
-/* «Texto del producto» lines: role and state, as the radio options. */
-"checkbox_checked" = "Checkbox, checked";
-"checkbox_unchecked" = "Checkbox, not checked";
-
-/* Product lookup, copied from values/strings.xml. */
-"lookup_clear_confirm_message" = "Delete the product data and the names saved on this iPhone?";
-"lookup_clear_confirm_delete" = "Delete";
-"cancel" = "Cancel";
-"lookup_off_hint" = "Product lookup is off.";
-"lookup_off_settings_button" = "Turn on in Settings";
-
-/* Result. */
-"copy" = "Copy";
-"open_link" = "Open link";
-"open_link_message %@" = "You are about to open %@.";
-"open_link_dialog_open" = "Open";
-"call" = "Call";
-"connect_wifi" = "Connect";
-"wifi_join_connected %@" = "Connected to %@.";
-"wifi_join_already %@" = "You are already connected to %@.";
-"wifi_join_not_confirmed %@" = "The connection to %@ could not be confirmed. Check Wi-Fi in the iPhone's Settings.";
-"wifi_join_connecting %@" = "Connecting to %@…";
-"wifi_join_cancelled" = "The connection was canceled.";
-"show_wifi_password" = "Show password";
-"wifi_password_title %@" = "Password for %@";
-"wifi_password_title_blank" = "Wi-Fi password";
-"wifi_password_copy" = "Copy password";
-"copy_wifi_password %@" = "Password: %@";
-"close" = "Close";
-"show_two_factor_secret" = "Show secret key";
-"two_factor_secret_title %@" = "Secret key for %@";
-"two_factor_secret_title_blank" = "Secret key";
-"two_factor_secret_copy" = "Copy key";
-"add_contact" = "Add to contacts";
-"message_whatsapp" = "Message on WhatsApp";
-"add_calendar" = "Add to calendar";
-"leaflet_link" = "Patient information";
-"low_battery_dialog_title" = "Battery low";
-"low_battery_dialog_ok" = "OK";
-"torch_withheld_low_battery %lld" = "Battery low (%lld%%). The flashlight was not turned on, to save battery. You can turn it on with the Flashlight switch.";
-"torch_withheld_low_battery_dark %lld" = "It is dark and the battery is low (%lld%%). The flashlight was not turned on, to save battery. If you cannot read the code, turn it on with the Flashlight switch.";
-"label_save_button" = "Save a name for this product";
-"label_change_button" = "Change name";
-"label_delete_button" = "Delete name";
-"label_dialog_title" = "Name for this product";
-"label_field_label" = "Name";
-"label_save" = "Save";
-"label_delete_title" = "Delete this name?";
-"label_delete_message" = "The name you saved for this product will be deleted from this iPhone.";
-"label_delete_confirm" = "Delete";
-"package_text_button" = "Scan the package text";
-"package_text_title" = "Package text";
-"package_text_reading" = "Reading the text…";
-"package_text_use" = "Use as name";
-"package_text_again" = "Scan text again";
-"choose_from_gallery" = "Choose from gallery";
-"choose_a_file" = "Choose a file";
-"choose_another_image_or_file" = "Choose another image or file";
-"paste_from_clipboard" = "Paste from clipboard";
-"choose_another_image" = "Choose another image";
-"choose_another_file" = "Choose another file";
-"document_entry_page" = "Page %1$d: %2$@";
-"document_entry_slide" = "Slide %1$d: %2$@";
-"document_entry_sheet" = "Sheet %1$@: %2$@";
-"document_entry_sheet_cell" = "Sheet %1$@, cell %2$@: %3$@";
-"document_entry_image" = "Image %1$d: %2$@";
 
 /* «Acerca de», Android's about_strings.xml. */
 "about_heading" = "About SenseScan";

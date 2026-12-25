@@ -1,5 +1,6 @@
 import Foundation
 import NetworkExtension
+@_spi(SenseScanApp) import SenseScanKit
 
 /// The iPhone's own Wi-Fi. It needs the Hotspot Configuration and Access Wi-Fi Information
 /// capabilities (SenseScan.entitlements), which the share extension does not have.

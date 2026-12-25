@@ -6,16 +6,16 @@ import UIKit
 // own page view, with a button to close it and come back, so the person never loses their place.
 
 /// A web page to show over the screen.
-struct WebPage: Identifiable, Equatable {
-    let url: URL
-    var id: URL { url }
+@_spi(SenseScanApp) public struct WebPage: Identifiable, Equatable {
+    public let url: URL
+    public var id: URL { url }
 }
 
-enum WebLinks {
+@_spi(SenseScanApp) public enum WebLinks {
     /// Opens [url]: a web address in the installed app it belongs to, or else as a page inside
     /// SenseScan; anything else goes to iOS.
     @MainActor
-    static func open(_ url: URL,
+    public static func open(_ url: URL,
                      openApp: @MainActor (URL, @escaping @MainActor (Bool) -> Void) -> Void = WebLinks.openInstalledApp,
                      appOpened: @escaping @MainActor () -> Void = {},
                      showPage: @escaping @MainActor (WebPage) -> Void,
@@ -41,7 +41,7 @@ enum WebLinks {
     /// Opens the installed app a universal link names; false when there is none. An extension
     /// cannot open other apps, so the share sheet always shows the page.
     @MainActor
-    static func openInstalledApp(_ url: URL, finished: @escaping @MainActor (Bool) -> Void) {
+    public static func openInstalledApp(_ url: URL, finished: @escaping @MainActor (Bool) -> Void) {
         HostApp.current.openInstalledApp(url, finished)
     }
 }
@@ -114,7 +114,7 @@ private struct WebPageView: UIViewControllerRepresentable {
 extension View {
     /// Shows [page] over the screen; [onShown] runs once it is there and [onClose] once it is gone. A sheet, not a full screen
     /// cover, so the scan screen under it is never taken as left.
-    func webPageSheet(_ page: Binding<WebPage?>, onShown: @escaping () -> Void = {},
+    @_spi(SenseScanApp) public func webPageSheet(_ page: Binding<WebPage?>, onShown: @escaping () -> Void = {},
                       onClose: @escaping () -> Void) -> some View {
         sheet(item: page, onDismiss: onClose) { shown in
             WebPageView(page: shown) { page.wrappedValue = nil }

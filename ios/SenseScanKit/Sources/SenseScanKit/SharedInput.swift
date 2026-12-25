@@ -40,13 +40,13 @@ enum PickedKind: Equatable {
 }
 
 /// What SenseScan's share sheet screen loads from the item another app shares.
-enum SharedInput {
+@_spi(SenseScanApp) public enum SharedInput {
     /// The types the screen reads, as «Elegir un archivo» offers them.
     static let readableTypes: [UTType] = [.image, .pdf] + OfficeKind.contentTypes
 
     /// The first of the attachment's types that is an image, a PDF or an Office file, in the order
     /// the sharing app listed them; nil when none is.
-    static func typeToLoad(_ identifiers: [String]) -> String? {
+    public static func typeToLoad(_ identifiers: [String]) -> String? {
         identifiers.first { identifier in
             if openDocumentTypes.contains(identifier) { return true }
             guard let type = UTType(identifier) else { return false }
@@ -56,7 +56,7 @@ enum SharedInput {
 
     /// How many images were shared, from each attachment's types, when the first item SenseScan
     /// reads is an image; 0 otherwise, since the core's sentence speaks of images.
-    static func imageCount(_ attachments: [[String]]) -> Int {
+    public static func imageCount(_ attachments: [[String]]) -> Int {
         let loaded = attachments.compactMap(typeToLoad)
         func isImage(_ identifier: String) -> Bool { UTType(identifier)?.conforms(to: .image) ?? false }
         guard let first = loaded.first, isImage(first) else { return 0 }
@@ -80,9 +80,9 @@ enum SharedInput {
     /// app, and one that runs out closes with no outcome said; a larger file is said as not opened.
     static let maxBytes = 30 * 1024 * 1024
 
-    static func fits(byteCount: Int) -> Bool { byteCount <= maxBytes }
+    public static func fits(byteCount: Int) -> Bool { byteCount <= maxBytes }
 
     /// The shared item's data, type and file name, loaded once the screen opens; nil when it
     /// cannot be read.
-    typealias Loader = () async -> (data: Data, type: UTType?, fileName: String?)?
+    public typealias Loader = () async -> (data: Data, type: UTType?, fileName: String?)?
 }

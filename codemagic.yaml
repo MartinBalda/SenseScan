@@ -25,9 +25,9 @@ definitions:
         set -euo pipefail
         command -v xcodegen >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
         xcodegen --version
-        rm -rf Frameworks/SenseScanCore.xcframework
-        mkdir -p Frameworks
-        cp -R ../../guidance-core/build/XCFrameworks/release/SenseScanCore.xcframework Frameworks/
+        rm -rf ../SenseScanKit/Frameworks/SenseScanCore.xcframework
+        mkdir -p ../SenseScanKit/Frameworks
+        cp -R ../../guidance-core/build/XCFrameworks/release/SenseScanCore.xcframework ../SenseScanKit/Frameworks/
         xcodegen generate
     - &pods
       name: Add ML Kit with CocoaPods

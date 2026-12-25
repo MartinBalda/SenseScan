@@ -1,5 +1,6 @@
 import CoreHaptics
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanKit
 import SwiftUI
 
 /// The practice screen's sections that answer a press with a VoiceOver announcement.
@@ -317,7 +318,7 @@ struct PracticeView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    ScreenTitle(Text(ScreenText.of("practice")))
+                    ScreenTitle(Text(AppText.of("practice")))
                         .accessibilityFocused($titleFocused)
                     explanation("tone_toggle_explanation")
 

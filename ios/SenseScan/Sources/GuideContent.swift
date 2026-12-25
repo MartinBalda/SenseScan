@@ -1,4 +1,5 @@
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanKit
 
 /// One item of a guide topic: a paragraph with its placeholders filled, or the practice button.
 enum GuideItem {
@@ -210,14 +211,13 @@ extension GuideTopic {
 /// from the app's own strings and every phrase from the core's catalog, so it never quotes a label
 /// the app does not have.
 enum GuideText {
-    static func bundle(_ language: WordingLanguage) -> Bundle {
-        let code = language == .spanish ? "es" : "en"
-        return ScreenText.bundle.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)) ?? ScreenText.bundle
-    }
-
-    /// An app string, as is.
+    /// A label as it is, from the app's own texts or from those the scan screens carry.
     static func label(_ key: String, _ language: WordingLanguage) -> String {
-        bundle(language).localizedString(forKey: key, value: nil, table: nil)
+        let code = language == .spanish ? "es" : "en"
+        return [AppText.bundle, ScreenText.bundle].lazy
+            .compactMap { $0.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)) }
+            .compactMap { AppText.find(key, in: $0) }
+            .first ?? key
     }
 
     /// An app string quoted, as the guide quotes a button: «Configuración», "Settings".

@@ -1,3 +1,4 @@
+@_spi(SenseScanApp) import SenseScanKit
 import SwiftUI
 import SenseScanCore
 
@@ -29,7 +30,7 @@ enum GuideTopic: CaseIterable, Hashable {
         return index + 1 < all.count ? all[index + 1] : nil
     }
 
-    var heading: String { ScreenText.of(headingKey) }
+    var heading: String { AppText.of(headingKey) }
 }
 
 /// «Cómo usar SenseScan», Android's HelpActivity: the title, «Primeros pasos» with its line, the
@@ -41,16 +42,16 @@ struct GuideView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                ScreenTitle(Text(ScreenText.of("help_title")))
+                ScreenTitle(Text(AppText.of("help_title")))
                     .accessibilityFocused($titleFocused)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    NavigationLink(ScreenText.of("first_steps_title")) { FirstStepsView() }
+                    NavigationLink(AppText.of("first_steps_title")) { FirstStepsView() }
                         .buttonStyle(.bordered)
-                    Text(ScreenText.of("first_steps_index_line")).foregroundStyle(.secondary)
+                    Text(AppText.of("first_steps_index_line")).foregroundStyle(.secondary)
                 }
 
-                Text(ScreenText.of("help_topics_heading"))
+                Text(AppText.of("help_topics_heading"))
                     .font(.title3.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 8)
@@ -107,13 +108,13 @@ struct GuideTopicView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         } else {
-                            NavigationLink(ScreenText.of("practice")) { PracticeView() }
+                            NavigationLink(AppText.of("practice")) { PracticeView() }
                                 .buttonStyle(.bordered)
                         }
                     }
 
                     if let next = topic.next {
-                        Button(ScreenText.of("help_next_topic %@", next.heading)) {
+                        Button(AppText.of("help_next_topic %@", next.heading)) {
                             topic = next
                             scroller.scrollTo("top", anchor: .top)
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { headingFocused = true }

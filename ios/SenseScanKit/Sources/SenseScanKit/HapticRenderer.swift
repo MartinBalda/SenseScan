@@ -8,14 +8,14 @@ import SenseScanCore
 /// off, and a `repeatIndex` from which the rest loops (-1 plays once). As Android's
 /// `HapticRenderer`, each play cancels what was playing, so a one-shot read pattern is never lost
 /// behind a looping one. The core's `HapticDriver` decides when a plan changes.
-final class HapticRenderer {
+@_spi(SenseScanApp) public final class HapticRenderer {
     private var engine: CHHapticEngine?
     private var players: [CHHapticAdvancedPatternPlayer] = []
     /// The looping plan being played, replayed after an engine reset, which drops its players.
     /// The core's `HapticDriver` sends a plan only when it changes, so nothing else would.
     private var looping: HapticPlan?
 
-    init() {
+    public init() {
         guard CHHapticEngine.capabilitiesForHardware().supportsHaptics,
               let engine = try? CHHapticEngine() else { return }
         // Vibration only: the engine must not take part in the voice's and tones' audio session.
@@ -36,7 +36,7 @@ final class HapticRenderer {
         self.engine = engine
     }
 
-    func play(_ plan: HapticPlan) {
+    public func play(_ plan: HapticPlan) {
         guard let engine else { return }
         stop()
         looping = plan.repeatIndex >= 0 ? plan : nil
@@ -62,7 +62,7 @@ final class HapticRenderer {
         }
     }
 
-    func stop() {
+    public func stop() {
         looping = nil
         for player in players {
             try? player.stop(atTime: CHHapticTimeImmediate)

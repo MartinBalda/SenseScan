@@ -1,26 +1,46 @@
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanKit
 import UIKit
 import XCTest
 
 /// SenseScan's screens carry their own texts, so they read the same inside another app.
 final class ScreenTextTests: XCTestCase {
-    /// The files that belong to the SenseScan app itself and may read its texts as any app does.
-    private static let appOnly: Set<String> = [
-        "SenseScanApp.swift", "HomeView.swift", "AboutScreen.swift", "FirstSteps.swift",
-        "ScanLaunch.swift", "ScanShortcuts.swift",
-    ]
-
-    private func screenSources() throws -> [(name: String, lines: [String])] {
-        let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("Sources")
-        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-            .filter { $0.pathExtension == "swift" && !ScreenTextTests.appOnly.contains($0.lastPathComponent) }
-        XCTAssertGreaterThan(files.count, 40)
+    /// The code lines of every Swift file in [folder], given from `ios/`, without its comments.
+    private func sources(_ folder: String) throws -> [(name: String, lines: [String])] {
+        let ios = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let files = try FileManager.default.contentsOfDirectory(at: ios.appendingPathComponent(folder),
+                                                                includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "swift" }
         return try files.map { file in
             let code = try String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n")
                 .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
             return (file.lastPathComponent, code)
         }
+    }
+
+    private func screenSources() throws -> [(name: String, lines: [String])] {
+        let found = try sources("SenseScanKit/Sources/SenseScanKit")
+        XCTAssertGreaterThan(found.count, 40)
+        return found
+    }
+
+    private func table(_ bundle: Bundle, _ language: String) throws -> [String: String] {
+        let path = try XCTUnwrap(bundle.path(forResource: "Localizable", ofType: "strings",
+                                             inDirectory: nil, forLocalization: language))
+        return try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+    }
+
+    /// The keys [pattern] captures in [files].
+    private func keys(_ pattern: String, in files: [(name: String, lines: [String])]) throws -> Set<String> {
+        let asked = try NSRegularExpression(pattern: pattern)
+        var keys: Set<String> = []
+        for line in files.flatMap({ $0.lines }) {
+            for match in asked.matches(in: line, range: NSRange(line.startIndex..., in: line)) {
+                keys.insert(String(line[try XCTUnwrap(Range(match.range(at: 1), in: line))]))
+            }
+        }
+        return keys
     }
 
     func testATextComesInTheAppsLanguage() throws {
@@ -60,20 +80,39 @@ final class ScreenTextTests: XCTestCase {
     }
 
     /// A key with no text would be shown and read as it is.
-    func testEveryTextAskedForExists() throws {
-        let asked = try NSRegularExpression(pattern: #"ScreenText\.of\("([^"]+)""#)
-        let path = try XCTUnwrap(ScreenText.bundle.path(forResource: "Localizable", ofType: "strings",
-                                                        inDirectory: nil, forLocalization: "en"))
-        let table = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
-        var keys: Set<String> = []
-        for source in try screenSources() {
-            for line in source.lines {
-                for match in asked.matches(in: line, range: NSRange(line.startIndex..., in: line)) {
-                    keys.insert(String(line[try XCTUnwrap(Range(match.range(at: 1), in: line))]))
-                }
-            }
+    func testEveryTextTheScreensAskForExists() throws {
+        let asked = try keys(#"ScreenText\.of\("([^"]+)""#, in: screenSources())
+        XCTAssertGreaterThan(asked.count, 50)
+        XCTAssertEqual(asked.subtracting(try table(ScreenText.bundle, "en").keys), [])
+    }
+
+    /// The app's screens look up their own texts; those of the scan screens only through `ScreenText`.
+    func testEveryTextTheAppAsksForExists() throws {
+        let files = try sources("SenseScan/Sources") + sources("SenseScan/ShareExtension")
+        let own = try table(AppText.bundle, "en").keys
+        let screens = try table(ScreenText.bundle, "en").keys
+        let bare = try keys(#"(?:\b(?:Text|Button|Toggle|Label|NavigationLink)\(|NSLocalizedString\(|String\(localized: |LocalizedStringResource = )"([a-z][^"\\]*)""#,
+                            in: files)
+        XCTAssertGreaterThan(bare.count, 10)
+        XCTAssertEqual(bare.subtracting(own), [])
+        XCTAssertEqual(try keys(#"AppText\.of\("([^"]+)""#, in: files).subtracting(own), [])
+        XCTAssertEqual(try keys(#"ScreenText\.of\("([^"]+)""#, in: files).subtracting(screens), [])
+    }
+
+    /// Siri's shortcut and the app icon's action read only the app's texts, so the home button's
+    /// label is in both places, and only that one.
+    func testTheOneTextInBothPlacesIsTheSame() throws {
+        for language in ["en", "es"] {
+            let own = try table(AppText.bundle, language)
+            let screens = try table(ScreenText.bundle, language)
+            XCTAssertEqual(Set(own.keys).intersection(screens.keys), ["scan_with_camera"], language)
+            XCTAssertEqual(own["scan_with_camera"], screens["scan_with_camera"], language)
         }
-        XCTAssertGreaterThan(keys.count, 50)
-        XCTAssertEqual(keys.subtracting(table.keys), [])
+    }
+
+    /// A share extension uses these screens too, and has no application object.
+    func testNoScreenUsesTheApplicationObject() throws {
+        let found = try screenSources().filter { $0.lines.contains { $0.contains("UIApplication.shared") } }
+        XCTAssertEqual(found.map { $0.name }, [])
     }
 }

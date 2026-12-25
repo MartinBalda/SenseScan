@@ -8,13 +8,13 @@ import UIKit
 /// voice at their own speech rate. Without VoiceOver, the app speaks with `AVSpeechSynthesizer`,
 /// as Android's `SpeechRenderer` speaks with its own engine. A state phrase interrupts the previous
 /// one, like Android's `QUEUE_FLUSH`: stale guidance is worse than none.
-final class GuidanceSpeaker {
+@_spi(SenseScanApp) public final class GuidanceSpeaker {
     private let synthesizer = AVSpeechSynthesizer()
     private let completion = UtteranceCompletion()
 
     private var announcementObserver: NSObjectProtocol?
 
-    init() {
+    public init() {
         synthesizer.delegate = completion
         // Whether VoiceOver said each announcement or dropped it; only lengths are
         // logged, never the text, which can hold personal data.
@@ -90,7 +90,7 @@ final class GuidanceSpeaker {
 
     /// `queued` waits for the current phrase instead of cutting it, as Android's `QUEUE_ADD` does
     /// for direction words and the no-code hint.
-    func speak(_ text: String, language: WordingLanguage, queued: Bool = false) {
+    public func speak(_ text: String, language: WordingLanguage, queued: Bool = false) {
         if GuidanceSpeaker.cancelsPendingRepost(queued: queued) { untilSaid = nil }
         if UIAccessibility.isVoiceOverRunning {
             announce(text, queued: queued)
@@ -101,7 +101,7 @@ final class GuidanceSpeaker {
 
     /// How long a notice answering a control waits, so VoiceOver first says the control's own
     /// state (a refusal posted at the tap was cut by it).
-    static let controlFeedbackDelay: TimeInterval = 0.5
+    public static let controlFeedbackDelay: TimeInterval = 0.5
 
     /// A notice answering a control just used, such as a refused switch. With VoiceOver it waits
     /// for the control's feedback and then queues behind it; the app voice says it at once.
@@ -126,7 +126,7 @@ final class GuidanceSpeaker {
         }
     }
 
-    func stop() {
+    public func stop() {
         untilSaid = nil
         synthesizer.stopSpeaking(at: .immediate)
     }

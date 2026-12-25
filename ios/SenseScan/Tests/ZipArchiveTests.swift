@@ -1,4 +1,5 @@
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanKit
 import Compression
 import Foundation
 import XCTest

@@ -35,14 +35,14 @@ struct BrandMark: View {
 }
 
 /// A screen's title as the first heading of its content, where Android shows it.
-struct ScreenTitle: View {
+@_spi(SenseScanApp) public struct ScreenTitle: View {
     let title: Text
 
-    init(_ title: Text) {
+    public init(_ title: Text) {
         self.title = title
     }
 
-    var body: some View {
+    public var body: some View {
         title
             .font(.title2.weight(.bold))
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -54,7 +54,7 @@ extension View {
     /// The decorative brand right after the back arrow (or «Cancelar» on a sheet), and no title
     /// in the bar. The back button shows only its arrow, so the brand fits on an iPhone SE; its
     /// label is the system's «Atrás».
-    func brandToolbar() -> some View {
+    @_spi(SenseScanApp) public func brandToolbar() -> some View {
         toolbar {
             BrandToolbarItem()
         }
@@ -66,10 +66,12 @@ extension View {
 /// The brand as the bar's leading item. From iOS 26 the system draws a glass capsule behind
 /// toolbar items, which made the brand read as a button and squeezed the icon and the name;
 /// the capsule is hidden so the brand reads as a title, as Android's.
-struct BrandToolbarItem: ToolbarContent {
-    var nameIsHeading = false
+@_spi(SenseScanApp) public struct BrandToolbarItem: ToolbarContent {
+    let nameIsHeading: Bool
 
-    var body: some ToolbarContent {
+    public init(nameIsHeading: Bool = false) { self.nameIsHeading = nameIsHeading }
+
+    public var body: some ToolbarContent {
         if #available(iOS 26.0, *) {
             ToolbarItem(placement: .navigationBarLeading) {
                 BrandMark(nameIsHeading: nameIsHeading)

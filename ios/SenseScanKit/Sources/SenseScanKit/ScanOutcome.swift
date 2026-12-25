@@ -1,5 +1,5 @@
 /// How the camera screen ended, as Android's `ScanOutcome` tells the home screen.
-enum ScanOutcome: Equatable {
+@_spi(SenseScanApp) public enum ScanOutcome: Equatable {
     /// «Aceptar y volver» with this result sentence and its link's warnings.
     case used(String, warnings: [String] = [])
     /// A code was read and shown, but the user went back without accepting it.

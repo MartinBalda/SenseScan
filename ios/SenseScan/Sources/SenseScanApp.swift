@@ -1,3 +1,4 @@
+@_spi(SenseScanApp) import SenseScanKit
 import SwiftUI
 import UIKit
 

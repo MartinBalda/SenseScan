@@ -1,4 +1,3 @@
-#if !SENSESCAN_EXTENSION
 import AppIntents
 
 /// «Escanear con SenseScan»: opens the app on the camera scan. The
@@ -24,4 +23,3 @@ struct SenseScanShortcuts: AppShortcutsProvider {
         ])
     }
 }
-#endif

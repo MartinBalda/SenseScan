@@ -10,9 +10,9 @@ import UIKit
 /// only swaps the plan, and the carrier and pulse phases keep running across plans, so a new plan
 /// never clicks. A pulse is on for half its period with 8 ms raised-cosine ramps, and a glide
 /// slides up to three semitones across the on part.
-final class ToneRenderer {
+@_spi(SenseScanApp) public final class ToneRenderer {
     /// The plan in plain values, read on the audio thread.
-    struct Tone {
+    public struct Tone {
         var frequencyHz: Float
         var leftGain: Float
         var rightGain: Float
@@ -30,7 +30,7 @@ final class ToneRenderer {
             self.glide = glide
         }
 
-        init(_ plan: AudioCuePlan) {
+        public init(_ plan: AudioCuePlan) {
             let glide: Float = plan.glide == GlideDirection.up ? 1 : (plan.glide == GlideDirection.down ? -1 : 0)
             self.init(frequencyHz: plan.frequencyHz, leftGain: plan.leftGain, rightGain: plan.rightGain,
                       pulseHz: plan.pulseHz, glide: glide)
@@ -56,7 +56,7 @@ final class ToneRenderer {
     private var wanted = false
     private var observers: [NSObjectProtocol] = []
 
-    init() {
+    public init() {
         let center = NotificationCenter.default
         observers = [
             center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
@@ -75,7 +75,7 @@ final class ToneRenderer {
     }
 
     /// Swaps the plan, and ends a sample from `loop(_:)`.
-    func update(_ tone: Tone) {
+    public func update(_ tone: Tone) {
         stopLoop()
         plan.withLock { $0 = tone }
     }
@@ -104,7 +104,7 @@ final class ToneRenderer {
         looping = nil
     }
 
-    func start() {
+    public func start() {
         wanted = true
         guard !engine.isRunning else { return }
         AudioSessionSetup.activate()
@@ -116,7 +116,7 @@ final class ToneRenderer {
         }
     }
 
-    func stop() {
+    public func stop() {
         wanted = false
         update(.silent)
         engine.stop()
@@ -134,7 +134,7 @@ final class ToneRenderer {
     /// Whether the cues should be panned. A single speaker, or the system's Mono Audio setting,
     /// cannot carry left and right, so the core switches to pulses and glides instead, as Android's
     /// `AudioOutputDetector` does.
-    static func currentOutputMode() -> AudioOutputMode {
+    public static func currentOutputMode() -> AudioOutputMode {
         if UIAccessibility.isMonoAudioEnabled { return .mono }
         let stereoPorts: Set<AVAudioSession.Port> = [.headphones, .bluetoothA2DP, .bluetoothLE, .usbAudio, .airPlay, .carAudio]
         let outputs = AVAudioSession.sharedInstance().currentRoute.outputs

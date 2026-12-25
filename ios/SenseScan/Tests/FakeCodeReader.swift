@@ -2,6 +2,7 @@ import CoreGraphics
 import CoreMedia
 import SenseScanCore
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanKit
 
 /// A code reader that answers what a test tells it and counts how often it was asked.
 final class FakeCodeReader: CodeReader {

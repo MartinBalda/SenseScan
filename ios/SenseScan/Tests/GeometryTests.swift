@@ -1,6 +1,7 @@
 import CoreGraphics
 import SenseScanCore
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// The sensor box turned upright for the interface orientation.

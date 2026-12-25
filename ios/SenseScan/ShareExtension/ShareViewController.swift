@@ -1,3 +1,4 @@
+@_spi(SenseScanApp) import SenseScanKit
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -70,7 +71,7 @@ private struct ShareScreen: View {
             ScanView(source: .shared, shared: load, sharedImages: images, close: close)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("close", action: close)
+                        Button(ScreenText.of("close"), action: close)
                     }
                 }
         }

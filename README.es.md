@@ -44,6 +44,7 @@ Instale TestFlight, de Apple, y abra el [enlace de la beta pública](https://tes
 | `:feedback-android` | Renderizado de tonos, hápticos y voz (texto a voz). |
 | `:ui-android` | Las pantallas listas para usar (`ScanActivity`, `ImageScanActivity`, `ChannelSettingsActivity`) y los `ActivityResultContract` con los que una aplicación anfitriona las lanza (`ScanOutcomeContract`, `ImageScanOutcomeContract` y los más simples `ScanContract`, `ImageScanContract`). Los resultados incluyen `ScanWarning` y los fallos, un `ScanErrorReason`. `SenseScanSettings` permite leer y cambiar los ajustes desde el código (la búsqueda de productos se puede leer o desactivar, nunca activar). |
 | `:app` | Un ejemplo de aplicación anfitriona (pantalla de inicio) y un banco de pruebas pensado primero para TalkBack (`PracticeActivity`) para el mapeo sensorial. |
+| `ios/SenseScanKit` | La cámara, el sonido, la vibración, la voz y las pantallas listas del iPhone, un paquete Swift sobre el framework `SenseScanCore`. Por ahora solo lo usa la aplicación SenseScan: su interfaz para otras aplicaciones está en preparación. |
 | `ios/SenseScan` | La aplicación para iPhone, en SwiftUI, con su extensión para compartir. No es un módulo de Gradle: XcodeGen genera su proyecto a partir de `project.yml`. |
 
 Consulte [`docs/INTEGRATION.es.md`](docs/INTEGRATION.es.md) para incorporar los módulos de Android en su propia aplicación.
@@ -58,7 +59,9 @@ Un núcleo compartido toma las decisiones. Cada aplicación se ocupa de su propi
   - `:feedback-android` reproduce los tonos, la vibración y la voz.
   - `:ui-android` reúne esos dos en pantallas listas para usar. Es el módulo que incorpora otra aplicación.
   - `:app` es la propia aplicación SenseScan, construida sobre `:ui-android`.
-- **iPhone (`ios/SenseScan`):** tiene su propia cámara, sonido, vibración, voz y pantallas, escritos en Swift. Usa el núcleo como el framework `SenseScanCore`, también en la extensión que lee imágenes y documentos compartidos.
+- **iPhone:** un paquete Swift está construido sobre el núcleo, y la aplicación sobre él.
+  - `ios/SenseScanKit` tiene su propia cámara, sonido, vibración, voz y pantallas, escritos en Swift. Usa el núcleo como el framework `SenseScanCore`.
+  - `ios/SenseScan` es la propia aplicación SenseScan, con la extensión que lee imágenes y documentos compartidos.
 
 Desde la cámara hasta el anuncio:
 
@@ -74,13 +77,14 @@ El diagrama muestra qué parte usa a cuál, según lo descrito arriba.
 ```mermaid
 flowchart TB
     accTitle: Arquitectura de SenseScan
-    accDescr: La aplicación usa las pantallas de Android. Las pantallas usan los módulos de cámara y de señales, y ambos usan el núcleo compartido. La aplicación para iPhone usa el mismo núcleo directamente.
+    accDescr: La aplicación usa las pantallas de Android. Las pantallas usan los módulos de cámara y de señales, y ambos usan el núcleo compartido. La aplicación para iPhone usa el paquete SenseScanKit, que usa el mismo núcleo.
     app[":app<br>aplicación Android"] --> ui[":ui-android<br>pantallas"]
     ui --> scanner[":scanner-android<br>cámara e imágenes"]
     ui --> feedback[":feedback-android<br>sonido, vibración, voz"]
     scanner --> core[":guidance-core<br>decisiones y textos compartidos"]
     feedback --> core
-    ios["ios/SenseScan<br>aplicación para iPhone"] --> core
+    ios["ios/SenseScan<br>aplicación para iPhone"] --> kit["ios/SenseScanKit<br>cámara, sonido, voz, pantallas"]
+    kit --> core
 ```
 
 ## Compilar y probar
@@ -103,8 +107,8 @@ La aplicación para iPhone necesita una Mac con Xcode 26, XcodeGen y CocoaPods:
 ```bash
 ./gradlew :guidance-core:assembleSenseScanCoreReleaseXCFramework
 cd ios/SenseScan
-mkdir -p Frameworks
-cp -R ../../guidance-core/build/XCFrameworks/release/SenseScanCore.xcframework Frameworks/
+mkdir -p ../SenseScanKit/Frameworks
+cp -R ../../guidance-core/build/XCFrameworks/release/SenseScanCore.xcframework ../SenseScanKit/Frameworks/
 xcodegen generate
 pod install
 ```
