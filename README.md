@@ -44,10 +44,11 @@ Install Apple's TestFlight, then open the [public beta link](https://testflight.
 | `:feedback-android` | Tones, haptics and speech (text-to-speech) rendering. |
 | `:ui-android` | The ready-made screens (`ScanActivity`, `ImageScanActivity`, `ChannelSettingsActivity`) and the `ActivityResultContract`s a host app launches them with (`ScanOutcomeContract`, `ImageScanOutcomeContract`, and the simpler `ScanContract`, `ImageScanContract`). Results carry `ScanWarning`s, and failures a `ScanErrorReason`. `SenseScanSettings` reads and changes settings from code (product lookup can be read or turned off, never turned on). |
 | `:app` | A host example (home screen) and a TalkBack-first tuning bench (`PracticeActivity`) for the sensory mapping. |
-| `ios/SenseScanKit` | The iPhone's camera, sound, vibration, voice and ready-made screens, a Swift package on the `SenseScanCore` framework. For now only the SenseScan app uses it: its interface for other apps is in preparation. |
+| `ios/SenseScanKit` | The iPhone's camera, sound, vibration, voice and ready-made screens, a Swift package on the `SenseScanCore` framework. The SenseScan app uses it, and any app can: `ScanScreen` opens the scan and gives back a `ScanOutcome`. |
+| `ios/SampleHost` | The smallest iPhone app that embeds SenseScan, to copy from. It is not published. |
 | `ios/SenseScan` | The iPhone app, in SwiftUI, with its share extension. It is not a Gradle module: XcodeGen generates its project from `project.yml`. |
 
-See [`docs/INTEGRATION.md`](docs/INTEGRATION.md) for how to embed the Android modules in your own app.
+See [`docs/INTEGRATION.md`](docs/INTEGRATION.md) for how to embed the Android modules in your own app, and [`docs/INTEGRATION-IOS.md`](docs/INTEGRATION-IOS.md) for iPhone.
 
 ## Architecture
 

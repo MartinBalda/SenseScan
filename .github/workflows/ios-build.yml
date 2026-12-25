@@ -240,6 +240,18 @@ jobs:
             -destination "platform=iOS Simulator,name=$device" -derivedDataPath build/test \
             CODE_SIGNING_ALLOWED=NO -quiet
 
+      # The smallest app that embeds SenseScanKit, with its public interface only: it stops
+      # compiling when something another app needs is gone.
+      - name: Build the sample host app
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        working-directory: ios/SampleHost
+        run: |
+          set -euo pipefail
+          xcodegen generate
+          xcodebuild build -project SampleHost.xcodeproj -scheme SampleHost \
+            -destination "generic/platform=iOS" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO -quiet
+
       # Home screen screenshots on an iPhone SE (3rd generation) and a large iPhone with a Dynamic Island.
       # Only on a manual run with "screenshots" ticked; pushes skip them to save time.
       # A failing unit test or device build never costs the designers their screenshots; a failed
