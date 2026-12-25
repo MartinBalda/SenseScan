@@ -144,7 +144,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to report a problem or propose a change, 
 ## Accessibility
 
 - TalkBack-first: every control is labeled, grouped, and announces its own state.
-- On the iPhone, the app is built for VoiceOver, and its results can be read on a braille display. The points below describe the Android app.
+- On the iPhone, the app is built for VoiceOver, and its results can be read on a braille display. The camera directions reach it too, unless you choose a voice of the app for them. The points below describe the Android app.
 - Announce first, act never: content is always spoken before anything else happens, and any action (opening a link, connecting to Wi-Fi, adding a contact or event, calling a number, signing in with a passkey code) requires an explicit tap and goes through Android's own confirmation UI. A payment code is announced only, with no action offered.
 - The scan screen's title is a heading and takes the first accessibility focus, and a first-time hint is spoken once, through TalkBack when it is on.
 - The app's own voice (text-to-speech) is designed to coexist with TalkBack rather than compete with it.

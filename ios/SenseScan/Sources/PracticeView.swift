@@ -122,10 +122,11 @@ final class LivePracticeOutputs: PracticeOutputs {
         sequencer.reset()
     }
 
-    /// With VoiceOver, an announcement at the section's timing; without it, the app voice.
+    /// The voice that guides the camera: the app voice without VoiceOver or once one was chosen,
+    /// else a VoiceOver announcement at the section's timing.
     func say(_ text: String, feedback: PracticeFeedback) {
-        if !announcer.announce(text, feedback: feedback) {
-            speaker.speak(text, language: language)
+        if speaker.guidesWithAppVoice(language: language) || !announcer.announce(text, feedback: feedback) {
+            speaker.speakGuidance(text, language: language)
         }
     }
 

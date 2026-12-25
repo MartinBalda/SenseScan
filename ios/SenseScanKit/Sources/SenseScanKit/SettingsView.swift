@@ -252,6 +252,7 @@ enum SettingsFocus: Hashable {
             }
             .buttonStyle(.bordered)
             .accessibilityFocused($voiceButtonFocused)
+            Text(ScreenText.of("voice_section_description")).foregroundStyle(.secondary)
             Text(ScreenText.of("speech_rate_label %@", SettingsView.formattedRate(Double(speech.rate), locale: .current)))
             HStack {
                 Button(ScreenText.of("speech_rate_slower")) { changeSpeech(speech.slower()) }.buttonStyle(.bordered)
@@ -391,6 +392,7 @@ private struct VoiceSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     ScreenTitle(Text(ScreenText.of("voice_dialog_title")))
+                    Text(ScreenText.of("voice_dialog_braille")).foregroundStyle(.secondary)
                     // The voices' words are already in the screen's language: shown as they are.
                     RadioGroup(labelKey: "voice_dialog_title",
                                optionKeys: [ScreenText.of("voice_system_default")]

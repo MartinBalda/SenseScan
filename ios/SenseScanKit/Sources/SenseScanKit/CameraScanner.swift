@@ -1667,7 +1667,7 @@ final class CameraScanner: NSObject, ObservableObject {
                     : GuideKeys.shared.direction(direction: instruction.direction)
                 let text = CoreWording.text(key, language: language)
                 lastPhrase = text
-                speaker.speak(text, language: language, queued: true)
+                speaker.speakGuidance(text, language: language, queued: true)
                 logSpeech(text, box: box, type: type)
             }
             proximity = cue.proximity
@@ -1694,8 +1694,11 @@ final class CameraScanner: NSObject, ObservableObject {
             // The log records only what was said; the guide still hears the event, since the
             // scan ends on «Escaneado» either way.
             if CameraScanner.speaksEvent(event, voiceOverRunning: UIAccessibility.isVoiceOverRunning) {
-                speaker.speak(text, language: language)
+                speaker.speakGuidance(text, language: language)
                 logSpeech(text, box: frame.box, type: type)
+            } else {
+                // VoiceOver reads the result: a chosen voice still guiding must not talk over it.
+                speaker.quietAppVoice()
             }
             voiceGuide.onSpeech(nowMillis: now)
             // Without this the guide would keep asking for «closer» right after «too close».

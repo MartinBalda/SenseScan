@@ -144,7 +144,7 @@ Consulte [CONTRIBUTING.md](CONTRIBUTING.md) para avisar de un problema o propone
 ## Accesibilidad
 
 - Pensada primero para TalkBack: cada control tiene etiqueta, está agrupado y anuncia su propio estado.
-- En el iPhone, la aplicación está hecha para VoiceOver y sus resultados se pueden leer en una línea braille. Los puntos siguientes describen la aplicación para Android.
+- En el iPhone, la aplicación está hecha para VoiceOver y sus resultados se pueden leer en una línea braille. También llegan a ella las indicaciones de la cámara, salvo que elija para ellas una voz de la aplicación. Los puntos siguientes describen la aplicación para Android.
 - Anunciar primero, nunca actuar solo: el contenido siempre se pronuncia antes de que ocurra cualquier otra cosa, y toda acción (abrir un enlace, conectarse a una red Wi-Fi, agregar un contacto o evento, llamar a un número, iniciar sesión con un código de clave de paso) requiere un toque explícito y pasa por la confirmación del propio Android. Un código de pago solo se anuncia, sin ofrecer ninguna acción.
 - El título de la pantalla de escaneo es un encabezado y recibe el primer foco de accesibilidad, y una sugerencia inicial se pronuncia una sola vez, a través de TalkBack cuando está activado.
 - La voz propia de la aplicación (texto a voz) está diseñada para convivir con TalkBack en lugar de competir con él.

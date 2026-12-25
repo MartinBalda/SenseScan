@@ -49,6 +49,8 @@
 "voice_section_heading" = "Voice";
 "voice_button_label %@" = "Voice: %@";
 "voice_system_default" = "System default";
+"voice_section_description" = "With VoiceOver on, the default voice is VoiceOver's own, at its speed and volume. If you choose another, that voice gives the camera directions, at the speed and volume of this section. VoiceOver always reads the results.";
+"voice_dialog_braille" = "If you use a braille display, keep the default voice to get the camera directions on it too.";
 "voice_dialog_title" = "Choose voice";
 "voice_dialog_accept" = "OK";
 "voice_listen_sample" = "Listen to sample";

@@ -49,6 +49,8 @@
 "voice_section_heading" = "Voz";
 "voice_button_label %@" = "Voz: %@";
 "voice_system_default" = "Predeterminada del sistema";
+"voice_section_description" = "Con VoiceOver activado, la voz predeterminada es la de VoiceOver, con su velocidad y su volumen. Si eliges otra, esa voz dice las indicaciones de la cámara, con la velocidad y el volumen de esta sección. Los resultados los lee siempre VoiceOver.";
+"voice_dialog_braille" = "Si usas una línea braille, deja la voz predeterminada para recibir también las indicaciones de la cámara.";
 "voice_dialog_title" = "Elegir voz";
 "voice_dialog_accept" = "Aceptar";
 "voice_listen_sample" = "Escuchar muestra";
