@@ -31,7 +31,7 @@ on:
         type: boolean
         default: false
       testflight:
-        description: "Sign the app and upload it to TestFlight"
+        description: "Sign the app and upload it to TestFlight (from main only)"
         type: boolean
         default: false
 
@@ -41,15 +41,15 @@ permissions:
   actions: read
 
 concurrency:
-  group: ios-build-${{ github.ref }}
-  cancel-in-progress: true
+  # A push never cancels a TestFlight upload, nor waits for one.
+  group: ios-build-${{ github.ref }}${{ inputs.testflight && '-testflight' || '' }}
+  cancel-in-progress: ${{ !inputs.testflight }}
 
 jobs:
   guidance-core-ios:
     runs-on: macos-latest
     # Kept short: a run that hangs should not hold a macOS runner.
-    # Raised from 30 for the app build and two simulator boots,
-    # and from 40 for the signed archive and upload.
+    # Raised from 30 for the app build and two simulator boots.
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v7
@@ -176,35 +176,6 @@ jobs:
           (cd build/ipa && zip -qry ../SenseScan-unsigned.ipa Payload)
           ls -l build/SenseScan-unsigned.ipa
 
-      # Only when asked by hand. Xcode signs with the App Store Connect API
-      # key (cloud-managed certificate and profile, so no Mac or certificate file is needed). The
-      # archive is made here, with the ML Kit pods, and uploaded only after the Swift tests pass
-      # ("Upload to TestFlight" below). The build number is this workflow's run number, which only
-      # grows. The key is written to the runner's temporary folder and deleted when each step ends.
-      - name: Archive and sign for TestFlight
-        id: archive
-        if: ${{ inputs.testflight }}
-        working-directory: ios/SenseScan
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          set -euo pipefail
-          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
-            [ -n "${!name}" ] || { echo "::error::The secret $name is missing."; exit 1; }
-          done
-          key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
-          trap 'rm -f "$key"' EXIT
-          printf '%s' "$ASC_KEY_P8" > "$key"
-          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key"
-                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          xcodebuild archive -workspace SenseScan.xcworkspace -scheme SenseScan -configuration Release \
-            -destination "generic/platform=iOS" -archivePath build/SenseScan.xcarchive \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" "${auth[@]}" -quiet
-
       - uses: actions/upload-artifact@v7
         with:
           name: SenseScan-unsigned-ipa
@@ -256,42 +227,6 @@ jobs:
       # Only on a manual run with "screenshots" ticked; pushes skip them to save time.
       # A failing unit test or device build never costs the designers their screenshots; a failed
       # plain project or a cancelled run skips them.
-      # A build whose Swift tests failed is never uploaded.
-      - name: Upload to TestFlight
-        if: ${{ inputs.testflight && !cancelled() && steps.archive.outcome == 'success' && steps.swift_tests.outcome == 'success' }}
-        working-directory: ios/SenseScan
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          set -euo pipefail
-          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
-            [ -n "${!name}" ] || { echo "::error::The secret $name is missing."; exit 1; }
-          done
-          key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
-          trap 'rm -f "$key"' EXIT
-          printf '%s' "$ASC_KEY_P8" > "$key"
-          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key"
-                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          cat > build/ExportOptions.plist <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
-            <key>teamID</key><string>$APPLE_TEAM_ID</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>manageAppVersionAndBuildNumber</key><false/>
-          </dict>
-          </plist>
-          PLIST
-          xcodebuild -exportArchive -archivePath build/SenseScan.xcarchive \
-            -exportOptionsPlist build/ExportOptions.plist -exportPath build/testflight "${auth[@]}"
-          echo "Uploaded build $GITHUB_RUN_NUMBER to App Store Connect; TestFlight shows it once Apple processes it."
-
       - name: Build for the simulator and take screenshots
         if: ${{ inputs.screenshots && !cancelled() && steps.regenerate.outcome == 'success' }}
         working-directory: ios/SenseScan
@@ -309,3 +244,96 @@ jobs:
           path: ios/SenseScan/build/screenshots/*.png
           if-no-files-found: warn
           retention-days: 14
+
+  # Only when asked by hand, from main, and once every check above has passed. The keys are secrets
+  # of the "testflight" environment, which only main can use and the owner approves each time;
+  # no other job gets them.
+  testflight:
+    name: Sign and upload to TestFlight
+    needs: guidance-core-ios
+    if: ${{ inputs.testflight }}
+    runs-on: macos-latest
+    environment: testflight
+    timeout-minutes: 40
+    steps:
+      - name: Only from main
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::TestFlight builds are made from main only."; exit 1; }
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: SenseScanCore-xcframework
+          path: ios/SenseScanKit/Frameworks/SenseScanCore.xcframework
+
+      - name: Generate the SenseScan Xcode project with ML Kit
+        working-directory: ios/SenseScan
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          set -euo pipefail
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+          command -v pod >/dev/null || sudo gem install cocoapods
+          pod install
+
+      # Codemagic's open source signing tools, at a fixed version: they are given the keys.
+      - name: Install the signing tools
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/signing"
+          "$RUNNER_TEMP/signing/bin/pip" install --quiet codemagic-cli-tools==0.73.4
+          echo "$RUNNER_TEMP/signing/bin" >> "$GITHUB_PATH"
+
+      # Signs with a key that stays the same on every machine, as codemagic.yaml does: Xcode's
+      # automatic signing makes a new development certificate on each fresh machine and then
+      # refuses to make another. CERTIFICATE_PRIVATE_KEY is the private key of the App Store
+      # distribution certificate; the certificate and the profiles are fetched with it. The key
+      # files live in the runner's temporary folder and are deleted when the step ends.
+      # The build number is this workflow's run number plus 2000: App Store Connect needs each one
+      # to be higher than the last, and Codemagic's start at 1000.
+      - name: Archive and sign
+        working-directory: ios/SenseScan
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          for name in ASC_KEY_ID ASC_ISSUER_ID; do
+            [ -n "${!name}" ] || { echo "::error::The secret $name is missing."; exit 1; }
+          done
+          umask 077
+          keys="$(mktemp -d "$RUNNER_TEMP/keys.XXXXXX")"
+          trap 'rm -rf "$keys"' EXIT
+          bash ci/pem.sh ASC_KEY_P8 > "$keys/AuthKey.p8"
+          bash ci/pem.sh CERTIFICATE_PRIVATE_KEY > "$keys/certificate.key"
+          keychain initialize
+          for bundle in io.github.martinbalda.sensescan io.github.martinbalda.sensescan.share; do
+            app-store-connect fetch-signing-files "$bundle" \
+              --platform IOS --type IOS_APP_STORE --create \
+              --issuer-id "$ASC_ISSUER_ID" --key-id "$ASC_KEY_ID" --private-key "@file:$keys/AuthKey.p8" \
+              --certificate-key "@file:$keys/certificate.key"
+          done
+          keychain add-certificates
+          xcode-project use-profiles --project SenseScan.xcodeproj
+          xcode-project build-ipa --workspace SenseScan.xcworkspace --scheme SenseScan \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$((GITHUB_RUN_NUMBER + 2000))"
+
+      - name: Upload to TestFlight
+        working-directory: ios/SenseScan
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keys="$(mktemp -d "$RUNNER_TEMP/keys.XXXXXX")"
+          trap 'rm -rf "$keys"' EXIT
+          bash ci/pem.sh ASC_KEY_P8 > "$keys/AuthKey.p8"
+          app-store-connect publish --path build/ios/ipa/*.ipa \
+            --issuer-id "$ASC_ISSUER_ID" --key-id "$ASC_KEY_ID" --private-key "@file:$keys/AuthKey.p8"
+          echo "Uploaded build $((GITHUB_RUN_NUMBER + 2000)) to App Store Connect; TestFlight shows it once Apple processes it."

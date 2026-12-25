@@ -52,8 +52,19 @@ Artifacts, kept 14 days: `SenseScan-unsigned-ipa` and `SenseScan-ios-screenshots
 
 ## Installing on an iPhone
 
-With TestFlight: open the public beta link on the iPhone. The `ios-testflight` workflow in
-`codemagic.yaml` signs each build and uploads it.
+With TestFlight: open the public beta link on the iPhone.
+
+Two workflows can sign a build and upload it, both started by hand:
+
+- «iOS build» on GitHub, from `main`, with «Sign the app and upload it to TestFlight» ticked. Its
+  `testflight` job runs after every check has passed. Its keys are secrets of the `testflight`
+  environment: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` and `CERTIFICATE_PRIVATE_KEY`. That
+  environment has to be limited to `main` and ask for the owner's approval.
+- `ios-testflight` in `codemagic.yaml`.
+
+App Store Connect needs each build number to be higher than the last. GitHub's are its run number plus
+2000 and Codemagic's its own plus 1000, so once GitHub has uploaded a build of a version, Codemagic
+cannot upload that version until its number is raised.
 
 ### With Sideloadly, without TestFlight
 

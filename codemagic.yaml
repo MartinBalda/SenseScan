@@ -5,7 +5,7 @@
 # ios-screenshots: the Swift unit tests, then simulator screenshots of every screen for the designers.
 # ios-testflight: the tests and device build, then the signed build is uploaded to TestFlight. Signing uses the App
 # Store Connect API key from the "app_store_connect" group (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8,
-# APPLE_TEAM_ID), with cloud-managed certificates as on GitHub.
+# APPLE_TEAM_ID) and the key of the distribution certificate (CERTIFICATE_PRIVATE_KEY), as on GitHub.
 
 definitions:
   environment: &environment
@@ -110,9 +110,9 @@ workflows:
       - *core
       - *generate
       - *pods
-      # The build number is Codemagic's own counter plus 1000, above every GitHub build (58 so far).
-      # App Store Connect needs each new build number of a version to be higher than the last, so
-      # a later GitHub upload must also go above the Codemagic ones.
+      # The build number is Codemagic's own counter plus 1000. App Store Connect needs each new build
+      # number of a version to be higher than the last, and GitHub's start at 2000: after a GitHub
+      # upload of the same version, raise the 1000 here above it first.
       # Signing with a key that stays the same on every machine (Codemagic's documented path):
       # Xcode's automatic signing made a new development certificate on each fresh machine and
       # then refused to make another without the first one's private key, which left with that
