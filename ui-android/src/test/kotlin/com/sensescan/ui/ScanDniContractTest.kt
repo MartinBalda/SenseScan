@@ -87,6 +87,16 @@ class ScanDniContractTest {
         listOf("PEREZ", "10000001", "00000000001", "1990").forEach { assertFalse(text.contains(it), text) }
     }
 
+    /** The raw code and the sentence hold the same fields, and an accepted outcome holds the result. */
+    @Test
+    fun `a printed result or outcome shows nothing of what was read`() {
+        val result = ScanResult("00000000001@PEREZ GOMEZ@ANA LUCIA", "PDF417 code", "Argentine DNI, PEREZ GOMEZ", dni = typed)
+
+        listOf(result.toString(), ScanOutcome.Used(result).toString()).forEach { text ->
+            listOf("PEREZ", "00000000001", "Argentine").forEach { assertFalse(text.contains(it), text) }
+        }
+    }
+
     @Test
     fun `every value the parser accepts converts without throwing, and the odd calendar dates are never accepted`() {
         fun raw(birth: String, issue: String) = "00000000001@PEREZ GOMEZ@ANA LUCIA@F@10000001@A@$birth@$issue"
