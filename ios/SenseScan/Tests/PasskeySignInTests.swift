@@ -27,7 +27,8 @@ final class PasskeySignInTests: XCTestCase {
         XCTAssertNil(ResultActions.passkeySignInURL("FIDO:/12?x=1"))
     }
 
-    private func read(_ value: String, on scanner: CameraScanner = CameraScanner()) -> CameraScanner {
+    private func read(_ value: String, on shown: CameraScanner? = nil) -> CameraScanner {
+        let scanner = shown ?? CameraScanner()
         scanner.showImageReading()
         scanner.showImageOutcome(.one(GatheredCode(format: BarcodeFormat.qrCode.ordinal, value: value)), image: nil)
         return scanner
