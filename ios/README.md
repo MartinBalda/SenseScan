@@ -67,3 +67,6 @@ The IPA is unsigned. Sideloadly signs it with a free Apple ID on Windows.
 
 A free Apple ID signs for 7 days and only for the owner's own devices: after 7 days the app stops
 opening and has to be installed again the same way.
+
+Joining a scanned Wi-Fi network does not work in this copy: the unsigned IPA does not carry the Hotspot
+Configuration permission. Test it on a TestFlight build, which is signed with it.
