@@ -1114,6 +1114,14 @@ final class CameraScanner: NSObject, ObservableObject {
         speaker.speakAfterControl(confirmation, language: language)
     }
 
+    /// iOS did not take the passkey sign-in code: said and shown under the result, as the copy
+    /// confirmation, with the way that does work.
+    func announcePasskeySignInRefused() {
+        let text = ScreenText.of("sign_in_with_passkey_failed")
+        hint = text
+        speaker.speakAfterControl(text, language: language)
+    }
+
     /// «Conectarse»: iOS asks. Once connected, the outcome takes
     /// the button's place; any other is shown under the result, and the button stays to try again.
     func joinWifi(_ system: WifiSystem) {

@@ -808,6 +808,15 @@ enum ImageStage: Equatable {
             // iOS asks before calling, as Android's dialer waits for the person.
             if let phone = scanner.resultContent as? ScannedContentPhone,
                let url = ResultActions.callURL(phone.number) { openURL(url) }
+        case .signInWithPasskey:
+            // Handed over only now, at the tap; iOS asks before signing in.
+            if let open = HostApp.current.openPasskeySignIn, let url = scanner.resultRaw.flatMap(ResultActions.passkeySignInURL) {
+                scanner.quietBeforeSheet()
+                open(url) { opened in
+                    Diagnostics.log.notice("passkey sign-in taken by iOS: \(opened, privacy: .public)")
+                    if !opened { scanner.announcePasskeySignInRefused() }
+                }
+            }
         }
     }
 
@@ -925,7 +934,8 @@ enum ImageStage: Equatable {
         let contentActions = scanner.resultContent.map {
             HostPermissions.allowed(ResultActions.kinds(for: $0, raw: scanner.resultRaw,
                                                         canJoinWifi: HostApp.current.wifi != nil,
-                                                        wifiJoined: scanner.wifiJoined != nil))
+                                                        wifiJoined: scanner.wifiJoined != nil,
+                                                        canSignInWithPasskey: HostApp.current.openPasskeySignIn != nil))
         } ?? []
         let actions = contentActions + scanner.labelState.buttons
         return ResultButton.order(hasDetails: !scanner.details.isEmpty, actions: actions)
@@ -1069,7 +1079,7 @@ extension ScanView {
 /// the primary is «Escanear de nuevo».
 enum ResultButton: Hashable {
     case scanAgain, paste, readDetails, useThisCode, copy, openLink, call, connectWifi, showWifiPassword, showTwoFactorSecret,
-         addContact, messageWhatsApp, addCalendar, saveName, readPackageText, changeName, deleteName
+         addContact, messageWhatsApp, addCalendar, signInWithPasskey, saveName, readPackageText, changeName, deleteName
 
     /// Android's primaryActionFor: «Mostrar contraseña» (and later the secret key and WhatsApp)
     /// is never the primary, so «Escanear de nuevo» stays first when it is the only action.
@@ -1109,6 +1119,7 @@ enum ResultButton: Hashable {
         case .addContact: return "add_contact"
         case .messageWhatsApp: return "message_whatsapp"
         case .addCalendar: return "add_calendar"
+        case .signInWithPasskey: return "sign_in_with_passkey"
         case .saveName: return "label_save_button"
         case .readPackageText: return "package_text_button"
         case .changeName: return "label_change_button"

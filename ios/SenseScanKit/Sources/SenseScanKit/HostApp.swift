@@ -16,6 +16,9 @@ public struct HostApp {
     /// Opens the installed app a universal link names and tells whether there was one; without
     /// it, the link opens as a page over the screen.
     public var openInstalledApp: @MainActor (URL, @escaping @MainActor (Bool) -> Void) -> Void
+    /// Hands a scanned passkey sign-in code to iOS, which asks before signing in, and tells whether
+    /// iOS took it. Nil leaves «Iniciar sesión con este código» out.
+    public var openPasskeySignIn: (@MainActor (URL, @escaping @MainActor (Bool) -> Void) -> Void)?
     /// The app's own help, which «Ayuda» opens over the scan. Nil leaves «Ayuda» out.
     public var help: (@MainActor () -> AnyView)?
     /// Joins a scanned network. Nil leaves «Conectarse» out: it needs the Hotspot Configuration and
@@ -45,6 +48,11 @@ public struct HostApp {
         settingsURL = URL(string: UIApplication.openSettingsURLString)
         openInstalledApp = { url, finished in
             application().open(url, options: [.universalLinksOnly: true]) { opened in
+                Task { @MainActor in finished(opened) }
+            }
+        }
+        openPasskeySignIn = { url, finished in
+            application().open(url, options: [:]) { opened in
                 Task { @MainActor in finished(opened) }
             }
         }

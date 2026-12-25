@@ -14,7 +14,7 @@ enum class ResultActionKind {
     ADD_CALENDAR,
     CALL,
 
-    /** Hands a passkey sign-in code to the system. Android only: iOS does not offer it. */
+    /** Hands a passkey sign-in code to the system, which asks before signing in. */
     SIGN_IN_WITH_PASSKEY,
 }
 

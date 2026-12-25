@@ -8,8 +8,10 @@ enum ResultActions {
     /// With the code as read, Wi-Fi offers «Mostrar contraseña» only when it holds one.
     /// «Conectarse» is left out where SenseScan cannot join a network ([canJoinWifi], see `HostApp`),
     /// and once the iPhone is on this one ([wifiJoined]), when it has nothing left to do.
+    /// «Iniciar sesión con este código» needs the code as read and an app that can open its address
+    /// ([canSignInWithPasskey]).
     static func kinds(for content: ScannedContent, raw: String? = nil, canJoinWifi: Bool = true,
-                      wifiJoined: Bool = false) -> [ResultButton] {
+                      wifiJoined: Bool = false, canSignInWithPasskey: Bool = true) -> [ResultButton] {
         let wifi = content as? ScannedContentWifi
         let wifiPassword = wifi.map { wifi in raw.map { WifiPassword.toShow(wifi, raw: $0) != nil } ?? wifi.hasPassword }
         let contact = content as? ScannedContentContact
@@ -24,6 +26,7 @@ enum ResultActions {
             twoFactorSecretAvailable: twoFactorKey ?? false)
         return kinds.compactMap { button(for: $0, content: content) }
             .filter { $0 != .connectWifi || (canJoinWifi && !wifiJoined) }
+            .filter { $0 != .signInWithPasskey || (canSignInWithPasskey && raw.flatMap(passkeySignInURL) != nil) }
     }
 
     /// The button for one of the core's actions, or nil when iOS does not offer it: «Llamar» needs
@@ -40,8 +43,15 @@ enum ResultActions {
         case .call:
             guard let phone = content as? ScannedContentPhone, callURL(phone.number) != nil else { return nil }
             return .call
+        case .signInWithPasskey: return .signInWithPasskey
         default: return nil
         }
+    }
+
+    /// The address iOS's own passkey sheet takes for the code as read (the core's
+    /// passkeySignInAddressOf), or nil when it is not a passkey sign-in code.
+    static func passkeySignInURL(_ raw: String) -> URL? {
+        PasskeySignInKt.passkeySignInAddressOf(text: raw).flatMap { URL(string: $0) }
     }
 
     /// Android's whatsAppIntentFor: `https://wa.me/<digits>` for the contact's first phone with at
