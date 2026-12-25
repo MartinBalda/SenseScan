@@ -1409,7 +1409,7 @@ final class CameraScanner: NSObject, ObservableObject {
 
     /// Whether the app says `event`. «Escaneado» alone only without VoiceOver: with it, the
     /// focus reads the result line «Escaneado: <result>.» as one element.
-    static func speaksEvent(_ event: SpeechEvent, voiceOverRunning: Bool) -> Bool {
+    nonisolated static func speaksEvent(_ event: SpeechEvent, voiceOverRunning: Bool) -> Bool {
         event != .codeDecoded || !voiceOverRunning
     }
 
@@ -1693,12 +1693,8 @@ final class CameraScanner: NSObject, ObservableObject {
             lastPhrase = CameraScanner.phraseShown(for: event, text: text)
             // The log records only what was said; the guide still hears the event, since the
             // scan ends on «Escaneado» either way.
-            if CameraScanner.speaksEvent(event, voiceOverRunning: UIAccessibility.isVoiceOverRunning) {
-                speaker.speakGuidance(text, language: language)
+            if speaker.speakGuidance(text, for: event, language: language) {
                 logSpeech(text, box: frame.box, type: type)
-            } else {
-                // VoiceOver reads the result: a chosen voice still guiding must not talk over it.
-                speaker.quietAppVoice()
             }
             voiceGuide.onSpeech(nowMillis: now)
             // Without this the guide would keep asking for «closer» right after «too close».
