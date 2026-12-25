@@ -6,9 +6,10 @@ import UIKit
 ///
 /// With VoiceOver running, phrases go through VoiceOver announcements so the user hears one
 /// voice at their own speech rate, and a braille display shows them. Only the camera guidance
-/// ([speakGuidance]) uses the app voice instead once the person has chosen one. Without VoiceOver, the app speaks with `AVSpeechSynthesizer`,
-/// as Android's `SpeechRenderer` speaks with its own engine. A state phrase interrupts the previous
-/// one, like Android's `QUEUE_FLUSH`: stale guidance is worse than none.
+/// (`speakGuidance`) uses the app voice instead once the person has chosen one, and an announcement
+/// cuts it. Without VoiceOver, the app speaks with `AVSpeechSynthesizer`, as Android's
+/// `SpeechRenderer` speaks with its own engine. A state phrase interrupts the previous one, like
+/// Android's `QUEUE_FLUSH`: stale guidance is worse than none.
 @_spi(SenseScanApp) public final class GuidanceSpeaker {
     private let synthesizer = AVSpeechSynthesizer()
     private let completion = UtteranceCompletion()
@@ -20,6 +21,8 @@ import UIKit
     private let hasChosenVoice: (WordingLanguage) -> Bool
     /// Told each text the app voice is given, for the tests.
     private let onAppVoice: (String) -> Void
+    /// Told each time the guidance is cut, for the tests.
+    private let onQuiet: () -> Void
 
     public convenience init() {
         self.init(voiceOverRunning: { UIAccessibility.isVoiceOverRunning },
@@ -27,15 +30,17 @@ import UIKit
                   hasChosenVoice: { language in
                       GuidanceSpeaker.chosenVoice(SpeechSettingsStore().load().voiceName, language: language) != nil
                   },
-                  onAppVoice: { _ in })
+                  onAppVoice: { _ in }, onQuiet: {})
     }
 
     init(voiceOverRunning: @escaping () -> Bool, post: @escaping (NSAttributedString) -> Void,
-         hasChosenVoice: @escaping (WordingLanguage) -> Bool, onAppVoice: @escaping (String) -> Void) {
+         hasChosenVoice: @escaping (WordingLanguage) -> Bool, onAppVoice: @escaping (String) -> Void,
+         onQuiet: @escaping () -> Void) {
         self.voiceOverRunning = voiceOverRunning
         self.post = post
         self.hasChosenVoice = hasChosenVoice
         self.onAppVoice = onAppVoice
+        self.onQuiet = onQuiet
         synthesizer.delegate = completion
         // Whether VoiceOver said each announcement or dropped it; only lengths are
         // logged, never the text, which can hold personal data.
@@ -134,10 +139,28 @@ import UIKit
         }
         if GuidanceSpeaker.cancelsPendingRepost(queued: queued) { untilSaid = nil }
         speakWithAppVoice(text, language: language, queued: queued)
+        appVoiceGuides = true
     }
 
-    /// Cuts only what the app voice is saying, so the guidance does not go on over the result.
-    func quietAppVoice() {
+    /// The phrase of `event`; false when it is left to VoiceOver, which reads the result of a code
+    /// read. A chosen voice still guiding is cut then, so it does not talk over the result.
+    func speakGuidance(_ text: String, for event: SpeechEvent, language: WordingLanguage) -> Bool {
+        guard CameraScanner.speaksEvent(event, voiceOverRunning: voiceOverRunning()) else {
+            quietGuidance()
+            return false
+        }
+        speakGuidance(text, language: language)
+        return true
+    }
+
+    /// Whether the last thing given to the app voice was guidance, not a sample or the details.
+    private var appVoiceGuides = false
+
+    /// Cuts the guidance the app voice may still be saying; the details read aloud go on.
+    private func quietGuidance() {
+        guard appVoiceGuides else { return }
+        appVoiceGuides = false
+        onQuiet()
         synthesizer.stopSpeaking(at: .immediate)
     }
 
@@ -184,6 +207,7 @@ import UIKit
     }
 
     private func announce(_ text: String, queued: Bool) {
+        quietGuidance()
         // false interrupts what VoiceOver is saying; true waits behind it.
         let attributed = NSAttributedString(
             string: text,
@@ -197,6 +221,7 @@ import UIKit
     private func speakWithAppVoice(_ text: String, language: WordingLanguage, queued: Bool,
                                    speech: SpeechSettings = SpeechSettingsStore().load()) -> AVSpeechUtterance {
         onAppVoice(text)
+        appVoiceGuides = false
         AudioSessionSetup.activate()
         if !queued && synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
@@ -231,12 +256,12 @@ import UIKit
 
     /// The sample in `voice` (nil: the system default) with the saved speed and volume, without
     /// saving it: the preview of «Elegir voz». With VoiceOver on, the system default is VoiceOver's
-    /// own voice, so VoiceOver says it.
+    /// own voice, so VoiceOver says it, as it says the guidance of a voice that is gone.
     func speakSample(language: WordingLanguage, voice: String?) {
         let text = CoreWording.text(GuideKeys.shared.voiceSample, language: language)
         sampleWait += 1
-        guard voice != nil || !voiceOverRunning() else {
-            quietAppVoice()
+        guard GuidanceSpeaker.chosenVoice(voice, language: language) != nil || !voiceOverRunning() else {
+            synthesizer.stopSpeaking(at: .immediate)
             let wait = sampleWait
             DispatchQueue.main.asyncAfter(deadline: .now() + GuidanceSpeaker.controlFeedbackDelay) { [weak self] in
                 guard let self, self.sampleWait == wait else { return }

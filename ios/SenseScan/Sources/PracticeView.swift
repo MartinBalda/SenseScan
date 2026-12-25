@@ -130,8 +130,9 @@ final class LivePracticeOutputs: PracticeOutputs {
         }
     }
 
+    /// A phrase a chosen voice is still saying is cut, so VoiceOver is heard alone.
     func announce(_ text: String, feedback: PracticeFeedback) {
-        announcer.announce(text, feedback: feedback)
+        if announcer.announce(text, feedback: feedback) { speaker.stop() }
     }
 
     /// Also drops a phrase still waiting to be announced. One VoiceOver is already saying cannot be
