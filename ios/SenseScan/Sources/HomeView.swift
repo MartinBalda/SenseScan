@@ -205,18 +205,13 @@ struct HomeView: View {
         }
     }
 
-    /// What the status line says after a scan. Leaving an image that gave nothing is a cancel here:
-    /// the image screen has already said why.
+    /// What the status line says after a scan; when it gave nothing, why.
     static func statusLine(_ outcome: ScanOutcome) -> String {
         switch outcome {
         case .used: return ""
         case .readNotUsed: return NSLocalizedString("scan_read_not_used", comment: "")
         case .cancelled: return NSLocalizedString("scan_cancelled", comment: "")
-        case .error(let error):
-            switch error.reason {
-            case .imageUnreadable, .noCodeFound: return NSLocalizedString("scan_cancelled", comment: "")
-            case .cameraPermissionDenied, .noCamera, .cameraFailed: return error.message
-            }
+        case .error(let error): return error.message
         }
     }
 
