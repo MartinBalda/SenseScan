@@ -282,7 +282,13 @@ jobs:
             [ -n "${!name}" ] || { echo "::error::The secret $name is missing."; exit 1; }
           done
           for name in ASC_KEY_P8 CERTIFICATE_PRIVATE_KEY; do
-            bash ios/SenseScan/ci/pem.sh "$name" | openssl pkey -noout || { echo "::error::The secret $name is not a private key that can be used."; exit 1; }
+            # Only the public half is described. App Store Connect's key is elliptic and the
+            # certificate's is RSA, so the two pasted in each other's place are told apart.
+            public=$(bash ios/SenseScan/ci/pem.sh "$name" | openssl pkey -noout -text_pub) || { echo "::error::The secret $name is not a private key that can be used."; exit 1; }
+            case "$name:$public" in
+              ASC_KEY_P8:*prime256v1*|CERTIFICATE_PRIVATE_KEY:*Modulus*) ;;
+              *) echo "::error::The secret $name holds another kind of key: check that the two keys are not swapped."; exit 1;;
+            esac
           done
           echo "APP_BUILD=$((GITHUB_RUN_NUMBER + 2000))" >> "$GITHUB_ENV"
 

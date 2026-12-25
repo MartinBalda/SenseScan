@@ -62,6 +62,8 @@ Two workflows can sign a build and upload it, both started by hand:
   are the whole text of the key, starting with `-----BEGIN PRIVATE KEY-----`; for one that starts with
   `-----BEGIN RSA PRIVATE KEY-----`, `openssl pkcs8 -topk8 -nocrypt -in old.key` gives that form. That
   environment has to be limited to `main` and ask for the owner's approval.
+  Each run waits on its own, so reject an older one before approving a newer one: its build number
+  would be too low to upload.
 - `ios-testflight` in `codemagic.yaml`.
 
 App Store Connect needs each build number to be higher than the last. GitHub's are its run number plus
