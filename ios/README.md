@@ -58,7 +58,9 @@ Two workflows can sign a build and upload it, both started by hand:
 
 - «iOS build» on GitHub, from `main`, with «Sign the app and upload it to TestFlight» ticked. Its
   `testflight` job runs after every check has passed. Its keys are secrets of the `testflight`
-  environment: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` and `CERTIFICATE_PRIVATE_KEY`. That
+  environment: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` and `CERTIFICATE_PRIVATE_KEY`. The last two
+  are the whole text of the key, starting with `-----BEGIN PRIVATE KEY-----`; for one that starts with
+  `-----BEGIN RSA PRIVATE KEY-----`, `openssl pkcs8 -topk8 -nocrypt -in old.key` gives that form. That
   environment has to be limited to `main` and ask for the owner's approval.
 - `ios-testflight` in `codemagic.yaml`.
 

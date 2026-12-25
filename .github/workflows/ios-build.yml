@@ -41,8 +41,9 @@ permissions:
   actions: read
 
 concurrency:
-  # A push never cancels a TestFlight upload, nor waits for one.
-  group: ios-build-${{ github.ref }}${{ inputs.testflight && '-testflight' || '' }}
+  # Each TestFlight run is on its own: a push never cancels it, and one still waiting for the
+  # owner's approval never holds back the next.
+  group: ios-build-${{ github.ref }}${{ inputs.testflight && format('-testflight-{0}', github.run_id) || '' }}
   cancel-in-progress: ${{ !inputs.testflight }}
 
 jobs:
@@ -50,12 +51,16 @@ jobs:
     runs-on: macos-latest
     # Kept short: a run that hangs should not hold a macOS runner.
     # Raised from 30 for the app build and two simulator boots.
-    timeout-minutes: 55
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
           # The full history lets the next step compare the pushed range.
           fetch-depth: 0
+
+      # The keys reach pem.sh only in the signing job, so it is checked here with one made up.
+      - name: Check the key script
+        run: bash ios/SenseScan/ci/test-pem.sh
 
       # Saves time: the core tests run only when the core, the build or this workflow
       # changed since the last green run on the branch. Comparing with the previous push instead
@@ -262,6 +267,25 @@ jobs:
 
       - uses: actions/checkout@v7
 
+      # Before the slow steps, so a key pasted wrong is known at once. The build number is this
+      # workflow's run number plus 2000: App Store Connect needs each one to be higher than the
+      # last, and Codemagic's start at 1000.
+      - name: Check the keys and choose the build number
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          for name in ASC_KEY_ID ASC_ISSUER_ID; do
+            [ -n "${!name}" ] || { echo "::error::The secret $name is missing."; exit 1; }
+          done
+          for name in ASC_KEY_P8 CERTIFICATE_PRIVATE_KEY; do
+            bash ios/SenseScan/ci/pem.sh "$name" | openssl pkey -noout || { echo "::error::The secret $name is not a private key that can be used."; exit 1; }
+          done
+          echo "APP_BUILD=$((GITHUB_RUN_NUMBER + 2000))" >> "$GITHUB_ENV"
+
       - uses: actions/download-artifact@v7
         with:
           name: SenseScanCore-xcframework
@@ -291,8 +315,6 @@ jobs:
       # refuses to make another. CERTIFICATE_PRIVATE_KEY is the private key of the App Store
       # distribution certificate; the certificate and the profiles are fetched with it. The key
       # files live in the runner's temporary folder and are deleted when the step ends.
-      # The build number is this workflow's run number plus 2000: App Store Connect needs each one
-      # to be higher than the last, and Codemagic's start at 1000.
       - name: Archive and sign
         working-directory: ios/SenseScan
         env:
@@ -302,9 +324,6 @@ jobs:
           CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
         run: |
           set -euo pipefail
-          for name in ASC_KEY_ID ASC_ISSUER_ID; do
-            [ -n "${!name}" ] || { echo "::error::The secret $name is missing."; exit 1; }
-          done
           umask 077
           keys="$(mktemp -d "$RUNNER_TEMP/keys.XXXXXX")"
           trap 'rm -rf "$keys"' EXIT
@@ -320,7 +339,7 @@ jobs:
           keychain add-certificates
           xcode-project use-profiles --project SenseScan.xcodeproj
           xcode-project build-ipa --workspace SenseScan.xcworkspace --scheme SenseScan \
-            --archive-xcargs "CURRENT_PROJECT_VERSION=$((GITHUB_RUN_NUMBER + 2000))"
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$APP_BUILD"
 
       - name: Upload to TestFlight
         working-directory: ios/SenseScan
@@ -336,4 +355,4 @@ jobs:
           bash ci/pem.sh ASC_KEY_P8 > "$keys/AuthKey.p8"
           app-store-connect publish --path build/ios/ipa/*.ipa \
             --issuer-id "$ASC_ISSUER_ID" --key-id "$ASC_KEY_ID" --private-key "@file:$keys/AuthKey.p8"
-          echo "Uploaded build $((GITHUB_RUN_NUMBER + 2000)) to App Store Connect; TestFlight shows it once Apple processes it."
+          echo "Uploaded build $APP_BUILD to App Store Connect; TestFlight shows it once Apple processes it."
