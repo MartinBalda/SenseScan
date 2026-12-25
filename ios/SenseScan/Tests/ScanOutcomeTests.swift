@@ -65,14 +65,12 @@ final class ScanOutcomeTests: XCTestCase {
         }
     }
 
-    /// SenseScan's own home keeps saying «Escaneo cancelado.» when the person leaves an image that
-    /// gave nothing: they already heard why on that screen.
-    func testTheHomeSaysCancelledAfterAnImageThatGaveNothing() {
-        let cancelled = NSLocalizedString("scan_cancelled", comment: "")
-        XCTAssertEqual(HomeView.statusLine(.cancelled), cancelled)
-        XCTAssertEqual(HomeView.statusLine(.error(ScanError(reason: .noCodeFound, message: "x"))), cancelled)
-        XCTAssertEqual(HomeView.statusLine(.error(ScanError(reason: .imageUnreadable, message: "x"))), cancelled)
-        XCTAssertEqual(HomeView.statusLine(.error(ScanError(reason: .noCamera, message: "aviso"))), "aviso")
+    /// As Android's home: whatever stopped the scan, the camera or the image, home says why.
+    func testTheHomeSaysWhyAScanGaveNothing() {
+        XCTAssertEqual(HomeView.statusLine(.cancelled), NSLocalizedString("scan_cancelled", comment: ""))
+        for reason in [ScanError.Reason.cameraPermissionDenied, .noCamera, .cameraFailed, .imageUnreadable, .noCodeFound] {
+            XCTAssertEqual(HomeView.statusLine(.error(ScanError(reason: reason, message: "aviso"))), "aviso", "\(reason)")
+        }
         XCTAssertEqual(HomeView.statusLine(.used(read)), "")
     }
 }
