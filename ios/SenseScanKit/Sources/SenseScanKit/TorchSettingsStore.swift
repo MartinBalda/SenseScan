@@ -10,7 +10,7 @@ struct TorchSettingsStore {
 
     let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+    init(defaults: UserDefaults = ScanStorage.current.defaults) { self.defaults = defaults }
 
     /// A stored name this build does not know falls back to automatic, as on Android.
     func load() -> TorchMode {

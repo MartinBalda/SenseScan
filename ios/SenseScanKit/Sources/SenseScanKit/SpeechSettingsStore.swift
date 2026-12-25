@@ -12,7 +12,7 @@ struct SpeechSettingsStore {
 
     let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+    init(defaults: UserDefaults = ScanStorage.current.defaults) { self.defaults = defaults }
 
     /// Normal speed and full volume when nothing is stored; stored values out of range are brought
     /// back into it by the core, never refused.

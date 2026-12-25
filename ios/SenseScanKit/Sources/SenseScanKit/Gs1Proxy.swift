@@ -4,7 +4,7 @@ import SenseScanCore
 /// SenseScan's GS1 proxy (`proxy/` in the repository): its address and its
 /// optional app key. The iPhone never holds a GS1 login; without a proxy GS1 is not asked. The
 /// text form shows neither value, so a stray log line cannot leak them.
-struct Gs1ProxySettings: CustomStringConvertible {
+@_spi(SenseScanApp) public struct Gs1ProxySettings: CustomStringConvertible {
     /// Info.plist keys a build that has a proxy sets.
     static let urlKey = "SenseScanGs1ProxyURL"
     static let keyKey = "SenseScanGs1ProxyKey"
@@ -25,7 +25,7 @@ struct Gs1ProxySettings: CustomStringConvertible {
         return host
     }
 
-    var description: String { "Gs1ProxySettings(redacted)" }
+    public var description: String { "Gs1ProxySettings(redacted)" }
 
     /// `GET <url>/v1/gtin/<digits>`; nil without a usable address.
     func lookupURL(digits: String) -> URL? {
@@ -42,8 +42,8 @@ struct Gs1ProxySettings: CustomStringConvertible {
         return settings.host == nil ? nil : settings
     }
 
-    /// This app's proxy, from its Info.plist; nil until a build sets one.
-    static var app: Gs1ProxySettings? { from(info: Bundle.main.infoDictionary) }
+    /// SenseScan's own proxy, from its Info.plist; nil until a build sets one.
+    public static var app: Gs1ProxySettings? { from(info: Bundle.main.infoDictionary) }
 
     /// A 503 (the proxy shed the lookup), a 429 (this address over its limit) or a 502 (GS1 did not
     /// answer the proxy, which already waited for it) is not asked again; others follow the core's rule.

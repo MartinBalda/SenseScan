@@ -101,7 +101,7 @@ enum SettingsFocus: Hashable {
     @State private var choosingVoice = false
     @AccessibilityFocusState private var voiceButtonFocused: Bool
     /// «Tema», shared with the app root, which applies it at once.
-    @AppStorage(ThemeChoice.storageKey) private var theme = ThemeChoice.system.rawValue
+    @AppStorage(ThemeChoice.storageKey, store: ScanStorage.current.defaults) private var theme = ThemeChoice.system.rawValue
     @Environment(\.openURL) private var openURL
     @State private var haptics = HapticRenderer()
     /// Speaks the refusal through VoiceOver, or the app voice without it, as the camera does.
@@ -272,10 +272,10 @@ enum SettingsFocus: Hashable {
             // SenseScan, which iOS restarts with it; screens and voice both follow it.
             Text(ScreenText.of("language_current %@", ScreenText.of(SettingsView.languageNameKey(CoreWording.currentLanguage))))
             Text(ScreenText.of("language_description")).foregroundStyle(.secondary)
-            Button(ScreenText.of("language_open_settings")) {
-                if let url = HostApp.current.settingsURL { openURL(url) }
+            if let url = HostApp.current.settingsURL {
+                Button(ScreenText.of("language_open_settings")) { openURL(url) }
+                    .buttonStyle(.bordered)
             }
-            .buttonStyle(.bordered)
         case .theme:
             RadioGroup(labelKey: section.headingKey, optionKeys: [
                 "theme_system", "theme_dark", "theme_light",
@@ -292,8 +292,7 @@ enum SettingsFocus: Hashable {
 
     /// Android's confirmClearSavedData: forgets every kept product, then says so.
     private func clearSavedData() {
-        ProductCache().clear()
-        PersonalLabelStore().clear()
+        ScanSettings().clearSavedProducts()
         let text = CoreWording.text(LookupKeys.shared.cleared, language: CoreWording.currentLanguage)
         clearedNotice = text
         soundPreview.finish()

@@ -3,7 +3,7 @@ import SenseScanCore
 
 /// What a `CodeReader` or the core locator reports of each code. `bounds` are normalized in the
 /// sensor's orientation; `value` is nil for a code seen but not read, which guides but never ends the scan.
-@_spi(SenseScanApp) public struct DetectedCode {
+public struct DetectedCode {
     public let bounds: CGRect
     public let type: String
     public let value: String?

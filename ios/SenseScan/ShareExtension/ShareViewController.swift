@@ -10,7 +10,8 @@ final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         AppCodeReader.install()
-        HostApp.current.help = { AnyView(GuideView()) }
+        ScanStorage.current = .app
+        HostApp.current.setUpSenseScan()
         let attachments = (extensionContext?.inputItems ?? []).compactMap { $0 as? NSExtensionItem }
             .flatMap { $0.attachments ?? [] }
         let provider = ShareViewController.firstReadable(attachments)
