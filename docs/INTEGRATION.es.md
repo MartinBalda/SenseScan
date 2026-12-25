@@ -2,7 +2,7 @@
 
 # Integrar SenseScan
 
-Esta es una guía para quien desarrolla aplicaciones Android y desea agregar las pantallas de escaneo accesible de SenseScan a su propia aplicación. Se asume que la aplicación ya se compila con Gradle y Kotlin.
+Esta es una guía para quien desarrolla aplicaciones Android y desea agregar las pantallas de escaneo accesible de SenseScan a su propia aplicación. Se asume que la aplicación ya se compila con Gradle y Kotlin. Para iPhone, consulte [`INTEGRATION-IOS.es.md`](INTEGRATION-IOS.es.md).
 
 ## Camino rápido
 

@@ -2,7 +2,7 @@ English | [Español](INTEGRATION.es.md)
 
 # Integrating SenseScan
 
-This is a guide for an Android developer who wants to add SenseScan's accessible scanning screens to their own app. It assumes the app already builds with Gradle and Kotlin.
+This is a guide for an Android developer who wants to add SenseScan's accessible scanning screens to their own app. It assumes the app already builds with Gradle and Kotlin. For iPhone, see [`INTEGRATION-IOS.md`](INTEGRATION-IOS.md).
 
 ## Quick path
 

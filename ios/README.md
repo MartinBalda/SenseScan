@@ -10,7 +10,8 @@ builds it (`.github/workflows/ios-build.yml`), or Codemagic (`codemagic.yaml`), 
   the app does (I1).
 - `SenseScanKit/`: a Swift package with what scans, minimum iOS 16: the camera, reading from images
   and documents, tones, vibration, voice, results and their actions, package text and settings, with
-  their labels, picture and sound. The app builds on it; its interface for other apps is in preparation.
+  their labels, picture and sound. The app builds on it, and so can any other: see
+  `docs/INTEGRATION-IOS.md`.
   - What only an app can do or knows is in `HostApp.swift`, which the app fills in as it starts.
   - `Frameworks/`: the core's XCFramework, copied here by CI and not committed.
 - `SenseScan/`: the SwiftUI app (I2), on `SenseScanKit`.
@@ -23,6 +24,8 @@ builds it (`.github/workflows/ios-build.yml`), or Codemagic (`codemagic.yaml`), 
   - `Resources/`: the labels of the app's own screens in `en.lproj` and `es.lproj`, the permission
     texts and the app icon.
   - `ci/screenshots.sh`: simulator screenshots for the visual review (I8).
+- `SampleHost/`: the smallest app that embeds `SenseScanKit`, built in CI with its public interface
+  only and never published.
 
 ## Where the words come from
 
@@ -41,7 +44,8 @@ On every push that touches `ios/**`, `guidance-core/**` or the workflow, the job
 1. builds the core as the static `SenseScanCore.xcframework` and runs `CoreCheck`;
 2. copies the XCFramework into `SenseScanKit/Frameworks/` and runs `xcodegen generate`;
 3. builds an unsigned Release app for devices and zips it as `SenseScan-unsigned.ipa`;
-4. builds for the simulator and takes home screen screenshots in Spanish and English on an
+4. runs the Swift unit tests and builds `SampleHost`;
+5. when asked by hand, builds for the simulator and takes home screen screenshots in Spanish and English on an
    iPhone SE (3rd generation) and a large iPhone with a Dynamic Island, plus the SE in dark mode.
 
 Artifacts, kept 14 days: `SenseScan-unsigned-ipa` and `SenseScan-ios-screenshots`.

@@ -1,0 +1,61 @@
+import SenseScanKit
+import SwiftUI
+
+/// The smallest app that embeds SenseScan: it opens the guided scan or an image, and shows what came
+/// back.
+@main
+struct SampleHostApp: App {
+    init() {
+        // Once, before the first SenseScan screen.
+        HostApp.current = HostApp(UIApplication.shared)
+    }
+
+    var body: some Scene {
+        WindowGroup { SampleView() }
+    }
+}
+
+struct SampleView: View {
+    @State private var scan: ScanScreen.Source?
+    @State private var showingSettings = false
+    @State private var answer = "Nothing read yet."
+    @AccessibilityFocusState private var answerFocused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("SenseScan sample")
+                .font(.title)
+                .accessibilityAddTraits(.isHeader)
+            Button("Scan with the camera") { scan = .camera }
+                .buttonStyle(.borderedProminent)
+            // Always next to the camera: not everyone can move the phone over a code.
+            Button("Read from an image or file") { scan = .image }
+                .buttonStyle(.bordered)
+            Button("SenseScan settings") { showingSettings = true }
+                .buttonStyle(.bordered)
+            Text(verbatim: answer)
+                .accessibilityFocused($answerFocused)
+        }
+        .padding()
+        .fullScreenCover(item: $scan) { source in
+            ScanScreen(source, onFinish: show)
+        }
+        .fullScreenCover(isPresented: $showingSettings) { SettingsScreen() }
+    }
+
+    private func show(_ outcome: ScanOutcome) {
+        switch outcome {
+        case .used(let result):
+            // `value` is what an app acts on; `description` is the sentence SenseScan said.
+            answer = ([result.description] + result.warnings.map(\.message)).joined(separator: "\n")
+        case .readNotUsed:
+            answer = "A code was read but not accepted."
+        case .cancelled:
+            answer = "Nothing was read."
+        case .error(let error):
+            answer = error.message
+        }
+        // VoiceOver goes to the answer, so the person hears it, once the closed screen has let go.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { answerFocused = true }
+    }
+}

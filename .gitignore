@@ -62,6 +62,8 @@ ios/**/.swiftpm/
 ios/SenseScanKit/Frameworks/
 ios/SenseScan/SenseScan.xcodeproj/
 ios/SenseScan/build/
+ios/SampleHost/SampleHost.xcodeproj/
+ios/SampleHost/build/
 ios/SenseScan/Pods/
 ios/SenseScan/SenseScan.xcworkspace/
 ios/SenseScan/Podfile.lock
