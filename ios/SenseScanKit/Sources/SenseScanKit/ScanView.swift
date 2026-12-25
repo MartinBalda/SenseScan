@@ -941,9 +941,8 @@ enum ImageStage: Equatable {
     static let returnFocusDelayNanos: UInt64 = 750_000_000
 
     private var outcome: ScanOutcome {
-        ScanOutcome.of(accepted: accepted, result: scanner.result,
-                       warnings: ResultLink.warnings(scanner.resultContent, language: scanner.language),
-                       availability: scanner.availability, lastPhrase: scanner.lastPhrase)
+        ScanOutcome.of(accepted: accepted, result: scanner.scanResult, codesShown: !scanner.result.isEmpty,
+                       availability: scanner.availability, imageFailure: scanner.imageFailure, lastPhrase: scanner.lastPhrase)
     }
 }
 

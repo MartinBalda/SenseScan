@@ -188,26 +188,35 @@ struct HomeView: View {
     /// and clears the status; going back only changes the status line, so the last accepted result
     /// stays as it was.
     private func handle(_ outcome: ScanOutcome) {
+        statusLine = HomeView.statusLine(outcome)
         switch outcome {
-        case .used(let sentence, let warnings):
-            let line = HomeView.lastResult(sentence, warnings: warnings)
+        case .used(let result):
+            let line = HomeView.lastResult(result.description, warnings: result.warnings.map(\.message))
             lastResultLine = line
-            statusLine = ""
             showsNoneYet = false
             announceOnReturn(line)
         case .readNotUsed:
             // A code was read, so «nothing scanned yet» would contradict the status line.
             showsNoneYet = false
-            statusLine = NSLocalizedString("scan_read_not_used", comment: "")
             announceOnReturn(statusLine)
-        case .cancelled:
+        case .cancelled, .error:
             showsNoneYet = lastResultLine == nil
-            statusLine = NSLocalizedString("scan_cancelled", comment: "")
             announceOnReturn(statusLine)
-        case .error(let message):
-            showsNoneYet = lastResultLine == nil
-            statusLine = message
-            announceOnReturn(message)
+        }
+    }
+
+    /// What the status line says after a scan. Leaving an image that gave nothing is a cancel here:
+    /// the image screen has already said why.
+    static func statusLine(_ outcome: ScanOutcome) -> String {
+        switch outcome {
+        case .used: return ""
+        case .readNotUsed: return NSLocalizedString("scan_read_not_used", comment: "")
+        case .cancelled: return NSLocalizedString("scan_cancelled", comment: "")
+        case .error(let error):
+            switch error.reason {
+            case .imageUnreadable, .noCodeFound: return NSLocalizedString("scan_cancelled", comment: "")
+            case .cameraPermissionDenied, .noCamera, .cameraFailed: return error.message
+            }
         }
     }
 

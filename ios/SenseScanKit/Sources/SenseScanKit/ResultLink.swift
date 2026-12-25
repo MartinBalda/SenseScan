@@ -20,11 +20,6 @@ enum ResultLink {
          LinkWarningSentencesKt.linkWarningSentences(language: language, url: link.url))
     }
 
-    /// The warnings of the link a result offers, as Android's scanWarningsFor; none without a link.
-    static func warnings(_ content: ScannedContent?, language: WordingLanguage) -> [String] {
-        content.flatMap(of).map { confirmation($0, language: language).warnings } ?? []
-    }
-
     /// Android's dialog message: «Vas a abrir example.com.» followed by any warning.
     static func message(_ link: ScannedContentWebLink, language: WordingLanguage) -> String {
         let parts = confirmation(link, language: language)

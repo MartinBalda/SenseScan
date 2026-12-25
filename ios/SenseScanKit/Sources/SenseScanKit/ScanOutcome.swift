@@ -1,23 +1,46 @@
-/// How the camera screen ended, as Android's `ScanOutcome` tells the home screen.
-@_spi(SenseScanApp) public enum ScanOutcome: Equatable {
-    /// «Aceptar y volver» with this result sentence and its link's warnings.
-    case used(String, warnings: [String] = [])
-    /// A code was read and shown, but the user went back without accepting it.
+/// How a scan ended, as Android's `ScanOutcome`.
+public enum ScanOutcome: Equatable {
+    /// «Aceptar y volver» with this result.
+    case used(ScanResult)
+    /// A code was read and shown, but the person went back without accepting it.
     case readNotUsed
     /// Back before any code was read.
     case cancelled
-    /// The scan could not run; the message is SenseScan's own notice (camera denied, no camera).
-    case error(String)
+    /// The scan could not run, or the image gave no code.
+    case error(ScanError)
 
     /// Going back is not accepting: with a result on screen it is «read, not used», as on Android.
     /// Decided from the state before `CameraScanner.stop()`, which ends the scanning state.
-    static func of(accepted: Bool, result: String, warnings: [String] = [],
-                   availability: CameraScanner.Availability, lastPhrase: String) -> ScanOutcome {
-        if accepted { return .used(result, warnings: warnings) }
-        if !result.isEmpty { return .readNotUsed }
+    /// [codesShown] is also true for a list of codes with none chosen, which has no result yet.
+    static func of(accepted: Bool, result: ScanResult?, codesShown: Bool, availability: CameraScanner.Availability,
+                   imageFailure: ScanError.Reason? = nil, lastPhrase: String) -> ScanOutcome {
+        if accepted, let result { return .used(result) }
+        if codesShown { return .readNotUsed }
+        if let imageFailure { return .error(ScanError(reason: imageFailure, message: lastPhrase)) }
         switch availability {
-        case .denied, .noCamera, .failed: return .error(lastPhrase)
+        case .denied: return .error(ScanError(reason: .cameraPermissionDenied, message: lastPhrase))
+        case .noCamera: return .error(ScanError(reason: .noCamera, message: lastPhrase))
+        case .failed: return .error(ScanError(reason: .cameraFailed, message: lastPhrase))
         case .unknown, .requesting, .scanning, .read: return .cancelled
         }
     }
+}
+
+/// Why a scan gave nothing: a fixed reason to decide on, and the sentence SenseScan showed and said.
+public struct ScanError: Equatable {
+    public enum Reason: Equatable {
+        /// Camera access was denied.
+        case cameraPermissionDenied
+        /// The device has no usable camera.
+        case noCamera
+        /// The camera could not start.
+        case cameraFailed
+        /// The chosen image or document could not be opened.
+        case imageUnreadable
+        /// The chosen image or document was read, but holds no code.
+        case noCodeFound
+    }
+
+    public let reason: Reason
+    public let message: String
 }
