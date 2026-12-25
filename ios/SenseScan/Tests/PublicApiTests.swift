@@ -50,6 +50,10 @@ final class PublicApiTests: XCTestCase {
         defer { settings.torchMode = torch }
         settings.torchMode = .off
         XCTAssertEqual(ScanSettings().torchMode, .off)
+        let channels = settings.channels
+        defer { settings.channels = channels }
+        settings.channels = GuidanceChannels(guidanceTones: true, searchPing: false, haptics: true, voiceGuidance: true)
+        XCTAssertFalse(ScanSettings().channels.searchPing)
         settings.disableProductLookup()
         XCTAssertFalse(settings.isProductLookupEnabled)
     }
