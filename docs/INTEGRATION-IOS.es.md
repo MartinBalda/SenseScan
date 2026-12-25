@@ -82,10 +82,10 @@ func handle(_ outcome: ScanOutcome) {
         // result.value is the content of the code: act on this.
         // result.description is the sentence SenseScan showed and said.
         // result.warnings is what it warned about a link; empty when nothing.
-        print(result.value)
+        use(result.value) // your own code
     case .readNotUsed: break // a code was read, but the person went back without accepting it
     case .cancelled: break // the person left before anything was read
-    case .error(let error): print(error.message) // or decide by error.reason
+    case .error(let error): show(error.message) // or decide by error.reason
     }
 }
 ```
@@ -119,7 +119,7 @@ if settings.isProductLookupEnabled { settings.disableProductLookup() }
 settings.clearSavedProducts()
 ```
 
-`GuidanceChannels` rechaza que los tonos, la vibración y la voz estén desactivados a la vez: compruébelo antes de crearlo. Un escaneo ya abierto conserva los ajustes con los que empezó.
+`GuidanceChannels` viene del núcleo compartido, así que este código también necesita `import SenseScanCore`. Además, rechaza que los tonos, la vibración y la voz estén desactivados a la vez: compruébelo antes de crearlo. Un escaneo ya abierto conserva los ajustes con los que empezó.
 
 SenseScan guarda sus ajustes y archivos aparte de los suyos.
 
