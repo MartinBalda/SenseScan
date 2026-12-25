@@ -1090,6 +1090,11 @@ final class CameraScanner: NSObject, ObservableObject {
     var resultContent: ScannedContent? { currentRead?.content }
     /// The code as read, only for the Wi-Fi password, which is read from it on request.
     var resultRaw: String? { currentRead?.raw }
+    /// The result on the screen as the app around it gets it; nil while there is none.
+    var scanResult: ScanResult? {
+        guard !result.isEmpty, let currentRead else { return nil }
+        return ScanResult(currentRead, sentence: result, language: language)
+    }
 
     /// «Copiar», as Android's copyResult: the sentence, the payment notice and the details
     /// go to the clipboard, and «Copiado al portapapeles.» is said and shown under the result.
@@ -1409,6 +1414,7 @@ final class CameraScanner: NSObject, ObservableObject {
 
     /// The result and everything said about it goes, as before a new scan or a new image.
     private func clearResult() {
+        imageFailure = nil
         speaker.stop()
         readCode = nil
         sharedNote = nil
@@ -1445,6 +1451,9 @@ final class CameraScanner: NSObject, ObservableObject {
     /// camera and for a document, whose page image is not kept, as on Android.
     private(set) var resultImage: Data?
 
+    /// Why the last image or document gave no code; nil otherwise.
+    private(set) var imageFailure: ScanError.Reason?
+
     /// «Se compartieron 3 imágenes; se leyó la primera.» on the first outcome of a share, as
     /// Android's pendingSharedCountPrefix; nil for any other read.
     @Published private(set) var sharedNote: String?
@@ -1471,6 +1480,7 @@ final class CameraScanner: NSObject, ObservableObject {
         case .several(let codes):
             showSeveral(codes)
         case .none, .openFailed:
+            imageFailure = outcome == .openFailed ? .imageUnreadable : .noCodeFound
             let text = withSharedNote(ImageReads.message(outcome, language: language) ?? "")
             lastPhrase = text
             // With VoiceOver the screen moves its focus to this sentence, which reads it; an
@@ -1541,9 +1551,11 @@ final class CameraScanner: NSObject, ObservableObject {
             documentCodes = located
             showSeveral(located.map(\.code))
         case .failed(let failure):
+            imageFailure = .imageUnreadable
             sayWithoutCode(DocumentReads.failureMessage(failure, language: language))
         case .none:
             guard case .success(let scan) = result else { return }
+            imageFailure = .noCodeFound
             sayWithoutCode([DocumentReads.noCodeMessage(scan, language: language), documentNotes]
                 .compactMap { $0 }.joined(separator: " "))
         }
