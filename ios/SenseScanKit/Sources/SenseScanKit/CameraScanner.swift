@@ -1177,10 +1177,10 @@ final class CameraScanner: NSObject, ObservableObject {
     /// Whether the lookup of the current result has answered; one stopped early is asked again.
     private var lookupAnswered = true
     private lazy var productLookup = ProductLookup.live(client: ProductLookupClient(
-        transport: URLSessionLookupTransport(proxyHost: Gs1ProxySettings.app?.host),
-        userAgent: OpenFoodFacts.userAgent(version: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String),
+        transport: URLSessionLookupTransport(proxyHost: HostApp.current.gs1Proxy?.host),
+        userAgent: OpenFoodFacts.userAgent(version: HostApp.current.version),
         isOnline: { Connectivity.shared.isOnline },
-        gs1Proxy: Gs1ProxySettings.app))
+        gs1Proxy: HostApp.current.gs1Proxy))
 
     /// Android's maybeStartProductLookup with holdAnnouncement: a code that may get an answer
     /// waits up to 2 s for it before the sentence is said, so a known name is said in place of the

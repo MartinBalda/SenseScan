@@ -16,7 +16,7 @@ struct ChannelSettingsStore {
 
     let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+    init(defaults: UserDefaults = ScanStorage.current.defaults) { self.defaults = defaults }
 
     /// Every channel on when nothing is stored. Stored values with no guidance at all fall back to
     /// all on: the core refuses to build them, and from Swift that refusal would end the app.

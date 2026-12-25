@@ -68,6 +68,7 @@ targets:
     sources:
       - path: Sources
         includes:
+          - AppSetup.swift
           - AppText.swift
           - FirstSteps.swift
           - GuideContent.swift

@@ -12,7 +12,7 @@ struct SearchSoundSettingsStore {
 
     let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+    init(defaults: UserDefaults = ScanStorage.current.defaults) { self.defaults = defaults }
 
     /// A stored name this build does not know falls back to the core's default, as on Android.
     func load() -> SearchSound {

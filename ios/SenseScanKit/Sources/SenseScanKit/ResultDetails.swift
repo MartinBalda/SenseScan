@@ -67,7 +67,7 @@ struct DetailsExpandedStore {
     private static let key = "detailsExpanded"
     let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+    init(defaults: UserDefaults = ScanStorage.current.defaults) { self.defaults = defaults }
 
     var isExpanded: Bool {
         get { defaults.object(forKey: DetailsExpandedStore.key) as? Bool ?? true }
@@ -82,7 +82,7 @@ struct DetailsReadingStore {
     private static let key = "detailsReadingEnabled"
     let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+    init(defaults: UserDefaults = ScanStorage.current.defaults) { self.defaults = defaults }
 
     var isEnabled: Bool {
         get { defaults.bool(forKey: DetailsReadingStore.key) }

@@ -228,8 +228,7 @@ final class ProductCache {
     }
 
     private static func defaultFile() -> URL {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support.appendingPathComponent("product_cache.json")
+        ScanStorage.current.folder.appendingPathComponent("product_cache.json")
     }
 
     private static func locked<T>(_ body: () -> T) -> T {
@@ -246,7 +245,7 @@ struct LookupSettingsStore {
     private static let key = "productLookupEnabled"
     let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+    init(defaults: UserDefaults = ScanStorage.current.defaults) { self.defaults = defaults }
 
     var isEnabled: Bool {
         get { defaults.bool(forKey: LookupSettingsStore.key) }

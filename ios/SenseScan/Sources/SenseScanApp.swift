@@ -12,6 +12,7 @@ struct SenseScanApp: App {
 
     init() {
         AppCodeReader.install()
+        ScanStorage.current = .app
         HostApp.current = .senseScan
     }
 
@@ -24,22 +25,13 @@ struct SenseScanApp: App {
 }
 
 extension HostApp {
-    /// This app's own, with its application object and its Wi-Fi capabilities.
-    static let senseScan = HostApp(
-        keepScreenOn: { UIApplication.shared.isIdleTimerDisabled = $0 },
-        interfaceOrientation: {
-            let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-            return scene?.interfaceOrientation ?? .portrait
-        },
-        settingsURL: URL(string: UIApplication.openSettingsURLString),
-        openInstalledApp: { url, finished in
-            UIApplication.shared.open(url, options: [.universalLinksOnly: true]) { opened in
-                Task { @MainActor in finished(opened) }
-            }
-        },
-        wifi: IPhoneWifi(),
-        help: { AnyView(GuideView()) }
-    )
+    /// This app's own, with its Wi-Fi capabilities, its guide and its GS1 proxy.
+    static var senseScan: HostApp {
+        var app = HostApp(UIApplication.shared)
+        app.wifi = IPhoneWifi()
+        app.setUpSenseScan()
+        return app
+    }
 }
 
 /// Puts «Escanear con la cámara» on the app icon and passes it on when it opens the app; SwiftUI

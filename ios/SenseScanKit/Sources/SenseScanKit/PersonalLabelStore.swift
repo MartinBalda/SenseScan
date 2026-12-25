@@ -26,8 +26,7 @@ final class PersonalLabelStore {
     private let maxLabels: Int
 
     init(file: URL? = nil, maxLabels: Int = PersonalLabelStore.maxLabels) {
-        self.file = file ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("personal_labels.json")
+        self.file = file ?? ScanStorage.current.folder.appendingPathComponent("personal_labels.json")
         self.maxLabels = maxLabels
     }
 

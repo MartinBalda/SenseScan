@@ -284,12 +284,10 @@ enum ImageStage: Equatable {
                                                       set: { scanner.setSounds($0) }))
             }
             if scanner.availability == .denied {
-                Button(ScreenText.of("open_settings")) {
-                    if let url = HostApp.current.settingsURL {
-                        openURL(url)
-                    }
+                if let url = HostApp.current.settingsURL {
+                    Button(ScreenText.of("open_settings")) { openURL(url) }
+                        .buttonStyle(.borderedProminent)
                 }
-                .buttonStyle(.borderedProminent)
             }
             if scanner.availability != .scanning {
                 Spacer()
@@ -925,8 +923,9 @@ enum ImageStage: Equatable {
     private var resultOrder: [ResultButton] {
         // The name buttons follow the content actions, as Android's name container.
         let contentActions = scanner.resultContent.map {
-            ResultActions.kinds(for: $0, raw: scanner.resultRaw, canJoinWifi: HostApp.current.wifi != nil,
-                                wifiJoined: scanner.wifiJoined != nil)
+            HostPermissions.allowed(ResultActions.kinds(for: $0, raw: scanner.resultRaw,
+                                                        canJoinWifi: HostApp.current.wifi != nil,
+                                                        wifiJoined: scanner.wifiJoined != nil))
         } ?? []
         let actions = contentActions + scanner.labelState.buttons
         return ResultButton.order(hasDetails: !scanner.details.isEmpty, actions: actions)

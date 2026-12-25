@@ -2,14 +2,14 @@ import SwiftUI
 
 /// «Tema» in «Configuración», as Android's ThemeSettingsStore:
 /// stored under Android's names, the system theme until the person chooses.
-@_spi(SenseScanApp) public enum ThemeChoice: String, CaseIterable {
+public enum ThemeChoice: String, CaseIterable {
     case system = "SYSTEM", dark = "DARK", light = "LIGHT"
 
     /// The UserDefaults key, read by the app root through @AppStorage so a choice applies at once.
-    public static let storageKey = "theme"
+    @_spi(SenseScanApp) public static let storageKey = "theme"
 
     /// Nothing stored, or a name this build does not know, is the system theme.
-    public init(stored: String) {
+    @_spi(SenseScanApp) public init(stored: String) {
         self = ThemeChoice(rawValue: stored) ?? .system
     }
 
