@@ -40,4 +40,37 @@ final class HostAppTests: XCTestCase {
         XCTAssertEqual(ResultActions.kinds(for: wifi, raw: raw, canJoinWifi: false), [.showWifiPassword])
         XCTAssertEqual(ResultActions.kinds(for: wifi, raw: raw, canJoinWifi: true), [.connectWifi, .showWifiPassword])
     }
+
+    /// Contacts and the calendar (before iOS 17) need a sentence from the app; without it iOS would
+    /// close the app, so the button is left out.
+    func testContactAndEventAreOfferedOnlyWhereTheAppMayAddThem() {
+        XCTAssertFalse(HostPermissions.canAddContacts(info: nil))
+        XCTAssertFalse(HostPermissions.canAddContacts(info: ["NSContactsUsageDescription": " "]))
+        XCTAssertTrue(HostPermissions.canAddContacts(info: ["NSContactsUsageDescription": "To save it."]))
+        XCTAssertTrue(HostPermissions.canAddEvents(info: nil, asksForCalendar: false))
+        XCTAssertFalse(HostPermissions.canAddEvents(info: nil, asksForCalendar: true))
+        XCTAssertTrue(HostPermissions.canAddEvents(info: ["NSCalendarsUsageDescription": "To save it."], asksForCalendar: true))
+        let buttons: [ResultButton] = [.addContact, .addCalendar, .call]
+        XCTAssertEqual(HostPermissions.allowed(buttons, contacts: false, events: false), [.call])
+        XCTAssertEqual(HostPermissions.allowed(buttons, contacts: true, events: true), buttons)
+    }
+
+    /// GS1's proxy and the version sent with a product lookup are SenseScan's own, never read from
+    /// the app around the screens.
+    func testAnotherAppAsksNoGs1ProxyAndLendsNoVersion() {
+        XCTAssertNil(HostApp().gs1Proxy)
+        XCTAssertNil(HostApp().version)
+        XCTAssertEqual(HostApp.current.version, Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
+    }
+
+    /// Another app's own settings and files are never mixed with SenseScan's; SenseScan keeps its own
+    /// where they have always been.
+    func testAnotherAppsSettingsAreKeptApart() {
+        let other = ScanStorage.apart
+        XCTAssertFalse(other.defaults === UserDefaults.standard)
+        XCTAssertEqual(other.folder.lastPathComponent, "SenseScanKit")
+        XCTAssertTrue(ScanStorage.app.defaults === UserDefaults.standard)
+        XCTAssertEqual(ScanStorage.app.folder, FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0])
+        XCTAssertTrue(ScanStorage.current.defaults === UserDefaults.standard)
+    }
 }
