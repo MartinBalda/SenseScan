@@ -188,6 +188,7 @@ extension GuideTopic {
                   Fill.label("speech_volume_louder"), Fill.label("speech_test_voice")),
                 p("help_s6_p5b", Fill.label("voice_dialog_title"), Fill.label("voice_listen_sample"),
                   Fill.label("voice_dialog_accept"), Fill.label("cancel")),
+                p("help_s6_p5c", Fill.label("voice_system_default")),
                 p("help_s6_p6", Fill.label("language_section_heading"), Fill.label("language_open_settings"),
                   Fill.label("theme_section_heading"), Fill.label("theme_system"), Fill.label("theme_dark"),
                   Fill.label("theme_light")),
@@ -198,7 +199,7 @@ extension GuideTopic {
         case .accessibilityTips:
             return [
                 p("help_s7_p1", Fill.label("help_title"), Fill.label("help_next_word")),
-                p("help_s7_p2"),
+                p("help_s7_p2", Fill.label("voice_system_default")),
                 p("help_s7_p3", Fill.label("test_vibration")),
                 p("help_s7_p4"),
                 p("help_s7_p5", Fill.label("torch_mode_automatic"), Fill.phrase(guide.torchOn)),

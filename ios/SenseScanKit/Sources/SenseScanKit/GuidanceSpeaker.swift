@@ -5,7 +5,8 @@ import UIKit
 /// Speaks what the shared core decides to say.
 ///
 /// With VoiceOver running, phrases go through VoiceOver announcements so the user hears one
-/// voice at their own speech rate. Without VoiceOver, the app speaks with `AVSpeechSynthesizer`,
+/// voice at their own speech rate, and a braille display shows them. Only the camera guidance
+/// ([speakGuidance]) uses the app voice instead once the person has chosen one. Without VoiceOver, the app speaks with `AVSpeechSynthesizer`,
 /// as Android's `SpeechRenderer` speaks with its own engine. A state phrase interrupts the previous
 /// one, like Android's `QUEUE_FLUSH`: stale guidance is worse than none.
 @_spi(SenseScanApp) public final class GuidanceSpeaker {
@@ -14,7 +15,27 @@ import UIKit
 
     private var announcementObserver: NSObjectProtocol?
 
-    public init() {
+    private let voiceOverRunning: () -> Bool
+    private let post: (NSAttributedString) -> Void
+    private let hasChosenVoice: (WordingLanguage) -> Bool
+    /// Told each text the app voice is given, for the tests.
+    private let onAppVoice: (String) -> Void
+
+    public convenience init() {
+        self.init(voiceOverRunning: { UIAccessibility.isVoiceOverRunning },
+                  post: { UIAccessibility.post(notification: .announcement, argument: $0) },
+                  hasChosenVoice: { language in
+                      GuidanceSpeaker.chosenVoice(SpeechSettingsStore().load().voiceName, language: language) != nil
+                  },
+                  onAppVoice: { _ in })
+    }
+
+    init(voiceOverRunning: @escaping () -> Bool, post: @escaping (NSAttributedString) -> Void,
+         hasChosenVoice: @escaping (WordingLanguage) -> Bool, onAppVoice: @escaping (String) -> Void) {
+        self.voiceOverRunning = voiceOverRunning
+        self.post = post
+        self.hasChosenVoice = hasChosenVoice
+        self.onAppVoice = onAppVoice
         synthesizer.delegate = completion
         // Whether VoiceOver said each announcement or dropped it; only lengths are
         // logged, never the text, which can hold personal data.
@@ -36,7 +57,7 @@ import UIKit
     /// focused result, so after the control's feedback it is posted again every half second until
     /// VoiceOver says it, at most AnnouncementRetry.maxAttempts times. The app voice queues it.
     func speakUntilSaid(_ text: String, language: WordingLanguage, onAppVoiceDone: @escaping @MainActor () -> Void) {
-        guard UIAccessibility.isVoiceOverRunning else {
+        guard voiceOverRunning() else {
             readAloud(text, language: language, queued: true, onDone: onAppVoiceDone)
             return
         }
@@ -53,7 +74,7 @@ import UIKit
     /// `onEnd` runs once VoiceOver said it or the reposts gave up, or once the app voice finished
     /// or was stopped; a later phrase or `stop()` drops it with VoiceOver.
     func noticeUntilSaid(_ text: String, language: WordingLanguage, onEnd: (@MainActor () -> Void)? = nil) {
-        guard UIAccessibility.isVoiceOverRunning else {
+        guard voiceOverRunning() else {
             if let onEnd {
                 readAloud(text, language: language, queued: true, onDone: onEnd)
             } else {
@@ -92,11 +113,32 @@ import UIKit
     /// for direction words and the no-code hint.
     public func speak(_ text: String, language: WordingLanguage, queued: Bool = false) {
         if GuidanceSpeaker.cancelsPendingRepost(queued: queued) { untilSaid = nil }
-        if UIAccessibility.isVoiceOverRunning {
+        if voiceOverRunning() {
             announce(text, queued: queued)
         } else {
             speakWithAppVoice(text, language: language, queued: queued)
         }
+    }
+
+    /// Whether the app voice says the camera guidance: without VoiceOver always, and with it once
+    /// the person chose a voice, as Android's app voice beside TalkBack.
+    public func guidesWithAppVoice(language: WordingLanguage) -> Bool {
+        !voiceOverRunning() || hasChosenVoice(language)
+    }
+
+    /// A phrase of the camera guidance, such as «Izquierda» or «Centrado».
+    public func speakGuidance(_ text: String, language: WordingLanguage, queued: Bool = false) {
+        guard guidesWithAppVoice(language: language) else {
+            speak(text, language: language, queued: queued)
+            return
+        }
+        if GuidanceSpeaker.cancelsPendingRepost(queued: queued) { untilSaid = nil }
+        speakWithAppVoice(text, language: language, queued: queued)
+    }
+
+    /// Cuts only what the app voice is saying, so the guidance does not go on over the result.
+    func quietAppVoice() {
+        synthesizer.stopSpeaking(at: .immediate)
     }
 
     /// How long a notice answering a control waits, so VoiceOver first says the control's own
@@ -106,7 +148,7 @@ import UIKit
     /// A notice answering a control just used, such as a refused switch. With VoiceOver it waits
     /// for the control's feedback and then queues behind it; the app voice says it at once.
     func speakAfterControl(_ text: String, language: WordingLanguage) {
-        guard UIAccessibility.isVoiceOverRunning else {
+        guard voiceOverRunning() else {
             speakWithAppVoice(text, language: language, queued: false)
             return
         }
@@ -119,7 +161,7 @@ import UIKit
     /// A progress line, such as «Leyendo página 3 de 7», that replaces the one before instead of
     /// waiting behind it: an announcement that interrupts with VoiceOver, else the app voice.
     func sayProgress(_ text: String, language: WordingLanguage) {
-        if UIAccessibility.isVoiceOverRunning {
+        if voiceOverRunning() {
             announce(text, queued: false)
         } else {
             speakWithAppVoice(text, language: language, queued: false)
@@ -128,6 +170,7 @@ import UIKit
 
     public func stop() {
         untilSaid = nil
+        sampleWait += 1
         synthesizer.stopSpeaking(at: .immediate)
     }
 
@@ -147,12 +190,13 @@ import UIKit
             attributes: [.accessibilitySpeechQueueAnnouncement: queued]
         )
         Diagnostics.log.notice("announce posted queued=\(queued, privacy: .public) len=\(text.count, privacy: .public)")
-        UIAccessibility.post(notification: .announcement, argument: attributed)
+        post(attributed)
     }
 
     @discardableResult
     private func speakWithAppVoice(_ text: String, language: WordingLanguage, queued: Bool,
                                    speech: SpeechSettings = SpeechSettingsStore().load()) -> AVSpeechUtterance {
+        onAppVoice(text)
         AudioSessionSetup.activate()
         if !queued && synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
@@ -161,9 +205,7 @@ import UIKit
         // The voice, speed and volume chosen in «Configuración»; VoiceOver keeps its own.
         // `voiceName` holds the voice's identifier, under Android's key name; one no longer
         // installed, or of another language (Android), falls back to the language's voice.
-        let code = VoiceChoice.code(language)
-        utterance.voice = speech.voiceName.flatMap(AVSpeechSynthesisVoice.init(identifier:))
-            .flatMap { VoiceChoice.speaks($0.language, appLanguage: code) ? $0 : nil }
+        utterance.voice = GuidanceSpeaker.chosenVoice(speech.voiceName, language: language)
             ?? GuidanceSpeaker.voice(for: language)
         utterance.rate = GuidanceSpeaker.utteranceRate(speech.rate)
         utterance.volume = speech.volume
@@ -171,18 +213,38 @@ import UIKit
         return utterance
     }
 
-    /// Android's speakSample: the sample phrase in the app voice, cutting what it was saying, so
-    /// a new speed or volume can be heard at once, with or without VoiceOver.
+    /// The voice stored as `identifier`, or nil when there is none, it is no longer installed or it
+    /// speaks another language.
+    static func chosenVoice(_ identifier: String?, language: WordingLanguage) -> AVSpeechSynthesisVoice? {
+        identifier.flatMap(AVSpeechSynthesisVoice.init(identifier:))
+            .flatMap { VoiceChoice.speaks($0.language, appLanguage: VoiceChoice.code(language)) ? $0 : nil }
+    }
+
+    /// Counts the samples, so one VoiceOver has not said yet is dropped by the next or by `stop()`.
+    private var sampleWait = 0
+
+    /// Android's speakSample: the sample phrase in the voice that says the guidance, cutting what
+    /// it was saying, so a new speed or volume can be heard at once.
     func speakSample(language: WordingLanguage) {
-        speakWithAppVoice(CoreWording.text(GuideKeys.shared.voiceSample, language: language),
-                          language: language, queued: false)
+        speakSample(language: language, voice: SpeechSettingsStore().load().voiceName)
     }
 
     /// The sample in `voice` (nil: the system default) with the saved speed and volume, without
-    /// saving it: the preview of «Elegir voz».
+    /// saving it: the preview of «Elegir voz». With VoiceOver on, the system default is VoiceOver's
+    /// own voice, so VoiceOver says it.
     func speakSample(language: WordingLanguage, voice: String?) {
-        speakWithAppVoice(CoreWording.text(GuideKeys.shared.voiceSample, language: language),
-                          language: language, queued: false,
+        let text = CoreWording.text(GuideKeys.shared.voiceSample, language: language)
+        sampleWait += 1
+        guard voice != nil || !voiceOverRunning() else {
+            quietAppVoice()
+            let wait = sampleWait
+            DispatchQueue.main.asyncAfter(deadline: .now() + GuidanceSpeaker.controlFeedbackDelay) { [weak self] in
+                guard let self, self.sampleWait == wait else { return }
+                self.announce(text, queued: true)
+            }
+            return
+        }
+        speakWithAppVoice(text, language: language, queued: false,
                           speech: SpeechSettingsStore().load().withVoice(name: voice, engine: nil))
     }
 

@@ -3,7 +3,8 @@ import SenseScanCore
 
 /// The app voice, its speed and its volume chosen in «Configuración», as
 /// Android's SpeechSettingsStore: the core `SpeechSettings` under Android's key names. They shape
-/// the app voice only; VoiceOver keeps its own voice, speed and volume.
+/// the app voice only, which guides the camera even with VoiceOver once one was chosen; VoiceOver
+/// keeps its own voice, speed and volume.
 struct SpeechSettingsStore {
     private static let rateKey = "rate_hundredths"
     private static let volumeKey = "volume_tenths"
