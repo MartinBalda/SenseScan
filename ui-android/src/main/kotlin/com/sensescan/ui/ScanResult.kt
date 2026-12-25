@@ -34,6 +34,9 @@ package com.sensescan.ui
  * is the front-of-card barcode of one (see [ScanDni]); null for everything else and for a
  * result produced before this field existed. [value] stays the raw payload, unchanged,
  * so a host that ignores this field behaves exactly as before.
+ *
+ * What was read can be personal, such as an identity card or a Wi-Fi password, so [toString] is
+ * redacted: a host's own log line shows none of it.
  */
 data class ScanResult(
     val value: String,
@@ -41,7 +44,9 @@ data class ScanResult(
     val description: String? = null,
     val warnings: List<ScanWarning> = emptyList(),
     val dni: ScanDni? = null,
-)
+) {
+    override fun toString(): String = "ScanResult(redacted)"
+}
 
 /**
  * The parsed fields of the front-of-card barcode of a current Argentine national identity
