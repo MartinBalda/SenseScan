@@ -8,16 +8,15 @@ final class ScanOutcomeTests: XCTestCase {
     private let read = ScanResult(value: "hola", formatName: "Código QR", description: "Código QR: hola",
                                   warnings: [ScanWarning(kind: .notHttps, message: "No usa https.")])
 
-    private func outcome(accepted: Bool = false, _ result: ScanResult? = nil, _ availability: CameraScanner.Availability,
-                         codesShown: Bool = false, image: ScanError.Reason? = nil, phrase: String = "aviso") -> ScanOutcome {
+    private func outcome(_ availability: CameraScanner.Availability, result: ScanResult? = nil, accepted: Bool = false,
+                         codesShown: Bool = false, image: ScanError.Reason? = nil) -> ScanOutcome {
         ScanOutcome.of(accepted: accepted, result: result, codesShown: result != nil || codesShown,
-                       availability: availability, imageFailure: image,
-                       lastPhrase: phrase)
+                       availability: availability, imageFailure: image, lastPhrase: "aviso")
     }
 
     /// The accepted result goes whole, with its link's warnings.
     func testAcceptedResultIsUsed() {
-        XCTAssertEqual(outcome(accepted: true, read, .read), .used(read))
+        XCTAssertEqual(outcome(.read, result: read, accepted: true), .used(read))
     }
 
     /// Android's lastResultWithWarnings: one line per warning under the last result; without
@@ -34,7 +33,7 @@ final class ScanOutcomeTests: XCTestCase {
     }
 
     func testResultLeftWithoutAcceptingIsReadNotUsed() {
-        XCTAssertEqual(outcome(read, .read), .readNotUsed)
+        XCTAssertEqual(outcome(.read, result: read), .readNotUsed)
     }
 
     /// Several codes were found and the person left without choosing one.
