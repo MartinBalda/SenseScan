@@ -137,6 +137,14 @@ app.help = { AnyView(MyHelpView()) }
 HostApp.current = app
 ```
 
+### Passkey sign-in codes
+
+**Sign in with this code** appears for a passkey sign-in QR code when you set `HostApp.current` as above. At the tap, SenseScan hands the code to iOS, which asks the person to confirm. To leave the button out:
+
+```swift
+app.openPasskeySignIn = nil
+```
+
 ### Contacts and calendar
 
 **Add to contacts** appears only if your Info.plist has `NSContactsUsageDescription`. **Add to calendar** needs `NSCalendarsUsageDescription` before iOS 17, and nothing from iOS 17 on. Without them, SenseScan leaves the buttons out, because iOS would close your app.

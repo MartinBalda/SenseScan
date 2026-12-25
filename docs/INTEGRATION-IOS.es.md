@@ -137,6 +137,14 @@ app.help = { AnyView(MyHelpView()) }
 HostApp.current = app
 ```
 
+### Códigos para iniciar sesión con una clave de paso
+
+**Iniciar sesión con este código** aparece ante un código QR de inicio de sesión con clave de paso cuando define `HostApp.current` como se indica arriba. Al tocarlo, SenseScan entrega el código a iOS, que le pide confirmación a la persona. Para no mostrar el botón:
+
+```swift
+app.openPasskeySignIn = nil
+```
+
 ### Contactos y calendario
 
 **Agregar a contactos** aparece solo si su Info.plist tiene `NSContactsUsageDescription`. **Agregar al calendario** necesita `NSCalendarsUsageDescription` antes de iOS 17, y nada desde iOS 17. Sin esos textos, SenseScan no muestra los botones, porque iOS cerraría su aplicación.

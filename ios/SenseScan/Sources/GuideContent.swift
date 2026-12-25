@@ -170,6 +170,7 @@ extension GuideTopic {
                 p("help_s5_p5", Fill.label("message_whatsapp")),
                 p("help_s5_p6", Fill.label("add_calendar")),
                 p("help_s5_p7", Fill.label("call")),
+                p("help_s5_p11", Fill.label("sign_in_with_passkey")),
                 p("help_s5_p9"),
             ]
         case .settings:

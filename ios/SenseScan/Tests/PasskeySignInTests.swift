@@ -32,6 +32,14 @@ final class PasskeySignInTests: XCTestCase {
         XCTAssertNotNil(HostApp.current.openPasskeySignIn)
     }
 
+    /// The help names the button in both languages.
+    func testTheHelpExplainsIt() {
+        for language in [WordingLanguage.spanish, .english] {
+            let label = GuideText.label("sign_in_with_passkey", language)
+            XCTAssertTrue(GuideTopic.actions.items.compactMap { $0.text(language) }.contains { $0.contains(label) }, label)
+        }
+    }
+
     func testTheButtonAndTheRefusalHaveTheirTexts() {
         let key = ResultButton.signInWithPasskey.titleKey(detailsSpeaking: false)
         XCTAssertEqual(key, "sign_in_with_passkey")
