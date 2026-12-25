@@ -810,13 +810,7 @@ enum ImageStage: Equatable {
                let url = ResultActions.callURL(phone.number) { openURL(url) }
         case .signInWithPasskey:
             // Handed over only now, at the tap; iOS asks before signing in.
-            if let open = HostApp.current.openPasskeySignIn, let url = scanner.resultRaw.flatMap(ResultActions.passkeySignInURL) {
-                scanner.quietBeforeSheet()
-                open(url) { opened in
-                    Diagnostics.log.notice("passkey sign-in taken by iOS: \(opened, privacy: .public)")
-                    if !opened { scanner.announcePasskeySignInRefused() }
-                }
-            }
+            if let open = HostApp.current.openPasskeySignIn { scanner.signInWithPasskey(open) }
         }
     }
 

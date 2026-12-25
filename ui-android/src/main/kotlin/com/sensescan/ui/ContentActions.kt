@@ -45,7 +45,9 @@ import com.sensescan.guidance.wording.PhraseKey
  * contact, an event, a phone and a passkey sign-in code, and payment in particular is
  * never acted on, announced only.
  *
- * The Wi-Fi password is the one secret this file ever touches: [wifiAddNetworkIntent]
+ * This file touches two sensitive values. A passkey sign-in code is good for one sign-in:
+ * [passkeySignInIntent] puts it in the intent opened at the tap, and it is never shown,
+ * spoken or logged here. The other is the Wi-Fi password: [wifiAddNetworkIntent]
  * is the only call site in this feature that calls [wifiPasswordOf], reading it
  * straight out of the raw scanned text and handing it directly to
  * [WifiNetworkSuggestion.Builder] -- never assigned to a field, shown, spoken or

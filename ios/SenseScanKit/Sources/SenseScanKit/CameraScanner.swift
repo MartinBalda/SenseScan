@@ -1114,12 +1114,20 @@ final class CameraScanner: NSObject, ObservableObject {
         speaker.speakAfterControl(confirmation, language: language)
     }
 
-    /// iOS did not take the passkey sign-in code: said and shown under the result, as the copy
-    /// confirmation, with the way that does work.
-    func announcePasskeySignInRefused() {
-        let text = ScreenText.of("sign_in_with_passkey_failed")
-        hint = text
-        speaker.speakAfterControl(text, language: language)
+    /// «Iniciar sesión con este código»: hands the code on the screen to iOS through [open]. If iOS
+    /// does not take it, that is said and shown under the result, as the copy confirmation, with the
+    /// way that does work; not once another code is on the screen.
+    func signInWithPasskey(_ open: @MainActor (URL, @escaping @MainActor (Bool) -> Void) -> Void) {
+        guard let raw = resultRaw, let url = ResultActions.passkeySignInURL(raw) else { return }
+        quietBeforeSheet()
+        hint = ""
+        open(url) { [weak self] opened in
+            Diagnostics.log.notice("passkey sign-in taken by iOS: \(opened, privacy: .public)")
+            guard !opened, let self, self.resultRaw == raw else { return }
+            let text = ScreenText.of("sign_in_with_passkey_failed")
+            self.hint = text
+            self.speaker.speakAfterControl(text, language: self.language)
+        }
     }
 
     /// «Conectarse»: iOS asks. Once connected, the outcome takes
