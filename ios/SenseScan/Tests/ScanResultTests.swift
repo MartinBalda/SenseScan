@@ -49,7 +49,9 @@ final class ScanResultTests: XCTestCase {
         XCTAssertEqual(dni.birthDate, DateComponents(year: 1990, month: 2, day: 1))
         XCTAssertEqual(dni.issueDate, DateComponents(year: 2020, month: 4, day: 3))
         XCTAssertEqual(dni.cuilFragment, "123")
-        for text in ["\(dni)", String(reflecting: dni)] {
+        // The raw code holds the same fields, so a printed result or outcome must not show it either.
+        let read = result(raw, .pdf417)
+        for text in ["\(dni)", String(reflecting: dni), "\(read)", String(reflecting: read), "\(ScanOutcome.used(read))"] {
             XCTAssertFalse(text.contains("10000001") || text.contains("PEREZ"), text)
         }
     }
