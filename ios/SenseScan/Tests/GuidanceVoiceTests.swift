@@ -10,12 +10,14 @@ import XCTest
 final class GuidanceVoiceTests: XCTestCase {
     private var posted: [String] = []
     private var appVoice: [String] = []
+    private var quieted = 0
 
     private func speaker(voiceOver: Bool, chosen: Bool) -> GuidanceSpeaker {
         GuidanceSpeaker(voiceOverRunning: { voiceOver },
                         post: { self.posted.append($0.string) },
                         hasChosenVoice: { _ in chosen },
-                        onAppVoice: { self.appVoice.append($0) })
+                        onAppVoice: { self.appVoice.append($0) },
+                        onQuiet: { self.quieted += 1 })
     }
 
     func testAChosenVoiceGuidesEvenWithVoiceOver() {
@@ -54,6 +56,35 @@ final class GuidanceVoiceTests: XCTestCase {
         XCTAssertEqual(appVoice, [])
     }
 
+    /// What VoiceOver says cuts the chosen voice's guidance, so the two are not heard at once.
+    func testANoticeCutsTheGuidance() {
+        let speaker = speaker(voiceOver: true, chosen: true)
+        speaker.speakGuidance("Izquierda", language: .spanish)
+        XCTAssertEqual(quieted, 0)
+        speaker.noticeUntilSaid("Todavía no encuentro ningún código.", language: .spanish)
+        XCTAssertEqual(quieted, 1)
+        speaker.stop()
+    }
+
+    /// VoiceOver reads the result of a code read, so the guidance stops there and says nothing.
+    func testACodeReadCutsTheGuidance() {
+        let speaker = speaker(voiceOver: true, chosen: true)
+        XCTAssertTrue(speaker.speakGuidance("Centrado", for: .codeAligned, language: .spanish))
+        XCTAssertFalse(speaker.speakGuidance("Escaneado", for: .codeDecoded, language: .spanish))
+        XCTAssertEqual(appVoice, ["Centrado"])
+        XCTAssertEqual(quieted, 1)
+        XCTAssertEqual(posted, [])
+    }
+
+    /// The details read aloud are not guidance: a notice leaves them.
+    func testANoticeLeavesTheDetailsReadAloud() {
+        let speaker = speaker(voiceOver: true, chosen: true)
+        speaker.readAloud("Vence el 3 de mayo.", language: .spanish) {}
+        speaker.speak("Copiado.", language: .spanish, queued: true)
+        XCTAssertEqual(quieted, 0)
+        speaker.stop()
+    }
+
     /// The sample is said by the voice that will be heard: VoiceOver's for the system default.
     func testTheSampleUsesTheVoiceThatWillBeHeard() async throws {
         let sample = CoreWording.text(GuideKeys.shared.voiceSample, language: .spanish)
@@ -62,9 +93,21 @@ final class GuidanceVoiceTests: XCTestCase {
         for _ in 0..<200 where posted.isEmpty { try await Task.sleep(nanoseconds: 10_000_000) }
         XCTAssertEqual(posted, [sample])
         XCTAssertEqual(appVoice, [])
-        speaker.speakSample(language: .spanish, voice: "any")
+        let installed = try XCTUnwrap(VoiceChoice.installed().first {
+            GuidanceSpeaker.chosenVoice($0.identifier, language: .spanish) != nil
+        })
+        speaker.speakSample(language: .spanish, voice: installed.identifier)
         speaker.stop()
         XCTAssertEqual(appVoice, [sample])
+    }
+
+    /// A stored voice that is gone does not guide, so it does not say the sample either.
+    func testTheSampleOfAVoiceThatIsGoneIsVoiceOvers() async throws {
+        let speaker = speaker(voiceOver: true, chosen: false)
+        speaker.speakSample(language: .spanish, voice: "not.a.voice")
+        for _ in 0..<200 where posted.isEmpty { try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertEqual(posted.count, 1)
+        XCTAssertEqual(appVoice, [])
     }
 
     /// A sample VoiceOver has not said yet is dropped when another is asked for or the list closes.
