@@ -113,6 +113,8 @@
 "add_contact" = "Agregar a contactos";
 "message_whatsapp" = "Escribir por WhatsApp";
 "add_calendar" = "Agregar al calendario";
+"sign_in_with_passkey" = "Iniciar sesión con este código";
+"sign_in_with_passkey_failed" = "El iPhone no abrió el inicio de sesión. Escanea este código con la app Cámara.";
 "leaflet_link" = "Prospecto";
 "low_battery_dialog_title" = "Batería baja";
 "low_battery_dialog_ok" = "Entendido";
