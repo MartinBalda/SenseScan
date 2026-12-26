@@ -273,6 +273,31 @@ extension PackageTextTests {
         XCTAssertEqual(reader.status, CoreWording.text(PackageTextKeys.shared.cameraError, language: reader.language))
     }
 
+    /// A call or another app that takes the camera is told, and the guidance is back with the camera.
+    @MainActor
+    func testACameraTakenByACallIsSaidUntilItComesBack() {
+        let reader = PackageTextReader()
+        reader.cameraInterrupted(true)
+        XCTAssertEqual(reader.phase, .searching)
+        XCTAssertEqual(reader.status, ScreenText.of("package_text_interrupted"))
+        reader.cameraInterrupted(false)
+        XCTAssertEqual(reader.phase, .searching)
+        XCTAssertEqual(reader.status, CoreWording.text(PackageTextKeys.shared.guidance, language: reader.language))
+        reader.stop()
+    }
+
+    /// Once there is an outcome, the camera's comings and goings change nothing on the screen.
+    @MainActor
+    func testACameraTakenAfterTheOutcomeChangesNothing() {
+        let reader = PackageTextReader()
+        reader.cameraFailed()
+        let status = reader.status
+        reader.cameraInterrupted(true)
+        reader.cameraInterrupted(false)
+        XCTAssertEqual(reader.phase, .failed)
+        XCTAssertEqual(reader.status, status)
+    }
+
     /// Data that is not an image is said as text that could not be read, never as «no text».
     func testAnImageThatDoesNotOpenHasNoReading() async {
         let reading = await PackageTextScanner.read(Data([1, 2, 3]))
