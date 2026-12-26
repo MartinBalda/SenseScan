@@ -234,7 +234,9 @@ import SenseScanScanner
 
 guard let kind = DocumentKind.of(fileURL) else { return readImage() } // not a document
 do {
-    let scan = try await DocumentReader.read(Data(contentsOf: fileURL), kind: kind) { item, total in
+    // off the main thread: a file from the cloud can take a while
+    let data = try await Task.detached { try Data(contentsOf: fileURL) }.value
+    let scan = try await DocumentReader.read(data, kind: kind) { item, total in
         Task { @MainActor in showProgress(item, total) }
     }
     show(scan.codes.map { ($0.code.barcodeFormat, $0.code.value, $0.number) })
