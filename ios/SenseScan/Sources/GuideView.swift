@@ -36,7 +36,14 @@ enum GuideTopic: CaseIterable, Hashable {
 /// «Cómo usar SenseScan», Android's HelpActivity: the title, «Primeros pasos» with its line, the
 /// «Temas» heading and one button per topic, each opening that topic on its own screen.
 struct GuideView: View {
+    /// The buttons that open another screen.
+    private enum Opener: Hashable {
+        case firstSteps, topic(GuideTopic)
+    }
+
     @AccessibilityFocusState private var titleFocused: Bool
+    @AccessibilityFocusState private var openerFocused: Opener?
+    @State private var returnFocus = ReturnFocus<Opener>()
     @State private var focusedOnce = false
 
     var body: some View {
@@ -46,8 +53,11 @@ struct GuideView: View {
                     .accessibilityFocused($titleFocused)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    NavigationLink(AppText.of("first_steps_title")) { FirstStepsView() }
-                        .buttonStyle(.bordered)
+                    NavigationLink(AppText.of("first_steps_title")) {
+                        FirstStepsView().onAppear { returnFocus.onOpened(.firstSteps) }
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityFocused($openerFocused, equals: .firstSteps)
                     Text(AppText.of("first_steps_index_line")).foregroundStyle(.secondary)
                 }
 
@@ -59,13 +69,14 @@ struct GuideView: View {
                 VStack(spacing: 0) {
                     ForEach(GuideTopic.allCases, id: \.self) { topic in
                         NavigationLink {
-                            GuideTopicView(topic: topic)
+                            GuideTopicView(topic: topic).onAppear { returnFocus.onOpened(.topic(topic)) }
                         } label: {
                             Text(verbatim: topic.heading)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                 .padding(.horizontal)
                                 .contentShape(Rectangle())
                         }
+                        .accessibilityFocused($openerFocused, equals: .topic(topic))
                         if topic.next != nil { Divider() }
                     }
                 }
@@ -80,6 +91,7 @@ struct GuideView: View {
             focusedOnce = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { titleFocused = true }
         }
+        .returnsFocus($returnFocus, to: $openerFocused)
     }
 }
 
@@ -89,6 +101,10 @@ struct GuideView: View {
 struct GuideTopicView: View {
     @State var topic: GuideTopic
     @AccessibilityFocusState private var headingFocused: Bool
+    @State private var focusedOnce = false
+    /// The practice button, by its place in the topic.
+    @AccessibilityFocusState private var practiceFocused: Int?
+    @State private var returnFocus = ReturnFocus<Int>()
 
     var body: some View {
         ScrollViewReader { scroller in
@@ -102,14 +118,17 @@ struct GuideTopicView: View {
                         .id("top")
 
                     let language = CoreWording.currentLanguage
-                    ForEach(Array(topic.items.enumerated()), id: \.offset) { _, item in
+                    ForEach(Array(topic.items.enumerated()), id: \.offset) { index, item in
                         if let text = item.text(language) {
                             Text(verbatim: text)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         } else {
-                            NavigationLink(AppText.of("practice")) { PracticeView() }
-                                .buttonStyle(.bordered)
+                            NavigationLink(AppText.of("practice")) {
+                                PracticeView().onAppear { returnFocus.onOpened(index) }
+                            }
+                            .buttonStyle(.bordered)
+                            .accessibilityFocused($practiceFocused, equals: index)
                         }
                     }
 
@@ -128,7 +147,11 @@ struct GuideTopicView: View {
         }
         .brandToolbar()
         .onAppear {
+            // Only on arrival: back from practice, the focus goes to its button.
+            guard !focusedOnce else { return }
+            focusedOnce = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { headingFocused = true }
         }
+        .returnsFocus($returnFocus, to: $practiceFocused)
     }
 }

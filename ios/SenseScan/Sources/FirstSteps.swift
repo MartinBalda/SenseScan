@@ -66,6 +66,9 @@ struct FirstStepsView: View {
     var close: () -> Void = {}
     @AccessibilityFocusState private var titleFocused: Bool
     @State private var focusedOnce = false
+    /// The practice button, by the number of its step.
+    @AccessibilityFocusState private var practiceFocused: Int?
+    @State private var returnFocus = ReturnFocus<Int>()
 
     var body: some View {
         let language = CoreWording.currentLanguage
@@ -81,8 +84,11 @@ struct FirstStepsView: View {
                     Text(verbatim: step.text(language))
                         .fixedSize(horizontal: false, vertical: true)
                     if step.practiceButton {
-                        NavigationLink("practice") { PracticeView() }
-                            .buttonStyle(.bordered)
+                        NavigationLink("practice") {
+                            PracticeView().onAppear { returnFocus.onOpened(step.number) }
+                        }
+                        .buttonStyle(.bordered)
+                        .accessibilityFocused($practiceFocused, equals: step.number)
                     }
                 }
                 if firstLaunch {
@@ -107,5 +113,6 @@ struct FirstStepsView: View {
             focusedOnce = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { titleFocused = true }
         }
+        .returnsFocus($returnFocus, to: $practiceFocused)
     }
 }

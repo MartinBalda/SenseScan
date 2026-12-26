@@ -145,7 +145,7 @@ enum ImageStage: Equatable {
     /// reappears, so without these a return to this screen would move focus again.
     @State private var handledTitleRequest = 0
     @State private var focusedResult = ""
-    /// VoiceOver focus on «Ayuda» or «Configuración» once the screen it opened closes, with
+    /// VoiceOver focus on the button that opened «Ayuda» or «Configuración» once the screen it opened closes, with
     /// the last return already handled, for the same reason as `handledTitleRequest`.
     @AccessibilityFocusState private var openerFocused: ScanOpener?
     @State private var handledReturnRequest = 0
@@ -260,9 +260,11 @@ enum ImageStage: Equatable {
                             Button(ScreenText.of("lookup_off_settings_button")) {
                                 settingsStart = .lookup
                                 paused = true
+                                focusPlan.onOpened(.lookup)
                                 showingSettings = true
                             }
                             .buttonStyle(.bordered)
+                            .accessibilityFocused($openerFocused, equals: .lookup)
                         }
                     }
                 }
@@ -461,9 +463,13 @@ enum ImageStage: Equatable {
             // Handled only once focus moves: a task restarted during the pop retries.
             guard !Task.isCancelled else { return }
             handledReturnRequest = focusPlan.returnRequests
-            // Cleared first: the same button twice in a row is a change SwiftUI acts on.
-            openerFocused = nil
-            openerFocused = target
+            if ScanView.focusesResultOnReturn(from: target, offersLookupSettings: scanner.offersLookupSettings) {
+                resultFocused = true
+            } else {
+                // Cleared first: the same button twice in a row is a change SwiftUI acts on.
+                openerFocused = nil
+                openerFocused = target
+            }
             Diagnostics.log.notice("return focus \(String(describing: target), privacy: .public)")
         }
         .task(id: focusPlan.titleRequests) {
@@ -944,6 +950,12 @@ enum ImageStage: Equatable {
     /// to the heading after the pop won on the iPhone, so it outlasts the transition.
     static let returnFocusDelayNanos: UInt64 = 750_000_000
 
+    /// Whether the result takes the focus on the way back: «Activar en Configuración» goes away
+    /// once lookup is on.
+    nonisolated static func focusesResultOnReturn(from opener: ScanOpener, offersLookupSettings: Bool) -> Bool {
+        opener == .lookup && !offersLookupSettings
+    }
+
     private var outcome: ScanOutcome {
         ScanOutcome.of(accepted: accepted, result: scanner.scanResult, codesShown: !scanner.result.isEmpty,
                        availability: scanner.availability, imageFailure: scanner.imageFailure, lastPhrase: scanner.lastPhrase)
@@ -1123,14 +1135,15 @@ enum ResultButton: Hashable {
     }
 }
 
-/// The toolbar buttons that open another screen over a scan screen.
+/// The buttons that open another screen over a scan screen: the two of the toolbar, and
+/// «Activar en Configuración» under a result.
 enum ScanOpener: Hashable {
-    case help, settings
+    case help, settings, lookup
 }
 
 /// When VoiceOver focus goes to the title: the first time the screen
 /// opens, and after «Escanear de nuevo». Each request bumps `titleRequests`.
-/// Back from «Ayuda» or «Configuración» opened by its toolbar button, focus returns to that button; each such return bumps `returnRequests`.
+/// Back from «Ayuda» or «Configuración», focus returns to the button that opened it; each such return bumps `returnRequests`.
 struct ScanFocusPlan {
     private(set) var titleRequests = 0
     private(set) var returnRequests = 0

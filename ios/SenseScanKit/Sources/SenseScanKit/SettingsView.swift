@@ -371,6 +371,7 @@ private struct VoiceSheet: View {
     /// A tap marks a voice and «Escuchar muestra» plays it; «Aceptar» keeps the marked one.
     @State private var preview: VoicePreview
     @State private var marked: String?
+    @AccessibilityFocusState private var titleFocused: Bool
 
     init(stored: String?, speaker: GuidanceSpeaker, select: @escaping (String?) -> Void, cancel: @escaping () -> Void) {
         self.stored = stored
@@ -393,6 +394,7 @@ private struct VoiceSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     ScreenTitle(Text(ScreenText.of("voice_dialog_title")))
+                        .accessibilityFocused($titleFocused)
                     Text(ScreenText.of("voice_dialog_braille")).foregroundStyle(.secondary)
                     // The voices' words are already in the screen's language: shown as they are.
                     RadioGroup(labelKey: "voice_dialog_title",
@@ -423,6 +425,10 @@ private struct VoiceSheet: View {
                     }
                 }
             }
+        }
+        .onAppear {
+            // As Android's voice dialog; without it VoiceOver starts on «Cancelar».
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { titleFocused = true }
         }
         // Swiping the sheet away is a «Cancelar»: a sample still waiting does not play.
         .onDisappear { preview.finish() }

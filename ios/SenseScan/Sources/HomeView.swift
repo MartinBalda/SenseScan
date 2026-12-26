@@ -32,6 +32,12 @@ struct HomeView: View {
     // Coming back with the Back button left VoiceOver on the «SenseScan» heading, while the back
     // gesture returned to the scan button; this makes both return there.
     @AccessibilityFocusState private var scanButtonFocused: Bool
+    /// The buttons under «Más opciones», which get VoiceOver focus back when their screen closes.
+    private enum Opener: Hashable {
+        case practice, settings, help, about
+    }
+    @AccessibilityFocusState private var openerFocused: Opener?
+    @State private var returnFocus = ReturnFocus<Opener>()
     /// Siri's «Escanear con SenseScan» or the app icon's action.
     @ObservedObject private var scanLaunch = ScanLaunch.shared
 
@@ -44,6 +50,7 @@ struct HomeView: View {
                 }
                 .padding()
             }
+            .returnsFocus($returnFocus, to: $openerFocused)
             .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
             // The brand at the start of the bar, as Android's home: «SenseScan» is the screen's
             // heading and the icon is decorative.
@@ -124,6 +131,7 @@ struct HomeView: View {
         showingHelp = false
         showingAbout = false
         showingSettings = false
+        returnFocus = ReturnFocus()
         showingScan = true
     }
 
@@ -166,16 +174,20 @@ struct HomeView: View {
                 .accessibilityAddTraits(.isHeader)
 
             VStack(spacing: 0) {
-                optionRow(AppText.of("practice"), systemImage: "waveform") { showingPractice = true }
+                optionRow(AppText.of("practice"), systemImage: "waveform", opener: .practice) { showingPractice = true }
                 Divider()
-                optionRow(ScreenText.of("settings"), systemImage: "gearshape") { showingSettings = true }
+                optionRow(ScreenText.of("settings"), systemImage: "gearshape", opener: .settings) { showingSettings = true }
                 Divider()
-                optionRow(AppText.of("help"), systemImage: "questionmark.circle") { showingHelp = true }
+                optionRow(AppText.of("help"), systemImage: "questionmark.circle", opener: .help) { showingHelp = true }
             }
             .background(cardBackground)
 
-            Button("about") { showingAbout = true }
-                .padding(.vertical, 8)
+            Button("about") {
+                returnFocus.onOpened(.about)
+                showingAbout = true
+            }
+            .padding(.vertical, 8)
+            .accessibilityFocused($openerFocused, equals: .about)
         }
     }
 
@@ -247,11 +259,13 @@ struct HomeView: View {
         .disabled(action == nil)
     }
 
-    /// A row in the «More options» card; without an action its screen is not built yet, so it is
-    /// disabled. The chevron is decorative.
-    private func optionRow(_ title: String, systemImage: String,
-                           action: (() -> Void)? = nil) -> some View {
-        Button { action?() } label: {
+    /// A row in the «More options» card. The chevron is decorative.
+    private func optionRow(_ title: String, systemImage: String, opener: Opener,
+                           action: @escaping () -> Void) -> some View {
+        Button {
+            returnFocus.onOpened(opener)
+            action()
+        } label: {
             HStack(spacing: 12) {
                 Label(title, systemImage: systemImage)
                     .multilineTextAlignment(.leading)
@@ -263,7 +277,7 @@ struct HomeView: View {
             .padding()
             .contentShape(Rectangle())
         }
-        .disabled(action == nil)
+        .accessibilityFocused($openerFocused, equals: opener)
     }
 }
 
