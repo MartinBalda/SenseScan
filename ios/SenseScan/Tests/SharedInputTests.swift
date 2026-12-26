@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 import XCTest
 @testable import SenseScan
 @_spi(SenseScanApp) @testable import SenseScanKit
+@_spi(SenseScanApp) @testable import SenseScanScanner
 
 /// An image or file shared from another app is read as a
 /// picked one, in SenseScan's share sheet screen.
@@ -57,17 +58,17 @@ final class SharedInputTests: XCTestCase {
     }
 
     func testAPdfAnOfficeFileOrAnImageIsReadByItsType() {
-        XCTAssertEqual(PickedKind.of(type: .pdf), .pdf)
-        XCTAssertEqual(PickedKind.of(type: UTType(filenameExtension: "xlsx")), .office(.xlsx))
-        XCTAssertEqual(PickedKind.of(type: UTType(filenameExtension: "odp")), .office(.odp))
+        XCTAssertEqual(PickedKind.of(type: .pdf), .document(.pdf))
+        XCTAssertEqual(PickedKind.of(type: UTType(filenameExtension: "xlsx")), .document(.office(.xlsx)))
+        XCTAssertEqual(PickedKind.of(type: UTType(filenameExtension: "odp")), .document(.office(.odp)))
         XCTAssertEqual(PickedKind.of(type: .jpeg), .image)
         XCTAssertEqual(PickedKind.of(type: nil), .image)
     }
 
     // The picker in «Elegir un archivo» keeps choosing by the file's extension, as before.
     func testAPickedFileIsStillReadByItsExtension() {
-        XCTAssertEqual(PickedKind.of(URL(fileURLWithPath: "/tmp/a.PDF")), .pdf)
-        XCTAssertEqual(PickedKind.of(URL(fileURLWithPath: "/tmp/b.docx")), .office(.docx))
+        XCTAssertEqual(PickedKind.of(URL(fileURLWithPath: "/tmp/a.PDF")), .document(.pdf))
+        XCTAssertEqual(PickedKind.of(URL(fileURLWithPath: "/tmp/b.docx")), .document(.office(.docx)))
         XCTAssertEqual(PickedKind.of(URL(fileURLWithPath: "/tmp/c.png")), .image)
         XCTAssertEqual(PickedKind.of(URL(fileURLWithPath: "/tmp/d")), .image)
     }
@@ -83,9 +84,9 @@ final class SharedInputTests: XCTestCase {
 extension SharedInputTests {
     // An OpenDocument file whose type iOS does not know is still read by its name.
     func testASharedFileNameNamingAnOfficeFileOrPdfWins() {
-        XCTAssertEqual(PickedKind.of(type: .data, fileName: "Inventario.ods"), .office(.ods))
-        XCTAssertEqual(PickedKind.of(type: .data, fileName: "factura.pdf"), .pdf)
-        XCTAssertEqual(PickedKind.of(type: .pdf, fileName: "sin nombre"), .pdf)
+        XCTAssertEqual(PickedKind.of(type: .data, fileName: "Inventario.ods"), .document(.office(.ods)))
+        XCTAssertEqual(PickedKind.of(type: .data, fileName: "factura.pdf"), .document(.pdf))
+        XCTAssertEqual(PickedKind.of(type: .pdf, fileName: "sin nombre"), .document(.pdf))
         XCTAssertEqual(PickedKind.of(type: .jpeg, fileName: nil), .image)
     }
 }

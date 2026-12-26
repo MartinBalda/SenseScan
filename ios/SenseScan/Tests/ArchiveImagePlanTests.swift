@@ -1,5 +1,6 @@
 @testable import SenseScan
 @_spi(SenseScanApp) @testable import SenseScanKit
+@_spi(SenseScanApp) @testable import SenseScanScanner
 import XCTest
 
 /// Which images of an Office or OpenDocument package are read, and in what order, ported
