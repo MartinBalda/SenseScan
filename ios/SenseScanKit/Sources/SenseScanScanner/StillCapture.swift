@@ -1,5 +1,6 @@
 import AVFoundation
 import CoreGraphics
+@_spi(SenseScanApp) import SenseScanLog
 
 /// Receives one high-resolution still and hands on its
 /// picture, in the sensor's orientation like the live frames, or nil when the capture failed.
@@ -24,7 +25,7 @@ final class StillCapture: NSObject, AVCapturePhotoCaptureDelegate {
 
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
         if let error {
-            Diagnostics.log.notice("still error \((error as NSError).code, privacy: .public)")
+            DiagnosticLog.log.notice("still error \((error as NSError).code, privacy: .public)")
             finish(nil)
             return
         }

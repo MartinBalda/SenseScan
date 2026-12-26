@@ -1,5 +1,6 @@
 import Foundation
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanScanner
 
 /// Why a document gave no pages to read, as Android's `DocumentFailure`.
 enum DocumentFailure: Error, Equatable {
@@ -68,7 +69,7 @@ enum DocumentReads {
         }
         var codes: [PageCode] = []
         for (index, detected) in scan.pages.enumerated() {
-            for code in detected.compactMap(CameraScanner.gathered)
+            for code in detected.compactMap(\.gathered)
             where !codes.contains(where: { $0.code == code }) {
                 codes.append(PageCode(code: code, page: scan.number(at: index), sheet: scan.sheet(at: index)))
             }

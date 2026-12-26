@@ -129,44 +129,14 @@ final class CameraScanner: NSObject, ObservableObject {
         if !on { tone.update(.silent) }
     }
 
-    let session = AVCaptureSession()
+    /// The camera and what it reads: a module of its own, which other apps can use.
+    private let scanner = CodeScanner(interfaceOrientation: { HostApp.current.interfaceOrientation() })
+    var session: AVCaptureSession { scanner.session }
 
     /// The one camera image of this scanner: every host on screen shows this view, so the
     /// session never gets a second preview layer.
     private(set) lazy var preview = CameraPreview.PreviewView(session: session)
 
-    private let sessionQueue = DispatchQueue(label: "sensescan.camera.session")
-    /// Every camera frame is searched, also for codes nobody can read yet, so guidance can start
-    /// before the read, as on Android.
-    private let videoOutput = AVCaptureVideoDataOutput()
-    private let videoQueue = DispatchQueue(label: "sensescan.camera.frames")
-    private lazy var codeReader = CodeReaders.make()
-    private lazy var frameReader = FrameReader(
-        reader: codeReader,
-        deliver: { [weak self] codes in Task { @MainActor in self?.handle(codes: codes) } },
-        luma: { [weak self] mean in Task { @MainActor in self?.onLuma(mean) } }
-    )
-    /// A high-resolution still of a code the frames see but cannot read, such as an Ontario
-    /// health card's dense PDF417. The system shutter
-    /// sound is kept: it tells the person a still was taken.
-    private let photoOutput = AVCapturePhotoOutput()
-    private var hasStill = false
-    /// The capture in flight, held until its still has been read; nil when none is.
-    private var stillCapture: StillCapture?
-    private let stillPolicy = StillCapturePolicy(
-        afterMillis: StillCapturePolicy.companion.DEFAULT_AFTER_MILLIS,
-        everyMillis: StillCapturePolicy.companion.DEFAULT_EVERY_MILLIS,
-        gapMillis: StillCapturePolicy.companion.DEFAULT_GAP_MILLIS
-    )
-    /// Bumped whenever a scan restarts or the camera stops, so a still that arrives later is dropped.
-    private var stillGeneration = 0
-    /// The guidance target last seen, for the frame a still's read is announced with.
-    private var lastSelectedBox: NormalizedRect?
-    /// When the last scan asked the session to start, until its first analysed frame.
-    private var firstFrameAwaitedSince: CFTimeInterval?
-    private var configured = false
-
-    private let selector = TargetSelector(lockRadius: 0.15)
     private let stateMachine = GuidanceStateMachine(
         thresholds: GuidanceThresholds(
             centeringEnter: 0.08,
@@ -191,19 +161,9 @@ final class CameraScanner: NSObject, ObservableObject {
         repeatMillis: 2500
     )
     private let noCodeHint = NoCodeHint(afterMillis: NoCodeHint.companion.DEFAULT_AFTER_MILLIS)
-    private let frameDecider = FrameDecider<GatheredCode>(
-        codeOf: { $0 },
-        gatherer: CodeGatherer(requiredFrames: 2, windowMillis: CodeGatherer.companion.DEFAULT_WINDOW_MILLIS),
-        confirmer: ReadConfirmer(requiredMatches: 2, windowMillis: 1000)
-    )
     private let speaker = GuidanceSpeaker()
     /// The wording language of every phrase and result; ScanView builds the result line with it.
     let language = CoreWording.currentLanguage
-    /// The rear camera, kept for zoom once the session is configured.
-    private var camera: AVCaptureDevice?
-    /// iOS ML Kit suggests no zoom, unlike Android's, so the core policy decides it.
-    /// Replaced in `configureIfNeeded` with the camera's real limit.
-    private var zoomPolicy = CameraScanner.makeZoomPolicy(maxRatio: 1)
 
     // Torch, as Android's ScanActivity: automatic mode, lit once frames stay dark.
     /// Whether the rear camera has a torch; the switch is shown only then.
@@ -223,7 +183,9 @@ final class CameraScanner: NSObject, ObservableObject {
     private let battery = BatteryBox()
     /// Android's low-battery dialog: shown once per scan when the automatic light was
     /// withheld; the search pauses behind it.
-    @Published private(set) var lowBatteryMessage: String?
+    @Published private(set) var lowBatteryMessage: String? {
+        didSet { scanner.isPaused = lowBatteryMessage != nil }
+    }
     /// «Batería baja: N %» under the torch switch while the person keeps it lit on a low battery.
     @Published private(set) var torchBatteryLine: String?
     /// «El volumen está bajo.» while the system volume is too low to hear the guidance.
@@ -248,10 +210,6 @@ final class CameraScanner: NSObject, ObservableObject {
         tuning: SearchToneTuning(pitchAboveGuidance: 4.0 / 3.0, gain: 0.15)
     ))
 
-    /// `FrameReader` hands on only frames with codes, so a timer feeds the empty frames that let the
-    /// state machine notice a lost code, as Android's empty frames do.
-    private var emptyFrameTimer: Timer?
-    private var lastDetectionMillis: Int64 = 0
     private var lastState: GuidanceState = .searching
     private var searchStartedMillis: Int64 = 0
 
@@ -260,11 +218,6 @@ final class CameraScanner: NSObject, ObservableObject {
     /// True once the screen closed: late callbacks (camera access granted, queued frames, timer
     /// ticks) must not start or speak anything after that.
     private var isStopped = true
-    /// True while the system holds the camera (a call, another app, Split View): guidance pauses
-    /// instead of saying «searching» over a frozen image, and resumes when the camera comes back.
-    private var interrupted = false
-    /// Written once in init and read in deinit, which is not on the main actor.
-    nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
     /// One restart per scan after a media-services reset; a second failure ends the scan.
     private var restartedAfterReset = false
     /// The opening hint is owed once each time the camera screen opens, not after «Escanear de
@@ -282,30 +235,15 @@ final class CameraScanner: NSObject, ObservableObject {
 
     override init() {
         super.init()
-        let center = NotificationCenter.default
-        observers = [
-            center.addObserver(forName: AVCaptureSession.wasInterruptedNotification, object: session, queue: .main) { [weak self] _ in
-                Task { @MainActor in self?.cameraInterrupted() }
-            },
-            center.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: session, queue: .main) { [weak self] _ in
-                Task { @MainActor in self?.cameraResumed() }
-            },
-            center.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: .main) { [weak self] note in
-                let error = note.userInfo?[AVCaptureSessionErrorKey] as? AVError
-                Task { @MainActor in self?.cameraFailed(error) }
-            },
-        ]
-    }
-
-    deinit {
-        observers.forEach(NotificationCenter.default.removeObserver)
-        // A scan screen closed while paused leaves its session running; it stops here.
-        let session = self.session
-        sessionQueue.async {
-            guard session.isRunning else { return }
-            session.stopRunning()
-            Diagnostics.log.notice("session stopped as the scanner closed")
+        scanner.onFrame = { [weak self] in self?.process(frame: $0, now: $0.timestampMillis, type: $1) }
+        scanner.onRead = { [weak self] in self?.codesRead($0) }
+        scanner.onLuma = { [weak self] in self?.onLuma($0) }
+        scanner.onZoomChange = { [weak self] in self?.sayZoom($0) }
+        scanner.onTorchChange = { [weak self] in self?.torchOn = $0 }
+        scanner.onInterruption = { [weak self] interrupted in
+            if interrupted { self?.cameraInterrupted() } else { self?.cameraResumed() }
         }
+        scanner.onFailure = { [weak self] in self?.cameraFailed($0) }
     }
 
     // MARK: Lifecycle
@@ -314,8 +252,6 @@ final class CameraScanner: NSObject, ObservableObject {
     nonisolated static func openingHint(language: WordingLanguage) -> String {
         CoreWording.text(NoticeKeys.shared.firstTime, language: language)
     }
-
-    nonisolated static let configuresAppAudioSession = false
 
     func start() {
         isStopped = false
@@ -343,7 +279,6 @@ final class CameraScanner: NSObject, ObservableObject {
     /// with its frames unread and the torch off. Leaving the scan screen for good stops it.
     func stop(keepingCamera: Bool = false) {
         isStopped = true
-        interrupted = false
         volumeNotice.stopWatching()
         speaker.stop()
         detailsSpeaking = false
@@ -358,19 +293,17 @@ final class CameraScanner: NSObject, ObservableObject {
         AudioSessionSetup.deactivate()
     }
 
+    /// Guidance pauses instead of saying «searching» over a frozen image, and resumes when the camera
+    /// comes back.
     private func cameraInterrupted() {
         guard availability == .scanning, !isStopped else { return }
-        log.notice("camera interrupted")
-        interrupted = true
         tone.update(.silent)
         haptics.stop()
         hapticDriver.invalidate()
     }
 
     private func cameraResumed() {
-        guard interrupted, !isStopped else { return }
-        log.notice("camera resumed")
-        interrupted = false
+        guard !isStopped else { return }
         resetGuidance()
         tone.start()
         playSearchSound()
@@ -381,10 +314,8 @@ final class CameraScanner: NSObject, ObservableObject {
     /// a dead camera.
     private func cameraFailed(_ error: AVError?) {
         guard availability == .scanning, !isStopped else { return }
-        log.notice("camera runtime error \(error?.code.rawValue ?? -1, privacy: .public)")
         if error?.code == .mediaServicesWereReset, !restartedAfterReset {
             restartedAfterReset = true
-            interrupted = false
             beginScanning()
             return
         }
@@ -439,47 +370,24 @@ final class CameraScanner: NSObject, ObservableObject {
         heldVolumeWarning = nil
         tone.stop()
         torchMemory.stopped(torchOn: torchOn)
-        if keepingSession {
-            // A running session keeps the torch lit, so it is turned off by hand.
-            setTorch(false, reason: "pause")
-        } else {
-            // Stopping the session turns the torch off; the switch must not say otherwise.
-            torchOn = false
-        }
+        scanner.stop(keepingSession: keepingSession)
         torchBatteryLine = nil
-        emptyFrameTimer?.invalidate()
-        emptyFrameTimer = nil
-        stillGeneration += 1
-        stillCapture = nil
         HostApp.current.keepScreenOn(false)
-        if configured { frameReader.setReading(false) }
-        if keepingSession {
-            log.notice("session kept running for a pause")
-            return
-        }
-        let session = self.session
-        let requested = CACurrentMediaTime()
-        sessionQueue.async {
-            // The return to the camera took 8 to 10 s; these lines say where it goes.
-            let started = CACurrentMediaTime()
-            if session.isRunning { session.stopRunning() }
-            let done = CACurrentMediaTime()
-            Diagnostics.log.notice("session stop waited \((started - requested) * 1000, format: .fixed(precision: 0), privacy: .public) ms, took \((done - started) * 1000, format: .fixed(precision: 0), privacy: .public) ms")
-        }
     }
 
     private func beginScanning() {
-        guard configureIfNeeded() else {
+        guard scanner.prepare() else {
             showNotice(.noCamera)
             return
         }
+        hasTorch = scanner.hasTorch
         resetGuidance()
         // The policy reads the battery when the scan starts (Android's always-on rule).
         battery.update(BatteryReading.read())
         torchPolicy.reset()
         if userTorchChoice != nil { torchPolicy.onUserToggle() }
-        setTorch(CameraScanner.torchAtScanStart(userChoice: userTorchChoice, policyStartsLit: torchPolicy.startsLit()),
-                 reason: "scan_start")
+        scanner.setTorch(CameraScanner.torchAtScanStart(userChoice: userTorchChoice, policyStartsLit: torchPolicy.startsLit()),
+                         reason: "scan_start")
         // A torch the person lit by hand comes back with this scan; so does its battery line.
         updateTorchBatteryLine(lit: userTorchChoice == true)
         hapticDriver.invalidate()
@@ -509,167 +417,7 @@ final class CameraScanner: NSObject, ObservableObject {
         giveVolumeWarning(volumeWarning)
         // A blind user holds the phone still for a while; the screen must not lock mid-scan.
         HostApp.current.keepScreenOn(true)
-        frameReader.setReading(true)
-        let session = self.session
-        let requested = CACurrentMediaTime()
-        firstFrameAwaitedSince = requested
-        sessionQueue.async {
-            let started = CACurrentMediaTime()
-            let wasRunning = session.isRunning
-            if !wasRunning { session.startRunning() }
-            let done = CACurrentMediaTime()
-            Diagnostics.log.notice("session start waited \((started - requested) * 1000, format: .fixed(precision: 0), privacy: .public) ms, took \((done - started) * 1000, format: .fixed(precision: 0), privacy: .public) ms, running=\(wasRunning, privacy: .public)")
-        }
-        // A second start before stop must not leave an older timer feeding frames.
-        emptyFrameTimer?.invalidate()
-        emptyFrameTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.feedEmptyFrameIfIdle() }
-        }
-    }
-
-    private func configureIfNeeded() -> Bool {
-        if configured { return true }
-        guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
-              let input = try? AVCaptureDeviceInput(device: camera),
-              session.canAddInput(input),
-              session.canAddOutput(videoOutput)
-        else { return false }
-
-        session.beginConfiguration()
-        // No microphone: the capture session must not reconfigure the audio session the voice and
-        // the tones share, which it waited on for 9 s after a return.
-        session.automaticallyConfiguresApplicationAudioSession = CameraScanner.configuresAppAudioSession
-        session.sessionPreset = .high
-        session.addInput(input)
-        session.addOutput(videoOutput)
-        hasStill = session.canAddOutput(photoOutput)
-        if hasStill { session.addOutput(photoOutput) }
-        useFourThreeFormat(camera)
-        useLargestStill(camera)
-        videoOutput.alwaysDiscardsLateVideoFrames = true
-        videoOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
-        videoOutput.setSampleBufferDelegate(frameReader, queue: videoQueue)
-        log.notice("detector \(self.codeReader.name, privacy: .public)")
-        session.commitConfiguration()
-        self.camera = camera
-        hasTorch = camera.hasTorch && camera.isTorchModeSupported(.on)
-        zoomPolicy = CameraScanner.makeZoomPolicy(maxRatio: Float(camera.maxAvailableVideoZoomFactor))
-        configured = true
-        return true
-    }
-
-    /// The still's settings. The torch, when on, stays as it is: a flash would turn it off and on.
-    /// The shutter is silenced where iOS 18 allows it; where the law keeps it,
-    /// asking for silence would make capturePhoto throw, so it is asked only when supported.
-    nonisolated static func stillSettings(flashOff: Bool, shutterSuppressionSupported: Bool) -> AVCapturePhotoSettings {
-        let settings = AVCapturePhotoSettings()
-        if flashOff { settings.flashMode = .off }
-        settings.photoQualityPrioritization = .speed
-        if #available(iOS 18.0, *), shutterSuppressionSupported {
-            settings.isShutterSoundSuppressionEnabled = true
-        }
-        return settings
-    }
-
-    /// The largest still the chosen format allows, logged so the device check shows whether the
-    /// 4:3 analysis format caps it. Called inside the session configuration.
-    private func useLargestStill(_ camera: AVCaptureDevice) {
-        guard hasStill else {
-            log.notice("still unavailable")
-            return
-        }
-        let largest = camera.activeFormat.supportedMaxPhotoDimensions.max {
-            Int($0.width) * Int($0.height) < Int($1.width) * Int($1.height)
-        }
-        if let largest { photoOutput.maxPhotoDimensions = largest }
-        log.notice("still max \(largest?.width ?? 0, privacy: .public)x\(largest?.height ?? 0, privacy: .public)")
-    }
-
-    /// Takes a still on the session queue; its read comes back through `stillTaken`.
-    private func captureStill(source: String) {
-        guard hasStill, stillCapture == nil else { return }
-        let generation = stillGeneration
-        let capture = StillCapture { [weak self] picture in
-            Task { @MainActor in self?.stillTaken(picture, generation: generation) }
-        }
-        stillCapture = capture
-        log.notice("still requested src=\(source, privacy: .public)")
-        let output = photoOutput
-        let session = self.session
-        sessionQueue.async {
-            guard session.isRunning, output.connection(with: .video) != nil else {
-                capture.finish(nil)
-                return
-            }
-            var suppressionSupported = false
-            if #available(iOS 18.0, *) { suppressionSupported = output.isShutterSoundSuppressionSupported }
-            let settings = CameraScanner.stillSettings(flashOff: output.supportedFlashModes.contains(.off),
-                                                       shutterSuppressionSupported: suppressionSupported)
-            if output.maxPhotoDimensions.width > 0 { settings.maxPhotoDimensions = output.maxPhotoDimensions }
-            output.capturePhoto(with: settings, delegate: capture)
-        }
-    }
-
-    /// Reads the still off the main actor, at full size (`StillImageReader.read` would halve it).
-    private func stillTaken(_ picture: CGImage?, generation: Int) {
-        guard let picture else {
-            if generation == stillGeneration { stillCapture = nil }
-            log.notice("still failed")
-            return
-        }
-        Task.detached(priority: .userInitiated) { [weak self] in
-            let started = CACurrentMediaTime()
-            let codes = StillImageReader.codes(in: picture)
-            let millis = (CACurrentMediaTime() - started) * 1000
-            Diagnostics.log.notice("still \(picture.width, privacy: .public)x\(picture.height, privacy: .public) read in \(millis, format: .fixed(precision: 0), privacy: .public) ms, \(codes.count, privacy: .public) codes")
-            await self?.deliverStill(codes, generation: generation)
-        }
-    }
-
-    /// A still's read ends the scan as a confirmed live read would: one code is read, several
-    /// are offered as a list. A still from an earlier scan, or one that arrives after the scan
-    /// ended, is dropped.
-    private func deliverStill(_ codes: [DetectedCode], generation: Int) {
-        // A still from an earlier scan must not free the slot of the current scan's still.
-        if generation == stillGeneration { stillCapture = nil }
-        guard generation == stillGeneration,
-              availability == .scanning, !isStopped, !interrupted, lowBatteryMessage == nil else {
-            log.notice("still dropped stale")
-            return
-        }
-        let readable = codes.compactMap { CameraScanner.gathered($0) }
-        guard !readable.isEmpty else { return }
-        let now = CameraScanner.nowMillis()
-        process(frame: DetectionFrame(box: lastSelectedBox, decoded: true, timestampMillis: now), now: now, type: "still")
-        if readable.count == 1 {
-            finishReading(readable[0])
-        } else {
-            showSeveral(readable)
-        }
-    }
-
-    /// Switches the camera to a 4:3 format, so it sees the sensor's full width as Android does, then logs the focus distance and the zoom Apple's advice would give, to decide on
-    /// a starting zoom from an iPhone. Called inside the session configuration; the
-    /// preset stays when no 4:3 format fits or the camera cannot be locked.
-    private func useFourThreeFormat(_ camera: AVCaptureDevice) {
-        if let index = CaptureFormat.pick(CaptureFormat.candidates(of: camera)) {
-            do {
-                try camera.lockForConfiguration()
-                camera.activeFormat = camera.formats[index]
-                camera.unlockForConfiguration()
-            } catch {
-                log.error("format lock failed: \(error.localizedDescription, privacy: .public)")
-            }
-        } else {
-            log.notice("format no 4:3 match, keeping preset")
-        }
-        let format = camera.activeFormat
-        let size = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
-        let longFov = format.videoFieldOfView
-        let shortFov = CaptureFormat.shortSideFieldOfView(longSideDegrees: longFov, width: size.width, height: size.height)
-        let focusZoom = CaptureFormat.focusZoom(minimumFocusDistanceMm: camera.minimumFocusDistance,
-                                                fieldOfViewDegrees: shortFov, codeWidthMm: 20, fill: 0.2)
-        log.notice("format \(size.width, privacy: .public)x\(size.height, privacy: .public) fov \(longFov, privacy: .public)/\(shortFov, privacy: .public) minFocus \(camera.minimumFocusDistance, privacy: .public)mm focusZoom \(focusZoom, privacy: .public)")
+        scanner.run()
     }
 
     /// The torch a scan starts with: the hand choice of this visit, else the policy's.
@@ -679,7 +427,7 @@ final class CameraScanner: NSObject, ObservableObject {
 
     /// One frame's brightness: lights the torch once the frames stay dark, and says so.
     private func onLuma(_ mean: Int) {
-        guard availability == .scanning, !isStopped, !interrupted, lowBatteryMessage == nil else { return }
+        guard availability == .scanning, !isStopped, lowBatteryMessage == nil else { return }
         let now = CameraScanner.nowMillis()
         battery.update(BatteryReading.read())
         let lights = hasTorch && torchPolicy.onFrame(meanLuma: Int32(mean), nowMillis: now)
@@ -699,7 +447,7 @@ final class CameraScanner: NSObject, ObservableObject {
         }
         sayHeldOpeningHint(now: now)
         // Said only once the camera took it, as with the zoom notice.
-        setTorch(true, reason: "auto_dark") { [weak self] lit in
+        scanner.setTorch(true, reason: "auto_dark") { [weak self] lit in
             guard let self, lit, self.availability == .scanning else { return }
             let text = CoreWording.text(GuideKeys.shared.torchOn, language: self.language)
             self.lastPhrase = text
@@ -720,7 +468,7 @@ final class CameraScanner: NSObject, ObservableObject {
     func toggleTorch(_ on: Bool) {
         torchPolicy.onUserToggle()
         userTorchChoice = on
-        setTorch(on, reason: "user")
+        scanner.setTorch(on, reason: "user")
         if !on { lastPhrase = CameraScanner.phraseAfterTorchOff(lastPhrase, language: language) }
         updateTorchBatteryLine(lit: on)
     }
@@ -731,100 +479,24 @@ final class CameraScanner: NSObject, ObservableObject {
         phrase == CoreWording.text(GuideKeys.shared.torchOn, language: language) ? "" : phrase
     }
 
-    /// The single place the torch is set, logged with a fixed reason (Android's requestTorch).
-    /// The switch follows at once; if the camera refuses, it goes back to what the camera
-    /// reports, and `done` says whether the torch is now lit.
-    private func setTorch(_ on: Bool, reason: String, done: @escaping @MainActor (Bool) -> Void = { _ in }) {
-        guard let camera, hasTorch else {
-            torchOn = false
-            done(false)
-            return
-        }
-        torchOn = on
-        log.notice("torch requested=\(on, privacy: .public) reason=\(reason, privacy: .public)")
-        sessionQueue.async {
-            do {
-                try camera.lockForConfiguration()
-                camera.torchMode = on ? .on : .off
-                camera.unlockForConfiguration()
-            } catch {
-                Diagnostics.log.error("torch lock failed: \(error.localizedDescription, privacy: .public)")
-            }
-            let lit = camera.torchMode == .on
-            Task { @MainActor [weak self] in
-                self?.torchOn = lit
-                done(lit)
-            }
-        }
-    }
-
-    static func makeZoomPolicy(maxRatio: Float) -> ZoomPolicy {
-        ZoomPolicy(maxRatio: max(maxRatio, 1), smallSide: 0.25, targetSide: 0.4, settleMillis: 1000, lostMillis: 3000)
-    }
-
-    /// Ramps the camera to `ratio`, or jumps there when `animated` is false (a new scan), then
-    /// reports on the main actor whether the camera took it.
-    private func setZoom(_ ratio: Float, animated: Bool, done: @escaping @MainActor (Bool) -> Void = { _ in }) {
-        guard let camera else {
-            done(false)
-            return
-        }
-        sessionQueue.async {
-            let applied: Bool
-            do {
-                try camera.lockForConfiguration()
-                let factor = min(max(CGFloat(ratio), 1), camera.maxAvailableVideoZoomFactor)
-                if animated {
-                    camera.ramp(toVideoZoomFactor: factor, withRate: 4)
-                } else {
-                    camera.cancelVideoZoomRamp()
-                    camera.videoZoomFactor = factor
-                }
-                camera.unlockForConfiguration()
-                applied = true
-            } catch {
-                Diagnostics.log.error("zoom lock failed: \(error.localizedDescription, privacy: .public)")
-                applied = false
-            }
-            Task { @MainActor in done(applied) }
-        }
-    }
-
-    /// Applies a policy step and says it, as Android's ScanActivity.announceZoom does, but only
-    /// once the camera took it. If it did not, the policy goes back to 1x, so it never reads
-    /// boxes as zoomed or tells the person about a zoom that did not happen.
-    private func apply(_ step: ZoomStep) {
-        setZoom(step.ratio, animated: true) { [weak self] applied in
-            guard let self, self.availability == .scanning else { return }
-            guard applied else {
-                self.zoomPolicy.reset()
-                self.setZoom(1, animated: false)
-                return
-            }
-            self.log.notice("zoom \(step.ratio, privacy: .public)")
-            let key = step.change == .zoomIn ? NoticeKeys.shared.zoomIn : NoticeKeys.shared.zoomNormal
-            let text = CoreWording.text(key, language: self.language)
-            self.hint = text
-            // VoiceOver drops it while it reads the screen, so it is posted until said.
-            self.speaker.noticeUntilSaid(text, language: self.language)
-            self.voiceGuide.onSpeech(nowMillis: CameraScanner.nowMillis())
-        }
+    /// Says a zoom the camera took, as Android's ScanActivity.announceZoom does.
+    private func sayZoom(_ change: ZoomChange) {
+        guard availability == .scanning else { return }
+        let text = CoreWording.text(change == .zoomIn ? NoticeKeys.shared.zoomIn : NoticeKeys.shared.zoomNormal,
+                                    language: language)
+        hint = text
+        // VoiceOver drops it while it reads the screen, so it is posted until said.
+        speaker.noticeUntilSaid(text, language: language)
+        voiceGuide.onSpeech(nowMillis: CameraScanner.nowMillis())
     }
 
     private func resetGuidance() {
-        selector.reset()
+        scanner.reset()
         stateMachine.reset()
         announcer.reset()
         cueSmoother.reset()
         voiceGuide.reset()
         noCodeHint.reset()
-        stillPolicy.reset()
-        stillGeneration += 1
-        stillCapture = nil
-        lastSelectedBox = nil
-        frameDecider.reset()
-        zoomPolicy.reset()
-        setZoom(1, animated: false)
         lastState = .searching
         lastPhrase = ""
         hint = ""
@@ -838,7 +510,6 @@ final class CameraScanner: NSObject, ObservableObject {
         cancelLookup()
         details = []
         searchStartedMillis = CameraScanner.nowMillis()
-        lastDetectionMillis = 0
     }
 
     private func showNotice(_ notice: Availability) {
@@ -903,70 +574,15 @@ final class CameraScanner: NSObject, ObservableObject {
         torchBatteryLine = line
     }
 
-    private func handle(codes: [DetectedCode]) {
-        // A frame already queued when the scan ended must not restart anything; the search
-        // also waits behind the low-battery dialog.
-        guard searchRuns else { return }
-        if let since = firstFrameAwaitedSince {
-            firstFrameAwaitedSince = nil
-            log.notice("first frame \((CACurrentMediaTime() - since) * 1000, format: .fixed(precision: 0), privacy: .public) ms after start")
-        }
-        let now = CameraScanner.nowMillis()
-        let rotation = CameraScanner.uprightRotationDegrees()
-        let boxes = codes.map { CameraScanner.uprightBox($0.bounds, rotationDegrees: rotation) }
-        let index = selector.select(boxes: boxes).map { Int($0.int32Value) }
-        let selected = index.map { boxes[$0] }
-        if selected != nil { lastDetectionMillis = now }
-
-        // As Android's CodeScanner: every code actually read goes to the FrameDecider, which
-        // ends the scan only once one repeats (or a gathering window closes); the guidance
-        // target counts only when it was read.
-        let reads = codes.map { CameraScanner.gathered($0) }
-        let readable = reads.compactMap { $0 }
-        let target = index.flatMap { reads[$0] }
-        if selected != nil { lastSelectedBox = selected }
-        // A code seen and not read for a while gets a high-resolution still.
-        // Only while a still can start, so a skipped one does not use up the policy's slot.
-        let stillCanStart = hasStill && stillCapture == nil
-        let seenUnread = selected != nil && target == nil && stillCanStart
-        if stillPolicy.onFrame(seenUnread: seenUnread, nowMillis: now) {
-            captureStill(source: index.map { codes[$0].type } ?? "none")
-        }
-        let decision = frameDecider.onFrame(readable: readable, target: target, nowMillis: now)
-        var delivered: GatheredCode?
-        if let single = decision as? FrameDeciderDecisionSingle<GatheredCode> {
-            delivered = single.barcode
-        } else if let several = decision as? FrameDeciderDecisionSeveral<GatheredCode> {
-            // Kotlin/Native exports this list without its element type.
-            severalRead = several.barcodes.compactMap { $0 as? GatheredCode }
-            // One code left after the casts is read as the only one, as before the list existed.
-            if severalRead.count == 1 { delivered = severalRead.first }
-            log.notice("several codes: \(self.severalRead.count, privacy: .public)")
-        }
-
-        let decided = delivered != nil || severalRead.count > 1
-        process(frame: DetectionFrame(box: selected, decoded: decided, timestampMillis: now), now: now,
-                type: index.map { codes[$0].type })
-        if let delivered {
-            finishReading(delivered)
-        } else if severalRead.count > 1 {
-            showSeveral(severalRead)
-        }
-        severalRead = []
-    }
-
-    /// The core identity of a code the detector read, or nil when it carries no text. The
-    /// format is stored as the core `BarcodeFormat` ordinal, so `finishReading` gets it back.
-    static func gathered(_ code: DetectedCode) -> GatheredCode? {
-        guard let value = code.value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-        guard let format = code.format, format != .unknown else { return nil }
-        return GatheredCode(format: format.ordinal, value: value)
-    }
-
     /// The read ends the scan: the camera stops, «Scanned» was already said by the announcer on
     /// this same frame, and the result sentence follows it, built by the core as on Android.
-    /// Several codes read in one decision, waiting for showSeveral.
-    private var severalRead: [GatheredCode] = []
+    private func codesRead(_ codes: [GatheredCode]) {
+        if codes.count == 1 {
+            finishReading(codes[0])
+        } else {
+            showSeveral(codes)
+        }
+    }
 
     /// The codes to choose from; empty unless several were read at once.
     @Published private(set) var severalChoices: [SeveralCodes.Choice] = []
@@ -1061,7 +677,7 @@ final class CameraScanner: NSObject, ObservableObject {
     }
 
     private func finishReading(_ code: GatheredCode) {
-        let format = CameraScanner.readFormats.first { $0.ordinal == code.format } ?? .unknown
+        let format = code.barcodeFormat
         let calendar = Calendar(identifier: .gregorian)
         let today = calendar.dateComponents([.year, .month, .day], from: Date())
         let read = ReadResult.of(
@@ -1612,25 +1228,6 @@ final class CameraScanner: NSObject, ObservableObject {
         lastPhrase = ""
     }
 
-    /// Whether the search may play: scanning, not stopped or interrupted, and no low-battery
-    /// notice open (the idle frames kept vibrating and guiding behind it).
-    nonisolated static func searchRuns(availability: Availability, stopped: Bool, interrupted: Bool,
-                                       noticeOpen: Bool) -> Bool {
-        availability == .scanning && !stopped && !interrupted && !noticeOpen
-    }
-
-    private var searchRuns: Bool {
-        CameraScanner.searchRuns(availability: availability, stopped: isStopped, interrupted: interrupted,
-                                 noticeOpen: lowBatteryMessage != nil)
-    }
-
-    private func feedEmptyFrameIfIdle() {
-        guard searchRuns else { return }
-        let now = CameraScanner.nowMillis()
-        guard now - lastDetectionMillis >= 150 else { return }
-        process(frame: DetectionFrame(box: nil, decoded: false, timestampMillis: now), now: now, type: nil)
-    }
-
     private func process(frame: DetectionFrame, now: Int64, type: String?) {
         let state = stateMachine.onFrame(frame: frame)
         logTransition(to: state, box: frame.box, now: now, type: type)
@@ -1644,10 +1241,6 @@ final class CameraScanner: NSObject, ObservableObject {
         }
         // A later sighting is a new one, so the guide may ask for «closer» again.
         if state == .searching { voiceGuide.onCodeLost() }
-        // A read ends the scan, so only frames still searching or guiding may change the zoom.
-        if !frame.decoded, let step = zoomPolicy.onFrame(box: frame.box, nowMillis: now) {
-            apply(step)
-        }
 
         // Same order as Android's ScanActivity.handleFrame: the cue first, its direction word
         // while SIGHTED, the vibration for the state and proximity, then the state phrase.
@@ -1725,39 +1318,15 @@ final class CameraScanner: NSObject, ObservableObject {
 
     // MARK: Geometry
 
-    /// Detected bounds are normalized in the camera sensor's own orientation, which is landscape
-    /// with the Home side on the right. The core's `normalizeDetection` takes integer pixels, so the
-    /// box is expressed on a 10,000-unit grid; the result is normalized again, so the grid size
-    /// does not matter.
-    static func uprightBox(_ bounds: CGRect, rotationDegrees: Int32) -> NormalizedRect {
-        let grid: CGFloat = 10_000
-        func unit(_ value: CGFloat) -> Int32 { Int32((min(max(value, 0), 1) * grid).rounded()) }
-        let rect = ImageRect(left: unit(bounds.minX), top: unit(bounds.minY),
-                             right: unit(bounds.maxX), bottom: unit(bounds.maxY))
-        return FrameGeometryKt.normalizeDetection(box: rect, imageWidth: Int32(grid), imageHeight: Int32(grid),
-                                                  rotationDegrees: rotationDegrees, mirrored: false)
-    }
-
     /// The clockwise rotation that turns the sensor image upright for the current interface
     /// orientation. The scan screen follows the device orientation, as on Android, and the
     /// interface orientation already holds against small tilts.
     static func uprightRotationDegrees() -> Int32 {
-        switch HostApp.current.interfaceOrientation() {
-        case .landscapeRight: return 0
-        case .portraitUpsideDown: return 270
-        case .landscapeLeft: return 180
-        default: return 90
-        }
+        CodeScanner.rotationDegrees(for: HostApp.current.interfaceOrientation())
     }
 
-    /// Monotonic milliseconds, like Android's `SystemClock.elapsedRealtime()`.
-    static func nowMillis() -> Int64 { Int64(CACurrentMediaTime() * 1000) }
-
-    /// Every core format a reader can report, to turn a stored ordinal back into the format.
-    static let readFormats: [BarcodeFormat] = [
-        .qrCode, .ean13, .ean8, .upcA, .upcE, .code39, .code93, .code128, .codabar,
-        .itf, .dataMatrix, .pdf417, .aztec, .gs1Databar, .gs1DatabarExpanded,
-    ]
+    /// The clock of the frames.
+    static func nowMillis() -> Int64 { CodeScanner.nowMillis() }
 }
 
 /// Whether the torch was lit when the camera last stopped. Only a running camera's stop counts,

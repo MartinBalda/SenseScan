@@ -5,8 +5,8 @@ import QuartzCore
 /// Turns each camera frame into the codes the guidance follows, whatever library reads them. Codes
 /// nobody has read yet are found by the core locator, so the guidance can lead the user to them;
 /// Vision tries those, and the frame's light is measured for the torch.
-@_spi(SenseScanApp) public final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
-    public typealias SecondRead = (_ pixels: CVPixelBuffer, _ boxes: [CGRect]) -> [DetectedCode]
+final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
+    typealias SecondRead = (_ pixels: CVPixelBuffer, _ boxes: [CGRect]) -> [DetectedCode]
 
     private let reader: any CodeReader
     private let secondRead: SecondRead
@@ -29,7 +29,7 @@ import QuartzCore
     private let gate = NSLock()
     private var reading = true
 
-    public func setReading(_ on: Bool) {
+    func setReading(_ on: Bool) {
         gate.lock(); reading = on; gate.unlock()
     }
 
@@ -38,13 +38,8 @@ import QuartzCore
         return reading
     }
 
-    public convenience init(reader: any CodeReader, deliver: @escaping @Sendable ([DetectedCode]) -> Void,
-                            luma: @escaping @Sendable (Int) -> Void) {
-        self.init(reader: reader, secondRead: { SecondReader.read($0, around: $1) }, deliver: deliver, luma: luma)
-    }
-
     init(reader: any CodeReader,
-         secondRead: @escaping SecondRead,
+         secondRead: @escaping SecondRead = { SecondReader.read($0, around: $1) },
          deliver: @escaping @Sendable ([DetectedCode]) -> Void,
          luma: @escaping @Sendable (Int) -> Void) {
         self.reader = reader
@@ -54,12 +49,12 @@ import QuartzCore
     }
 
     /// Runs on the frame queue; the output drops late frames, so one frame is read at a time.
-    public func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
+    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
                        from connection: AVCaptureConnection) {
         read(sampleBuffer)
     }
 
-    /// Only frames with codes are handed on; CameraScanner's timer feeds the empty frames that let
+    /// Only frames with codes are handed on; `CodeScanner`'s timer feeds the empty frames that let
     /// the guidance notice a lost code.
     func read(_ frame: CMSampleBuffer) {
         guard isReading, let pixels = CMSampleBufferGetImageBuffer(frame) else { return }

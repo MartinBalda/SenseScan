@@ -1,4 +1,5 @@
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanScanner
 
 /// The codes worth offering from a still image, as Android's
 /// `usableReads` and `handleReads`. A code seen but not read is dropped. The same format and value
@@ -21,7 +22,7 @@ enum ImageReads {
     static func outcome(_ detected: [DetectedCode]?) -> Outcome {
         guard let detected else { return .openFailed }
         var codes: [GatheredCode] = []
-        for code in detected.compactMap(CameraScanner.gathered) where !codes.contains(code) {
+        for code in detected.compactMap(\.gathered) where !codes.contains(code) {
             codes.append(code)
         }
         switch codes.count {
