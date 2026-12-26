@@ -264,6 +264,15 @@ extension PackageTextTests {
         XCTAssertNil(scanner.resultImage)
     }
 
+    /// A camera that fails while it looks for text says so, instead of waiting without a word.
+    @MainActor
+    func testACameraThatFailsWhileReadingIsSaid() {
+        let reader = PackageTextReader()
+        reader.cameraFailed()
+        XCTAssertEqual(reader.phase, .failed)
+        XCTAssertEqual(reader.status, CoreWording.text(PackageTextKeys.shared.cameraError, language: reader.language))
+    }
+
     /// Data that is not an image is said as text that could not be read, never as «no text».
     func testAnImageThatDoesNotOpenHasNoReading() async {
         let reading = await PackageTextScanner.read(Data([1, 2, 3]))

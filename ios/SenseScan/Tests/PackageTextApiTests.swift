@@ -22,6 +22,8 @@ final class PackageTextApiTests: XCTestCase {
             settled = lines.map(\.text)
         }
         scanner.onTorchChange = { torch.append($0) }
+        scanner.onInterruption = { interrupted in _ = interrupted }
+        scanner.onFailure = { error in _ = error?.code }
         _ = AVCaptureVideoPreviewLayer(session: scanner.session)
         #if targetEnvironment(simulator)
         XCTAssertFalse(scanner.start())
