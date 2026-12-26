@@ -134,6 +134,7 @@
 "package_text_button" = "Scan the package text";
 "package_text_title" = "Package text";
 "package_text_reading" = "Reading the text…";
+"package_text_interrupted" = "The camera is in use, for example by a call. Scanning goes on by itself when it is free.";
 "package_text_use" = "Use as name";
 "package_text_again" = "Scan text again";
 "choose_from_gallery" = "Choose from gallery";

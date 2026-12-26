@@ -79,6 +79,8 @@ final class PackageTextReader: ObservableObject {
     private let haptics = HapticRenderer()
     private let speaker = GuidanceSpeaker()
     private var reading = false
+    /// Whether SenseScan is in front: leaving it takes the camera too, and nothing is said then.
+    var inFront = true
     let language = CoreWording.currentLanguage
     /// Each reading run's number, so a guidance or an image of an earlier run changes nothing after
     /// «Escanear texto de nuevo».
@@ -91,6 +93,7 @@ final class PackageTextReader: ObservableObject {
     init() {
         scanner.onReading = { [weak self] in self?.feed($0) }
         scanner.onTorchChange = { [weak self] in self?.torchOn = $0 }
+        scanner.onInterruption = { [weak self] in self?.cameraInterrupted($0) }
         scanner.onFailure = { [weak self] _ in self?.cameraFailed() }
     }
 
@@ -170,6 +173,24 @@ final class PackageTextReader: ObservableObject {
         show(CoreWording.text(PackageTextKeys.shared.cameraError, language: language))
     }
 
+    /// A call or another app took the camera: the screen says so, and that it goes on by itself. Once
+    /// the camera is back, the guidance is said again and the reading starts afresh after it.
+    func cameraInterrupted(_ interrupted: Bool) {
+        guard phase == .searching, image == nil else { return }
+        run += 1
+        reading = false
+        stability.reset()
+        speaker.stop()
+        guard interrupted else {
+            // The system turned the torch off with the camera.
+            if torchOn { scanner.setTorch(true) }
+            guideThenRead(volumeWarning: nil)
+            return
+        }
+        status = ScreenText.of("package_text_interrupted")
+        if inFront { speaker.noticeUntilSaid(status, language: language) }
+    }
+
     private func begin() {
         guard scanner.start() else {
             phase = .failed
@@ -182,17 +203,20 @@ final class PackageTextReader: ObservableObject {
             scanner.setTorch(true)
         }
         phase = .searching
-        // The camera starts now; its readings count once the guidance was said (or given up), so
-        // the list never cuts it.
-        let guidance = CoreWording.text(PackageTextKeys.shared.guidance, language: language)
-        let runNumber = run
-        status = guidance
         // Zero vibrates now; low is said after the guidance, before the reading starts.
         let volumeWarning = volumeNotice.check()
         if volumeWarning?.action == .vibrate, ChannelSettingsStore().load().haptics {
             haptics.play(HapticPlanKt.planHaptics(state: .decoded, proximity: 1, tuning: GuidanceTunings.haptic))
         }
-        let sayVolume = volumeWarning?.action == .speak ? volumeWarning?.text : nil
+        guideThenRead(volumeWarning: volumeWarning?.action == .speak ? volumeWarning?.text : nil)
+    }
+
+    /// Shows and says the guidance, then the volume warning. The camera already runs, and its readings
+    /// count once those were said (or given up), so the list never cuts them.
+    private func guideThenRead(volumeWarning sayVolume: String?) {
+        let guidance = CoreWording.text(PackageTextKeys.shared.guidance, language: language)
+        let runNumber = run
+        status = guidance
         speaker.noticeUntilSaid(guidance, language: language) { [weak self] in
             guard let self else { return }
             guard let sayVolume, self.phase == .searching, runNumber == self.run else {
@@ -371,6 +395,12 @@ struct PackageTextView: View {
         .onDisappear {
             closed = true
             reader.leave()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            reader.inFront = false
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            reader.inFront = true
         }
         .onChange(of: reader.phase) { phase in
             guard PackageTextChoice.outcomeTakesFocus(phase) else { return }

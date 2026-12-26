@@ -134,6 +134,7 @@
 "package_text_button" = "Escanear el texto del producto";
 "package_text_title" = "Texto del producto";
 "package_text_reading" = "Leyendo el texto…";
+"package_text_interrupted" = "La cámara está ocupada, por ejemplo por una llamada. Cuando se libere, el escaneo sigue solo.";
 "package_text_use" = "Usar como nombre";
 "package_text_again" = "Escanear texto de nuevo";
 "choose_from_gallery" = "Elegir de la galería";
