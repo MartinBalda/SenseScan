@@ -90,7 +90,7 @@ class PrivacyPolicyPageTest {
         listOf("index.html", "es.html").forEach { name ->
             val html = page(name)
 
-            assertTrue(html.contains("""<time datetime="2026-12-24">"""), "$name effective date")
+            assertTrue(html.contains("""<time datetime="2026-12-25">"""), "$name effective date")
             assertTrue(html.contains("<nav aria-label="), "$name nav landmark")
             assertTrue(html.contains("overflow-wrap"), "$name wraps long text")
             assertTrue(html.contains(":focus"), "$name focus ring")
