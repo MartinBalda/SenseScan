@@ -421,7 +421,7 @@ enum ImageStage: Equatable {
         // Files does not call back when the person cancels; a failure to hand over the file is
         // said as an image that did not open.
         .fileImporter(isPresented: $pickingFile,
-                      allowedContentTypes: [.image, .pdf] + OfficeKind.contentTypes) { result in
+                      allowedContentTypes: [.image] + DocumentKind.contentTypes) { result in
             picked = .file
             switch result {
             case .success(let url): readFile(PickedKind.of(url)) { await ScanView.contents(of: url) }
@@ -619,12 +619,8 @@ enum ImageStage: Equatable {
     /// OpenDocument file, or an image.
     private func readFile(_ kind: PickedKind, sharedImages: Int = 1, load: @escaping () async -> Data?) {
         switch kind {
-        case .pdf:
-            readDocument(load: load)
-        case .office(let office):
-            readDocument(place: office.hasSlides ? .slide : .image, load: load) { data, progress in
-                await OfficeReader.read(data, kind: office, progress: progress)
-            }
+        case .document(let document):
+            readDocument(document, load: load)
         case .image:
             readImage(sharedImages: sharedImages, load)
         }
@@ -661,24 +657,23 @@ enum ImageStage: Equatable {
 
     /// Reads a picked PDF or Office document: «Abriendo el documento…», «Leyendo página
     /// N de M» (or diapositiva, or imagen), then its outcome.
-    private func readDocument(place: DocumentPlace = .page, load: @escaping () async -> Data?,
-                              reader: @escaping (Data, @escaping @Sendable (Int, Int) -> Void) async
-                                  -> Result<DocumentScan, DocumentFailure> = { data, progress in
-                                      await PdfReader.read(data, progress: progress)
-                                  }) {
+    private func readDocument(_ kind: DocumentKind, load: @escaping () async -> Data?) {
         readingImage = true
         readingDocument = true
-        scanner.showDocumentReading(place: place)
+        scanner.showDocumentReading(place: kind.place)
         imageTask?.cancel()
         let scanner = scanner
         imageTask = Task {
             let read: Result<DocumentScan, DocumentFailure>
-            if let data = await load() {
-                read = await reader(data) { page, total in
+            do {
+                guard let data = await load() else { throw DocumentFailure.unreadable }
+                read = .success(try await DocumentReader.read(data, kind: kind) { page, total in
                     Task { @MainActor in scanner.showDocumentProgress(page: page, total: total) }
-                }
-            } else {
-                read = .failure(.unreadable)
+                })
+            } catch let failure as DocumentFailure {
+                read = .failure(failure)
+            } catch {
+                return // cancelled: «Cancelar» or leaving the screen has already said so
             }
             guard !Task.isCancelled else { return }
             scanner.showDocumentOutcome(read)

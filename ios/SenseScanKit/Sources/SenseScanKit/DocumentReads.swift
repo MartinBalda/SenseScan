@@ -2,63 +2,16 @@ import Foundation
 import SenseScanCore
 @_spi(SenseScanApp) import SenseScanScanner
 
-/// Why a document gave no pages to read, as Android's `DocumentFailure`.
-enum DocumentFailure: Error, Equatable {
-    case passwordProtected
-    case unreadable
-    case tooLarge
-}
-
-/// Where in a document a code was found, as Android's `DocumentLocation`: a PDF's page, a
-/// presentation's slide, or an image embedded in any other Office document.
-enum DocumentPlace: Equatable {
-    case page, slide, image
-}
-
-/// What a document reader found: one entry per page or image it covered, in order, with the codes
-/// detected there (empty for one that could not be read, so numbers stay right), how many could
-/// not be read, and whether a limit stopped the read.
-struct DocumentScan {
-    var pages: [[DetectedCode]]
-    /// The entries that could not be read, among `pages`.
-    var skipped = 0
-    var limitReached = false
-    var place: DocumentPlace = .page
-    /// Each entry's page, slide or image number; empty when entry N is number N + 1.
-    var numbers: [Int] = []
-    /// Images skipped without an entry: a format that is not read, such as EMF or SVG.
-    var unlisted = 0
-    /// Each entry's sheet and cell in a spreadsheet; empty, or nil for an entry, otherwise.
-    var sheets: [SheetPlace?] = []
-
-    func sheet(at index: Int) -> SheetPlace? {
-        index < sheets.count ? sheets[index] : nil
-    }
-
-    func number(at index: Int) -> Int {
-        index < numbers.count ? numbers[index] : index + 1
-    }
-}
-
-/// A code with the 1-based page, slide or image number it was first found on, and its sheet and
-/// cell when that image is in a spreadsheet.
-struct PageCode: Equatable {
-    let code: GatheredCode
-    let page: Int
-    var sheet: SheetPlace? = nil
-}
-
 /// The codes worth offering from a PDF and the texts that say them, as Android's
-/// `DocumentCodeScanner` and `DocumentScanWording`. A code repeated on several pages, such as a
-/// footer, is offered once with its first page, so a spoken list never repeats an item.
+/// `DocumentScanWording`. `DocumentReader` reads them and gives each code once.
 @MainActor
 enum DocumentReads {
     enum Outcome: Equatable {
         case failed(DocumentFailure)
         case none
-        case one(PageCode)
+        case one(LocatedCode)
         /// Two or more codes, in page order; nothing is chosen for the user.
-        case several([PageCode])
+        case several([LocatedCode])
     }
 
     static func outcome(_ result: Result<DocumentScan, DocumentFailure>) -> Outcome {
@@ -67,13 +20,7 @@ enum DocumentReads {
         case .failure(let failure): return .failed(failure)
         case .success(let read): scan = read
         }
-        var codes: [PageCode] = []
-        for (index, detected) in scan.pages.enumerated() {
-            for code in detected.compactMap(\.gathered)
-            where !codes.contains(where: { $0.code == code }) {
-                codes.append(PageCode(code: code, page: scan.number(at: index), sheet: scan.sheet(at: index)))
-            }
-        }
+        let codes = scan.codes
         switch codes.count {
         case 0: return .none
         case 1: return .one(codes[0])
@@ -93,7 +40,7 @@ enum DocumentReads {
     /// «No se encontró ningún código en el documento.», plus why when not a page or image could be read.
     static func noCodeMessage(_ scan: DocumentScan, language: WordingLanguage) -> String {
         let none = CoreWording.text(DocumentKeys.shared.noCode, language: language)
-        guard scan.pages.count <= scan.skipped else { return none }
+        guard scan.itemsRead <= 0 else { return none }
         return none + " " + CoreWording.text(DocumentKeys.shared.noReadableImages, language: language)
     }
 
@@ -107,7 +54,7 @@ enum DocumentReads {
             notes.append(CoreWording.quantity(pages ? keys.limitPages : keys.limitImages, count: scan.pages.count,
                                               language: language))
         }
-        let skipped = scan.skipped + scan.unlisted
+        let skipped = scan.skippedItems
         if skipped > 0 {
             let key = scan.limitReached ? keys.skippedOfLimit : (pages ? keys.skippedPages : keys.skippedImages)
             notes.append(CoreWording.quantity(key, count: skipped, language: language))

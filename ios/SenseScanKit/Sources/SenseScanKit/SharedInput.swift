@@ -1,31 +1,21 @@
 import Foundation
 import SenseScanCore
+import SenseScanScanner
 import UniformTypeIdentifiers
 
-/// What a picked or shared file is read as: a PDF, an Office or OpenDocument file, or
-/// else an image.
+/// What a picked or shared file is read as: a document, or else an image.
 enum PickedKind: Equatable {
-    case pdf
-    case office(OfficeKind)
+    case document(DocumentKind)
     case image
 
     /// By the file's type; an unknown type is tried as an image.
     static func of(type: UTType?) -> PickedKind {
-        guard let type else { return .image }
-        if type.conforms(to: .pdf) { return .pdf }
-        for kind in OfficeKind.allCases {
-            if let office = UTType(filenameExtension: kind.rawValue, conformingTo: .data), type.conforms(to: office) {
-                return .office(kind)
-            }
-        }
-        return .image
+        type.flatMap { DocumentKind.of(type: $0) }.map(PickedKind.document) ?? .image
     }
 
     /// A file Files lent, by its extension, as «Elegir un archivo» has always chosen.
     static func of(_ url: URL) -> PickedKind {
-        if UTType(filenameExtension: url.pathExtension)?.conforms(to: .pdf) ?? false { return .pdf }
-        if let office = OfficeKind.of(url) { return .office(office) }
-        return .image
+        DocumentKind.of(url).map(PickedKind.document) ?? .image
     }
 
     /// A shared file: by its name's extension when that names a PDF or an Office file, else by
@@ -42,7 +32,7 @@ enum PickedKind: Equatable {
 /// What SenseScan's share sheet screen loads from the item another app shares.
 @_spi(SenseScanApp) public enum SharedInput {
     /// The types the screen reads, as «Elegir un archivo» offers them.
-    static let readableTypes: [UTType] = [.image, .pdf] + OfficeKind.contentTypes
+    static let readableTypes: [UTType] = [.image] + DocumentKind.contentTypes
 
     /// The first of the attachment's types that is an image, a PDF or an Office file, in the order
     /// the sharing app listed them; nil when none is.

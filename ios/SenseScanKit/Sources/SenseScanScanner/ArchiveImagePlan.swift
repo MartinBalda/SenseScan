@@ -2,7 +2,7 @@ import Foundation
 import UniformTypeIdentifiers
 
 /// The Office and OpenDocument packages whose embedded images are read, as Android's `DocumentKind` without its PDF. Legacy doc, xls and ppt are not packages.
-enum OfficeKind: String, CaseIterable {
+public enum OfficeKind: String, CaseIterable, Sendable {
     case docx, pptx, xlsx, odt, ods, odp
 
     /// The kind by the file's extension, nil for anything else.
@@ -17,13 +17,6 @@ enum OfficeKind: String, CaseIterable {
 
     /// Presentations number their images by slide.
     var hasSlides: Bool { self == .pptx || self == .odp }
-}
-
-/// Where a spreadsheet image is: its sheet's name, and the cell where it starts, such as
-/// «B3»; no cell for a picture that is not anchored to one, such as a sheet's background.
-struct SheetPlace: Equatable {
-    let sheet: String
-    let cell: String?
 }
 
 /// One image entry to read, the slide it is on when the format has slides, and its sheet and

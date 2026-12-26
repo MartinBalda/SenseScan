@@ -605,7 +605,7 @@ final class CameraScanner: NSObject, ObservableObject {
                     // A spreadsheet's «Hoja Ventas, celda B3: …».
                     label = DocumentReads.entryLabel(sheet, description: choice.description)
                 } else {
-                    label = ScreenText.of(DocumentReads.entryKey(documentPlace), located.page, choice.description)
+                    label = ScreenText.of(DocumentReads.entryKey(documentPlace), located.number, choice.description)
                 }
                 return SeveralCodes.Choice(code: choice.code, description: label)
             }
@@ -1124,7 +1124,7 @@ final class CameraScanner: NSObject, ObservableObject {
     /// The code shown as the result, to keep its page line when a lookup rebuilds the details.
     private var readCode: GatheredCode?
     /// A PDF's codes with their pages and its limit and skipped notes; empty otherwise.
-    private var documentCodes: [PageCode] = []
+    private var documentCodes: [LocatedCode] = []
     private var documentNotes: String?
     /// True from «Abriendo el documento…» until the outcome, so a late page update is dropped.
     private var documentInProgress = false
@@ -1132,7 +1132,7 @@ final class CameraScanner: NSObject, ObservableObject {
     /// of another Office document.
     private var documentPlace: DocumentPlace = .page
 
-    private func documentCode(of code: GatheredCode) -> PageCode? {
+    private func documentCode(of code: GatheredCode) -> LocatedCode? {
         documentCodes.first { $0.code == code }
     }
 
@@ -1140,7 +1140,7 @@ final class CameraScanner: NSObject, ObservableObject {
     private func documentLines(for code: GatheredCode) -> [String] {
         guard let located = documentCode(of: code) else { return [] }
         let found = located.sheet.map { DocumentReads.foundText(sheet: $0, language: language) }
-            ?? DocumentReads.foundText(page: located.page, place: documentPlace, language: language)
+            ?? DocumentReads.foundText(page: located.number, place: documentPlace, language: language)
         return [found] + [documentNotes].compactMap { $0 }
     }
 

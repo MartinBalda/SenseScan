@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import PDFKit
 import QuartzCore
-import SenseScanScanner
+@_spi(SenseScanApp) import SenseScanLog
 
 /// Reads the codes in a picked PDF, as Android's
 /// `DocumentReader.readPdf`: each page is drawn on white with its longest side at 2000 px and read
@@ -37,11 +37,11 @@ enum PdfReader {
                         readPage: (CGImage) -> [DetectedCode]) -> Result<DocumentScan, DocumentFailure> {
         let started = CACurrentMediaTime()
         guard let document = PDFDocument(data: data) else {
-            Diagnostics.log.notice("pdf did not open")
+            DiagnosticLog.log.notice("pdf did not open")
             return .failure(.unreadable)
         }
         if document.isLocked {
-            Diagnostics.log.notice("pdf is password protected")
+            DiagnosticLog.log.notice("pdf is password protected")
             return .failure(.passwordProtected)
         }
         guard document.pageCount > 0 else { return .failure(.unreadable) }
@@ -59,7 +59,7 @@ enum PdfReader {
             scan.pages.append(readPage(picture))
         }
         let millis = (CACurrentMediaTime() - started) * 1000
-        Diagnostics.log.notice("pdf read \(scan.pages.count, privacy: .public) of \(document.pageCount, privacy: .public) pages, \(scan.skipped, privacy: .public) skipped, in \(millis, format: .fixed(precision: 0), privacy: .public) ms")
+        DiagnosticLog.log.notice("pdf read \(scan.pages.count, privacy: .public) of \(document.pageCount, privacy: .public) pages, \(scan.skipped, privacy: .public) skipped, in \(millis, format: .fixed(precision: 0), privacy: .public) ms")
         return .success(scan)
     }
 

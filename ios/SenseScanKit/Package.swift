@@ -1,5 +1,5 @@
 // swift-tools-version:5.9
-// SenseScan for iPhone, on the shared core: SenseScanScanner has the camera and reads the codes;
+// SenseScan for iPhone, on the shared core: SenseScanScanner has the camera and reads the codes, in images and documents too;
 // SenseScanFeedback has the sounds, the vibration and the voice; SenseScanKit has the screens and
 // their guidance, built on both. SenseScanLog is their log, not a library of its own. The core is built from
 // :guidance-core and copied into Frameworks/ (see ios/README.md).

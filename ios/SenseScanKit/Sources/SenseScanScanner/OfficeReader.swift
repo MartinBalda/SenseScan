@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import QuartzCore
-@_spi(SenseScanApp) import SenseScanScanner
+@_spi(SenseScanApp) import SenseScanLog
 
 /// The bounds that keep a hostile or just huge document from exhausting the iPhone, Android's
 /// `DocumentLimits`; tests pass small ones.
@@ -45,7 +45,7 @@ enum OfficeReader {
         switch ZipArchive.open(data, maxEntries: limits.maxEntries) {
         case .success(let opened): archive = opened
         case .failure(let failure):
-            Diagnostics.log.notice("office package did not open")
+            DiagnosticLog.log.notice("office package did not open")
             return .failure(failure)
         }
         let planned = ArchiveImagePlan.plan(kind, names: archive.names) { name in
@@ -79,7 +79,7 @@ enum OfficeReader {
         }
         if readable.count > limits.maxImages { scan.limitReached = true }
         let millis = (CACurrentMediaTime() - started) * 1000
-        Diagnostics.log.notice("office read \(scan.pages.count, privacy: .public) of \(planned.count, privacy: .public) images, \(scan.skipped + scan.unlisted, privacy: .public) skipped, in \(millis, format: .fixed(precision: 0), privacy: .public) ms")
+        DiagnosticLog.log.notice("office read \(scan.pages.count, privacy: .public) of \(planned.count, privacy: .public) images, \(scan.skipped + scan.unlisted, privacy: .public) skipped, in \(millis, format: .fixed(precision: 0), privacy: .public) ms")
         return .success(scan)
     }
 }
