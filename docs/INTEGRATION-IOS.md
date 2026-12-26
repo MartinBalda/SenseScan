@@ -187,7 +187,44 @@ Each `DetectedCode` has:
 
 ### Your own screen
 
-`ScanScreen` is the fastest way, and its guidance is already solved. If you build your own screen, add the `SenseScanFeedback` library of the same package: it has only the sounds, the vibration and the voice, as `:feedback-android` does on Android.
+`ScanScreen` is the fastest way, and its guidance is already solved. If you build your own screen, the same package has two smaller libraries, and you can add either or both:
+
+- `SenseScanScanner`: the guided camera and the reading of images, as `:scanner-android` on Android.
+- `SenseScanFeedback`: the sounds, the vibration and the voice, as `:feedback-android`.
+
+#### The guided camera
+
+```swift
+import AVFoundation
+import SenseScanCore
+import SenseScanScanner
+
+let scanner = CodeScanner(interfaceOrientation: { myWindowScene.interfaceOrientation })
+previewLayer.session = scanner.session // your AVCaptureVideoPreviewLayer
+
+scanner.onFrame = { frame, _ in
+    // About ten a second. frame.box is where the code is, from 0 to 1 and upright, or nil with none in view.
+    // Give the frame to the core's GuidanceStateMachine, and play and say what it decides.
+}
+scanner.onRead = { codes in
+    scanner.stop()
+    show(codes.map { ($0.barcodeFormat, $0.value) }) // one, or several to choose from
+}
+
+guard scanner.start() else { return showNoCamera() } // once the person allowed the camera
+
+// When your screen closes:
+scanner.stop()
+```
+
+- The camera follows one code among those in view and reads it as `ScanScreen` does, with its high-resolution stills and its zoom. It shows, says and plays nothing.
+- Your app asks for the camera permission, with `NSCameraUsageDescription` in its `Info.plist`.
+- `setTorch` turns the torch on. `onLuma` gives the brightness of the frames, for the core's `TorchPolicy`.
+- `onZoomChange`, `onInterruption` and `onFailure` tell what the person needs to know: say it and show it.
+- `StillImageReader.read(data)` gives the codes of an image file: an empty list if it has none, or nil if it is not an image.
+- `CodeReaders.make` puts your own reader here too; see "Your own reader" above.
+
+#### The sounds, the vibration and the voice
 
 ```swift
 import SenseScanCore
@@ -218,7 +255,7 @@ AudioSessionSetup.deactivate() // other apps get their volume back
 - `speakGuidance` uses VoiceOver when it is on, unless the person chose a voice in your settings. `speak` always uses VoiceOver when it is on.
 - `GuidanceSpeaker.installedVoices(for:)` lists the voices to offer.
 
-The guided camera is not a separate library on iPhone yet: it comes inside `ScanScreen`. Your screen brings its own camera and is responsible for its own accessibility.
+Your own screen is responsible for its own accessibility.
 
 ### Language
 
