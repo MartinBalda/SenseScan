@@ -69,7 +69,7 @@ final class ScannerApiTests: XCTestCase {
         XCTAssertFalse(scanner.hasTorch)
         scanner.setTorch(true)
         XCTAssertFalse(scanner.torchOn)
-        XCTAssertEqual(torch, [false])
+        XCTAssertTrue(torch.isEmpty)
         #endif
         scanner.isPaused = true
         scanner.reset()

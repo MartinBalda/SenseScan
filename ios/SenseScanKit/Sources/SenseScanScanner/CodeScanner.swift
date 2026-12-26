@@ -9,7 +9,8 @@ import UIKit
 /// view, says where it is at each frame, and hands on the codes once read. It shows, says and plays
 /// nothing: a screen does, with `session` for the image and the shared core for the guidance.
 ///
-/// Used from the main actor, where every callback runs too. The app asks for the camera permission
+/// Used from the main actor, where every callback runs too. It keeps its callbacks, so capture it
+/// weakly in them. The app asks for the camera permission
 /// before `start()`, and calls `stop()` when its screen goes away.
 @MainActor
 public final class CodeScanner {
@@ -23,7 +24,8 @@ public final class CodeScanner {
     public var onLuma: @MainActor (_ mean: Int) -> Void = { _ in }
     /// The camera took a zoom chosen for a code seen small, or went back from it.
     public var onZoomChange: @MainActor (_ change: ZoomChange) -> Void = { _ in }
-    /// The torch was turned on or off, or the camera refused and it is back as it was.
+    /// The torch changed: told as soon as it is asked for, and again only if the camera refused, with
+    /// the torch back as it was.
     public var onTorchChange: @MainActor (_ on: Bool) -> Void = { _ in }
     /// True when the system takes the camera (a call, another app), false when it gives it back.
     /// Nothing is delivered in between; call `reset()` to search afresh.
@@ -42,7 +44,7 @@ public final class CodeScanner {
 
     /// Whether the torch is lit.
     public private(set) var torchOn = false {
-        didSet { onTorchChange(torchOn) }
+        didSet { if torchOn != oldValue { onTorchChange(torchOn) } }
     }
 
     private let interfaceOrientation: @MainActor () -> UIInterfaceOrientation
@@ -64,8 +66,7 @@ public final class CodeScanner {
         }
     )
     /// A high-resolution still of a code the frames see but cannot read, such as an Ontario
-    /// health card's dense PDF417. The system shutter
-    /// sound is kept: it tells the person a still was taken.
+    /// health card's dense PDF417.
     private let photoOutput = AVCapturePhotoOutput()
     private var hasStill = false
     /// The capture in flight, held until its still has been read; nil when none is.

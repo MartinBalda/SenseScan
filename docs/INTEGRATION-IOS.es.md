@@ -206,8 +206,8 @@ scanner.onFrame = { frame, _ in
     // About ten a second. frame.box is where the code is, from 0 to 1 and upright, or nil with none in view.
     // Give the frame to the core's GuidanceStateMachine, and play and say what it decides.
 }
-scanner.onRead = { codes in
-    scanner.stop()
+scanner.onRead = { [weak scanner] codes in
+    scanner?.stop()
     show(codes.map { ($0.barcodeFormat, $0.value) }) // one, or several to choose from
 }
 

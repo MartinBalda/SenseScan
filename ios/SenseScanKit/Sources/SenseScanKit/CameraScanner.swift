@@ -130,7 +130,7 @@ final class CameraScanner: NSObject, ObservableObject {
     }
 
     /// The camera and what it reads: a module of its own, which other apps can use.
-    private let scanner = CodeScanner(interfaceOrientation: { HostApp.current.interfaceOrientation() })
+    let scanner = CodeScanner(interfaceOrientation: { HostApp.current.interfaceOrientation() })
     var session: AVCaptureSession { scanner.session }
 
     /// The one camera image of this scanner: every host on screen shows this view, so the
@@ -183,7 +183,7 @@ final class CameraScanner: NSObject, ObservableObject {
     private let battery = BatteryBox()
     /// Android's low-battery dialog: shown once per scan when the automatic light was
     /// withheld; the search pauses behind it.
-    @Published private(set) var lowBatteryMessage: String? {
+    @Published var lowBatteryMessage: String? {
         didSet { scanner.isPaused = lowBatteryMessage != nil }
     }
     /// «Batería baja: N %» under the torch switch while the person keeps it lit on a low battery.

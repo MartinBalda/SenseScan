@@ -63,4 +63,14 @@ final class LowBatteryTests: XCTestCase {
         XCTAssertFalse(CodeScanner.delivers(running: false, interrupted: false, paused: false))
         XCTAssertFalse(CodeScanner.delivers(running: true, interrupted: true, paused: false))
     }
+
+    /// The notice is what pauses the camera's frames, and closing it lets them through again.
+    @MainActor
+    func testTheLowBatteryNoticePausesTheCamera() {
+        let scanner = CameraScanner()
+        scanner.lowBatteryMessage = "Low battery"
+        XCTAssertTrue(scanner.scanner.isPaused)
+        scanner.closeLowBatteryDialog()
+        XCTAssertFalse(scanner.scanner.isPaused)
+    }
 }
