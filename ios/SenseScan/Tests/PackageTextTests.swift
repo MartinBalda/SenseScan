@@ -286,6 +286,16 @@ extension PackageTextTests {
         reader.stop()
     }
 
+    /// Said only while SenseScan is in front and looks for text, so also on coming back to it during
+    /// a call that keeps the camera.
+    @MainActor
+    func testTheTakenCameraIsSaidOnlyInFrontWhileLookingForText() {
+        XCTAssertTrue(PackageTextChoice.saysCameraTaken(.searching, taken: true, inFront: true))
+        XCTAssertFalse(PackageTextChoice.saysCameraTaken(.searching, taken: true, inFront: false))
+        XCTAssertFalse(PackageTextChoice.saysCameraTaken(.searching, taken: false, inFront: true))
+        XCTAssertFalse(PackageTextChoice.saysCameraTaken(.list, taken: true, inFront: true))
+    }
+
     /// Once there is an outcome, the camera's comings and goings change nothing on the screen.
     @MainActor
     func testACameraTakenAfterTheOutcomeChangesNothing() {
