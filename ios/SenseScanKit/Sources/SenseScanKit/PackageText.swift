@@ -38,6 +38,11 @@ enum PackageTextChoice {
         phase == .searching && hasTorch
     }
 
+    /// Whether to say that a call or another app has the camera.
+    static func saysCameraTaken(_ phase: PackageTextReader.Phase, taken: Bool, inFront: Bool) -> Bool {
+        phase == .searching && taken && inFront
+    }
+
     /// The core's count, then the turn to make when the text was not upright, so VoiceOver
     /// reads both from the one status line.
     static func status(count: Int, orientation: TextOrientation, language: WordingLanguage) -> String {
@@ -80,7 +85,9 @@ final class PackageTextReader: ObservableObject {
     private let speaker = GuidanceSpeaker()
     private var reading = false
     /// Whether SenseScan is in front: leaving it takes the camera too, and nothing is said then.
-    var inFront = true
+    private var inFront = true
+    /// True while a call or another app has the camera.
+    private var cameraTaken = false
     let language = CoreWording.currentLanguage
     /// Each reading run's number, so a guidance or an image of an earlier run changes nothing after
     /// «Escanear texto de nuevo».
@@ -152,6 +159,7 @@ final class PackageTextReader: ObservableObject {
 
     func stop() {
         reading = false
+        cameraTaken = false
         imageTask?.cancel()
         imageTask = nil
         // A guidance still being said for this run must not start the reading later.
@@ -177,6 +185,7 @@ final class PackageTextReader: ObservableObject {
     /// the camera is back, the guidance is said again and the reading starts afresh after it.
     func cameraInterrupted(_ interrupted: Bool) {
         guard phase == .searching, image == nil else { return }
+        cameraTaken = interrupted
         run += 1
         reading = false
         stability.reset()
@@ -188,7 +197,29 @@ final class PackageTextReader: ObservableObject {
             return
         }
         status = ScreenText.of("package_text_interrupted")
-        if inFront { speaker.noticeUntilSaid(status, language: language) }
+        sayCameraTaken()
+    }
+
+    private func sayCameraTaken() {
+        guard PackageTextChoice.saysCameraTaken(phase, taken: cameraTaken, inFront: inFront) else { return }
+        speaker.noticeUntilSaid(status, language: language)
+    }
+
+    /// SenseScan left the front.
+    func leftFront() {
+        inFront = false
+    }
+
+    /// SenseScan is in front again. The camera usually comes back a moment later; if a call still has
+    /// it by then, that is said, since it was not when the call covered the screen.
+    func cameToFront() {
+        guard !inFront else { return }
+        inFront = true
+        let runNumber = run
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self, runNumber == self.run else { return }
+            self.sayCameraTaken()
+        }
     }
 
     private func begin() {
@@ -397,10 +428,10 @@ struct PackageTextView: View {
             reader.leave()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
-            reader.inFront = false
+            reader.leftFront()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            reader.inFront = true
+            reader.cameToFront()
         }
         .onChange(of: reader.phase) { phase in
             guard PackageTextChoice.outcomeTakesFocus(phase) else { return }
