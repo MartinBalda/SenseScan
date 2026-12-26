@@ -1,5 +1,6 @@
 @testable import SenseScan
 @_spi(SenseScanApp) @testable import SenseScanKit
+@_spi(SenseScanApp) @testable import SenseScanScanner
 import XCTest
 
 /// The camera format and the focus-distance zoom.

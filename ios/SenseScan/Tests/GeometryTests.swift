@@ -2,6 +2,7 @@ import CoreGraphics
 import SenseScanCore
 @testable import SenseScan
 @_spi(SenseScanApp) @testable import SenseScanKit
+@_spi(SenseScanApp) @testable import SenseScanScanner
 import XCTest
 
 /// The sensor box turned upright for the interface orientation.
@@ -10,7 +11,7 @@ final class GeometryTests: XCTestCase {
     func testCenteredBoxStaysCenteredInEveryOrientation() {
         let bounds = CGRect(x: 0.4, y: 0.4, width: 0.2, height: 0.2)
         for rotation: Int32 in [0, 90, 180, 270] {
-            let box = CameraScanner.uprightBox(bounds, rotationDegrees: rotation)
+            let box = CodeScanner.uprightBox(bounds, rotationDegrees: rotation)
             XCTAssertEqual(box.centerX, 0.5, accuracy: 0.001, "\(rotation)")
             XCTAssertEqual(box.centerY, 0.5, accuracy: 0.001, "\(rotation)")
         }
@@ -20,13 +21,13 @@ final class GeometryTests: XCTestCase {
     /// the top of the screen: a code near the top must get a small centerY.
     func testSensorLeftIsScreenTopInPortrait() {
         let bounds = CGRect(x: 0.0, y: 0.4, width: 0.2, height: 0.2)
-        let box = CameraScanner.uprightBox(bounds, rotationDegrees: 90)
+        let box = CodeScanner.uprightBox(bounds, rotationDegrees: 90)
         XCTAssertEqual(box.centerY, 0.1, accuracy: 0.001)
         XCTAssertEqual(box.centerX, 0.5, accuracy: 0.001)
     }
 
     func testBoundsOutsideTheFrameAreClamped() {
-        let box = CameraScanner.uprightBox(CGRect(x: -0.5, y: -0.5, width: 2, height: 2), rotationDegrees: 0)
+        let box = CodeScanner.uprightBox(CGRect(x: -0.5, y: -0.5, width: 2, height: 2), rotationDegrees: 0)
         XCTAssertEqual(box.width, 1, accuracy: 0.001)
         XCTAssertEqual(box.height, 1, accuracy: 0.001)
     }
@@ -55,13 +56,13 @@ final class BufferBoundsTests: XCTestCase {
 final class KnownFormatTests: XCTestCase {
     func testKnownFormatIsKept() {
         let code = DetectedCode(bounds: .zero, type: "mlkit", value: "012345678905", format: .upcA)
-        XCTAssertEqual(CameraScanner.gathered(code)?.value, "012345678905")
-        XCTAssertEqual(CameraScanner.gathered(code)?.format, BarcodeFormat.upcA.ordinal)
+        XCTAssertEqual(code.gathered?.value, "012345678905")
+        XCTAssertEqual(code.gathered?.format, BarcodeFormat.upcA.ordinal)
     }
 
     /// A code seen but not read has no value: it guides, but never ends the scan.
     func testSeenButUnreadableCodeIsNotRead() {
         let code = DetectedCode(bounds: .zero, type: "mlkit", value: nil, format: .ean13)
-        XCTAssertNil(CameraScanner.gathered(code))
+        XCTAssertNil(code.gathered)
     }
 }

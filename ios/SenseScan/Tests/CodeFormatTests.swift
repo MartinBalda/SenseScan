@@ -13,9 +13,9 @@ final class CodeFormatTests: XCTestCase {
         for symbology in VisionCodeReader.symbologies {
             let format = VisionCodeReader.coreFormat(symbology)
             XCTAssertNotEqual(format, .unknown, symbology.rawValue)
-            XCTAssertTrue(CameraScanner.readFormats.contains(format), symbology.rawValue)
+            XCTAssertTrue(GatheredCode.readFormats.contains(format), symbology.rawValue)
         }
-        XCTAssertTrue(CameraScanner.readFormats.contains(.upcA))
+        XCTAssertTrue(GatheredCode.readFormats.contains(.upcA))
     }
 
     /// Vision reports a UPC-A as an EAN-13 with a leading zero; ML Kit and Android give its 12 digits.
@@ -36,12 +36,12 @@ final class CodeFormatTests: XCTestCase {
     func testACodeWithoutAKnownFormatIsNotRead() {
         for format in [nil, BarcodeFormat.unknown] {
             let code = DetectedCode(bounds: .zero, type: "x", value: "123", format: format)
-            XCTAssertNil(CameraScanner.gathered(code))
+            XCTAssertNil(code.gathered)
         }
     }
 
     func testStoredOrdinalsAreUnique() {
-        let ordinals = CameraScanner.readFormats.map(\.ordinal)
+        let ordinals = GatheredCode.readFormats.map(\.ordinal)
         XCTAssertEqual(Set(ordinals).count, ordinals.count)
     }
 }

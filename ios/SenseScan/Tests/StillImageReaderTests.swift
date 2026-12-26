@@ -188,15 +188,15 @@ final class StillImageReaderTests: XCTestCase {
     /// asking for it there makes capturePhoto throw.
     func testTheStillIsSilentWhereTheShutterCanBeSilenced() throws {
         guard #available(iOS 18.0, *) else { throw XCTSkip("Shutter suppression needs iOS 18") }
-        XCTAssertTrue(CameraScanner.stillSettings(flashOff: true, shutterSuppressionSupported: true)
+        XCTAssertTrue(CodeScanner.stillSettings(flashOff: true, shutterSuppressionSupported: true)
             .isShutterSoundSuppressionEnabled)
-        XCTAssertFalse(CameraScanner.stillSettings(flashOff: true, shutterSuppressionSupported: false)
+        XCTAssertFalse(CodeScanner.stillSettings(flashOff: true, shutterSuppressionSupported: false)
             .isShutterSoundSuppressionEnabled)
     }
 
     /// The other still settings stay as they were: no flash, speed first.
     func testTheStillKeepsTheTorchAndPrefersSpeed() {
-        let settings = CameraScanner.stillSettings(flashOff: true, shutterSuppressionSupported: false)
+        let settings = CodeScanner.stillSettings(flashOff: true, shutterSuppressionSupported: false)
         XCTAssertEqual(settings.flashMode, .off)
         XCTAssertEqual(settings.photoQualityPrioritization, .speed)
     }

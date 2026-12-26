@@ -1,6 +1,7 @@
 @testable import SenseScan
 @_spi(SenseScanApp) @testable import SenseScanFeedback
 @_spi(SenseScanApp) @testable import SenseScanKit
+@_spi(SenseScanApp) @testable import SenseScanScanner
 import SenseScanCore
 import UIKit
 import XCTest
@@ -168,7 +169,7 @@ final class ResultScreenTests: XCTestCase {
 
     /// The camera records no sound, so it must not reconfigure the app's audio session.
     func testTheCameraLeavesTheAppAudioSessionAlone() {
-        XCTAssertFalse(CameraScanner.configuresAppAudioSession)
+        XCTAssertFalse(CodeScanner.configuresAppAudioSession)
     }
 
     /// Back from «Configuración» or the guide the scan starts again, with any new choices, unless a

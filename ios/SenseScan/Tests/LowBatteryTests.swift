@@ -1,5 +1,6 @@
 @testable import SenseScan
 @_spi(SenseScanApp) @testable import SenseScanKit
+@_spi(SenseScanApp) @testable import SenseScanScanner
 import SenseScanCore
 import XCTest
 
@@ -57,15 +58,9 @@ final class LowBatteryTests: XCTestCase {
     /// With the low-battery notice open, the vibration and the guidance went
     /// on behind it. Every path into the search, the idle frames included, waits for the notice.
     func testTheSearchWaitsBehindTheLowBatteryNotice() {
-        XCTAssertTrue(CameraScanner.searchRuns(availability: .scanning, stopped: false,
-                                               interrupted: false, noticeOpen: false))
-        XCTAssertFalse(CameraScanner.searchRuns(availability: .scanning, stopped: false,
-                                                interrupted: false, noticeOpen: true))
-        XCTAssertFalse(CameraScanner.searchRuns(availability: .scanning, stopped: true,
-                                                interrupted: false, noticeOpen: false))
-        XCTAssertFalse(CameraScanner.searchRuns(availability: .scanning, stopped: false,
-                                                interrupted: true, noticeOpen: false))
-        XCTAssertFalse(CameraScanner.searchRuns(availability: .read, stopped: false,
-                                                interrupted: false, noticeOpen: false))
+        XCTAssertTrue(CodeScanner.delivers(running: true, interrupted: false, paused: false))
+        XCTAssertFalse(CodeScanner.delivers(running: true, interrupted: false, paused: true))
+        XCTAssertFalse(CodeScanner.delivers(running: false, interrupted: false, paused: false))
+        XCTAssertFalse(CodeScanner.delivers(running: true, interrupted: true, paused: false))
     }
 }

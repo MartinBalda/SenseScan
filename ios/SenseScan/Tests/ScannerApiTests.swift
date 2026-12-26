@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreMedia
 import SenseScanCore
 import SenseScanScanner
@@ -45,5 +46,41 @@ final class ScannerApiTests: XCTestCase {
     func testAnotherAppHearsThatAnImageDidNotOpen() async {
         let read = await StillImageReader.read(Data("not an image".utf8))
         XCTAssertNil(read)
+    }
+
+    /// The guided camera with the app's own screen: everything it tells has a callback, and without a
+    /// camera, as in the simulator, it says so instead of starting.
+    @MainActor
+    func testAnotherAppUsesTheGuidedCamera() {
+        let scanner = CodeScanner(interfaceOrientation: { .portrait })
+        var frames: [DetectionFrame] = []
+        var read: [String] = []
+        var torch: [Bool] = []
+        scanner.onFrame = { frame, _ in frames.append(frame) }
+        scanner.onRead = { codes in read += codes.map { "\($0.barcodeFormat.name) \($0.value)" } }
+        scanner.onLuma = { mean in _ = mean }
+        scanner.onZoomChange = { change in _ = change == .zoomIn }
+        scanner.onTorchChange = { torch.append($0) }
+        scanner.onInterruption = { interrupted in _ = interrupted }
+        scanner.onFailure = { error in _ = error?.code }
+        _ = AVCaptureVideoPreviewLayer(session: scanner.session)
+        #if targetEnvironment(simulator)
+        XCTAssertFalse(scanner.start())
+        XCTAssertFalse(scanner.hasTorch)
+        scanner.setTorch(true)
+        XCTAssertFalse(scanner.torchOn)
+        XCTAssertEqual(torch, [false])
+        #endif
+        scanner.isPaused = true
+        scanner.reset()
+        scanner.stop()
+        XCTAssertTrue(frames.isEmpty)
+        XCTAssertTrue(read.isEmpty)
+    }
+
+    /// A code read gives its format back, not the number the core keeps.
+    func testACodeReadSaysItsFormat() {
+        XCTAssertEqual(GatheredCode(format: BarcodeFormat.ean13.ordinal, value: "7790001234567").barcodeFormat, .ean13)
+        XCTAssertEqual(GatheredCode(format: -1, value: "x").barcodeFormat, .unknown)
     }
 }
