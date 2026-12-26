@@ -125,7 +125,11 @@ final class ScreenTextTests: XCTestCase {
                 // The title has a focus of its own, and something in the file asks for it.
                 let name = binding.firstMatch(in: next, range: NSRange(next.startIndex..., in: next))
                     .flatMap { Range($0.range(at: 1), in: next) }.map { String(next[$0]) }
-                let asks = name.map { name in file.lines.contains { $0.contains(" \(name) = ") } } ?? false
+                let asks = name.map { name in
+                    file.lines.contains {
+                        $0.contains(" \(name) = ") && !$0.contains(" \(name) = false") && !$0.contains(" \(name) = nil")
+                    }
+                } ?? false
                 if !asks {
                     missing.append("\(file.name): \(line.trimmingCharacters(in: .whitespaces))")
                 }

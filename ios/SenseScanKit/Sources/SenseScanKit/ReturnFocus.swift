@@ -24,21 +24,39 @@ import SwiftUI
 }
 
 extension View {
-    /// Gives VoiceOver focus back to the control in `plan` when this view shows again. The task
-    /// ends if the view goes, so a back gesture let go during the wait keeps the control waiting.
+    /// Gives VoiceOver focus back to the control in `plan` when this view shows again.
     @_spi(SenseScanApp) public func returnsFocus<Opener: Hashable>(
         _ plan: Binding<ReturnFocus<Opener>>, to focus: AccessibilityFocusState<Opener?>.Binding
     ) -> some View {
-        // With an id that never changes: the plain `task` of Xcode 26.6 does not link in a release
-        // build, where SwiftUI lacks the symbol it asks for.
-        task(id: 0) { @MainActor in
-            guard plan.wrappedValue.waiting != nil else { return }
-            let opening = plan.wrappedValue.openings
-            try? await Task.sleep(nanoseconds: ScanView.returnFocusDelayNanos)
-            guard !Task.isCancelled, let opener = plan.wrappedValue.take(opening: opening) else { return }
-            // Cleared first: the same control twice in a row is a change SwiftUI acts on.
-            focus.wrappedValue = nil
-            focus.wrappedValue = opener
-        }
+        modifier(ReturnFocusModifier(plan: plan, focus: focus))
+    }
+}
+
+/// Holds its own `Task` instead of using SwiftUI's `task` modifier: seen from the app's screens in
+/// another module, that one asks a release build for a symbol SwiftUI lacks (Xcode 26.6).
+private struct ReturnFocusModifier<Opener: Hashable>: ViewModifier {
+    @Binding var plan: ReturnFocus<Opener>
+    let focus: AccessibilityFocusState<Opener?>.Binding
+    @State private var returning: Task<Void, Never>?
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                guard plan.waiting != nil else { return }
+                let opening = plan.openings
+                returning?.cancel()
+                returning = Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: ScanView.returnFocusDelayNanos)
+                    guard !Task.isCancelled, let opener = plan.take(opening: opening) else { return }
+                    // Cleared first: the same control twice in a row is a change SwiftUI acts on.
+                    focus.wrappedValue = nil
+                    focus.wrappedValue = opener
+                }
+            }
+            // A back gesture let go during the wait keeps the control waiting.
+            .onDisappear {
+                returning?.cancel()
+                returning = nil
+            }
     }
 }
