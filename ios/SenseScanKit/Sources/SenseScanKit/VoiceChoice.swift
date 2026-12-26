@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanFeedback
 
 /// An installed voice as «Elegir voz» lists it.
 struct VoiceOption: Equatable {
@@ -54,24 +55,22 @@ enum VoiceChoice {
 
     /// The language code voices are matched against: «es» or «en».
     static func code(_ language: WordingLanguage) -> String {
-        language == .spanish ? "es" : "en"
+        GuidanceSpeaker.code(language)
     }
 
     /// Whether a voice's BCP 47 language («es-MX») speaks the app's language («es»).
     static func speaks(_ voiceLanguage: String, appLanguage: String) -> Bool {
-        voiceLanguage.lowercased().hasPrefix(appLanguage.lowercased())
+        GuidanceSpeaker.speaks(voiceLanguage, appLanguage: appLanguage)
     }
 
     private static func languageName(_ voice: VoiceOption, locale: Locale) -> String {
         locale.localizedString(forIdentifier: voice.language) ?? voice.language
     }
 
-    /// The voices installed on this iPhone, without the novelty voices (iOS 17), which are effects
-    /// rather than voices to read with.
+    /// The voices installed on this iPhone.
     static func installed() -> [VoiceOption] {
-        AVSpeechSynthesisVoice.speechVoices().compactMap { voice in
-            if #available(iOS 17.0, *), voice.voiceTraits.contains(.isNoveltyVoice) { return nil }
-            return VoiceOption(identifier: voice.identifier, name: voice.name, language: voice.language)
+        GuidanceSpeaker.installedVoices().map {
+            VoiceOption(identifier: $0.identifier, name: $0.name, language: $0.language)
         }
     }
 }

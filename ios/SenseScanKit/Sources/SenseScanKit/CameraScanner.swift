@@ -2,6 +2,7 @@
 import os
 import QuartzCore
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanFeedback
 import UIKit
 
 /// Live camera scan with spoken guidance.
@@ -1407,12 +1408,6 @@ final class CameraScanner: NSObject, ObservableObject {
         }
     }
 
-    /// Whether the app says `event`. «Escaneado» alone only without VoiceOver: with it, the
-    /// focus reads the result line «Escaneado: <result>.» as one element.
-    nonisolated static func speaksEvent(_ event: SpeechEvent, voiceOverRunning: Bool) -> Bool {
-        event != .codeDecoded || !voiceOverRunning
-    }
-
     /// The phrase line above the content: empty once a code is read, since the result line says
     /// «Escaneado» and an older direction would sit above it.
     static func phraseShown(for event: SpeechEvent, text: String) -> String {
@@ -1662,10 +1657,7 @@ final class CameraScanner: NSObject, ObservableObject {
                 cue: cue, outputMode: ToneRenderer.currentOutputMode(), tuning: audioTuning)),
                      on: channels.guidanceTones)
             if channels.voiceGuidance, state == .sighted, let instruction = voiceGuide.onCue(state: state, cue: cue, nowMillis: now) {
-                let key = instruction.namesPhone
-                    ? GuideKeys.shared.movePhone(direction: instruction.direction)
-                    : GuideKeys.shared.direction(direction: instruction.direction)
-                let text = CoreWording.text(key, language: language)
+                let text = GuidancePhrase.of(instruction.direction, namesPhone: instruction.namesPhone, language: language)
                 lastPhrase = text
                 speaker.speakGuidance(text, language: language, queued: true)
                 logSpeech(text, box: box, type: type)
@@ -1689,7 +1681,7 @@ final class CameraScanner: NSObject, ObservableObject {
         }
 
         if let event = announcer.onState(state: state, proximity: proximity, nowMillis: now) {
-            let text = CoreWording.text(GuideKeys.shared.of(event: event), language: language)
+            let text = GuidancePhrase.of(event, language: language)
             lastPhrase = CameraScanner.phraseShown(for: event, text: text)
             // The log records only what was said; the guide still hears the event, since the
             // scan ends on «Escaneado» either way.

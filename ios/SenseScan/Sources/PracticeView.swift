@@ -1,5 +1,6 @@
 import CoreHaptics
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanFeedback
 @_spi(SenseScanApp) import SenseScanKit
 import SwiftUI
 

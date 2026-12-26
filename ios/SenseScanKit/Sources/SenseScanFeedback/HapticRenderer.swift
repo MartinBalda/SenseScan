@@ -8,7 +8,7 @@ import SenseScanCore
 /// off, and a `repeatIndex` from which the rest loops (-1 plays once). As Android's
 /// `HapticRenderer`, each play cancels what was playing, so a one-shot read pattern is never lost
 /// behind a looping one. The core's `HapticDriver` decides when a plan changes.
-@_spi(SenseScanApp) public final class HapticRenderer {
+public final class HapticRenderer {
     private var engine: CHHapticEngine?
     private var players: [CHHapticAdvancedPatternPlayer] = []
     /// The looping plan being played, replayed after an engine reset, which drops its players.
@@ -26,7 +26,7 @@ import SenseScanCore
             do {
                 try engine?.start()
             } catch {
-                Diagnostics.log.notice("haptic engine restart failed: \(error.localizedDescription, privacy: .public)")
+                FeedbackLog.log.notice("haptic engine restart failed: \(error.localizedDescription, privacy: .public)")
             }
             DispatchQueue.main.async {
                 guard let self, let plan = self.looping else { return }
@@ -35,6 +35,9 @@ import SenseScanCore
         }
         self.engine = engine
     }
+
+    /// False on a device without Core Haptics, where `play` does nothing.
+    public var isAvailable: Bool { engine != nil }
 
     public func play(_ plan: HapticPlan) {
         guard let engine else { return }
@@ -56,7 +59,7 @@ import SenseScanCore
                           after: intro.duration, engine: engine)
             }
         } catch {
-            Diagnostics.log.notice("haptic plan failed: \(error.localizedDescription, privacy: .public)")
+            FeedbackLog.log.notice("haptic plan failed: \(error.localizedDescription, privacy: .public)")
             // The intro may already be playing when the loop fails; stop it rather than lose it.
             stop()
         }

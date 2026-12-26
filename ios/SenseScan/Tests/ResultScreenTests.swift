@@ -1,4 +1,5 @@
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanFeedback
 @_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
 import UIKit
@@ -110,9 +111,9 @@ final class ResultScreenTests: XCTestCase {
     /// announced on its own; without VoiceOver the app voice still says it. Other events are
     /// said either way.
     func testScannedIsAnnouncedAloneOnlyWithoutVoiceOver() {
-        XCTAssertFalse(CameraScanner.speaksEvent(.codeDecoded, voiceOverRunning: true))
-        XCTAssertTrue(CameraScanner.speaksEvent(.codeDecoded, voiceOverRunning: false))
-        XCTAssertTrue(CameraScanner.speaksEvent(.codeSighted, voiceOverRunning: true))
+        XCTAssertFalse(GuidanceSpeaker.speaksEvent(.codeDecoded, voiceOverRunning: true))
+        XCTAssertTrue(GuidanceSpeaker.speaksEvent(.codeDecoded, voiceOverRunning: false))
+        XCTAssertTrue(GuidanceSpeaker.speaksEvent(.codeSighted, voiceOverRunning: true))
     }
 
     /// The phrase line above the result stays empty once a code is read: the result line already

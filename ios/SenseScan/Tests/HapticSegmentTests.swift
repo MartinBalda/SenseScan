@@ -1,5 +1,6 @@
 import CoreHaptics
 @testable import SenseScan
+@_spi(SenseScanApp) @testable import SenseScanFeedback
 @_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 

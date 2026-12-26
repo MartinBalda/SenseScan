@@ -1,5 +1,6 @@
 import AVFoundation
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanFeedback
 
 /// Hearing a search sound in «Configuración» without scanning:
 /// «Escuchar sonido» plays it for a moment without choosing it. As in «Elegir voz», marking an

@@ -10,9 +10,9 @@ import UIKit
 /// only swaps the plan, and the carrier and pulse phases keep running across plans, so a new plan
 /// never clicks. A pulse is on for half its period with 8 ms raised-cosine ramps, and a glide
 /// slides up to three semitones across the on part.
-@_spi(SenseScanApp) public final class ToneRenderer {
+public final class ToneRenderer {
     /// The plan in plain values, read on the audio thread.
-    public struct Tone {
+    @_spi(SenseScanApp) public struct Tone {
         var frequencyHz: Float
         var leftGain: Float
         var rightGain: Float
@@ -20,7 +20,7 @@ import UIKit
         /// 1 slides up, -1 slides down, 0 keeps the pitch.
         var glide: Float
 
-        static let silent = Tone(frequencyHz: 440, leftGain: 0, rightGain: 0, pulseHz: 0, glide: 0)
+        public static let silent = Tone(frequencyHz: 440, leftGain: 0, rightGain: 0, pulseHz: 0, glide: 0)
 
         init(frequencyHz: Float, leftGain: Float, rightGain: Float, pulseHz: Float, glide: Float) {
             self.frequencyHz = frequencyHz
@@ -75,7 +75,9 @@ import UIKit
     }
 
     /// Swaps the plan, and ends a sample from `loop(_:)`.
-    public func update(_ tone: Tone) {
+    public func update(_ plan: AudioCuePlan) { update(Tone(plan)) }
+
+    @_spi(SenseScanApp) public func update(_ tone: Tone) {
         stopLoop()
         plan.withLock { $0 = tone }
     }
@@ -83,7 +85,7 @@ import UIKit
     /// Loops a recorded sample in place of the plan, until the next `update`, as Android's
     /// `loopSample`: passing the same buffer again keeps its place, so the scan can push it on
     /// every frame. Used for «Sonido grave»; the mixer converts its rate to the output's.
-    func loop(_ sample: AVAudioPCMBuffer) {
+    public func loop(_ sample: AVAudioPCMBuffer) {
         plan.withLock { $0 = .silent }
         guard engine.isRunning else { return }
         if looping === sample, player.isPlaying { return }
@@ -112,7 +114,7 @@ import UIKit
         do {
             try engine.start()
         } catch {
-            Diagnostics.log.notice("tone engine start failed: \(error.localizedDescription, privacy: .public)")
+            FeedbackLog.log.notice("tone engine start failed: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -197,17 +199,18 @@ import UIKit
 
 /// The one audio session the voice and the tones share: heard with the ring switch on silent,
 /// lowering other apps' audio while SenseScan guides, and giving it back when the scan ends.
-enum AudioSessionSetup {
+/// The tones and the voice take it by themselves; whoever uses them gives it back with `deactivate()`.
+public enum AudioSessionSetup {
     private static var active = false
     /// True from deactivate() until the next activate(): a deactivation retry must not release
     /// the session a new scan has just taken.
     private static var releasing = false
     private static var observers: [NSObjectProtocol] = []
-    private static let log = Diagnostics.log
+    private static let log = FeedbackLog.log
 
     /// Marked active only when it worked, so a failed activation (a call in progress) is tried
     /// again on the next phrase or tone.
-    static func activate() {
+    @_spi(SenseScanApp) public static func activate() {
         observeSystemResets()
         releasing = false
         guard !active else { return }
@@ -225,7 +228,7 @@ enum AudioSessionSetup {
     /// only once it is deactivated.
     /// It fails with «busy» while the voice is still winding down, so it is retried a few times
     /// rather than leaving other apps ducked.
-    static func deactivate() {
+    public static func deactivate() {
         releasing = true
         release(attemptsLeft: 3)
     }

@@ -1,5 +1,6 @@
 import Foundation
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanFeedback
 
 /// Spoken wording from the shared core (`:guidance-core`). Screen labels stay native in
 /// Localizable.strings; what SenseScan says comes from the core's catalog, as on Android.
@@ -22,8 +23,7 @@ import SenseScanCore
 
     /// The phrase for `key` in `language`, for phrases that take no arguments.
     public static func text(_ key: PhraseKey, language: WordingLanguage = CoreWording.currentLanguage) -> String {
-        let noArgs = KotlinArray<AnyObject>(size: 0) { _ in nil }
-        return SenseScanWording.shared.catalog.text(key: key, language: language, args: noArgs)
+        GuidancePhrase.text(key, language: language)
     }
 
     /// The phrase for `key` in `language` with one text argument, such as «Escaneado: %1$s».
