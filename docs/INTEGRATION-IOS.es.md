@@ -189,7 +189,7 @@ Cada `DetectedCode` tiene:
 
 `ScanScreen` es el camino más rápido, y su guía ya está resuelta. Si construye su propia pantalla, el mismo paquete tiene dos bibliotecas más pequeñas, y puede agregar una o las dos:
 
-- `SenseScanScanner`: la cámara guiada y la lectura de imágenes y documentos, como `:scanner-android` en Android.
+- `SenseScanScanner`: la cámara guiada y la lectura de imágenes, documentos y el texto de un envase, como `:scanner-android` en Android.
 - `SenseScanFeedback`: los sonidos, la vibración y la voz, como `:feedback-android`.
 
 #### La cámara guiada
@@ -253,6 +253,36 @@ do {
 - Lee hasta 50 páginas o 100 imágenes. `limitReached` dice que había más, y `skippedItems`, cuántas no se pudieron leer: avísele a la persona, porque ahí puede haber un código.
 - `DocumentFailure` es `passwordProtected` (tiene contraseña), `unreadable` (no se puede leer) o `tooLarge` (demasiado grande).
 - El progreso llega fuera del hilo principal. Cancelar la tarea detiene la lectura entre páginas, y entonces no da ningún resultado.
+
+#### El texto de un envase
+
+`PackageTextScanner` lee el texto impreso en un envase, en el teléfono, con la cámara o desde un archivo de imagen. Las líneas llegan de mayor a menor tamaño, así que el nombre del producto suele estar entre las primeras.
+
+```swift
+import SenseScanCore
+import SenseScanScanner
+
+let scanner = PackageTextScanner()
+let stability = PackageTextStability()
+previewLayer.session = scanner.session // su AVCaptureVideoPreviewLayer
+
+scanner.onReading = { [weak scanner] reading in
+    guard let lines = stability.feed(lines: reading.lines) else { return } // todavía cambia
+    scanner?.stop()
+    show(lines.map(\.text), reading.orientation)
+}
+
+guard scanner.start() else { return showNoCamera() } // cuando la persona permitió la cámara
+
+// Desde un archivo de imagen:
+let reading = await PackageTextScanner.read(imageData)
+```
+
+- La cámara da una lectura de cada cuadro, que puede no tener líneas. `PackageTextStability`, del núcleo, dice cuándo dejaron de cambiar; llame a su `reset()` antes de un nuevo `start()`.
+- `orientation` dice hacia dónde estaba girado el texto, con el teléfono en vertical, para que pueda decirle a la persona cómo girar el envase.
+- `read` da nil si la imagen no se abre, y una lectura sin líneas si no tiene texto.
+- `setTorch` enciende la linterna mientras la cámara funciona, y `stop()` la apaga.
+- El texto puede tener errores: deje que la persona lo revise. SenseScan nunca lo guarda en el registro.
 
 #### Los sonidos, la vibración y la voz
 

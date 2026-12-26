@@ -189,7 +189,7 @@ Each `DetectedCode` has:
 
 `ScanScreen` is the fastest way, and its guidance is already solved. If you build your own screen, the same package has two smaller libraries, and you can add either or both:
 
-- `SenseScanScanner`: the guided camera and the reading of images and documents, as `:scanner-android` on Android.
+- `SenseScanScanner`: the guided camera and the reading of images, documents and a package's text, as `:scanner-android` on Android.
 - `SenseScanFeedback`: the sounds, the vibration and the voice, as `:feedback-android`.
 
 #### The guided camera
@@ -253,6 +253,36 @@ do {
 - It reads up to 50 pages or 100 images. `limitReached` says there were more, and `skippedItems` how many could not be read: tell the person, since a code may be there.
 - `DocumentFailure` is `passwordProtected`, `unreadable` or `tooLarge`.
 - The progress arrives outside the main thread. Cancelling the task stops the reading between pages, and it then gives no result.
+
+#### The text of a package
+
+`PackageTextScanner` reads the text printed on a package, on the phone, with the camera or from an image file. The lines come largest first, so the product's name is usually among the first.
+
+```swift
+import SenseScanCore
+import SenseScanScanner
+
+let scanner = PackageTextScanner()
+let stability = PackageTextStability()
+previewLayer.session = scanner.session // your AVCaptureVideoPreviewLayer
+
+scanner.onReading = { [weak scanner] reading in
+    guard let lines = stability.feed(lines: reading.lines) else { return } // not settled yet
+    scanner?.stop()
+    show(lines.map(\.text), reading.orientation)
+}
+
+guard scanner.start() else { return showNoCamera() } // once the person allowed the camera
+
+// From an image file:
+let reading = await PackageTextScanner.read(imageData)
+```
+
+- The camera gives a reading of each frame, which may have no lines. The core's `PackageTextStability` says when they settled; call its `reset()` before a new `start()`.
+- `orientation` says which way the text was turned, with the phone held upright, so you can tell the person how to turn the package.
+- `read` gives nil when the image does not open, and a reading without lines when it has no text.
+- `setTorch` turns the torch on while the camera runs, and `stop()` turns it off.
+- The text can have mistakes: let the person check it. SenseScan never logs it.
 
 #### The sounds, the vibration and the voice
 
