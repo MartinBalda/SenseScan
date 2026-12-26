@@ -7,24 +7,25 @@ final class ReturnFocusTests: XCTestCase {
     func testAFirstOpenMovesNothing() {
         var plan = ReturnFocus<String>()
         XCTAssertNil(plan.waiting)
-        XCTAssertNil(plan.take())
+        XCTAssertNil(plan.take(opening: plan.openings))
     }
 
     func testTheOpenerGetsTheFocusOnce() {
         var plan = ReturnFocus<String>()
         plan.onOpened("practice")
-        XCTAssertEqual(plan.take(), "practice")
-        XCTAssertNil(plan.take())
+        XCTAssertEqual(plan.take(opening: plan.openings), "practice")
+        XCTAssertNil(plan.take(opening: plan.openings))
     }
 
-    /// A back gesture that is let go leaves the screen open, so its opener keeps waiting.
-    func testTheOpenerWaitsUntilTheFocusMoves() {
+    /// A screen opened while the focus was on its way back keeps its own return, even when it is
+    /// the same one again.
+    func testAnotherOpeningIsNotTakenByAnEarlierReturn() {
         var plan = ReturnFocus<String>()
         plan.onOpened("practice")
-        XCTAssertEqual(plan.waiting, "practice")
-        XCTAssertEqual(plan.waiting, "practice")
-        plan.onOpened("settings")
-        XCTAssertEqual(plan.take(), "settings")
+        let earlier = plan.openings
+        plan.onOpened("practice")
+        XCTAssertNil(plan.take(opening: earlier))
+        XCTAssertEqual(plan.take(opening: plan.openings), "practice")
     }
 
     /// «Activar en Configuración» goes away once lookup is on: the focus then goes to the result.

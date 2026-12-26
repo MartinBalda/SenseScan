@@ -114,6 +114,7 @@ final class ScreenTextTests: XCTestCase {
     /// Without a target VoiceOver starts a screen on its first bar button: «Elegir voz» opened on
     /// «Cancelar» instead of its heading.
     func testEveryScreenTitleTakesTheVoiceOverFocus() throws {
+        let binding = try NSRegularExpression(pattern: #"\.accessibilityFocused\(\$(\w+)"#)
         let files = try screenSources() + sources("SenseScan/Sources")
         var titles = 0
         var missing: [String] = []
@@ -121,7 +122,11 @@ final class ScreenTextTests: XCTestCase {
             for (index, line) in file.lines.enumerated() where line.contains("ScreenTitle(Text(") {
                 titles += 1
                 let next = index + 1 < file.lines.count ? file.lines[index + 1] : ""
-                if !next.contains(".accessibilityFocused(") {
+                // The title has a focus of its own, and something in the file asks for it.
+                let name = binding.firstMatch(in: next, range: NSRange(next.startIndex..., in: next))
+                    .flatMap { Range($0.range(at: 1), in: next) }.map { String(next[$0]) }
+                let asks = name.map { name in file.lines.contains { $0.contains(" \(name) = ") } } ?? false
+                if !asks {
                     missing.append("\(file.name): \(line.trimmingCharacters(in: .whitespaces))")
                 }
             }
