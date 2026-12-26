@@ -473,7 +473,7 @@ public final class CodeScanner {
                 return
             }
             self.log.notice("zoom \(step.ratio, privacy: .public)")
-            self.onZoomChange(step.change)
+            self.onZoomChange(step.change == .zoomIn ? .zoomIn : .backToNormal)
         }
     }
 
