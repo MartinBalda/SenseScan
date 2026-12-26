@@ -123,7 +123,7 @@ settings.clearSavedProducts()
 `GuidanceChannels` y `SpeechSettings` vienen del núcleo compartido, así que este código también necesita `import SenseScanCore`. Un valor que rechazan cierra su aplicación, así que compruébelo antes:
 
 - `GuidanceChannels` rechaza que los tonos, la vibración y la voz estén desactivados a la vez.
-- `SpeechSettings` acepta una velocidad de 100 (normal) a 500, en pasos de 25, y un volumen de 3 a 10. `voiceName` es el `identifier` de una `AVSpeechSynthesisVoice`, o nil para la voz predeterminada. `voiceEngine` es solo para Android: déjelo en nil.
+- `SpeechSettings` acepta una velocidad de 100 (normal) a 500, en pasos de 25, y un volumen de 3 a 10. `voiceName` es el `identifier` de una `AVSpeechSynthesisVoice`, o nil para la voz predeterminada. Una voz elegida guía la cámara también con VoiceOver activado; la predeterminada habla solo mientras VoiceOver está desactivado. `voiceEngine` es solo para Android: déjelo en nil.
 
 Un escaneo ya abierto conserva los ajustes con los que empezó.
 

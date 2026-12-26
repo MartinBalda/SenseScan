@@ -58,6 +58,7 @@ final class PublicApiTests: XCTestCase {
         defer { settings.speech = speech }
         settings.speech = SpeechSettings(voiceName: nil, rateHundredths: 150, volumeTenths: 8, voiceEngine: nil)
         XCTAssertEqual(ScanSettings().speech.rateHundredths, 150)
+        XCTAssertEqual(ScanSettings().speech.volumeTenths, 8)
         settings.disableProductLookup()
         XCTAssertFalse(settings.isProductLookupEnabled)
     }

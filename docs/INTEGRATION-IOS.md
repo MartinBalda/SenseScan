@@ -123,7 +123,7 @@ settings.clearSavedProducts()
 `GuidanceChannels` and `SpeechSettings` come from the shared core, so this code also needs `import SenseScanCore`. A value they refuse closes your app, so check it first:
 
 - `GuidanceChannels` refuses tones, vibration and voice all off.
-- `SpeechSettings` takes a rate from 100 (normal) to 500, in steps of 25, and a volume from 3 to 10. `voiceName` is the `identifier` of an `AVSpeechSynthesisVoice`, or nil for the default voice. `voiceEngine` is only for Android: leave it nil.
+- `SpeechSettings` takes a rate from 100 (normal) to 500, in steps of 25, and a volume from 3 to 10. `voiceName` is the `identifier` of an `AVSpeechSynthesisVoice`, or nil for the default voice. A chosen voice guides the camera with VoiceOver on too; the default one speaks only while VoiceOver is off. `voiceEngine` is only for Android: leave it nil.
 
 A scan already open keeps the settings it started with.
 
