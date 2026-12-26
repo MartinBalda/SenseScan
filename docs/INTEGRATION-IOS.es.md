@@ -189,7 +189,7 @@ Cada `DetectedCode` tiene:
 
 `ScanScreen` es el camino más rápido, y su guía ya está resuelta. Si construye su propia pantalla, el mismo paquete tiene dos bibliotecas más pequeñas, y puede agregar una o las dos:
 
-- `SenseScanScanner`: la cámara guiada y la lectura de imágenes, como `:scanner-android` en Android.
+- `SenseScanScanner`: la cámara guiada y la lectura de imágenes y documentos, como `:scanner-android` en Android.
 - `SenseScanFeedback`: los sonidos, la vibración y la voz, como `:feedback-android`.
 
 #### La cámara guiada
@@ -223,6 +223,34 @@ scanner.stop()
 - `onZoomChange`, `onInterruption` y `onFailure` informan lo que la persona necesita saber: dígalo y muéstrelo.
 - `StillImageReader.read(data)` da los códigos de un archivo de imagen: una lista vacía si no tiene ninguno, o nil si no es una imagen.
 - `CodeReaders.make` pone su propio lector también aquí; consulte «Su propio lector» más arriba.
+
+#### Documentos
+
+`DocumentReader` lee los códigos de un PDF, página por página, y los de las imágenes que hay dentro de un archivo de Word, PowerPoint, Excel u OpenDocument.
+
+```swift
+import SenseScanCore
+import SenseScanScanner
+
+guard let kind = DocumentKind.of(fileURL) else { return readImage() } // no es un documento
+do {
+    let scan = try await DocumentReader.read(Data(contentsOf: fileURL), kind: kind) { item, total in
+        Task { @MainActor in showProgress(item, total) }
+    }
+    show(scan.codes.map { ($0.code.barcodeFormat, $0.code.value, $0.number) })
+} catch let failure as DocumentFailure {
+    showWhy(failure)
+} catch {
+    // El archivo no se abrió o la tarea se canceló.
+}
+```
+
+- `DocumentKind.contentTypes` son los tipos que puede ofrecer en un selector de archivos. Un archivo elegido ahí es prestado: llame a `startAccessingSecurityScopedResource()` antes de leerlo.
+- `number` es la página de un PDF, la diapositiva de una presentación o la imagen de cualquier otro documento, contadas desde 1; `scan.place` dice cuál. En una hoja de cálculo, `sheet` da la hoja y la celda.
+- Un código repetido en varias páginas llega una sola vez, con la primera página en la que está. Si hay varios, no se elige ninguno por la persona.
+- Lee hasta 50 páginas o 100 imágenes. `limitReached` dice que había más, y `skippedItems`, cuántas no se pudieron leer: avísele a la persona, porque ahí puede haber un código.
+- `DocumentFailure` es `passwordProtected` (tiene contraseña), `unreadable` (no se puede leer) o `tooLarge` (demasiado grande).
+- El progreso llega fuera del hilo principal. Cancelar la tarea detiene la lectura entre páginas, y entonces no da ningún resultado.
 
 #### Los sonidos, la vibración y la voz
 

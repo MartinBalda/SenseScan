@@ -46,7 +46,7 @@ Install Apple's TestFlight, then open the [public beta link](https://testflight.
 | `:app` | A host example (home screen) and a TalkBack-first tuning bench (`PracticeActivity`) for the sensory mapping. |
 | `:sample-host` | The smallest Android app that embeds SenseScan, to copy from. It is not published. |
 | `ios/SenseScanKit` | The iPhone's camera, sound, vibration, voice and ready-made screens, a Swift package on the `SenseScanCore` framework. The SenseScan app uses it, and any app can: `ScanScreen` opens the scan and gives back a `ScanOutcome`. |
-| `SenseScanScanner`, in the same package | The iPhone's guided camera and the reading of images without the screens, as `:scanner-android` on Android. |
+| `SenseScanScanner`, in the same package | The iPhone's guided camera and the reading of images and documents without the screens, as `:scanner-android` on Android. |
 | `SenseScanFeedback`, in the same package | The iPhone's sound, vibration and voice without the screens, for an app that builds its own, as `:feedback-android` on Android. |
 | `ios/SampleHost` | The smallest iPhone app that embeds SenseScan, to copy from. It is not published. |
 | `ios/SenseScan` | The iPhone app, in SwiftUI, with its share extension. It is not a Gradle module: XcodeGen generates its project from `project.yml`. |

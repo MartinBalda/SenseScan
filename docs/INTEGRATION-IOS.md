@@ -189,7 +189,7 @@ Each `DetectedCode` has:
 
 `ScanScreen` is the fastest way, and its guidance is already solved. If you build your own screen, the same package has two smaller libraries, and you can add either or both:
 
-- `SenseScanScanner`: the guided camera and the reading of images, as `:scanner-android` on Android.
+- `SenseScanScanner`: the guided camera and the reading of images and documents, as `:scanner-android` on Android.
 - `SenseScanFeedback`: the sounds, the vibration and the voice, as `:feedback-android`.
 
 #### The guided camera
@@ -223,6 +223,34 @@ scanner.stop()
 - `onZoomChange`, `onInterruption` and `onFailure` tell what the person needs to know: say it and show it.
 - `StillImageReader.read(data)` gives the codes of an image file: an empty list if it has none, or nil if it is not an image.
 - `CodeReaders.make` puts your own reader here too; see "Your own reader" above.
+
+#### Documents
+
+`DocumentReader` reads the codes of a PDF, page by page, and those of the images inside a Word, PowerPoint, Excel or OpenDocument file.
+
+```swift
+import SenseScanCore
+import SenseScanScanner
+
+guard let kind = DocumentKind.of(fileURL) else { return readImage() } // not a document
+do {
+    let scan = try await DocumentReader.read(Data(contentsOf: fileURL), kind: kind) { item, total in
+        Task { @MainActor in showProgress(item, total) }
+    }
+    show(scan.codes.map { ($0.code.barcodeFormat, $0.code.value, $0.number) })
+} catch let failure as DocumentFailure {
+    showWhy(failure)
+} catch {
+    // The file did not open, or the task was cancelled.
+}
+```
+
+- `DocumentKind.contentTypes` are the types to offer in a file picker. A file chosen there is lent: call `startAccessingSecurityScopedResource()` before reading it.
+- `number` is the page of a PDF, the slide of a presentation or the image of any other document, counted from 1; `scan.place` says which. In a spreadsheet, `sheet` gives the sheet and the cell.
+- A code repeated on several pages comes once, with the first page it is on. Nothing is chosen for the person when there are several.
+- It reads up to 50 pages or 100 images. `limitReached` says there were more, and `skippedItems` how many could not be read: tell the person, since a code may be there.
+- `DocumentFailure` is `passwordProtected`, `unreadable` or `tooLarge`.
+- The progress arrives outside the main thread. Cancelling the task stops the reading between pages, and it then gives no result.
 
 #### The sounds, the vibration and the voice
 
