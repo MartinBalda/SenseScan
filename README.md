@@ -4,7 +4,7 @@ English | [Español](README.es.md)
 
 SenseScan is an accessible barcode and QR scanner for blind and low-vision users. Sound, vibration and voice guide the camera to the code -- no need to see the screen -- and once a code is read, the content is announced in words: a link with its real domain and any phishing warning, a Wi-Fi network, a contact card, a calendar event, a payment code, a SEPA or Swiss QR-bill payment request, an Argentine electronic invoice, a US or Canadian driver's license, a medicine or product with a Data Matrix code (GS1 standard), with its expiration date and batch, a look-alike brand warning, and, if the user turns it on, the product's name.
 
-It is an app for Android, on [Google Play](https://play.google.com/store/apps/details?id=io.github.martinbalda.sensescan), and for iPhone, as a [public TestFlight beta](https://testflight.apple.com/join/qrXvZMg2) (iOS 16 or later). The Android part is a set of library modules an app can embed, plus a sample app that shows them working. The iPhone app's code is open and reusable too. For now, only the shared core is ready to embed in another app. Splitting the camera and the screens into a module, as on Android, is a next step.
+It is an app for Android, on [Google Play](https://play.google.com/store/apps/details?id=io.github.martinbalda.sensescan), and for iPhone, as a [public TestFlight beta](https://testflight.apple.com/join/qrXvZMg2) (iOS 16 or later). Another app can embed either part: Android as Gradle modules, and iPhone as a Swift package, `SenseScanKit`. Each one has a minimal sample app.
 
 ## Features
 
