@@ -185,6 +185,41 @@ Each `DetectedCode` has:
 - `value`: what it says, or nil when the reader sees a code but cannot read it yet. SenseScan then guides to it, and does not end the scan.
 - `format`: its `BarcodeFormat`, such as `.qrCode`, or nil if you do not know it.
 
+### Your own screen
+
+`ScanScreen` is the fastest way, and its guidance is already solved. If you build your own screen, add the `SenseScanFeedback` library of the same package: it has only the sounds, the vibration and the voice, as `:feedback-android` does on Android.
+
+```swift
+import SenseScanCore
+import SenseScanFeedback
+
+let tone = ToneRenderer()
+let haptics = HapticRenderer()
+let speaker = GuidanceSpeaker(settings: { mySpeechSettings }) // your SpeechSettings, asked for at each phrase
+
+tone.start()
+// Where the code is: pan from -1 (left) to 1 (right), pitch from 0 (bottom) to 1 (top), proximity from 0 to 1.
+let cue = GuidanceCue(pan: 0.5, pitch: 0.5, proximity: 0.3)
+tone.update(AudioCuePlanKt.planAudioCue(cue: cue, outputMode: ToneRenderer.currentOutputMode(), tuning: GuidanceTunings.audio))
+haptics.play(HapticPlanKt.planHaptics(state: .sighted, proximity: cue.proximity, tuning: GuidanceTunings.haptic))
+
+let words = GuidancePhrase.of(.left, language: .english)
+speaker.speakGuidance(words, language: .english) // and show the same words on the screen
+
+// When your screen closes:
+tone.stop()
+haptics.stop()
+speaker.stop()
+AudioSessionSetup.deactivate() // other apps get their volume back
+```
+
+- The tones and the voice play with the phone on silent, and lower other apps' audio until `deactivate()`.
+- `haptics.play` replaces the vibration under way: call it when the state or the proximity changes, not at every frame. `HapticDriver`, from the core, decides that for you.
+- `speakGuidance` uses VoiceOver when it is on, unless the person chose a voice in your settings. `speak` always uses VoiceOver when it is on.
+- `GuidanceSpeaker.installedVoices(for:)` lists the voices to offer.
+
+The guided camera is not a separate library on iPhone yet: it comes inside `ScanScreen`. Your screen brings its own camera and is responsible for its own accessibility.
+
 ### Language
 
 The screens and the voice are in English or Spanish, following the language iOS uses for your app. In an app that has only English, SenseScan is in English even on a phone in Spanish: to have both, add both languages to your app, as `ios/SampleHost` does.

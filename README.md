@@ -46,6 +46,7 @@ Install Apple's TestFlight, then open the [public beta link](https://testflight.
 | `:app` | A host example (home screen) and a TalkBack-first tuning bench (`PracticeActivity`) for the sensory mapping. |
 | `:sample-host` | The smallest Android app that embeds SenseScan, to copy from. It is not published. |
 | `ios/SenseScanKit` | The iPhone's camera, sound, vibration, voice and ready-made screens, a Swift package on the `SenseScanCore` framework. The SenseScan app uses it, and any app can: `ScanScreen` opens the scan and gives back a `ScanOutcome`. |
+| `SenseScanFeedback`, in the same package | The iPhone's sound, vibration and voice without the screens, for an app that builds its own, as `:feedback-android` on Android. |
 | `ios/SampleHost` | The smallest iPhone app that embeds SenseScan, to copy from. It is not published. |
 | `ios/SenseScan` | The iPhone app, in SwiftUI, with its share extension. It is not a Gradle module: XcodeGen generates its project from `project.yml`. |
 
@@ -62,7 +63,7 @@ One shared core makes the decisions. Each app handles its own camera, sound, vib
   - `:ui-android` joins those two in ready-made screens. This is the module another app embeds.
   - `:app` is the SenseScan app itself, built on `:ui-android`.
 - **iPhone:** one Swift package is built on the core, and the app is built on it.
-  - `ios/SenseScanKit` has its own camera, sound, vibration, voice and screens, written in Swift. It uses the core as the `SenseScanCore` framework.
+  - `ios/SenseScanKit` has its own camera, sound, vibration, voice and screens, written in Swift. It uses the core as the `SenseScanCore` framework. The sound, the vibration and the voice are a library of their own, `SenseScanFeedback`.
   - `ios/SenseScan` is the SenseScan app itself, with the extension that reads shared images and documents.
 
 From the camera to the announcement:

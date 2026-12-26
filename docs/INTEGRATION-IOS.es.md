@@ -185,6 +185,41 @@ Cada `DetectedCode` tiene:
 - `value`: lo que dice, o nil cuando el lector encuentra un código pero todavía no puede leerlo. En ese caso SenseScan guía hacia él y no termina el escaneo.
 - `format`: su `BarcodeFormat`, como `.qrCode`, o nil si no lo conoce.
 
+### Su propia pantalla
+
+`ScanScreen` es el camino más rápido, y su guía ya está resuelta. Si construye su propia pantalla, agregue la biblioteca `SenseScanFeedback` del mismo paquete: tiene solo los sonidos, la vibración y la voz, como `:feedback-android` en Android.
+
+```swift
+import SenseScanCore
+import SenseScanFeedback
+
+let tone = ToneRenderer()
+let haptics = HapticRenderer()
+let speaker = GuidanceSpeaker(settings: { mySpeechSettings }) // your SpeechSettings, asked for at each phrase
+
+tone.start()
+// Where the code is: pan from -1 (left) to 1 (right), pitch from 0 (bottom) to 1 (top), proximity from 0 to 1.
+let cue = GuidanceCue(pan: 0.5, pitch: 0.5, proximity: 0.3)
+tone.update(AudioCuePlanKt.planAudioCue(cue: cue, outputMode: ToneRenderer.currentOutputMode(), tuning: GuidanceTunings.audio))
+haptics.play(HapticPlanKt.planHaptics(state: .sighted, proximity: cue.proximity, tuning: GuidanceTunings.haptic))
+
+let words = GuidancePhrase.of(.left, language: .english)
+speaker.speakGuidance(words, language: .english) // and show the same words on the screen
+
+// When your screen closes:
+tone.stop()
+haptics.stop()
+speaker.stop()
+AudioSessionSetup.deactivate() // other apps get their volume back
+```
+
+- Los tonos y la voz suenan aunque el teléfono esté en silencio, y bajan el audio de otras aplicaciones hasta `deactivate()`.
+- `haptics.play` reemplaza la vibración en curso: llámelo cuando cambie el estado o la proximidad, no en cada cuadro. `HapticDriver`, del núcleo, lo decide por usted.
+- `speakGuidance` usa VoiceOver cuando está activado, salvo que la persona haya elegido una voz en los ajustes de su aplicación. `speak` usa siempre VoiceOver cuando está activado.
+- `GuidanceSpeaker.installedVoices(for:)` da las voces para ofrecer.
+
+La cámara guiada todavía no es una biblioteca aparte en iPhone: viene dentro de `ScanScreen`. Su pantalla aporta su propia cámara y es responsable de su propia accesibilidad.
+
 ### Idioma
 
 Las pantallas y la voz están en inglés o en español, según el idioma que iOS usa para su aplicación. En una aplicación que solo tiene inglés, SenseScan está en inglés aunque el teléfono esté en español: para tener los dos, agregue ambos idiomas a su aplicación, como hace `ios/SampleHost`.

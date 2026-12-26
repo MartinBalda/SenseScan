@@ -46,6 +46,7 @@ Instale TestFlight, de Apple, y abra el [enlace de la beta pública](https://tes
 | `:app` | Un ejemplo de aplicación anfitriona (pantalla de inicio) y un banco de pruebas pensado primero para TalkBack (`PracticeActivity`) para el mapeo sensorial. |
 | `:sample-host` | La aplicación Android más pequeña que incorpora SenseScan, para copiar de ella. No se publica. |
 | `ios/SenseScanKit` | La cámara, el sonido, la vibración, la voz y las pantallas listas del iPhone, un paquete Swift sobre el framework `SenseScanCore`. Lo usa la aplicación SenseScan y puede usarlo cualquier otra: `ScanScreen` abre el escaneo y devuelve un `ScanOutcome`. |
+| `SenseScanFeedback`, en el mismo paquete | El sonido, la vibración y la voz del iPhone sin las pantallas, para una aplicación que construye las suyas, como `:feedback-android` en Android. |
 | `ios/SampleHost` | La aplicación para iPhone más pequeña que incorpora SenseScan, para copiar de ella. No se publica. |
 | `ios/SenseScan` | La aplicación para iPhone, en SwiftUI, con su extensión para compartir. No es un módulo de Gradle: XcodeGen genera su proyecto a partir de `project.yml`. |
 
@@ -62,7 +63,7 @@ Un núcleo compartido toma las decisiones. Cada aplicación se ocupa de su propi
   - `:ui-android` reúne esos dos en pantallas listas para usar. Es el módulo que incorpora otra aplicación.
   - `:app` es la propia aplicación SenseScan, construida sobre `:ui-android`.
 - **iPhone:** un paquete Swift está construido sobre el núcleo, y la aplicación sobre él.
-  - `ios/SenseScanKit` tiene su propia cámara, sonido, vibración, voz y pantallas, escritos en Swift. Usa el núcleo como el framework `SenseScanCore`.
+  - `ios/SenseScanKit` tiene su propia cámara, sonido, vibración, voz y pantallas, escritos en Swift. Usa el núcleo como el framework `SenseScanCore`. El sonido, la vibración y la voz son una biblioteca aparte, `SenseScanFeedback`.
   - `ios/SenseScan` es la propia aplicación SenseScan, con la extensión que lee imágenes y documentos compartidos.
 
 Desde la cámara hasta el anuncio:

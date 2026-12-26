@@ -12,6 +12,8 @@ builds it (`.github/workflows/ios-build.yml`), or Codemagic (`codemagic.yaml`), 
   and documents, tones, vibration, voice, results and their actions, package text and settings, with
   their labels, picture and sound. The app builds on it, and so can any other: see
   `docs/INTEGRATION-IOS.md`.
+  - `SenseScanFeedback`, a second library of the package: tones, vibration and voice alone, for apps
+    with their own screens. `SenseScanKit` is built on it.
   - What only an app can do or knows is in `HostApp.swift`, which the app fills in as it starts.
   - `Frameworks/`: the core's XCFramework, copied here by CI and not committed.
 - `SenseScan/`: the SwiftUI app (I2), on `SenseScanKit`.
