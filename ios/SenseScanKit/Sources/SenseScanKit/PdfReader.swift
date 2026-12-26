@@ -2,6 +2,7 @@ import CoreGraphics
 import Foundation
 import PDFKit
 import QuartzCore
+import SenseScanScanner
 
 /// Reads the codes in a picked PDF, as Android's
 /// `DocumentReader.readPdf`: each page is drawn on white with its longest side at 2000 px and read

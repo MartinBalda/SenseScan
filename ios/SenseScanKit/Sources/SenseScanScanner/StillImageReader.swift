@@ -5,12 +5,13 @@ import ImageIO
 import QuartzCore
 import UniformTypeIdentifiers
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanLog
 import Vision
 
 /// Reads the codes in a picked image: the app's reader (ML Kit, as on Android), then Apple's Vision
 /// in the place of Android's ZXing retry when the first reads nothing.
 /// Only the time and counts are logged, never the content.
-@_spi(SenseScanApp) public enum StillImageReader {
+public enum StillImageReader {
     /// The longest side the image is read at, as Android's `ImageCodeReader.MAX_SIDE`: a 12 MP
     /// photo is decoded scaled down, so reading it takes neither seconds nor hundreds of megabytes.
     static let maxSide: CGFloat = 2048
@@ -37,27 +38,27 @@ import Vision
     }
 
     /// The codes in the image, in the detector's order, or nil when it is not an image that opens.
-    static func read(_ data: Data?) async -> [DetectedCode]? {
+    public static func read(_ data: Data?) async -> [DetectedCode]? {
         guard let data else { return nil }
         return await Task.detached(priority: .userInitiated) { StillImageReader.readNow(data) }.value
     }
 
     private static func readNow(_ data: Data) -> [DetectedCode]? {
         let started = CACurrentMediaTime()
-        Diagnostics.log.notice("image reading, \(availableMegabytes(), privacy: .public) MB free")
+        DiagnosticLog.log.notice("image reading, \(availableMegabytes(), privacy: .public) MB free")
         guard let picture = upright(data) else {
-            Diagnostics.log.notice("image did not open")
+            DiagnosticLog.log.notice("image did not open")
             return nil
         }
         let (codes, reader) = self.codes(in: picture, first: CodeReaders.make(), second: VisionCodeReader())
         let millis = (CACurrentMediaTime() - started) * 1000
-        Diagnostics.log.notice("image read \(picture.width, privacy: .public)x\(picture.height, privacy: .public) by \(reader, privacy: .public) in \(millis, format: .fixed(precision: 0), privacy: .public) ms, \(codes.count, privacy: .public) codes, \(availableMegabytes(), privacy: .public) MB free")
+        DiagnosticLog.log.notice("image read \(picture.width, privacy: .public)x\(picture.height, privacy: .public) by \(reader, privacy: .public) in \(millis, format: .fixed(precision: 0), privacy: .public) ms, \(codes.count, privacy: .public) codes, \(availableMegabytes(), privacy: .public) MB free")
         return codes
     }
 
     /// The codes in a picture already decoded, such as a PDF page: the app's reader, then Vision
     /// when that one reads nothing.
-    static func codes(in picture: CGImage) -> [DetectedCode] {
+    public static func codes(in picture: CGImage) -> [DetectedCode] {
         codes(in: picture, first: CodeReaders.make(), second: VisionCodeReader()).codes
     }
 
@@ -76,7 +77,7 @@ import Vision
         do {
             return try reader.codes(in: picture)
         } catch {
-            Diagnostics.log.notice("\(reader.name, privacy: .public) image failed: \(error.localizedDescription, privacy: .public)")
+            DiagnosticLog.log.notice("\(reader.name, privacy: .public) image failed: \(error.localizedDescription, privacy: .public)")
             return []
         }
     }
@@ -85,7 +86,7 @@ import Vision
     /// at most `maxSide`, on white, so a transparent PNG of a black code does not become black on
     /// black. ImageIO decodes straight to that size, so a 60 MP panorama never sits in memory
     /// whole. Nil when the data is not an image.
-    static func upright(_ data: Data) -> CGImage? {
+    @_spi(SenseScanApp) public static func upright(_ data: Data) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               CGImageSourceGetCount(source) > 0 else { return nil }
         let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
@@ -135,7 +136,7 @@ import Vision
     /// A reader's text value, or, for a PDF417 whose content is binary so the reader gives no
     /// text, the Ontario health card in its bytes; any other code keeps the reader's value, so an
     /// empty one still counts as seen, not read.
-    public static func readValue(text: String?, isPdf417: Bool, bytes: @autoclosure () -> Data?) -> String? {
+    @_spi(SenseScanApp) public static func readValue(text: String?, isPdf417: Bool, bytes: @autoclosure () -> Data?) -> String? {
         if let text, !text.isEmpty { return text }
         guard isPdf417 else { return text }
         return ontarioText(bytes()) ?? text

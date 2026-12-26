@@ -1,6 +1,7 @@
 import CoreVideo
 import QuartzCore
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanLog
 import Vision
 
 /// The camera's second reader: Apple's Vision, in the place of
@@ -64,7 +65,7 @@ enum SecondReader {
         do {
             try handler.perform([request])
         } catch {
-            Diagnostics.log.notice("vision failed: \(error.localizedDescription, privacy: .public)")
+            DiagnosticLog.log.notice("vision failed: \(error.localizedDescription, privacy: .public)")
             return []
         }
         let codes: [DetectedCode] = (request.results ?? []).compactMap { observation in
@@ -77,14 +78,14 @@ enum SecondReader {
             )
         }
         let millis = (CACurrentMediaTime() - started) * 1000
-        Diagnostics.log.notice("vision \(millis, format: .fixed(precision: 1), privacy: .public) ms, region=\(region != nil, privacy: .public), \(codes.count, privacy: .public) read")
+        DiagnosticLog.log.notice("vision \(millis, format: .fixed(precision: 1), privacy: .public) ms, region=\(region != nil, privacy: .public), \(codes.count, privacy: .public) read")
         // Whether GS1 element strings keep their separators and symbology prefix, which the core
         // parser needs to split variable fields; flags only, never the content.
         for code in codes {
             let value = code.value ?? ""
             let separators = value.contains("\u{1D}")
             let prefixed = value.hasPrefix("]")
-            Diagnostics.log.notice("vision read \(code.type, privacy: .public) gs=\(separators, privacy: .public) prefix=\(prefixed, privacy: .public)")
+            DiagnosticLog.log.notice("vision read \(code.type, privacy: .public) gs=\(separators, privacy: .public) prefix=\(prefixed, privacy: .public)")
         }
         return codes
     }

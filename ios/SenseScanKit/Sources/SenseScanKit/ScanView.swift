@@ -3,6 +3,7 @@ import Contacts
 import EventKit
 import PhotosUI
 import SenseScanCore
+import SenseScanScanner
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers

@@ -3,6 +3,7 @@ import os
 import QuartzCore
 import SenseScanCore
 @_spi(SenseScanApp) import SenseScanFeedback
+@_spi(SenseScanApp) import SenseScanScanner
 import UIKit
 
 /// Live camera scan with spoken guidance.

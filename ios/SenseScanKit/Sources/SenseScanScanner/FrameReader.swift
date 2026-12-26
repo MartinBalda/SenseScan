@@ -1,11 +1,12 @@
 import AVFoundation
 import QuartzCore
+@_spi(SenseScanApp) import SenseScanLog
 
 /// Turns each camera frame into the codes the guidance follows, whatever library reads them. Codes
 /// nobody has read yet are found by the core locator, so the guidance can lead the user to them;
 /// Vision tries those, and the frame's light is measured for the torch.
-final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
-    typealias SecondRead = (_ pixels: CVPixelBuffer, _ boxes: [CGRect]) -> [DetectedCode]
+@_spi(SenseScanApp) public final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
+    public typealias SecondRead = (_ pixels: CVPixelBuffer, _ boxes: [CGRect]) -> [DetectedCode]
 
     private let reader: any CodeReader
     private let secondRead: SecondRead
@@ -28,7 +29,7 @@ final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
     private let gate = NSLock()
     private var reading = true
 
-    func setReading(_ on: Bool) {
+    public func setReading(_ on: Bool) {
         gate.lock(); reading = on; gate.unlock()
     }
 
@@ -37,8 +38,13 @@ final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
         return reading
     }
 
+    public convenience init(reader: any CodeReader, deliver: @escaping @Sendable ([DetectedCode]) -> Void,
+                            luma: @escaping @Sendable (Int) -> Void) {
+        self.init(reader: reader, secondRead: { SecondReader.read($0, around: $1) }, deliver: deliver, luma: luma)
+    }
+
     init(reader: any CodeReader,
-         secondRead: @escaping SecondRead = { SecondReader.read($0, around: $1) },
+         secondRead: @escaping SecondRead,
          deliver: @escaping @Sendable ([DetectedCode]) -> Void,
          luma: @escaping @Sendable (Int) -> Void) {
         self.reader = reader
@@ -48,7 +54,7 @@ final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
     }
 
     /// Runs on the frame queue; the output drops late frames, so one frame is read at a time.
-    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
+    public func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
                        from connection: AVCaptureConnection) {
         read(sampleBuffer)
     }
@@ -65,7 +71,7 @@ final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
             failures = 0
         } catch {
             if failures % 100 == 0 {
-                Diagnostics.log.notice("\(self.reader.name, privacy: .public) frame failed (\(self.failures + 1, privacy: .public) in a row): \(error.localizedDescription, privacy: .public)")
+                DiagnosticLog.log.notice("\(self.reader.name, privacy: .public) frame failed (\(self.failures + 1, privacy: .public) in a row): \(error.localizedDescription, privacy: .public)")
             }
             failures += 1
             return
@@ -76,7 +82,7 @@ final class FrameReader: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
             let located = GraySampler.locate(in: pixels, step: 2)
             let boxes = located.boxes
             if locatorRuns % 100 == 0 {
-                Diagnostics.log.notice("locator bars \(located.barsMillis, format: .fixed(precision: 1), privacy: .public) ms, qr \(located.matrixMillis, format: .fixed(precision: 1), privacy: .public) ms, \(boxes.count, privacy: .public) found")
+                DiagnosticLog.log.notice("locator bars \(located.barsMillis, format: .fixed(precision: 1), privacy: .public) ms, qr \(located.matrixMillis, format: .fixed(precision: 1), privacy: .public) ms, \(boxes.count, privacy: .public) found")
             }
             locatorRuns += 1
             guard !boxes.isEmpty else { return }

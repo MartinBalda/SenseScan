@@ -1,6 +1,7 @@
 import CoreVideo
 @testable import SenseScan
 @_spi(SenseScanApp) @testable import SenseScanKit
+@_spi(SenseScanApp) @testable import SenseScanScanner
 import SenseScanCore
 import XCTest
 

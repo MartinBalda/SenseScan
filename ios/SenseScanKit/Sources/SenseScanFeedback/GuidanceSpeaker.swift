@@ -1,5 +1,6 @@
 import AVFoundation
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanLog
 import UIKit
 
 /// Speaks what the shared core decides to say.
@@ -56,7 +57,7 @@ public final class GuidanceSpeaker {
         ) { [weak self] note in
             let said = note.userInfo?[UIAccessibility.announcementWasSuccessfulUserInfoKey] as? Bool
             let text = note.userInfo?[UIAccessibility.announcementStringValueUserInfoKey] as? String
-            FeedbackLog.log.notice("announce finished ok=\(said.map { String($0) } ?? "nil", privacy: .public) len=\(text?.count ?? -1, privacy: .public)")
+            DiagnosticLog.log.notice("announce finished ok=\(said.map { String($0) } ?? "nil", privacy: .public) len=\(text?.count ?? -1, privacy: .public)")
             self?.announcementFinished(text, said: said ?? false)
         }
     }
@@ -233,7 +234,7 @@ public final class GuidanceSpeaker {
             string: text,
             attributes: [.accessibilitySpeechQueueAnnouncement: queued]
         )
-        FeedbackLog.log.notice("announce posted queued=\(queued, privacy: .public) len=\(text.count, privacy: .public)")
+        DiagnosticLog.log.notice("announce posted queued=\(queued, privacy: .public) len=\(text.count, privacy: .public)")
         post(attributed)
     }
 

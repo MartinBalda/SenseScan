@@ -1,6 +1,7 @@
 import AVFoundation
 import os
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanLog
 import UIKit
 
 /// Plays the core's audio cue plans as one continuous sine, or loops a
@@ -114,7 +115,7 @@ public final class ToneRenderer {
         do {
             try engine.start()
         } catch {
-            FeedbackLog.log.notice("tone engine start failed: \(error.localizedDescription, privacy: .public)")
+            DiagnosticLog.log.notice("tone engine start failed: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -206,7 +207,7 @@ public enum AudioSessionSetup {
     /// the session a new scan has just taken.
     private static var releasing = false
     private static var observers: [NSObjectProtocol] = []
-    private static let log = FeedbackLog.log
+    private static let log = DiagnosticLog.log
 
     /// Marked active only when it worked, so a failed activation (a call in progress) is tried
     /// again on the next phrase or tone.

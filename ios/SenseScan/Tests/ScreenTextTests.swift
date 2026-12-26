@@ -20,7 +20,8 @@ final class ScreenTextTests: XCTestCase {
     }
 
     private func screenSources() throws -> [(name: String, lines: [String])] {
-        let found = try sources("SenseScanKit/Sources/SenseScanKit") + sources("SenseScanKit/Sources/SenseScanFeedback")
+        let found = try sources("SenseScanKit/Sources/SenseScanKit")
+            + sources("SenseScanKit/Sources/SenseScanScanner") + sources("SenseScanKit/Sources/SenseScanFeedback")
         XCTAssertGreaterThan(found.count, 40)
         return found
     }

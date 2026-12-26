@@ -2,6 +2,7 @@ import AVFoundation
 import os
 import SenseScanCore
 @_spi(SenseScanApp) import SenseScanFeedback
+@_spi(SenseScanApp) import SenseScanScanner
 import SwiftUI
 import Vision
 

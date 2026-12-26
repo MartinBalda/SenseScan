@@ -1,7 +1,7 @@
 import os
-@_spi(SenseScanApp) import SenseScanFeedback
+@_spi(SenseScanApp) import SenseScanLog
 
-/// The one diagnostic log stream, read over USB with `pymobiledevice3 syslog live -pn SenseScan`. Every file logs through it, so filtering never splits.
+/// The one diagnostic log stream (`DiagnosticLog`), under the name the screens and the app use.
 @_spi(SenseScanApp) public enum Diagnostics {
-    public static let log: Logger = FeedbackLog.log
+    public static let log: Logger = DiagnosticLog.log
 }

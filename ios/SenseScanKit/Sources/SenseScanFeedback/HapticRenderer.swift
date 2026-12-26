@@ -1,6 +1,7 @@
 import CoreHaptics
 import os
 import SenseScanCore
+@_spi(SenseScanApp) import SenseScanLog
 
 /// Plays the core's haptic plans with Core Haptics.
 ///
@@ -26,7 +27,7 @@ public final class HapticRenderer {
             do {
                 try engine?.start()
             } catch {
-                FeedbackLog.log.notice("haptic engine restart failed: \(error.localizedDescription, privacy: .public)")
+                DiagnosticLog.log.notice("haptic engine restart failed: \(error.localizedDescription, privacy: .public)")
             }
             DispatchQueue.main.async {
                 guard let self, let plan = self.looping else { return }
@@ -59,7 +60,7 @@ public final class HapticRenderer {
                           after: intro.duration, engine: engine)
             }
         } catch {
-            FeedbackLog.log.notice("haptic plan failed: \(error.localizedDescription, privacy: .public)")
+            DiagnosticLog.log.notice("haptic plan failed: \(error.localizedDescription, privacy: .public)")
             // The intro may already be playing when the loop fails; stop it rather than lose it.
             stop()
         }

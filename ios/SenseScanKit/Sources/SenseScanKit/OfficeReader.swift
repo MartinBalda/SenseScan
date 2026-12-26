@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import QuartzCore
+@_spi(SenseScanApp) import SenseScanScanner
 
 /// The bounds that keep a hostile or just huge document from exhausting the iPhone, Android's
 /// `DocumentLimits`; tests pass small ones.
