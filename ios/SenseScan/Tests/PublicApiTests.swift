@@ -54,6 +54,10 @@ final class PublicApiTests: XCTestCase {
         defer { settings.channels = channels }
         settings.channels = GuidanceChannels(guidanceTones: true, searchPing: false, haptics: true, voiceGuidance: true)
         XCTAssertFalse(ScanSettings().channels.searchPing)
+        let speech = settings.speech
+        defer { settings.speech = speech }
+        settings.speech = SpeechSettings(voiceName: nil, rateHundredths: 150, volumeTenths: 8, voiceEngine: nil)
+        XCTAssertEqual(ScanSettings().speech.rateHundredths, 150)
         settings.disableProductLookup()
         XCTAssertFalse(settings.isProductLookupEnabled)
     }
