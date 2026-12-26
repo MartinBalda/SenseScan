@@ -15,8 +15,8 @@ final class DocumentReadsTests: XCTestCase {
         DetectedCode(bounds: box, type: "test", value: value, format: format)
     }
 
-    private func located(_ value: String, _ format: BarcodeFormat, page: Int) -> LocatedCode {
-        LocatedCode(code: GatheredCode(format: format.ordinal, value: value), number: page)
+    private func located(_ value: String, _ format: BarcodeFormat, page: Int) -> DocumentCode {
+        DocumentCode(code: GatheredCode(format: format.ordinal, value: value), number: page)
     }
 
     private func scan(_ pages: [[DetectedCode]], skipped: Int = 0,

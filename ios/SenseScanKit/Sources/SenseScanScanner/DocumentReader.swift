@@ -59,7 +59,7 @@ public struct SheetPlace: Equatable, Sendable {
 
 /// A code with the 1-based page, slide or image number it was first found on, and its sheet and
 /// cell when that image is in a spreadsheet, as Android's `LocatedCode`.
-public struct LocatedCode: Equatable {
+public struct DocumentCode: Equatable {
     public let code: GatheredCode
     public let number: Int
     public var sheet: SheetPlace? = nil
@@ -74,7 +74,7 @@ public struct DocumentScan {
     var skipped = 0
     /// True when the document has more pages or images than are read; the rest was left out.
     public internal(set) var limitReached = false
-    /// What `LocatedCode.number` counts.
+    /// What `DocumentCode.number` counts.
     public internal(set) var place: DocumentPlace = .page
     /// Each entry's page, slide or image number; empty when entry N is number N + 1.
     var numbers: [Int] = []
@@ -91,11 +91,11 @@ public struct DocumentScan {
 
     /// The codes in the document's order. One repeated on several pages, such as a footer's, is here
     /// once with its first page, so a spoken list never repeats an item.
-    public var codes: [LocatedCode] {
-        var codes: [LocatedCode] = []
+    public var codes: [DocumentCode] {
+        var codes: [DocumentCode] = []
         for (index, detected) in pages.enumerated() {
             for code in detected.compactMap(\.gathered) where !codes.contains(where: { $0.code == code }) {
-                codes.append(LocatedCode(code: code, number: number(at: index), sheet: sheet(at: index)))
+                codes.append(DocumentCode(code: code, number: number(at: index), sheet: sheet(at: index)))
             }
         }
         return codes

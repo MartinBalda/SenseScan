@@ -9,9 +9,9 @@ enum DocumentReads {
     enum Outcome: Equatable {
         case failed(DocumentFailure)
         case none
-        case one(LocatedCode)
+        case one(DocumentCode)
         /// Two or more codes, in page order; nothing is chosen for the user.
-        case several([LocatedCode])
+        case several([DocumentCode])
     }
 
     static func outcome(_ result: Result<DocumentScan, DocumentFailure>) -> Outcome {

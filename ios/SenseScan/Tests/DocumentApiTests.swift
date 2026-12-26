@@ -45,9 +45,11 @@ final class DocumentApiTests: XCTestCase {
             told.withLock { $0.append("\(item) of \(total)") }
         }
         XCTAssertEqual(scan.codes.map(\.code.value), ["1"])
-        XCTAssertEqual(scan.codes.first?.code.barcodeFormat, .qrCode)
-        XCTAssertEqual(scan.codes.first?.number, 1)
-        XCTAssertNil(scan.codes.first?.sheet)
+        // Named with both modules imported, so a name the core has too does not compile here.
+        let first: DocumentCode = try XCTUnwrap(scan.codes.first)
+        XCTAssertEqual(first.code.barcodeFormat, .qrCode)
+        XCTAssertEqual(first.number, 1)
+        XCTAssertNil(first.sheet)
         XCTAssertEqual(scan.place, .page)
         XCTAssertEqual(scan.itemsRead, 3)
         XCTAssertEqual(scan.skippedItems, 0)

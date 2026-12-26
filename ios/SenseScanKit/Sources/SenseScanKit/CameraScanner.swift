@@ -1124,7 +1124,7 @@ final class CameraScanner: NSObject, ObservableObject {
     /// The code shown as the result, to keep its page line when a lookup rebuilds the details.
     private var readCode: GatheredCode?
     /// A PDF's codes with their pages and its limit and skipped notes; empty otherwise.
-    private var documentCodes: [LocatedCode] = []
+    private var documentCodes: [DocumentCode] = []
     private var documentNotes: String?
     /// True from «Abriendo el documento…» until the outcome, so a late page update is dropped.
     private var documentInProgress = false
@@ -1132,7 +1132,7 @@ final class CameraScanner: NSObject, ObservableObject {
     /// of another Office document.
     private var documentPlace: DocumentPlace = .page
 
-    private func documentCode(of code: GatheredCode) -> LocatedCode? {
+    private func documentCode(of code: GatheredCode) -> DocumentCode? {
         documentCodes.first { $0.code == code }
     }
 
