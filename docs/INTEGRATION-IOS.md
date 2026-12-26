@@ -280,6 +280,7 @@ let reading = await PackageTextScanner.read(imageData)
 
 - The camera gives a reading of each frame, which may have no lines. The core's `PackageTextStability` says when they settled; call its `reset()` before a new `start()`.
 - `orientation` says which way the text was turned, with the phone held upright, so you can tell the person how to turn the package.
+- `onInterruption` and `onFailure` tell when the camera is taken or fails after it started: say it and show it.
 - `read` gives nil when the image does not open, and a reading without lines when it has no text.
 - `setTorch` turns the torch on while the camera runs, and `stop()` turns it off.
 - The text can have mistakes: let the person check it. SenseScan never logs it.

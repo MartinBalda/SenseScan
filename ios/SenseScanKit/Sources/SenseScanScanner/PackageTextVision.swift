@@ -92,7 +92,7 @@ enum PackageTextVision {
 /// Android's `RotationAttemptPolicy` (jvmMain, so not in the core): when the camera may spend
 /// extra readings on turned pictures, so three more are never run on every frame. A full cycle is
 /// allowed once per [interval]; after a turn won, only that one is tried on the frames in between.
-/// Report each reading's orientation with [record]. Not thread-safe: the reader's frame queue owns it.
+/// Report each reading's orientation with [record]. Not thread-safe: `PackageTextFrames` owns it, on the frame queue.
 struct RotationAttempts {
     static let turns: [TextOrientation] = [.quarterTurnRight, .upsideDown, .quarterTurnLeft]
 

@@ -280,6 +280,7 @@ let reading = await PackageTextScanner.read(imageData)
 
 - La cámara da una lectura de cada cuadro, que puede no tener líneas. `PackageTextStability`, del núcleo, dice cuándo dejaron de cambiar; llame a su `reset()` antes de un nuevo `start()`.
 - `orientation` dice hacia dónde estaba girado el texto, con el teléfono en vertical, para que pueda decirle a la persona cómo girar el envase.
+- `onInterruption` y `onFailure` avisan si otra aplicación toma la cámara o si la cámara falla después de empezar: dígalo y muéstrelo.
 - `read` da nil si la imagen no se abre, y una lectura sin líneas si no tiene texto.
 - `setTorch` enciende la linterna mientras la cámara funciona, y `stop()` la apaga.
 - El texto puede tener errores: deje que la persona lo revise. SenseScan nunca lo guarda en el registro.

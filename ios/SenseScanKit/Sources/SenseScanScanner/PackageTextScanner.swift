@@ -17,9 +17,14 @@ public final class PackageTextScanner {
     /// Each frame read, with no lines when it has no text. The readings of a held phone still differ:
     /// give their lines to the core's `PackageTextStability`, which says when they settled.
     public var onReading: @MainActor (_ reading: TextReading) -> Void = { _ in }
-    /// The torch changed: told as soon as it is asked for, and again only if the camera refused, with
-    /// the torch back as it was.
+    /// The torch changed: told as soon as it is asked for, again if the camera refused, with the torch
+    /// back as it was, and when `stop()` turns it off.
     public var onTorchChange: @MainActor (_ on: Bool) -> Void = { _ in }
+    /// True when the system takes the camera (a call, another app), false when it gives it back.
+    /// Nothing is read in between.
+    public var onInterruption: @MainActor (_ interrupted: Bool) -> Void = { _ in }
+    /// The camera failed while reading: call `stop()`, then `start()` to try again.
+    public var onFailure: @MainActor (_ error: AVError?) -> Void = { _ in }
 
     /// What an `AVCaptureVideoPreviewLayer` shows.
     public let session = AVCaptureSession()
@@ -43,10 +48,30 @@ public final class PackageTextScanner {
     }
     /// Each run's number: what an earlier run still had in flight after a new start is dropped.
     private var run = 0
+    /// Each torch request's number: only the last one's answer from the camera counts, and none does
+    /// once stopped, which turned the torch off.
+    private var torchRequest = 0
+    /// Written once in init and read in deinit, which is not on the main actor.
+    nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
 
-    public init() {}
+    public init() {
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(forName: AVCaptureSession.wasInterruptedNotification, object: session, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.cameraInterrupted(true) }
+            },
+            center.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: session, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.cameraInterrupted(false) }
+            },
+            center.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: .main) { [weak self] note in
+                let error = note.userInfo?[AVCaptureSessionErrorKey] as? AVError
+                Task { @MainActor in self?.cameraFailed(error) }
+            },
+        ]
+    }
 
     deinit {
+        observers.forEach(NotificationCenter.default.removeObserver)
         let session = self.session
         queue.async { if session.isRunning { session.stopRunning() } }
     }
@@ -69,6 +94,7 @@ public final class PackageTextScanner {
     public func stop() {
         run += 1
         running = false
+        torchRequest += 1
         torchOn = false
         let session = self.session
         queue.async { if session.isRunning { session.stopRunning() } }
@@ -78,7 +104,8 @@ public final class PackageTextScanner {
     public func setTorch(_ on: Bool) {
         guard running, let camera, hasTorch else { return }
         torchOn = on
-        let run = self.run
+        torchRequest += 1
+        let request = torchRequest
         queue.async {
             do {
                 try camera.lockForConfiguration()
@@ -89,8 +116,7 @@ public final class PackageTextScanner {
             }
             let lit = camera.torchMode == .on
             Task { @MainActor [weak self] in
-                // Stopped meanwhile: the torch went off with the camera.
-                guard let self, run == self.run else { return }
+                guard let self, request == self.torchRequest else { return }
                 self.torchOn = lit
             }
         }
@@ -140,6 +166,18 @@ public final class PackageTextScanner {
         hasTorch = camera.hasTorch && camera.isTorchModeSupported(.on)
         configured = true
         return true
+    }
+
+    private func cameraInterrupted(_ interrupted: Bool) {
+        guard running else { return }
+        DiagnosticLog.log.notice("package text camera interrupted=\(interrupted, privacy: .public)")
+        onInterruption(interrupted)
+    }
+
+    private func cameraFailed(_ error: AVError?) {
+        guard running else { return }
+        DiagnosticLog.log.notice("package text camera runtime error \(error?.code.rawValue ?? -1, privacy: .public)")
+        onFailure(error)
     }
 
     private func deliver(_ reading: TextReading, run: Int) {

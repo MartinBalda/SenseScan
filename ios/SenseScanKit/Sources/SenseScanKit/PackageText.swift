@@ -91,6 +91,7 @@ final class PackageTextReader: ObservableObject {
     init() {
         scanner.onReading = { [weak self] in self?.feed($0) }
         scanner.onTorchChange = { [weak self] in self?.torchOn = $0 }
+        scanner.onFailure = { [weak self] _ in self?.cameraFailed() }
     }
 
     /// The torch as the scan left it, applied once the camera runs.
@@ -159,6 +160,14 @@ final class PackageTextReader: ObservableObject {
     private func refuse() {
         phase = .failed
         show(CoreWording.text(PackageTextKeys.shared.cameraDenied, language: language))
+    }
+
+    /// The camera failed while looking for text: it says so, and «Escanear texto de nuevo» tries again.
+    func cameraFailed() {
+        guard phase == .searching else { return }
+        stop()
+        phase = .failed
+        show(CoreWording.text(PackageTextKeys.shared.cameraError, language: language))
     }
 
     private func begin() {
