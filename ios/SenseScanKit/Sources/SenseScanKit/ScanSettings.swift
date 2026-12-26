@@ -32,7 +32,8 @@ public struct ScanSettings {
         nonmutating set { TorchSettingsStore().save(newValue) }
     }
 
-    /// The voice, its speed and its volume, used while VoiceOver is off.
+    /// The voice, its speed and its volume. A chosen voice guides the camera with VoiceOver on too;
+    /// the default one speaks only while VoiceOver is off.
     public var speech: SpeechSettings {
         get { SpeechSettingsStore().load() }
         nonmutating set { SpeechSettingsStore().save(newValue) }

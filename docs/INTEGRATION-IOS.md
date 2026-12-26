@@ -96,7 +96,7 @@ SenseScan never acts on a code by itself. Show the answer as text and move Voice
 
 ### Result
 
-- `value`, `formatName` (such as "QR code"), `description` and `warnings`. Each `ScanWarning` has a `kind` to decide on and a `message` to show.
+- `value`, `formatName` (such as "QR code"), `description` and `warnings`. Each `ScanWarning` has a `kind` to decide on and a `message` to show. The kinds are `notHttps`, `ipAddress`, `punycode`, `userInfo`, `unusualPort`, `embeddedDomain`, `lookalikeBrand` and `other`.
 - `dni`: the fields of a current Argentine identity card, nil for anything else. This is personal data: do not log it, and do not store it without a reason. SenseScan does neither.
 
 ### Errors
@@ -114,12 +114,18 @@ settings.theme = .dark
 settings.channels = GuidanceChannels(guidanceTones: true, searchPing: false, haptics: true, voiceGuidance: true)
 settings.searchSound = .low
 settings.torchMode = .automatic
+settings.speech = SpeechSettings(voiceName: nil, rateHundredths: 150, volumeTenths: 8, voiceEngine: nil)
 
 if settings.isProductLookupEnabled { settings.disableProductLookup() }
 settings.clearSavedProducts()
 ```
 
-`GuidanceChannels` comes from the shared core, so this code also needs `import SenseScanCore`. It refuses tones, vibration and voice all off: check before you build one. A scan already open keeps the settings it started with.
+`GuidanceChannels` and `SpeechSettings` come from the shared core, so this code also needs `import SenseScanCore`. A value they refuse closes your app, so check it first:
+
+- `GuidanceChannels` refuses tones, vibration and voice all off.
+- `SpeechSettings` takes a rate from 100 (normal) to 500, in steps of 25, and a volume from 3 to 10. `voiceName` is the `identifier` of an `AVSpeechSynthesisVoice`, or nil for the default voice. `voiceEngine` is only for Android: leave it nil.
+
+A scan already open keeps the settings it started with.
 
 SenseScan keeps its settings and files apart from yours.
 
@@ -159,14 +165,41 @@ SenseScan finds the code and guides to it by itself, and reads it with Apple's V
 CodeReaders.make = { MyCodeReader() } // a new one each time
 ```
 
+```swift
+import CoreMedia
+import SenseScanCore
+import SenseScanKit
+
+struct MyCodeReader: CodeReader {
+    let name = "my reader" // for the device log
+
+    func codes(in frame: CMSampleBuffer) throws -> [DetectedCode] { ... } // the live camera
+    func codes(in picture: CGImage) throws -> [DetectedCode] { ... } // an image, already upright
+}
+```
+
+Each `DetectedCode` has:
+
+- `bounds`: where it is, from 0 to 1, measured from the top left.
+- `type`: the name your reader gives the format, for the log.
+- `value`: what it says, or nil when the reader sees a code but cannot read it yet. SenseScan then guides to it, and does not end the scan.
+- `format`: its `BarcodeFormat`, such as `.qrCode`, or nil if you do not know it.
+
 ### Language
 
 The screens and the voice are in English or Spanish, following the language iOS uses for your app. In an app that has only English, SenseScan is in English even on a phone in Spanish: to have both, add both languages to your app, as `ios/SampleHost` does.
+
+### Privacy manifest
+
+Apple asks every app to say why it uses certain functions of iOS, in a file named `PrivacyInfo.xcprivacy`. `SenseScanKit` carries its own, for its settings (`CA92.1`) and for measuring time between readings (`35F9.1`), and it does not track. Your app needs its own file if your code uses functions like those. If Apple still writes to you about one of those two, copy SenseScan's entries into it.
+
+That file does not cover what leaves the phone. If a person turns product lookup on, the digits of the barcode go to Open Food Facts: take it into account in your privacy policy and in App Store Connect's privacy answers.
 
 ## Checklist
 
 - [ ] `NSCameraUsageDescription` is in the Info.plist, in every language of the app.
 - [ ] `HostApp.current` is set before the first screen.
+- [ ] The app has its own `PrivacyInfo.xcprivacy` if its code needs one, and its privacy policy mentions product lookup.
 - [ ] Reading from an image is offered next to the camera.
 - [ ] The four outcomes are handled.
 - [ ] If the app uses `dni`, it treats it as personal data.

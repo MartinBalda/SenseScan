@@ -96,7 +96,7 @@ SenseScan nunca actúa por su cuenta sobre un código. Muestre la respuesta como
 
 ### Resultado
 
-- `value`, `formatName` (por ejemplo, "Código QR"), `description` y `warnings`. Cada `ScanWarning` tiene un `kind` para decidir y un `message` para mostrar.
+- `value`, `formatName` (por ejemplo, "Código QR"), `description` y `warnings`. Cada `ScanWarning` tiene un `kind` para decidir y un `message` para mostrar. Los tipos son `notHttps`, `ipAddress`, `punycode`, `userInfo`, `unusualPort`, `embeddedDomain`, `lookalikeBrand` y `other`.
 - `dni`: los campos de un DNI argentino vigente; nil para todo lo demás. Son datos personales: no los registre, ni los guarde sin un motivo. SenseScan no hace ninguna de las dos cosas.
 
 ### Errores
@@ -114,12 +114,18 @@ settings.theme = .dark
 settings.channels = GuidanceChannels(guidanceTones: true, searchPing: false, haptics: true, voiceGuidance: true)
 settings.searchSound = .low
 settings.torchMode = .automatic
+settings.speech = SpeechSettings(voiceName: nil, rateHundredths: 150, volumeTenths: 8, voiceEngine: nil)
 
 if settings.isProductLookupEnabled { settings.disableProductLookup() }
 settings.clearSavedProducts()
 ```
 
-`GuidanceChannels` viene del núcleo compartido, así que este código también necesita `import SenseScanCore`. Además, rechaza que los tonos, la vibración y la voz estén desactivados a la vez: compruébelo antes de crearlo. Un escaneo ya abierto conserva los ajustes con los que empezó.
+`GuidanceChannels` y `SpeechSettings` vienen del núcleo compartido, así que este código también necesita `import SenseScanCore`. Un valor que rechazan cierra su aplicación, así que compruébelo antes:
+
+- `GuidanceChannels` rechaza que los tonos, la vibración y la voz estén desactivados a la vez.
+- `SpeechSettings` acepta una velocidad de 100 (normal) a 500, en pasos de 25, y un volumen de 3 a 10. `voiceName` es el `identifier` de una `AVSpeechSynthesisVoice`, o nil para la voz predeterminada. `voiceEngine` es solo para Android: déjelo en nil.
+
+Un escaneo ya abierto conserva los ajustes con los que empezó.
 
 SenseScan guarda sus ajustes y archivos aparte de los suyos.
 
@@ -159,14 +165,41 @@ SenseScan encuentra el código y guía hacia él por su cuenta, y lo lee con Vis
 CodeReaders.make = { MyCodeReader() } // a new one each time
 ```
 
+```swift
+import CoreMedia
+import SenseScanCore
+import SenseScanKit
+
+struct MyCodeReader: CodeReader {
+    let name = "my reader" // for the device log
+
+    func codes(in frame: CMSampleBuffer) throws -> [DetectedCode] { ... } // the live camera
+    func codes(in picture: CGImage) throws -> [DetectedCode] { ... } // an image, already upright
+}
+```
+
+Cada `DetectedCode` tiene:
+
+- `bounds`: dónde está, de 0 a 1, medido desde la esquina superior izquierda.
+- `type`: el nombre que su lector le da al formato, para el registro.
+- `value`: lo que dice, o nil cuando el lector encuentra un código pero todavía no puede leerlo. En ese caso SenseScan guía hacia él y no termina el escaneo.
+- `format`: su `BarcodeFormat`, como `.qrCode`, o nil si no lo conoce.
+
 ### Idioma
 
 Las pantallas y la voz están en inglés o en español, según el idioma que iOS usa para su aplicación. En una aplicación que solo tiene inglés, SenseScan está en inglés aunque el teléfono esté en español: para tener los dos, agregue ambos idiomas a su aplicación, como hace `ios/SampleHost`.
+
+### Archivo de privacidad
+
+Apple pide que cada aplicación explique por qué usa ciertas funciones de iOS, en un archivo llamado `PrivacyInfo.xcprivacy`. `SenseScanKit` trae el suyo, por sus ajustes (`CA92.1`) y por medir el tiempo entre lecturas (`35F9.1`), y no hace seguimiento. Su aplicación necesita un archivo propio si su código usa funciones de ese tipo. Si Apple igual le escribe por alguna de esas dos, copie en él las entradas de SenseScan.
+
+Ese archivo no cubre lo que sale del teléfono. Si una persona activa la búsqueda de productos, los dígitos del código de barras van a Open Food Facts: téngalo en cuenta en su política de privacidad y en las respuestas de privacidad de App Store Connect.
 
 ## Lista de verificación
 
 - [ ] `NSCameraUsageDescription` está en el Info.plist, en todos los idiomas de la aplicación.
 - [ ] `HostApp.current` se define antes de la primera pantalla.
+- [ ] La aplicación tiene su propio `PrivacyInfo.xcprivacy` si su código lo necesita, y su política de privacidad menciona la búsqueda de productos.
 - [ ] La lectura desde una imagen se ofrece junto a la cámara.
 - [ ] Se manejan los cuatro resultados posibles.
 - [ ] Si la aplicación usa `dni`, lo trata como datos personales.
