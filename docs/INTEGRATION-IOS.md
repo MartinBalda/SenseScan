@@ -203,7 +203,7 @@ let cue = GuidanceCue(pan: 0.5, pitch: 0.5, proximity: 0.3)
 tone.update(AudioCuePlanKt.planAudioCue(cue: cue, outputMode: ToneRenderer.currentOutputMode(), tuning: GuidanceTunings.audio))
 haptics.play(HapticPlanKt.planHaptics(state: .sighted, proximity: cue.proximity, tuning: GuidanceTunings.haptic))
 
-let words = GuidancePhrase.of(.left, language: .english)
+let words = GuidancePhrase.of(.right, language: .english)
 speaker.speakGuidance(words, language: .english) // and show the same words on the screen
 
 // When your screen closes:

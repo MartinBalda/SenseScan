@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreHaptics
 import SenseScanCore
 import SenseScanFeedback
 import XCTest
@@ -20,7 +21,7 @@ final class FeedbackApiTests: XCTestCase {
         tone.stop()
 
         let haptics = HapticRenderer()
-        XCTAssertEqual(haptics.isAvailable, HapticRenderer().isAvailable)
+        XCTAssertEqual(haptics.isAvailable, CHHapticEngine.capabilitiesForHardware().supportsHaptics)
         haptics.play(HapticPlanKt.planHaptics(state: .decoded, proximity: 1, tuning: GuidanceTunings.haptic))
         haptics.stop()
         AudioSessionSetup.deactivate()

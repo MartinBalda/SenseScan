@@ -1,7 +1,7 @@
 import os
 
-/// SenseScan's one diagnostic log stream (`Diagnostics` in SenseScanKit): the same names, so
+/// SenseScan's one diagnostic log stream; `Diagnostics` in SenseScanKit is this same one, so
 /// filtering never splits.
-enum FeedbackLog {
-    static let log = Logger(subsystem: "io.github.martinbalda.sensescan", category: "SenseScanDiag")
+@_spi(SenseScanApp) public enum FeedbackLog {
+    public static let log = Logger(subsystem: "io.github.martinbalda.sensescan", category: "SenseScanDiag")
 }
