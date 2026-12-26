@@ -111,6 +111,25 @@ final class ScreenTextTests: XCTestCase {
         }
     }
 
+    /// Without a target VoiceOver starts a screen on its first bar button: «Elegir voz» opened on
+    /// «Cancelar» instead of its heading.
+    func testEveryScreenTitleTakesTheVoiceOverFocus() throws {
+        let files = try screenSources() + sources("SenseScan/Sources")
+        var titles = 0
+        var missing: [String] = []
+        for file in files {
+            for (index, line) in file.lines.enumerated() where line.contains("ScreenTitle(Text(") {
+                titles += 1
+                let next = index + 1 < file.lines.count ? file.lines[index + 1] : ""
+                if !next.contains(".accessibilityFocused(") {
+                    missing.append("\(file.name): \(line.trimmingCharacters(in: .whitespaces))")
+                }
+            }
+        }
+        XCTAssertGreaterThan(titles, 6)
+        XCTAssertEqual(missing, [])
+    }
+
     /// A share extension uses these screens too, and has no application object.
     func testNoScreenUsesTheApplicationObject() throws {
         let found = try screenSources().filter { $0.lines.contains { $0.contains("UIApplication.shared") } }
