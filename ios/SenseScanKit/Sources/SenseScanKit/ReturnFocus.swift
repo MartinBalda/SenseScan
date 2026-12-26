@@ -29,7 +29,9 @@ extension View {
     @_spi(SenseScanApp) public func returnsFocus<Opener: Hashable>(
         _ plan: Binding<ReturnFocus<Opener>>, to focus: AccessibilityFocusState<Opener?>.Binding
     ) -> some View {
-        task { @MainActor in
+        // With an id that never changes: the plain `task` of Xcode 26.6 does not link in a release
+        // build, where SwiftUI lacks the symbol it asks for.
+        task(id: 0) { @MainActor in
             guard plan.wrappedValue.waiting != nil else { return }
             let opening = plan.wrappedValue.openings
             try? await Task.sleep(nanoseconds: ScanView.returnFocusDelayNanos)
