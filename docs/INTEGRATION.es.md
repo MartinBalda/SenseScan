@@ -302,7 +302,7 @@ Su aplicación conecta entonces esas partes y responde por la accesibilidad de s
 
 ### Aplicaciones de muestra como referencia
 
-`:sample-host` es la aplicación más pequeña que incorpora SenseScan, para copiar de ella: una pantalla que abre la cámara, una imagen o los ajustes y muestra la respuesta. De SenseScan usa solo `:ui-android`; `androidx.activity` es suya.
+`:sample-host` es la aplicación más pequeña que incorpora SenseScan, para copiar de ella: una pantalla que abre la cámara, una imagen o los ajustes y muestra la respuesta. De SenseScan usa solo `:ui-android`; `androidx.activity` es suya. Sus textos están en inglés y en español.
 
 `:app` es la propia aplicación SenseScan, un anfitrión completo. `MainActivity` (la pantalla de inicio) lanza los contratos de escaneo y `ChannelSettingsActivity`, y adopta `SenseScanLanguage` y `SenseScanTheme`. `PracticeActivity` es el banco de pruebas (tonos, vibración, voz y un informe de capacidades del dispositivo, una línea por elemento) y los adopta del mismo modo. `ShareImageActivity` acepta una imagen compartida desde otra aplicación (`image/*`) y la lee con el mismo escáner de imágenes.
 

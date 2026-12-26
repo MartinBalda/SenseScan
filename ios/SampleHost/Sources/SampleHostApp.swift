@@ -18,7 +18,7 @@ struct SampleHostApp: App {
 struct SampleView: View {
     @State private var scan: ScanScreen.Source?
     @State private var showingSettings = false
-    @State private var answer = "Nothing read yet."
+    @State private var answer = String(localized: "Nothing read yet.")
     @AccessibilityFocusState private var answerFocused: Bool
 
     var body: some View {
@@ -49,9 +49,9 @@ struct SampleView: View {
             // `value` is what an app acts on; `description` is the sentence SenseScan said.
             answer = ([result.description] + result.warnings.map(\.message)).joined(separator: "\n")
         case .readNotUsed:
-            answer = "A code was read but not accepted."
+            answer = String(localized: "A code was read but not accepted.")
         case .cancelled:
-            answer = "Nothing was read."
+            answer = String(localized: "Nothing was read.")
         case .error(let error):
             answer = error.message
         }

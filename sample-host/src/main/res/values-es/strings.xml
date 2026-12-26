@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ejemplo de SenseScan</string>
+    <string name="scan_with_camera">Escanear con la cámara</string>
+    <string name="read_from_image">Leer desde una imagen o un archivo</string>
+    <string name="sensescan_settings">Configuración de SenseScan</string>
+    <string name="nothing_yet">Todavía no se leyó nada.</string>
+    <string name="read_not_used">Se leyó un código, pero no se aceptó.</string>
+    <string name="nothing_read">No se leyó nada.</string>
+</resources>

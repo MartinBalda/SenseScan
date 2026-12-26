@@ -1,0 +1,8 @@
+/* SenseScan's own screens and voice follow the app's languages, so they are in Spanish too. */
+"SenseScan sample" = "Ejemplo de SenseScan";
+"Scan with the camera" = "Escanear con la cámara";
+"Read from an image or file" = "Leer desde una imagen o un archivo";
+"SenseScan settings" = "Configuración de SenseScan";
+"Nothing read yet." = "Todavía no se leyó nada.";
+"A code was read but not accepted." = "Se leyó un código, pero no se aceptó.";
+"Nothing was read." = "No se leyó nada.";

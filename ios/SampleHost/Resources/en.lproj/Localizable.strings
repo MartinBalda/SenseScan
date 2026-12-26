@@ -1,0 +1,9 @@
+/* The English text is the key. This file also tells iOS that the app has English: without it, a
+   phone in English could get the Spanish one. */
+"SenseScan sample" = "SenseScan sample";
+"Scan with the camera" = "Scan with the camera";
+"Read from an image or file" = "Read from an image or file";
+"SenseScan settings" = "SenseScan settings";
+"Nothing read yet." = "Nothing read yet.";
+"A code was read but not accepted." = "A code was read but not accepted.";
+"Nothing was read." = "Nothing was read.";

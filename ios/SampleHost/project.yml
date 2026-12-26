@@ -24,6 +24,7 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+      - path: Resources
     dependencies:
       - package: SenseScanKit
     settings:
@@ -32,6 +33,7 @@ targets:
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         # The one text iOS requires: without it, iOS closes the app when the camera opens.
+        # Each InfoPlist.strings has it in its language.
         INFOPLIST_KEY_NSCameraUsageDescription: "The camera is used to find and read codes."
 
 schemes:

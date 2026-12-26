@@ -161,7 +161,7 @@ CodeReaders.make = { MyCodeReader() } // a new one each time
 
 ### Idioma
 
-Las pantallas y la voz están en inglés o en español, según el idioma que iOS usa para su aplicación.
+Las pantallas y la voz están en inglés o en español, según el idioma que iOS usa para su aplicación. En una aplicación que solo tiene inglés, SenseScan está en inglés aunque el teléfono esté en español: para tener los dos, agregue ambos idiomas a su aplicación, como hace `ios/SampleHost`.
 
 ## Lista de verificación
 
