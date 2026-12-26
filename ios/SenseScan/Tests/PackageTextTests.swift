@@ -1,6 +1,7 @@
 @testable import SenseScan
 @_spi(SenseScanApp) @testable import SenseScanFeedback
 @_spi(SenseScanApp) @testable import SenseScanKit
+@_spi(SenseScanApp) @testable import SenseScanScanner
 import ImageIO
 import SenseScanCore
 import UIKit
@@ -38,7 +39,7 @@ final class PackageTextTests: XCTestCase {
     /// left edge, top and left in pixels from the top-left, and the angle clockwise positive.
     func testAVisionLineBecomesARecognizedLine() {
         let size = CGSize(width: 1000, height: 2000)
-        let flat = PackageTextChoice.line(text: "DOVE", topLeft: CGPoint(x: 0.1, y: 0.6), topRight: CGPoint(x: 0.5, y: 0.6),
+        let flat = PackageTextVision.line(text: "DOVE", topLeft: CGPoint(x: 0.1, y: 0.6), topRight: CGPoint(x: 0.5, y: 0.6),
                                           bottomLeft: CGPoint(x: 0.1, y: 0.55), confidence: 0.9, imageSize: size)
         XCTAssertEqual(flat.text, "DOVE")
         XCTAssertEqual(flat.height, 100)
@@ -47,7 +48,7 @@ final class PackageTextTests: XCTestCase {
         XCTAssertEqual(flat.angle?.floatValue ?? -1, 0, accuracy: 0.5)
         XCTAssertEqual(flat.confidence?.floatValue ?? 0, 0.9, accuracy: 0.001)
 
-        let down = PackageTextChoice.line(text: "JABON", topLeft: CGPoint(x: 0.5, y: 0.8), topRight: CGPoint(x: 0.5, y: 0.4),
+        let down = PackageTextVision.line(text: "JABON", topLeft: CGPoint(x: 0.5, y: 0.8), topRight: CGPoint(x: 0.5, y: 0.4),
                                           bottomLeft: CGPoint(x: 0.45, y: 0.8), confidence: nil, imageSize: size)
         XCTAssertEqual(down.angle?.floatValue ?? -1, 90, accuracy: 0.5)
     }
@@ -185,7 +186,7 @@ final class PackageTextTurnTests: XCTestCase {
     func testAGoodUprightReadingIsKeptWithoutTurning() {
         var turnsRead: [TextOrientation] = []
         let upright = [line("Jabón de tocador cremoso")]
-        let reading = PackageTextChoice.reading(upright: upright, turnsToTry: { self.allTurns }) { turn in
+        let reading = PackageTextVision.reading(upright: upright, turnsToTry: { self.allTurns }) { turn in
             turnsRead.append(turn)
             return []
         }
@@ -197,7 +198,7 @@ final class PackageTextTurnTests: XCTestCase {
     func testAPoorUprightReadingTakesTheTurnThatClearlyReads() {
         var turnsRead: [TextOrientation] = []
         let turned = [line("Jabón de tocador")]
-        let reading = PackageTextChoice.reading(upright: [line("lI t- Il1")], turnsToTry: { self.allTurns }) { turn in
+        let reading = PackageTextVision.reading(upright: [line("lI t- Il1")], turnsToTry: { self.allTurns }) { turn in
             turnsRead.append(turn)
             return turn == .upsideDown ? turned : [self.line("Il")]
         }
@@ -209,7 +210,7 @@ final class PackageTextTurnTests: XCTestCase {
     func testAPoorUprightReadingWithNoTurnAllowedIsKept() {
         var turnsRead: [TextOrientation] = []
         let upright = [line("lI t- Il1")]
-        let reading = PackageTextChoice.reading(upright: upright, turnsToTry: { [.upright] }) { turn in
+        let reading = PackageTextVision.reading(upright: upright, turnsToTry: { [.upright] }) { turn in
             turnsRead.append(turn)
             return []
         }
@@ -223,22 +224,22 @@ final class PackageTextTurnTests: XCTestCase {
     /// The phone is held upright, so the sensor's landscape frame reads `.right`; each turn adds
     /// its clockwise quarter turns to it, and the picture's size follows.
     func testEachTurnReadsTheFrameTurnedFurtherClockwise() {
-        XCTAssertEqual(PackageTextChoice.visionOrientation(.upright), .right)
-        XCTAssertEqual(PackageTextChoice.visionOrientation(.quarterTurnRight), .down)
-        XCTAssertEqual(PackageTextChoice.visionOrientation(.upsideDown), .left)
-        XCTAssertEqual(PackageTextChoice.visionOrientation(.quarterTurnLeft), .up)
+        XCTAssertEqual(PackageTextVision.visionOrientation(.upright), .right)
+        XCTAssertEqual(PackageTextVision.visionOrientation(.quarterTurnRight), .down)
+        XCTAssertEqual(PackageTextVision.visionOrientation(.upsideDown), .left)
+        XCTAssertEqual(PackageTextVision.visionOrientation(.quarterTurnLeft), .up)
 
         // A chosen image is already upright, so a turn is the whole rotation.
-        XCTAssertEqual(PackageTextChoice.visionOrientation(.upright, sensorDegrees: 0), .up)
-        XCTAssertEqual(PackageTextChoice.visionOrientation(.quarterTurnRight, sensorDegrees: 0), .right)
-        XCTAssertEqual(PackageTextChoice.visionOrientation(.upsideDown, sensorDegrees: 0), .down)
-        XCTAssertEqual(PackageTextChoice.visionOrientation(.quarterTurnLeft, sensorDegrees: 0), .left)
+        XCTAssertEqual(PackageTextVision.visionOrientation(.upright, sensorDegrees: 0), .up)
+        XCTAssertEqual(PackageTextVision.visionOrientation(.quarterTurnRight, sensorDegrees: 0), .right)
+        XCTAssertEqual(PackageTextVision.visionOrientation(.upsideDown, sensorDegrees: 0), .down)
+        XCTAssertEqual(PackageTextVision.visionOrientation(.quarterTurnLeft, sensorDegrees: 0), .left)
 
         let buffer = CGSize(width: 1920, height: 1080)
-        XCTAssertEqual(PackageTextChoice.imageSize(buffer: buffer, orientation: .right), CGSize(width: 1080, height: 1920))
-        XCTAssertEqual(PackageTextChoice.imageSize(buffer: buffer, orientation: .left), CGSize(width: 1080, height: 1920))
-        XCTAssertEqual(PackageTextChoice.imageSize(buffer: buffer, orientation: .down), buffer)
-        XCTAssertEqual(PackageTextChoice.imageSize(buffer: buffer, orientation: .up), buffer)
+        XCTAssertEqual(PackageTextVision.imageSize(buffer: buffer, orientation: .right), CGSize(width: 1080, height: 1920))
+        XCTAssertEqual(PackageTextVision.imageSize(buffer: buffer, orientation: .left), CGSize(width: 1080, height: 1920))
+        XCTAssertEqual(PackageTextVision.imageSize(buffer: buffer, orientation: .down), buffer)
+        XCTAssertEqual(PackageTextVision.imageSize(buffer: buffer, orientation: .up), buffer)
     }
 }
 
@@ -265,7 +266,7 @@ extension PackageTextTests {
 
     /// Data that is not an image is said as text that could not be read, never as «no text».
     func testAnImageThatDoesNotOpenHasNoReading() async {
-        let reading = await PackageTextReader.read(image: Data([1, 2, 3]))
+        let reading = await PackageTextScanner.read(Data([1, 2, 3]))
         XCTAssertNil(reading)
     }
 
@@ -289,11 +290,11 @@ extension PackageTextTests {
     }
 
     func testTheTextOfAnImageIsReadUprightAndTurned() async throws {
-        let upright = await PackageTextReader.read(image: try package(upsideDown: false))
+        let upright = await PackageTextScanner.read(try package(upsideDown: false))
         XCTAssertEqual(Set(try XCTUnwrap(upright).lines.map { $0.text.uppercased() }), ["TOMATE", "TRITURADO"])
         XCTAssertEqual(upright?.orientation, .upright)
 
-        let turned = await PackageTextReader.read(image: try package(upsideDown: true))
+        let turned = await PackageTextScanner.read(try package(upsideDown: true))
         XCTAssertEqual(Set(try XCTUnwrap(turned).lines.map { $0.text.uppercased() }), ["TOMATE", "TRITURADO"])
         XCTAssertEqual(turned?.orientation, .upsideDown)
     }
@@ -303,7 +304,7 @@ extension PackageTextTests {
         let image = try package(upsideDown: false)
         let task = Task { () -> Bool in
             withUnsafeCurrentTask { $0?.cancel() }
-            return await PackageTextReader.read(image: image) == nil
+            return await PackageTextScanner.read(image) == nil
         }
         let gaveNothing = await task.value
         XCTAssertTrue(gaveNothing)
