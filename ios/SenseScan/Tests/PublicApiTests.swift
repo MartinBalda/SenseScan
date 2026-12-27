@@ -20,6 +20,8 @@ final class PublicApiTests: XCTestCase {
                 }
             })
         }
+        _ = UIHostingController(rootView: ScanScreen(returnAtOnce: true) { _ in })
+        _ = UIHostingController(rootView: ScanScreen(.image, returnAtOnce: true) { _ in })
         _ = UIHostingController(rootView: SettingsScreen())
     }
 
