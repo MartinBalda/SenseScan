@@ -104,6 +104,20 @@ class ReturnAtOnceTest {
     }
 
     @Test
+    fun `what the camera still reads while the screen closes changes nothing`() {
+        val activity = camera(ScanOutcomeContract(returnAtOnce = true)).get()
+        activity.read(hello, "hello")
+
+        activity.simulateSeveralDecodedForTest(
+            listOf("one", "two").map { DecodedBarcode(it, Barcode.FORMAT_QR_CODE, ScannedContent.PlainText(it)) },
+        )
+        activity.read(insecure, insecure.url)
+
+        assertEquals(helloUsed, outcomeOf(activity))
+        assertFalse(spoken().any { "Scanned" in it || "codes found" in it }, "spoken: ${spoken()}")
+    }
+
+    @Test
     fun `without the option the camera waits with the result on screen, as before`() {
         for (contract in listOf(ScanOutcomeContract(), ScanContract())) {
             val activity = camera(contract).get()
