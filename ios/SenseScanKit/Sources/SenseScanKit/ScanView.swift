@@ -19,20 +19,21 @@ import UniformTypeIdentifiers
     var shared: SharedInput.Loader?
     /// How many images that app shared; the first outcome says it when there are several.
     var sharedImages: Int
-    /// How «Aceptar y volver» closes the share sheet screen, which has no screen to go back to.
+    /// How the share sheet screen closes, which has no screen to go back to.
     var close: (() -> Void)?
 
     public init(source: ScanSource = .camera, shared: SharedInput.Loader? = nil, sharedImages: Int = 1,
-         close: (() -> Void)? = nil, onFinish: @escaping (ScanOutcome) -> Void = { _ in }) {
+         returnAtOnce: Bool = false, close: (() -> Void)? = nil, onFinish: @escaping (ScanOutcome) -> Void = { _ in }) {
         self.source = source
         self.shared = shared
         self.sharedImages = sharedImages
         self.close = close
         self.onFinish = onFinish
+        _scanner = StateObject(wrappedValue: CameraScanner(returnAtOnce: returnAtOnce))
         _imageStage = State(initialValue: ImageStage.first(for: source))
     }
 
-    @StateObject private var scanner = CameraScanner()
+    @StateObject private var scanner: CameraScanner
     @State private var accepted = false
     /// The link «Abrir enlace» asks about; nil when no confirmation is shown.
     @State private var confirmingLink: ScannedContentWebLink?
@@ -390,6 +391,7 @@ import UniformTypeIdentifiers
                 scanner.checkVolumeWithoutCamera()
             }
         }
+        .onChange(of: scanner.returned) { if $0 != nil { leave() } }
         .task(id: focusPlan.returnRequests) {
             guard focusPlan.focusesOpener(handled: handledReturnRequest),
                   let target = focusPlan.returnTarget else { return }
@@ -583,6 +585,8 @@ import UniformTypeIdentifiers
             let codes = await StillImageReader.read(data)
             guard !Task.isCancelled else { return }
             scanner.showImageOutcome(ImageReads.outcome(codes), image: data)
+            // The screen is closing: the choices stay hidden.
+            guard scanner.returned == nil else { return }
             imageStage = ImageStage.afterRead(resultShown: !scanner.result.isEmpty)
             readingImage = false
             await focusPhraseWithoutCode()
@@ -611,9 +615,10 @@ import UniformTypeIdentifiers
             }
             guard !Task.isCancelled else { return }
             scanner.showDocumentOutcome(read)
+            readingDocument = false
+            guard scanner.returned == nil else { return }
             imageStage = ImageStage.afterRead(resultShown: !scanner.result.isEmpty)
             readingImage = false
-            readingDocument = false
             await focusPhraseWithoutCode()
         }
     }
@@ -690,7 +695,7 @@ import UniformTypeIdentifiers
             scanner.readDetails()
         case .useThisCode:
             accepted = true
-            if let close { close() } else { dismiss() }
+            leave()
         case .copy:
             // Focus stays on the button; the confirmation is said and shown.
             scanner.copyResult()
@@ -885,8 +890,12 @@ import UniformTypeIdentifiers
         opener == .lookup && !offersLookupSettings
     }
 
+    private func leave() {
+        if let close { close() } else { dismiss() }
+    }
+
     private var outcome: ScanOutcome {
-        ScanOutcome.of(accepted: accepted, result: scanner.scanResult, codesShown: !scanner.result.isEmpty,
+        ScanOutcome.of(returned: scanner.returned, accepted: accepted, result: scanner.scanResult, codesShown: !scanner.result.isEmpty,
                        availability: scanner.availability, imageFailure: scanner.imageFailure, lastPhrase: scanner.lastPhrase)
     }
 }

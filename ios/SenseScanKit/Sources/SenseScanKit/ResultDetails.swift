@@ -1,5 +1,6 @@
 import Foundation
 import SenseScanCore
+import SenseScanScanner
 import UIKit
 
 /// What a read code says: the short sentence that is spoken and
@@ -14,6 +15,16 @@ import UIKit
     let format: BarcodeFormat
     let wording: ResultWording
 
+    /// What [code], just read, says today.
+    static func of(_ code: GatheredCode, language: WordingLanguage) -> ReadResult {
+        of(raw: code.value, format: code.barcodeFormat, language: language, today: today())
+    }
+
+    static func today() -> Gs1Date {
+        let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: Date())
+        return Gs1Date(year: Int32(parts.year ?? 2026), month: Int32(parts.month ?? 1), day: Int32(parts.day ?? 1))
+    }
+
     static func of(raw: String, format: BarcodeFormat, language: WordingLanguage, today: Gs1Date) -> ReadResult {
         let content = ContentForReadKt.contentForRead(raw: raw, format: format, currentYear: today.year)
         let wording = ResultWording(language: language, locale: Locale.current, today: today)
@@ -23,6 +34,12 @@ import UIKit
                                                                opensIn: nil)
         return ReadResult(sentence: sentence, raw: raw, details: details.all, content: content, format: format,
                           wording: wording)
+    }
+
+    /// Whether this only read goes back to the app without the result screen, as the core decides.
+    func returnsAtOnce(asked: Bool, wholeSourceRead: Bool) -> Bool {
+        ReturnAtOnceKt.returnsAtOnce(requested: asked, codesRead: 1, wholeSourceRead: wholeSourceRead,
+                                     content: content, today: wording.today)
     }
 
     /// The sentence with a product name from the lookup in place of the number, as Android's

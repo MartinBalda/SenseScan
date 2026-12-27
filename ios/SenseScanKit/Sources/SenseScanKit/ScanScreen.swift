@@ -14,16 +14,22 @@ public struct ScanScreen: View {
     }
 
     private let source: Source
+    private let returnAtOnce: Bool
     private let onFinish: (ScanOutcome) -> Void
 
-    public init(_ source: Source = .camera, onFinish: @escaping (ScanOutcome) -> Void) {
+    /// With `returnAtOnce`, one code with no warning vibrates and comes back as `.used` without the
+    /// result screen, and SenseScan says nothing. Several codes, or a code with a warning, still wait
+    /// for the person. Your app must then announce its next screen, and ask for confirmation before
+    /// it pays or opens anything.
+    public init(_ source: Source = .camera, returnAtOnce: Bool = false, onFinish: @escaping (ScanOutcome) -> Void) {
         self.source = source
+        self.returnAtOnce = returnAtOnce
         self.onFinish = onFinish
     }
 
     public var body: some View {
         ModalScreen { close in
-            ScanView(source: source == .camera ? .camera : .image, close: close, onFinish: onFinish)
+            ScanView(source: source == .camera ? .camera : .image, returnAtOnce: returnAtOnce, close: close, onFinish: onFinish)
         }
     }
 }

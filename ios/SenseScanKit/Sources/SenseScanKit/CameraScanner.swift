@@ -227,7 +227,15 @@ final class CameraScanner: NSObject, ObservableObject {
     private var lowBatteryNoticeShown = false
     private static let openingHintHoldMillis: Int64 = 7_500
 
-    override init() {
+    /// The app around asked for one code without warnings to come back at once.
+    let returnAtOnce: Bool
+    /// That code, once read: the screen closes with it, without showing or saying it.
+    @Published private(set) var returned: ScanResult?
+    /// «Escaneado» waits for the codes of its frame: closing at once would cut it.
+    private var heldScanned = false
+
+    init(returnAtOnce: Bool = false) {
+        self.returnAtOnce = returnAtOnce
         super.init()
         scanner.onFrame = { [weak self] in self?.process(frame: $0, now: $0.timestampMillis, type: $1) }
         scanner.onRead = { [weak self] in self?.codesRead($0) }
@@ -561,10 +569,38 @@ final class CameraScanner: NSObject, ObservableObject {
     /// this same frame, and the result sentence follows it, built by the core as on Android.
     private func codesRead(_ codes: [GatheredCode]) {
         if codes.count == 1 {
-            finishReading(codes[0])
+            finishOnlyRead(codes[0])
         } else {
+            sayHeldScanned()
             showSeveral(codes)
         }
+    }
+
+    /// The only code read: it goes back at once if the app asked for that, and shows as the result
+    /// otherwise. A document read in part shows its note first. The camera has already vibrated.
+    private func finishOnlyRead(_ code: GatheredCode, wholeSourceRead: Bool = true, vibrates: Bool = false) {
+        let read = ReadResult.of(code, language: language)
+        guard read.returnsAtOnce(asked: returnAtOnce, wholeSourceRead: wholeSourceRead) else {
+            sayHeldScanned()
+            finishReading(code)
+            return
+        }
+        speaker.stop()
+        stopCamera()
+        if vibrates { vibrateForRead() }
+        haptics.leavePlaying()
+        returned = ScanResult(read, sentence: read.sentence, language: language)
+    }
+
+    private func sayHeldScanned() {
+        guard heldScanned else { return }
+        heldScanned = false
+        _ = speaker.speakGuidance(GuidancePhrase.of(.codeDecoded, language: language), for: .codeDecoded, language: language)
+    }
+
+    private func vibrateForRead() {
+        guard channels.haptics else { return }
+        haptics.play(HapticPlanKt.planHaptics(state: .decoded, proximity: 1, tuning: hapticTuning))
     }
 
     /// The codes to choose from; empty unless several were read at once.
@@ -578,7 +614,7 @@ final class CameraScanner: NSObject, ObservableObject {
         hint = ""
         details = []
         currentRead = nil
-        severalChoices = SeveralCodes.choices(codes, language: language, today: CameraScanner.today())
+        severalChoices = SeveralCodes.choices(codes, language: language, today: ReadResult.today())
             .map { choice in
                 // A document's list says the place first, as Android's «Página 3: …»,
                 // «Diapositiva 3: …» or «Imagen 3: …».
@@ -648,33 +684,19 @@ final class CameraScanner: NSObject, ObservableObject {
         announcedResult = ""
         // The list already said it.
         sharedNote = nil
-        if channels.haptics {
-            haptics.play(HapticPlanKt.planHaptics(state: .decoded, proximity: 1, tuning: hapticTuning))
-        }
+        vibrateForRead()
         finishReading(choice.code)
     }
 
-    private static func today() -> Gs1Date {
-        let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: Date())
-        return Gs1Date(year: Int32(parts.year ?? 2026), month: Int32(parts.month ?? 1), day: Int32(parts.day ?? 1))
-    }
-
     private func finishReading(_ code: GatheredCode) {
-        let format = code.barcodeFormat
-        let calendar = Calendar(identifier: .gregorian)
-        let today = calendar.dateComponents([.year, .month, .day], from: Date())
-        let read = ReadResult.of(
-            raw: code.value, format: format, language: language,
-            today: Gs1Date(year: Int32(today.year ?? 2026), month: Int32(today.month ?? 1), day: Int32(today.day ?? 1))
-        )
-        let sentence = read.sentence
+        let read = ReadResult.of(code, language: language)
         stopCamera()
         availability = .read
         hint = ""
         readCode = code
         details = read.details + documentLines(for: code)
-        result = sentence
-        log.notice("read \(format.name, privacy: .public) after \(CameraScanner.nowMillis() - self.searchStartedMillis, privacy: .public) ms")
+        result = read.sentence
+        log.notice("read \(read.format.name, privacy: .public) after \(CameraScanner.nowMillis() - self.searchStartedMillis, privacy: .public) ms")
         currentRead = read
         startLookup(read, resultAnnounced: false)
     }
@@ -1055,7 +1077,8 @@ final class CameraScanner: NSObject, ObservableObject {
         availability = .unknown
         hint = ""
         lastPhrase = ImageReads.readingMessage(language: language)
-        speaker.speakAfterControl(lastPhrase, language: language)
+        // Shown only when the screen may close at once, which would cut it.
+        if !returnAtOnce { speaker.speakAfterControl(lastPhrase, language: language) }
     }
 
     /// The image the result was read from, in memory only and gone with that result; nil for the
@@ -1087,7 +1110,7 @@ final class CameraScanner: NSObject, ObservableObject {
         }
         switch outcome {
         case .one(let code):
-            finishReading(code)
+            finishOnlyRead(code, vibrates: true)
         case .several(let codes):
             showSeveral(codes)
         case .none, .openFailed:
@@ -1157,7 +1180,7 @@ final class CameraScanner: NSObject, ObservableObject {
         switch DocumentReads.outcome(result) {
         case .one(let located):
             documentCodes = [located]
-            finishReading(located.code)
+            finishOnlyRead(located.code, wholeSourceRead: documentNotes == nil, vibrates: true)
         case .several(let located):
             documentCodes = located
             showSeveral(located.map(\.code))
@@ -1262,7 +1285,9 @@ final class CameraScanner: NSObject, ObservableObject {
             lastPhrase = CameraScanner.phraseShown(for: event, text: text)
             // The log records only what was said; the guide still hears the event, since the
             // scan ends on «Escaneado» either way.
-            if speaker.speakGuidance(text, for: event, language: language) {
+            if returnAtOnce, event == .codeDecoded {
+                heldScanned = true
+            } else if speaker.speakGuidance(text, for: event, language: language) {
                 logSpeech(text, box: frame.box, type: type)
             }
             voiceGuide.onSpeech(nowMillis: now)

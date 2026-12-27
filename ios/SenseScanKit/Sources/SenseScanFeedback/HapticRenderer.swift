@@ -66,6 +66,20 @@ public final class HapticRenderer {
         }
     }
 
+    /// Lets a pattern that plays once reach its end although the screen closes and this renderer
+    /// goes: `stop` no longer knows it. A looping one is still stopped, or it would never end.
+    public func leavePlaying() {
+        guard looping == nil, let engine, !players.isEmpty else { return }
+        let left = players
+        players = []
+        DispatchQueue.main.asyncAfter(deadline: .now() + HapticRenderer.longestOnce) {
+            withExtendedLifetime((engine, left)) {}
+        }
+    }
+
+    /// Longer than any plan that plays once; the read's two pulses take about half a second.
+    private static let longestOnce: TimeInterval = 1
+
     public func stop() {
         looping = nil
         for player in players {

@@ -1,6 +1,6 @@
 /// How a scan ended, as Android's `ScanOutcome`.
 public enum ScanOutcome: Equatable {
-    /// «Aceptar y volver» with this result.
+    /// «Aceptar y volver» with this result, or the only code read when the app asked to return at once.
     case used(ScanResult)
     /// A code was read and shown, but the person went back without accepting it.
     case readNotUsed
@@ -12,8 +12,11 @@ public enum ScanOutcome: Equatable {
     /// Going back is not accepting: with a result on screen it is «read, not used», as on Android.
     /// Decided from the state before `CameraScanner.stop()`, which ends the scanning state.
     /// [codesShown] is also true for a list of codes with none chosen, which has no result yet.
-    static func of(accepted: Bool, result: ScanResult?, codesShown: Bool, availability: CameraScanner.Availability,
-                   imageFailure: ScanError.Reason? = nil, lastPhrase: String) -> ScanOutcome {
+    /// [returned] is the code that closed the screen by itself.
+    static func of(returned: ScanResult? = nil, accepted: Bool, result: ScanResult?, codesShown: Bool,
+                   availability: CameraScanner.Availability, imageFailure: ScanError.Reason? = nil,
+                   lastPhrase: String) -> ScanOutcome {
+        if let returned { return .used(returned) }
         if accepted, let result { return .used(result) }
         if codesShown { return .readNotUsed }
         if let imageFailure { return .error(ScanError(reason: imageFailure, message: lastPhrase)) }
