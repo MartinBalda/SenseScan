@@ -70,11 +70,13 @@ private struct ShareScreen: View {
     var body: some View {
         NavigationStack {
             ScanView(source: .shared, shared: load, sharedImages: images, close: close)
+                .closesOnEscape(close)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(ScreenText.of("close"), action: close)
                     }
                 }
         }
+        .closesOnEscape(close)
     }
 }

@@ -44,7 +44,7 @@ public struct SettingsScreen: View {
 }
 
 /// A SenseScan screen shown over an app: its own navigation, «Cerrar», and the theme the person chose.
-private struct ModalScreen<Content: View>: View {
+struct ModalScreen<Content: View>: View {
     @ViewBuilder let content: (_ close: @escaping () -> Void) -> Content
     @AppStorage(ThemeChoice.storageKey, store: ScanStorage.current.defaults) private var theme = ThemeChoice.system.rawValue
     @Environment(\.dismiss) private var dismiss
@@ -52,12 +52,15 @@ private struct ModalScreen<Content: View>: View {
     var body: some View {
         NavigationStack {
             content { dismiss() }
+                .closesOnEscape { dismiss() }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(ScreenText.of("close")) { dismiss() }
                     }
                 }
         }
+        // Again for the bar, which is outside the content.
+        .closesOnEscape { dismiss() }
         .preferredColorScheme(ThemeChoice(stored: theme).colorScheme)
     }
 }

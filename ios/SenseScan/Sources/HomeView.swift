@@ -80,7 +80,9 @@ struct HomeView: View {
             .fullScreenCover(isPresented: $showingFirstSteps) {
                 NavigationStack {
                     FirstStepsView(firstLaunch: true) { showingFirstSteps = false }
+                        .closesOnEscape { showingFirstSteps = false }
                 }
+                .closesOnEscape { showingFirstSteps = false }
             }
             .navigationDestination(isPresented: $showingAbout) {
                 AboutScreen()
