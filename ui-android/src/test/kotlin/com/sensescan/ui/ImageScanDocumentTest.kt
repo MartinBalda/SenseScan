@@ -258,6 +258,20 @@ class ImageScanDocumentTest {
     }
 
     @Test
+    fun `a document's only code returns at once when asked, unless part of it was not read`() {
+        for ((limits, closes) in listOf(DocumentLimits() to true, DocumentLimits(maxPages = 2) to false)) {
+            val fake = FakeEngine(pages = 3, limits = limits, codesOnPage = { page -> if (page == 2) listOf(code("hello")) else emptyList() })
+            val activity = controllerWith(fake, FileImageScanContract(returnAtOnce = true).createIntent(ApplicationProvider.getApplicationContext(), Unit)).get()
+            pickDocument(activity)
+
+            fake.runPosted()
+
+            assertEquals(closes, activity.isFinishing)
+            assertEquals(if (closes) Activity.RESULT_OK else Activity.RESULT_CANCELED, shadowOf(activity).resultCode)
+        }
+    }
+
+    @Test
     fun `the place is copied with the other details`() {
         val fake = FakeEngine(pages = 1, codesOnPage = { listOf(code("hello")) })
         val activity = screenWith(fake)

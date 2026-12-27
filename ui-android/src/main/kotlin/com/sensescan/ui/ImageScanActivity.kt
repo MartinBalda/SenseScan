@@ -794,7 +794,7 @@ class ImageScanActivity : AppCompatActivity() {
                         documentMessage = documentNoCodeMessage(resources, result.itemsScanned, result.hasFormFields)
                         setOutcome(Outcome.NONE)
                     }
-                    1 -> selectRead(imageScanReadOf(result.codes[0]))
+                    1 -> settleOnlyRead(imageScanReadOf(result.codes[0]))
                     else -> {
                         reads = result.codes.map { imageScanReadOf(it) }
                         setOutcome(Outcome.SEVERAL)
@@ -867,7 +867,7 @@ class ImageScanActivity : AppCompatActivity() {
     private fun handleReads(decoded: List<DecodedBarcode>) {
         when {
             decoded.isEmpty() -> setOutcome(Outcome.NONE)
-            decoded.size == 1 -> selectRead(imageScanReadOf(decoded[0]))
+            decoded.size == 1 -> settleOnlyRead(imageScanReadOf(decoded[0]))
             else -> {
                 reads = decoded.map { imageScanReadOf(it) }
                 setOutcome(Outcome.SEVERAL)
@@ -901,7 +901,7 @@ class ImageScanActivity : AppCompatActivity() {
     }
 
     internal fun simulateDecodedForTest(content: ScannedContent, rawValue: String, formatName: BarcodeFormatName) {
-        selectRead(imageScanReadOf(content, rawValue, formatName))
+        settleOnlyRead(imageScanReadOf(content, rawValue, formatName))
     }
 
     private fun imageScanReadOf(decoded: DecodedBarcode): ImageScanRead =
@@ -954,9 +954,7 @@ class ImageScanActivity : AppCompatActivity() {
         chosenLinkApp = read.linkApp
         personalLabels.startCode(read.content)
         reads = emptyList()
-        if (channelSettingsStore.load().isEnabled(Channel.HAPTICS)) {
-            hapticRenderer.play(planHaptics(GuidanceState.DECODED, DECODED_PROXIMITY))
-        }
+        vibrateForRead()
         cancelHeldAnnouncement()
         // The text is on screen at once; its announcement is held below while a lookup answer is expected.
         outcomeAnnouncementHeld = true
@@ -968,6 +966,17 @@ class ImageScanActivity : AppCompatActivity() {
         // Product lookup: started right here; its request never delays the announcement by more
         // than LOOKUP_ANNOUNCE_WAIT_MILLIS -- see maybeStartProductLookup's own KDoc.
         if (maybeStartProductLookup(read.content)) holdAnnouncement() else announceChosen()
+    }
+
+    /** The only code found: it goes back at once if the caller asked for that, and shows as the result otherwise. */
+    private fun settleOnlyRead(read: ImageScanRead) {
+        if (!returnsAtOnce(read.content, wholeSourceRead = documentNote == null)) return selectRead(read)
+        vibrateForRead()
+        returnAtOnce(read.value, read.formatName, read.content, hapticRenderer)
+    }
+
+    private fun vibrateForRead() {
+        if (channelSettingsStore.load().isEnabled(Channel.HAPTICS)) hapticRenderer.play(planHaptics(GuidanceState.DECODED, DECODED_PROXIMITY))
     }
 
     /** The outcome sentence (speech, or the focus move that makes TalkBack read it), then the details if the setting asks. */
@@ -1620,20 +1629,6 @@ class ImageScanActivity : AppCompatActivity() {
         copyResultToClipboard(copyableResult(resources, description, chosenDetails.all, chosenContent, chosenValue))
         announceTransient(resources.wordingText(OutcomeKeys.copiedToClipboard))
     }
-
-    private data class ImageScanRead(
-        val value: String,
-        val formatName: BarcodeFormatName,
-        val description: String,
-        val detailLines: List<String>,
-        val content: ScannedContent,
-        /** 1.5.2: the app that opens [content]'s link, resolved once with the read; null for none. */
-        val linkApp: LinkApp? = null,
-        /** D2: "Found on page 3", the detail line of a code read from a document; null for an image. */
-        val foundText: String? = null,
-        /** D2: the several-codes button's text for a code read from a document ("Page 3: ..."); null for an image. */
-        val listLabel: String? = null,
-    )
 
     companion object {
         /**

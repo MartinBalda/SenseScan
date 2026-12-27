@@ -8,7 +8,7 @@ import androidx.activity.result.contract.ActivityResultContract
 /**
  * Launches [ScanActivity] and returns its confirmed result.
  *
- * [ScanActivity] does not return as soon as a code is decoded: it stops the camera,
+ * By default [ScanActivity] does not return as soon as a code is decoded: it stops the camera,
  * speaks "Scanned" plus the format and value, and waits on screen with "Use this
  * code" and "Scan again" . Returning
  * immediately would cut off that announcement before the user hears it, and
@@ -16,6 +16,11 @@ import androidx.activity.result.contract.ActivityResultContract
  * security boundary already recorded for payment QR codes: this contract never
  * acts on the content itself (for example, never opens a URL) -- it only hands the
  * confirmed value back, and the host decides what to do with it.
+ *
+ * [returnAtOnce] skips that wait, for an app that goes straight to its own next screen: one code
+ * with no warning vibrates and comes back as accepted, and SenseScan says nothing. Several codes, or
+ * a code with a warning, still wait on screen. The host must then announce its next screen, and ask
+ * for confirmation before it pays or opens anything.
  *
  * [parseResult] delegates to [parseScanResultIntent], the wire format shared with
  * [ImageScanContract]: both screens hand back the same [ScanResult] shape on
@@ -28,10 +33,10 @@ import androidx.activity.result.contract.ActivityResultContract
  * user who cannot move the phone at all. See [ImageScanContract]'s KDoc for the same
  * note from the other side.
  */
-class ScanContract : ActivityResultContract<Unit, ScanResult?>() {
+class ScanContract(private val returnAtOnce: Boolean = false) : ActivityResultContract<Unit, ScanResult?>() {
 
     override fun createIntent(context: Context, input: Unit): Intent =
-        Intent(context, ScanActivity::class.java)
+        Intent(context, ScanActivity::class.java).returningAtOnce(returnAtOnce)
 
     override fun parseResult(resultCode: Int, intent: Intent?): ScanResult? =
         parseScanResultIntent(resultCode, intent)
@@ -137,7 +142,7 @@ class ScanContract : ActivityResultContract<Unit, ScanResult?>() {
  */
 sealed class ScanOutcome {
 
-    /** The user tapped "Accept and go back": [result] is the confirmed value. */
+    /** The user tapped "Accept and go back", or the contract asked to return at once: [result] is what was read. */
     data class Used(val result: ScanResult) : ScanOutcome()
 
     /**
@@ -197,11 +202,12 @@ internal fun parseScanOutcomeIntent(resultCode: Int, intent: Intent?): ScanOutco
  * [ScanContract]'s [ScanOutcome] counterpart: the same [ScanActivity] and the
  * same launching intent, but [parseResult] tells "read but not used" apart from a
  * plain cancellation instead of collapsing both into `null`. See [ScanOutcome]'s KDoc.
+ * [returnAtOnce]: see [ScanContract].
  */
-class ScanOutcomeContract : ActivityResultContract<Unit, ScanOutcome>() {
+class ScanOutcomeContract(private val returnAtOnce: Boolean = false) : ActivityResultContract<Unit, ScanOutcome>() {
 
     override fun createIntent(context: Context, input: Unit): Intent =
-        Intent(context, ScanActivity::class.java)
+        Intent(context, ScanActivity::class.java).returningAtOnce(returnAtOnce)
 
     override fun parseResult(resultCode: Int, intent: Intent?): ScanOutcome =
         parseScanOutcomeIntent(resultCode, intent)

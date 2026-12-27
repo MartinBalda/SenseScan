@@ -20,11 +20,12 @@ import androidx.activity.result.contract.ActivityResultContract
  *
  * [parseResult] delegates to [parseScanResultIntent], shared with [ScanContract]:
  * both screens hand back the same [ScanResult] shape on `RESULT_OK`.
+ * [returnAtOnce]: see [ScanContract].
  */
-class ImageScanContract : ActivityResultContract<Unit, ScanResult?>() {
+class ImageScanContract(private val returnAtOnce: Boolean = false) : ActivityResultContract<Unit, ScanResult?>() {
 
     override fun createIntent(context: Context, input: Unit): Intent =
-        Intent(context, ImageScanActivity::class.java)
+        Intent(context, ImageScanActivity::class.java).returningAtOnce(returnAtOnce)
 
     override fun parseResult(resultCode: Int, intent: Intent?): ScanResult? =
         parseScanResultIntent(resultCode, intent)
@@ -35,11 +36,12 @@ class ImageScanContract : ActivityResultContract<Unit, ScanResult?>() {
  * and the same launching intent, but [parseResult] tells "read but not used" apart
  * from a plain cancellation instead of collapsing both into `null`. See
  * [ScanOutcome]'s KDoc.
+ * [returnAtOnce]: see [ScanContract].
  */
-class ImageScanOutcomeContract : ActivityResultContract<Unit, ScanOutcome>() {
+class ImageScanOutcomeContract(private val returnAtOnce: Boolean = false) : ActivityResultContract<Unit, ScanOutcome>() {
 
     override fun createIntent(context: Context, input: Unit): Intent =
-        Intent(context, ImageScanActivity::class.java)
+        Intent(context, ImageScanActivity::class.java).returningAtOnce(returnAtOnce)
 
     override fun parseResult(resultCode: Int, intent: Intent?): ScanOutcome =
         parseScanOutcomeIntent(resultCode, intent)
@@ -51,11 +53,12 @@ class ImageScanOutcomeContract : ActivityResultContract<Unit, ScanOutcome>() {
  * [ImageScanOutcomeContract]. An empty or non-image clipboard is [ScanOutcome.Cancelled]
  * (a state of the user's clipboard, not a failure), so a host needs no special handling.
  * The screen reads the clipboard only once it has window focus, and only its first image.
+ * [returnAtOnce]: see [ScanContract].
  */
-class ClipboardImageScanContract : ActivityResultContract<Unit, ScanOutcome>() {
+class ClipboardImageScanContract(private val returnAtOnce: Boolean = false) : ActivityResultContract<Unit, ScanOutcome>() {
 
     override fun createIntent(context: Context, input: Unit): Intent =
-        ImageScanActivity.intentForClipboardImage(context)
+        ImageScanActivity.intentForClipboardImage(context).returningAtOnce(returnAtOnce)
 
     override fun parseResult(resultCode: Int, intent: Intent?): ScanOutcome =
         parseScanOutcomeIntent(resultCode, intent)
@@ -67,11 +70,12 @@ class ClipboardImageScanContract : ActivityResultContract<Unit, ScanOutcome>() {
  * Backing out of that first picker ends the screen as [ScanOutcome.Cancelled] (there is nothing
  * to go back to). After a read, "Choose another image" opens the same picker. Returns the same
  * [ScanOutcome] as [ImageScanOutcomeContract]; the screen is titled "Read a code from an image".
+ * [returnAtOnce]: see [ScanContract].
  */
-class GalleryImageScanContract : ActivityResultContract<Unit, ScanOutcome>() {
+class GalleryImageScanContract(private val returnAtOnce: Boolean = false) : ActivityResultContract<Unit, ScanOutcome>() {
 
     override fun createIntent(context: Context, input: Unit): Intent =
-        ImageScanActivity.intentForGallery(context)
+        ImageScanActivity.intentForGallery(context).returningAtOnce(returnAtOnce)
 
     override fun parseResult(resultCode: Int, intent: Intent?): ScanOutcome =
         parseScanOutcomeIntent(resultCode, intent)
@@ -81,11 +85,12 @@ class GalleryImageScanContract : ActivityResultContract<Unit, ScanOutcome>() {
  * D7: like [GalleryImageScanContract] but straight into the system document picker, which
  * offers images and the supported documents (PDF, Word, PowerPoint, Excel, LibreOffice). The
  * screen is titled "Read a code from a file" and "Choose another file" opens the same picker.
+ * [returnAtOnce]: see [ScanContract].
  */
-class FileImageScanContract : ActivityResultContract<Unit, ScanOutcome>() {
+class FileImageScanContract(private val returnAtOnce: Boolean = false) : ActivityResultContract<Unit, ScanOutcome>() {
 
     override fun createIntent(context: Context, input: Unit): Intent =
-        ImageScanActivity.intentForFile(context)
+        ImageScanActivity.intentForFile(context).returningAtOnce(returnAtOnce)
 
     override fun parseResult(resultCode: Int, intent: Intent?): ScanOutcome =
         parseScanOutcomeIntent(resultCode, intent)

@@ -7,6 +7,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import com.sensescan.guidance.haptics.HapticPlan
+import com.sensescan.guidance.haptics.NO_REPEAT
 
 /**
  * Plays a [HapticPlan] as real vibration.
@@ -28,6 +29,10 @@ import com.sensescan.guidance.haptics.HapticPlan
 class HapticRenderer(context: Context) {
 
     private val vibrator: Vibrator? = obtainVibrator(context)
+
+    /** The last plan played ends by itself. */
+    private var endsByItself = false
+    private var leftPlaying = false
 
     /**
      * True when this device can vibrate at all.
@@ -51,13 +56,24 @@ class HapticRenderer(context: Context) {
         val vibrator = vibrator ?: return
         if (!vibrator.hasVibrator()) return
 
+        endsByItself = plan.repeatIndex == NO_REPEAT
+        leftPlaying = false
         vibrator.cancel()
         val effect = VibrationEffect.createWaveform(plan.timingsMillis.toLongArray(), plan.repeatIndex)
         vibrator.vibrate(effect, ACCESSIBILITY_AUDIO_ATTRIBUTES)
     }
 
+    /**
+     * Lets a pattern that plays once reach its end although the screen closes: [stop] leaves it
+     * alone until the next [play]. A repeating pattern is still stopped, or it would never end.
+     */
+    fun leavePlaying() {
+        leftPlaying = endsByItself
+    }
+
     /** Cancels whatever is currently vibrating. Safe to call when nothing is playing. */
     fun stop() {
+        if (leftPlaying) return
         val vibrator = vibrator ?: return
         if (!vibrator.hasVibrator()) return
 

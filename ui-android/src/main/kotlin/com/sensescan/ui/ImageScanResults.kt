@@ -40,6 +40,21 @@ internal fun severalCodesMessage(resources: Resources, count: Int): String =
 /** The extras for a code that was read and left without "Accept and go back". */
 internal fun readNotUsedIntent(): Intent = Intent().putExtra(ScanContract.EXTRA_READ_NOT_USED, true)
 
+/** One code [ImageScanActivity] read, ready to show, to list among several or to hand back. */
+internal data class ImageScanRead(
+    val value: String,
+    val formatName: BarcodeFormatName,
+    val description: String,
+    val detailLines: List<String>,
+    val content: ScannedContent,
+    /** 1.5.2: the app that opens [content]'s link, resolved once with the read; null for none. */
+    val linkApp: LinkApp? = null,
+    /** D2: "Found on page 3", the detail line of a code read from a document; null for an image. */
+    val foundText: String? = null,
+    /** D2: the several-codes button's text for a code read from a document ("Page 3: ..."); null for an image. */
+    val listLabel: String? = null,
+)
+
 /** The [ScanResult] "Accept and go back" hands back, with the link warnings as data. */
 internal fun imageScanUsedResult(
     resources: Resources,

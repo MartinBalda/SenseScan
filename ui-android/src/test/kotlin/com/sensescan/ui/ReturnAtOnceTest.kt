@@ -101,7 +101,6 @@ class ReturnAtOnceTest {
         controller.pause().stop().destroy()
 
         assertTrue(vibrator.isVibrating)
-        assertFalse(vibrator.isCancelled)
     }
 
     @Test

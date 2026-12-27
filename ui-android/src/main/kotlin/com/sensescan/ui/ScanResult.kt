@@ -6,8 +6,8 @@ package com.sensescan.ui
  * after "Scanned" -- so a host app can announce or show the same wording without
  * decoding the format itself.
  *
- * Returned by [ScanContract] only when the user taps "Accept and go back"; every other
- * way of leaving [ScanActivity] (back, a denied permission, simply not confirming)
+ * Returned by [ScanContract] when the user taps "Accept and go back", or at once if the
+ * contract asked for it (its `returnAtOnce`); every other way of leaving [ScanActivity] (back, a denied permission, simply not confirming)
  * returns null instead. See [ScanContract]'s KDoc for why the screen waits for that
  * confirmation rather than returning as soon as a code is decoded.
  *

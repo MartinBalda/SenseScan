@@ -1030,9 +1030,10 @@ class ScanActivity : AppCompatActivity() {
         // the focus already starts with "Scanned", so the app voice leaves it out. With the
         // default engine the screen reader used to cut it short; on another engine both
         // were heard. Only the speaking is skipped: VoiceGuide still hears about the event.
-        val screenReaderReadsScanned = event == SpeechEvent.CODE_DECODED && isTouchExplorationOn()
+        // A read that returns at once says nothing either: closing would cut it.
+        val leavesOutScanned = event == SpeechEvent.CODE_DECODED && (isTouchExplorationOn() || returnsAtOnce(decodedContent()))
         if (event != null) {
-            if (!screenReaderReadsScanned) speechRenderer.speak(event)
+            if (!leavesOutScanned) speechRenderer.speak(event)
             voiceGuide.onSpeech(now)
             // CODE_TOO_CLOSE is spoken regardless of the voice-guidance channel, like
             // CODE_UNREADABLE; VoiceGuide must still hear about it so it stops asking
@@ -1041,10 +1042,17 @@ class ScanActivity : AppCompatActivity() {
             if (event == SpeechEvent.CODE_TOO_CLOSE) voiceGuide.suppressCloser()
         }
 
-        if (state == GuidanceState.DECODED && !decodeHandled) {
-            decodeHandled = true
-            finishDecoding()
-        }
+        if (state == GuidanceState.DECODED && !decodeHandled) finishOnlyRead()
+    }
+
+    private fun decodedContent(): ScannedContent = lastDecodedContent ?: ScannedContent.PlainText(lastDecodedValue.orEmpty())
+
+    /** The camera read one code: it goes back at once if the caller asked for that, and shows as the result otherwise. */
+    private fun finishOnlyRead() {
+        decodeHandled = true
+        if (!returnsAtOnce(decodedContent())) return finishDecoding()
+        returnAtOnce(lastDecodedValue.orEmpty(), lastDecodedFormatName, decodedContent(), hapticRenderer)
+        stopLiveFeedback()
     }
 
     /**
@@ -1272,7 +1280,7 @@ class ScanActivity : AppCompatActivity() {
         soundsSwitch.setOnCheckedChangeListener(listener)
     }
 
-    private fun onDecoded(decoded: DecodedBarcode) {
+    internal fun onDecoded(decoded: DecodedBarcode) {
         // Behind the low-battery dialog nothing is accepted; the code is read again after it closes.
         if (lowBatteryDialog != null || severalCodes.isNotEmpty()) return
         lastDecodedValue = decoded.rawValue
@@ -1346,7 +1354,7 @@ class ScanActivity : AppCompatActivity() {
         }
         val frozenFrame = stopCameraForResult()
         val value = lastDecodedValue.orEmpty()
-        val content = lastDecodedContent ?: ScannedContent.PlainText(value)
+        val content = decodedContent()
         // The one sentence this screen shows and speaks for what was decoded -- never
         // the raw value for typed content, and never a Wi-Fi password (see
         // ScannedContentWording's KDoc).
@@ -1369,10 +1377,8 @@ class ScanActivity : AppCompatActivity() {
         // this TextView (see activity_live_guidance.xml): the app's own TTS is the
         // single voice for this event, via speakDecodedText below, which is queued
         // (QUEUE_ADD) to follow the "Scanned" SpeechEvent already spoken from
-        // handleFrame. Previously TalkBack announced this text at the same moment the
-        // app said "Scanned", and the tester reported hearing only "Scanned" -- the
-        // decoded value was lost. The text remains a normal TextView, so TalkBack still
-        // reads it on request when the user explores the screen afterwards.
+        // handleFrame. The text remains a normal TextView, so TalkBack still reads it on
+        // request when the user explores the screen afterwards.
         decodedValueText.text = text
         decodedValueText.setTextIsSelectable(true)
         // Speak the bare description, not `text`: "Scanned" was already spoken by the
@@ -1738,9 +1744,7 @@ class ScanActivity : AppCompatActivity() {
         lastDecodedValue = rawValue
         lastDecodedFormatName = formatName
         lastDecodedContent = content
-        // handleFrame marks the decode handled before it reaches finishDecoding.
-        decodeHandled = true
-        finishDecoding()
+        finishOnlyRead()
     }
 
     /** Test seam: the camera reported several codes at once; see [showSeveral]. */
@@ -1752,23 +1756,10 @@ class ScanActivity : AppCompatActivity() {
     /** Test seam: feeds [frame] to the same path a camera frame takes (see [simulateDecodedForTest]). */
     internal fun simulateFrameForTest(frame: DetectionFrame, luma: Int = 128) = handleFrame(frame, luma)
 
-    /**
-     * "Accept and go back": confirms the decoded value back to the caller. [formatNameFor]
-     * is recomputed here rather than cached from [finishDecoding], since it is a pure
-     * function of [lastDecodedFormatName] and the current locale -- cheap enough to not
-     * need its own field, and always in sync with what was actually spoken.
-     */
+    /** "Accept and go back": confirms the decoded value back to the caller. */
     private fun useThisCode() {
         val value = lastDecodedValue ?: return
-        val formatName = formatNameFor(resources, lastDecodedFormatName)
-        val content = lastDecodedContent ?: ScannedContent.PlainText(value)
-        val result = ScanResult(
-            value,
-            formatName,
-            description = lastDecodedDescription,
-            warnings = scanWarningsFor(resources, content),
-            dni = scanDniOf(content),
-        )
+        val result = imageScanUsedResult(resources, value, lastDecodedFormatName, lastDecodedDescription, decodedContent())
         setResult(RESULT_OK, ScanContract.resultIntent(result))
         finish()
     }
