@@ -217,16 +217,29 @@ jobs:
             CODE_SIGNING_ALLOWED=NO -quiet
 
       # The smallest app that embeds SenseScanKit, with its public interface only: it stops
-      # compiling when something another app needs is gone.
+      # compiling when something another app needs is gone. Its unsigned IPA is for trying on a phone
+      # what only an app that embeds SenseScan can do.
       - name: Build the sample host app
+        id: sample_host
         if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
         working-directory: ios/SampleHost
         run: |
           set -euo pipefail
           xcodegen generate
-          xcodebuild build -project SampleHost.xcodeproj -scheme SampleHost \
+          xcodebuild build -project SampleHost.xcodeproj -scheme SampleHost -configuration Release \
             -destination "generic/platform=iOS" -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir -p build/ipa/Payload
+          cp -R build/Build/Products/Release-iphoneos/SampleHost.app build/ipa/Payload/
+          (cd build/ipa && zip -qry ../SampleHost-unsigned.ipa Payload)
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.sample_host.outcome == 'success' }}
+        with:
+          name: SampleHost-unsigned-ipa
+          path: ios/SampleHost/build/SampleHost-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
 
       # Home screen screenshots on an iPhone SE (3rd generation) and a large iPhone with a Dynamic Island.
       # Only on a manual run with "screenshots" ticked; pushes skip them to save time.
