@@ -49,8 +49,10 @@ struct SampleView: View {
     private func show(_ outcome: ScanOutcome) {
         switch outcome {
         case .used(let result):
-            // `value` is what an app acts on; `description` is the sentence SenseScan said.
-            answer = ([result.description] + result.warnings.map(\.message)).joined(separator: "\n")
+            // `value` is the code, what an app acts on; `description` is the sentence SenseScan says.
+            // Returning at once this shows the code, as an app that goes on by itself would use it.
+            answer = ([returnAtOnce ? result.value : result.description] + result.warnings.map(\.message))
+                .joined(separator: "\n")
         case .readNotUsed:
             answer = String(localized: "A code was read but not accepted.")
         case .cancelled:

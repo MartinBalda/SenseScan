@@ -100,7 +100,7 @@ By default SenseScan says what it read and waits for "Accept and go back". If yo
 ScanScreen(source, returnAtOnce: true) { outcome in handle(outcome) }
 ```
 
-It works for the camera and for the image. The answer is the usual `.used`.
+It works for the camera and for the image. The answer is the usual `.used`: `value` is the code itself, for your app to use, and `description` is the sentence SenseScan would have said, for you to show.
 
 - It closes at once only when it reads **one code with no warning**. With several codes, a link or an amount it warns about, an expired product, a code it cannot read safely, or a document it could not read whole, it stops and asks as always.
 - The person feels the vibration of the read, if they have vibration on, and SenseScan says nothing: closing would cut the sentence. No product is looked up, so `description` carries the number of a product and not its name.

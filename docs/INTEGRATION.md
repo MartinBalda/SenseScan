@@ -67,7 +67,7 @@ private val scanLauncher =
     registerForActivityResult(ScanOutcomeContract(returnAtOnce = true)) { outcome -> handleScanOutcome(outcome) }
 ```
 
-Every contract takes `returnAtOnce`, the image ones too. The answer is the usual `ScanOutcome.Used`.
+Every contract takes `returnAtOnce`, the image ones too. The answer is the usual `ScanOutcome.Used`: `value` is the code itself, for your app to use, and `description` is the sentence SenseScan would have said, for you to show.
 
 - It closes at once only when it reads **one code with no warning**. With several codes, a link or an amount it warns about, an expired product, a code it cannot read safely, or a document it could not read whole, it stops and asks as always.
 - The person feels the vibration of the read, if they have vibration on, and SenseScan says nothing: closing would cut the sentence. No product is looked up, so `description` carries the number of a product and not its name.

@@ -100,7 +100,7 @@ De forma predeterminada, SenseScan dice lo que leyó y espera a "Aceptar y volve
 ScanScreen(source, returnAtOnce: true) { outcome in handle(outcome) }
 ```
 
-Funciona con la cámara y con la imagen. La respuesta es el `.used` habitual.
+Funciona con la cámara y con la imagen. La respuesta es el `.used` habitual: `value` es el código en sí, para que lo use su aplicación, y `description` es la frase que habría dicho SenseScan, para mostrarla.
 
 - Se cierra enseguida solo cuando lee **un código sin advertencias**. Si hay varios códigos, un enlace o un importe con advertencia, un producto vencido, un código que no puede leer con seguridad o un documento que no pudo leer entero, se detiene y pregunta como siempre.
 - La persona siente la vibración de la lectura, si la tiene activada, y SenseScan no dice nada: al cerrarse, la frase quedaría cortada. No se busca el producto, así que `description` lleva el número del producto y no su nombre.

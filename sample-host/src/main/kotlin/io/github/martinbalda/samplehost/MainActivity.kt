@@ -16,12 +16,12 @@ import com.sensescan.ui.ScanOutcomeContract
 class MainActivity : ComponentActivity() {
 
     // Registered as properties: Android wants them before the activity starts.
-    private val scan = registerForActivityResult(ScanOutcomeContract(), ::show)
-    private val readImage = registerForActivityResult(ImageScanOutcomeContract(), ::show)
+    private val scan = registerForActivityResult(ScanOutcomeContract()) { show(it) }
+    private val readImage = registerForActivityResult(ImageScanOutcomeContract()) { show(it) }
 
     // The same, for an app that wants the code as soon as it is read, without SenseScan's result screen.
-    private val scanAtOnce = registerForActivityResult(ScanOutcomeContract(returnAtOnce = true), ::show)
-    private val readImageAtOnce = registerForActivityResult(ImageScanOutcomeContract(returnAtOnce = true), ::show)
+    private val scanAtOnce = registerForActivityResult(ScanOutcomeContract(returnAtOnce = true)) { show(it, asCode = true) }
+    private val readImageAtOnce = registerForActivityResult(ImageScanOutcomeContract(returnAtOnce = true)) { show(it, asCode = true) }
 
     /** The answer, from the moment it arrives until this screen is back in front. */
     private var waiting: String? = null
@@ -39,11 +39,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun show(outcome: ScanOutcome) {
+    /** With [asCode] it shows the code itself, as an app that goes on by itself would use it. */
+    private fun show(outcome: ScanOutcome, asCode: Boolean = false) {
         waiting = when (outcome) {
-            // `value` is what an app acts on; `description` is the sentence SenseScan said.
+            // `value` is the code, what an app acts on; `description` is the sentence SenseScan says.
             is ScanOutcome.Used -> with(outcome.result) {
-                (listOf(description ?: "$formatName: $value") + warnings.map { it.message }).joinToString("\n")
+                (listOf(if (asCode) value else description ?: "$formatName: $value") + warnings.map { it.message }).joinToString("\n")
             }
             ScanOutcome.ReadNotUsed -> getString(R.string.read_not_used)
             ScanOutcome.Cancelled -> getString(R.string.nothing_read)

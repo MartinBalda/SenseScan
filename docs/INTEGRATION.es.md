@@ -67,7 +67,7 @@ private val scanLauncher =
     registerForActivityResult(ScanOutcomeContract(returnAtOnce = true)) { outcome -> handleScanOutcome(outcome) }
 ```
 
-Todos los contratos aceptan `returnAtOnce`, también los de imagen. La respuesta es el `ScanOutcome.Used` habitual.
+Todos los contratos aceptan `returnAtOnce`, también los de imagen. La respuesta es el `ScanOutcome.Used` habitual: `value` es el código en sí, para que lo use su aplicación, y `description` es la frase que habría dicho SenseScan, para mostrarla.
 
 - Se cierra enseguida solo cuando lee **un código sin advertencias**. Si hay varios códigos, un enlace o un importe con advertencia, un producto vencido, un código que no puede leer con seguridad o un documento que no pudo leer entero, se detiene y pregunta como siempre.
 - La persona siente la vibración de la lectura, si la tiene activada, y SenseScan no dice nada: al cerrarse, la frase quedaría cortada. No se busca el producto, así que `description` lleva el número del producto y no su nombre.
