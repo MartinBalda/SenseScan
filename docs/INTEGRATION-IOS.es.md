@@ -92,6 +92,21 @@ func handle(_ outcome: ScanOutcome) {
 
 SenseScan nunca actúa por su cuenta sobre un código. Muestre la respuesta como texto y lleve a ella el foco de VoiceOver, como hace `ios/SampleHost`.
 
+#### Volver enseguida, sin la pantalla del resultado
+
+De forma predeterminada, SenseScan dice lo que leyó y espera a "Aceptar y volver". Si su aplicación pasa directamente a su propia pantalla siguiente, pida la respuesta enseguida:
+
+```swift
+ScanScreen(source, returnAtOnce: true) { outcome in handle(outcome) }
+```
+
+Funciona con la cámara y con la imagen. La respuesta es el `.used` habitual.
+
+- Se cierra enseguida solo cuando lee **un código sin advertencias**. Si hay varios códigos, un enlace o un importe con advertencia, un producto vencido, un código que no puede leer con seguridad o un documento que no pudo leer entero, se detiene y pregunta como siempre.
+- La persona siente la vibración de la lectura, si la tiene activada, y SenseScan no dice nada: al cerrarse, la frase quedaría cortada. No se busca el producto, así que `description` lleva el número del producto y no su nombre.
+- **Diga qué sigue.** Su pantalla siguiente debe indicarle al lector de pantalla dónde está la persona, con un encabezado que reciba el foco o un texto que se anuncie.
+- **Pregunte antes de actuar.** Nadie aceptó todavía el código. Muestre lo que se leyó y pida confirmación antes de pagar, abrir un enlace o hacer algo que no se pueda deshacer.
+
 ## Detalles
 
 ### Resultado
@@ -335,5 +350,6 @@ Ese archivo no cubre lo que sale del teléfono. Si una persona activa la búsque
 - [ ] La aplicación tiene su propio `PrivacyInfo.xcprivacy` si su código lo necesita, y su política de privacidad menciona la búsqueda de productos.
 - [ ] La lectura desde una imagen se ofrece junto a la cámara.
 - [ ] Se manejan los cuatro resultados posibles.
+- [ ] Si la aplicación usa `returnAtOnce`, la pantalla siguiente se anuncia y nada se paga ni se abre sin confirmación.
 - [ ] Si la aplicación usa `dni`, lo trata como datos personales.
 - [ ] Se comprobó con VoiceOver en un iPhone real: el simulador no tiene cámara.

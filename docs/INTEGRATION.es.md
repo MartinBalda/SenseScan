@@ -58,6 +58,22 @@ private fun handleScanOutcome(outcome: ScanOutcome) {
 }
 ```
 
+#### Volver enseguida, sin la pantalla del resultado
+
+De forma predeterminada, SenseScan dice lo que leyó y espera a "Aceptar y volver". Si su aplicación pasa directamente a su propia pantalla siguiente, pida la respuesta enseguida:
+
+```kotlin
+private val scanLauncher =
+    registerForActivityResult(ScanOutcomeContract(returnAtOnce = true)) { outcome -> handleScanOutcome(outcome) }
+```
+
+Todos los contratos aceptan `returnAtOnce`, también los de imagen. La respuesta es el `ScanOutcome.Used` habitual.
+
+- Se cierra enseguida solo cuando lee **un código sin advertencias**. Si hay varios códigos, un enlace o un importe con advertencia, un producto vencido, un código que no puede leer con seguridad o un documento que no pudo leer entero, se detiene y pregunta como siempre.
+- La persona siente la vibración de la lectura, si la tiene activada, y SenseScan no dice nada: al cerrarse, la frase quedaría cortada. No se busca el producto, así que `description` lleva el número del producto y no su nombre.
+- **Diga qué sigue.** Su pantalla siguiente debe indicarle al lector de pantalla dónde está la persona, con un encabezado que reciba el foco o un texto que se anuncie.
+- **Pregunte antes de actuar.** Nadie aceptó todavía el código. Muestre lo que se leyó y pida confirmación antes de pagar, abrir un enlace o hacer algo que no se pueda deshacer.
+
 ### 4. Opcional: leer desde una imagen
 
 `ImageScanContract` e `ImageScanOutcomeContract` lanzan `ImageScanActivity`, la alternativa sin cámara (WCAG 2.5.4): un código que ya está en una imagen, elegida de la galería. Devuelven las mismas formas `ScanResult?` y `ScanOutcome`, interpretadas por el mismo código, de modo que puede reutilizar `handleScanOutcome`. Si incorpora `ScanContract` directamente (en lugar de hacerlo mediante un menú que ya ofrece ambos), ofrezca también `ImageScanContract` en algún lugar accesible: una persona que no puede mover el teléfono lo necesita.
@@ -219,7 +235,7 @@ val blocking = result.warnings.any { warning ->
 
 Los resultados antiguos y los de versiones anteriores se interpretan sin los nuevos extras: `warnings` queda vacío y una cancelación sigue siendo `Cancelled`.
 
-Ambos pares de contratos (`ScanContract`/`ImageScanContract` y sus equivalentes `*OutcomeContract`) interpretan el mismo formato de transmisión, que se produce solo cuando el usuario toca "Aceptar y volver" ("Copy" solo pone texto en el portapapeles y no produce ningún resultado). SenseScan nunca actúa por sí mismo sobre el contenido escaneado: entrega el valor confirmado y deja a su aplicación decidir qué hacer con él. El 2026-11-11 se cambió el nombre del botón de "Usar este código" a "Aceptar y volver": a los testers les confundía "Usar este código", porque el botón confirma el resultado, mientras que la flecha de volver lo descarta.
+Ambos pares de contratos (`ScanContract`/`ImageScanContract` y sus equivalentes `*OutcomeContract`) interpretan el mismo formato de transmisión, que se produce solo cuando el usuario toca "Aceptar y volver", o con un contrato que usa `returnAtOnce` ("Copy" solo pone texto en el portapapeles y no produce ningún resultado). SenseScan nunca actúa por sí mismo sobre el contenido escaneado: entrega el valor confirmado y deja a su aplicación decidir qué hacer con él. El 2026-11-11 se cambió el nombre del botón de "Usar este código" a "Aceptar y volver": a los testers les confundía "Usar este código", porque el botón confirma el resultado, mientras que la flecha de volver lo descarta.
 
 ### Adopción del idioma
 
@@ -445,6 +461,7 @@ Los registros de diagnóstico usan la etiqueta `SenseScanDiag` (más `SenseScanP
 - [ ] Lanzador de `ScanContract`/`ScanOutcomeContract` registrado como propiedad, antes de `STARTED`.
 - [ ] `ImageScanContract`/`ImageScanOutcomeContract` ofrecidos en un lugar accesible, si `ScanContract` se incorpora directamente.
 - [ ] `ScanOutcome.Used` / `ReadNotUsed` / `Cancelled` / `Error` manejados todos por separado.
+- [ ] Si usa `returnAtOnce`: la pantalla siguiente se anuncia y nada se paga ni se abre sin confirmación.
 - [ ] `ScanResult.warnings` mostrado o utilizado, y valores desconocidos de `ScanWarningKind` / `ScanErrorReason` manejados con una rama por defecto.
 - [ ] Si su aplicación maneja `ScanResult.dni` (un DNI argentino vigente): tratado como dato personal, sin registrarlo ni guardarlo sin motivo.
 - [ ] Manifiesto combinado revisado: los permisos `CAMERA`, `VIBRATE` e `INTERNET` son esperados y aceptables para su aplicación.

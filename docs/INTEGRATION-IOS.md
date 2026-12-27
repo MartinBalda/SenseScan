@@ -92,6 +92,21 @@ func handle(_ outcome: ScanOutcome) {
 
 SenseScan never acts on a code by itself. Show the answer as text and move VoiceOver's focus to it, as `ios/SampleHost` does.
 
+#### Return at once, without the result screen
+
+By default SenseScan says what it read and waits for "Accept and go back". If your app goes straight to its own next screen, ask for the answer at once:
+
+```swift
+ScanScreen(source, returnAtOnce: true) { outcome in handle(outcome) }
+```
+
+It works for the camera and for the image. The answer is the usual `.used`.
+
+- It closes at once only when it reads **one code with no warning**. With several codes, a link or an amount it warns about, an expired product, a code it cannot read safely, or a document it could not read whole, it stops and asks as always.
+- The person feels the vibration of the read, if they have vibration on, and SenseScan says nothing: closing would cut the sentence. No product is looked up, so `description` carries the number of a product and not its name.
+- **Say what comes next.** Your next screen must tell the screen reader where the person is, with a heading that takes the focus or a text it announces.
+- **Ask before acting.** Nobody has accepted the code yet. Show what was read and ask for confirmation before you pay, open a link, or do anything that cannot be undone.
+
 ## Details
 
 ### Result
@@ -335,5 +350,6 @@ That file does not cover what leaves the phone. If a person turns product lookup
 - [ ] The app has its own `PrivacyInfo.xcprivacy` if its code needs one, and its privacy policy mentions product lookup.
 - [ ] Reading from an image is offered next to the camera.
 - [ ] The four outcomes are handled.
+- [ ] If the app uses `returnAtOnce`, the next screen is announced, and nothing is paid or opened without confirmation.
 - [ ] If the app uses `dni`, it treats it as personal data.
 - [ ] Checked with VoiceOver on a real iPhone: the simulator has no camera.

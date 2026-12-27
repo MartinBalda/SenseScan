@@ -58,6 +58,22 @@ private fun handleScanOutcome(outcome: ScanOutcome) {
 }
 ```
 
+#### Return at once, without the result screen
+
+By default SenseScan says what it read and waits for "Accept and go back". If your app goes straight to its own next screen, ask for the answer at once:
+
+```kotlin
+private val scanLauncher =
+    registerForActivityResult(ScanOutcomeContract(returnAtOnce = true)) { outcome -> handleScanOutcome(outcome) }
+```
+
+Every contract takes `returnAtOnce`, the image ones too. The answer is the usual `ScanOutcome.Used`.
+
+- It closes at once only when it reads **one code with no warning**. With several codes, a link or an amount it warns about, an expired product, a code it cannot read safely, or a document it could not read whole, it stops and asks as always.
+- The person feels the vibration of the read, if they have vibration on, and SenseScan says nothing: closing would cut the sentence. No product is looked up, so `description` carries the number of a product and not its name.
+- **Say what comes next.** Your next screen must tell the screen reader where the person is, with a heading that takes the focus or a text it announces.
+- **Ask before acting.** Nobody has accepted the code yet. Show what was read and ask for confirmation before you pay, open a link, or do anything that cannot be undone.
+
 ### 4. Optional: read from an image
 
 `ImageScanContract` / `ImageScanOutcomeContract` launch `ImageScanActivity`, the no-camera alternative (WCAG 2.5.4): a code already sitting in a picture, picked from the gallery. They return the same `ScanResult?` / `ScanOutcome` shapes, parsed by the same code, so you can reuse `handleScanOutcome` above. If you embed `ScanContract` directly (rather than through a menu that already offers both), also offer `ImageScanContract` somewhere reachable -- a user who cannot move the phone at all needs it.
@@ -219,7 +235,7 @@ val blocking = result.warnings.any { warning ->
 
 Old results and results from older versions parse without the new extras: `warnings` is empty, and a cancellation stays `Cancelled`.
 
-Both contract pairs (`ScanContract`/`ImageScanContract` and their `*OutcomeContract` counterparts) parse the same wire format, produced only when the user taps "Accept and go back" (**Copy** only puts text on the clipboard and produces no result). SenseScan never acts on scanned content itself -- it hands back the confirmed value and leaves what to do with it to your app. On 2026-11-11 the button was renamed from "Use this code" to "Accept and go back": testers found "Use this code" confusing, because the button confirms the result, while the back arrow discards it.
+Both contract pairs (`ScanContract`/`ImageScanContract` and their `*OutcomeContract` counterparts) parse the same wire format, produced only when the user taps "Accept and go back", or by a contract with `returnAtOnce` (**Copy** only puts text on the clipboard and produces no result). SenseScan never acts on scanned content itself -- it hands back the confirmed value and leaves what to do with it to your app. On 2026-11-11 the button was renamed from "Use this code" to "Accept and go back": testers found "Use this code" confusing, because the button confirms the result, while the back arrow discards it.
 
 ### Language opt-in
 
@@ -445,6 +461,7 @@ Diagnostic logs use the tag `SenseScanDiag` (plus `SenseScanPerf` for the analys
 - [ ] `ScanContract`/`ScanOutcomeContract` launcher registered as a property, before `STARTED`.
 - [ ] `ImageScanContract`/`ImageScanOutcomeContract` offered somewhere reachable, if `ScanContract` is embedded directly.
 - [ ] `ScanOutcome.Used` / `ReadNotUsed` / `Cancelled` / `Error` all handled distinctly.
+- [ ] If you use `returnAtOnce`: the next screen is announced, and nothing is paid or opened without confirmation.
 - [ ] `ScanResult.warnings` shown or acted on, and unknown `ScanWarningKind` / `ScanErrorReason` values handled with a default branch.
 - [ ] If your app handles `ScanResult.dni` (a current Argentine DNI): treated as personal data, not logged or stored without a reason.
 - [ ] Merged manifest reviewed: `CAMERA`, `VIBRATE`, `INTERNET` permissions are expected and acceptable for your app.
