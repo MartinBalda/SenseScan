@@ -106,12 +106,6 @@ final class CameraScanner: NSObject, ObservableObject {
         logSpeech(text, box: nil, type: "opening")
     }
 
-    /// Android's onResume: a new torch mode drops the hand choice, so the mode decides the next
-    /// scan; the same mode keeps it.
-    nonisolated static func handChoiceAfter(previous: TorchMode, now: TorchMode, choice: Bool?) -> Bool? {
-        previous == now ? choice : nil
-    }
-
     /// «Sonidos»: the guidance tones and the search ping together (`GuidanceChannels.withSounds`).
     var soundsOn: Bool { channels.soundsOn }
 
@@ -420,11 +414,6 @@ final class CameraScanner: NSObject, ObservableObject {
         scanner.run()
     }
 
-    /// The torch a scan starts with: the hand choice of this visit, else the policy's.
-    static func torchAtScanStart(userChoice: Bool?, policyStartsLit: Bool) -> Bool {
-        userChoice ?? policyStartsLit
-    }
-
     /// One frame's brightness: lights the torch once the frames stay dark, and says so.
     private func onLuma(_ mean: Int) {
         guard availability == .scanning, !isStopped, lowBatteryMessage == nil else { return }
@@ -471,12 +460,6 @@ final class CameraScanner: NSObject, ObservableObject {
         scanner.setTorch(on, reason: "user")
         if !on { lastPhrase = CameraScanner.phraseAfterTorchOff(lastPhrase, language: language) }
         updateTorchBatteryLine(lit: on)
-    }
-
-    /// The phrase shown once the torch is off: «Linterna encendida» would now be false, so it
-    /// goes; any other phrase is still what the guidance last said.
-    static func phraseAfterTorchOff(_ phrase: String, language: WordingLanguage) -> String {
-        phrase == CoreWording.text(GuideKeys.shared.torchOn, language: language) ? "" : phrase
     }
 
     /// Says a zoom the camera took, as Android's ScanActivity.announceZoom does.
@@ -1327,19 +1310,4 @@ final class CameraScanner: NSObject, ObservableObject {
 
     /// The clock of the frames.
     static func nowMillis() -> Int64 { CodeScanner.nowMillis() }
-}
-
-/// Whether the torch was lit when the camera last stopped. Only a running camera's stop counts,
-/// so a second stop, with the camera already off and the torch off, keeps what the run ended with.
-struct TorchMemory {
-    private(set) var litAtStop = false
-    private var running = false
-
-    mutating func started() { running = true }
-
-    mutating func stopped(torchOn: Bool) {
-        guard running else { return }
-        running = false
-        litAtStop = torchOn
-    }
 }
