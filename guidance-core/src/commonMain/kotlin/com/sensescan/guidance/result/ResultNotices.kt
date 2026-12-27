@@ -69,6 +69,11 @@ fun hiddenCharactersWarning(language: WordingLanguage, content: ScannedContent):
     }
 }
 
+/** Every warning the result sentence of [content] says, in its order: the link's, hidden characters, an unreadable amount. */
+internal fun resultWarnings(language: WordingLanguage, content: ScannedContent): List<String> =
+    linkUrlOf(content)?.let { linkWarningSentences(language, it) }.orEmpty() +
+        listOfNotNull(hiddenCharactersWarning(language, content), paymentAmountWarning(language, content))
+
 /** [text] with each hidden character replaced by its spoken name, such as "[invisible space]". */
 fun namedHiddenCharacters(language: WordingLanguage, text: String): String {
     if (hiddenCharactersIn(text) == null) return text

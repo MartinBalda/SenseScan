@@ -198,8 +198,7 @@ fun contentDescriptionFor(
         else -> null
     }
     val described = noteKey?.let { wording.text(ResultKeys.withNote, formatted, wording.text(it)) } ?: formatted
-    val warnings = linkUrlOf(content)?.let { linkWarningSentences(wording.language, it) }.orEmpty() +
-        listOfNotNull(hiddenCharactersWarning(wording.language, content), paymentAmountWarning(wording.language, content))
+    val warnings = resultWarnings(wording.language, content)
     if (warnings.isEmpty()) return described
     return wording.text(ResultKeys.withWarnings, described, warnings.joinToString(" "))
 }
