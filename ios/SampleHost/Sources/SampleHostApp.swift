@@ -17,6 +17,7 @@ struct SampleHostApp: App {
 
 struct SampleView: View {
     @State private var scan: ScanScreen.Source?
+    @State private var returnAtOnce = false
     @State private var showingSettings = false
     @State private var answer = String(localized: "Nothing read yet.")
     @AccessibilityFocusState private var answerFocused: Bool
@@ -31,6 +32,8 @@ struct SampleView: View {
             // Always next to the camera: not everyone can move the phone over a code.
             Button("Read from an image or file") { scan = .image }
                 .buttonStyle(.bordered)
+            // For an app that wants the code as soon as it is read, without SenseScan's result screen.
+            Toggle("Return at once, without the result screen", isOn: $returnAtOnce)
             Button("SenseScan settings") { showingSettings = true }
                 .buttonStyle(.bordered)
             Text(verbatim: answer)
@@ -38,7 +41,7 @@ struct SampleView: View {
         }
         .padding()
         .fullScreenCover(item: $scan) { source in
-            ScanScreen(source, onFinish: show)
+            ScanScreen(source, returnAtOnce: returnAtOnce, onFinish: show)
         }
         .fullScreenCover(isPresented: $showingSettings) { SettingsScreen() }
     }

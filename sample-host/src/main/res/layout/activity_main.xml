@@ -32,6 +32,14 @@
             android:layout_height="wrap_content"
             android:text="@string/read_from_image" />
 
+        <Switch
+            android:id="@+id/returnAtOnce"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/return_at_once"
+            tools:ignore="UseSwitchCompatOrMaterialXml" />
+
         <Button
             android:id="@+id/settings"
             android:layout_width="match_parent"

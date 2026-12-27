@@ -3,6 +3,7 @@ package io.github.martinbalda.samplehost
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.Switch
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +19,10 @@ class MainActivity : ComponentActivity() {
     private val scan = registerForActivityResult(ScanOutcomeContract(), ::show)
     private val readImage = registerForActivityResult(ImageScanOutcomeContract(), ::show)
 
+    // The same, for an app that wants the code as soon as it is read, without SenseScan's result screen.
+    private val scanAtOnce = registerForActivityResult(ScanOutcomeContract(returnAtOnce = true), ::show)
+    private val readImageAtOnce = registerForActivityResult(ImageScanOutcomeContract(returnAtOnce = true), ::show)
+
     /** The answer, from the moment it arrives until this screen is back in front. */
     private var waiting: String? = null
 
@@ -26,8 +31,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         waiting = savedInstanceState?.getString(WAITING)
-        findViewById<View>(R.id.scanWithCamera).setOnClickListener { scan.launch(Unit) }
-        findViewById<View>(R.id.readFromImage).setOnClickListener { readImage.launch(Unit) }
+        val atOnce = findViewById<Switch>(R.id.returnAtOnce)
+        findViewById<View>(R.id.scanWithCamera).setOnClickListener { (if (atOnce.isChecked) scanAtOnce else scan).launch(Unit) }
+        findViewById<View>(R.id.readFromImage).setOnClickListener { (if (atOnce.isChecked) readImageAtOnce else readImage).launch(Unit) }
         findViewById<View>(R.id.settings).setOnClickListener {
             startActivity(Intent(this, ChannelSettingsActivity::class.java))
         }
