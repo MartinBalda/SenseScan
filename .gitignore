@@ -69,3 +69,6 @@ ios/SenseScan/SenseScan.xcworkspace/
 ios/SenseScan/Podfile.lock
 ios/**/DerivedData/
 ios/**/xcuserdata/
+
+# Python caches of the tools.
+__pycache__/

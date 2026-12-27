@@ -1,0 +1,30 @@
+# Fails when a source file is too large, or when one that already was keeps growing. It has its own
+# workflow because a change may touch only Android, only the iPhone or only the proxy.
+name: Source size
+
+on:
+  push:
+    branches: [main]
+  # Proposed changes. From a fork, GitHub gives this event no secrets and a read-only token.
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-size-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-size:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test the check
+        run: python3 -m unittest discover -s tools/source-size
+
+      - name: Check the size of the source files
+        run: python3 tools/source-size/check_source_size.py

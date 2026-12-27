@@ -126,7 +126,7 @@ class SourceSizeTest(unittest.TestCase):
         self.source("core/src/commonMain/Wording.kt", 2500)
         self.record(
             "# Large files\n700 app/src/main/Shrunk.kt\n600 app/src/main/Small.kt\n"
-            "700 app/src/main/Grown.kt\nany core/src/commonMain/Wording.kt\n"
+            "700 app/src/main/Grown.kt\nany core/src/commonMain/Wording.kt\nany core/src/Gone.kt\n"
         )
         code, out = self.run_check("--update")
         self.assertEqual(
