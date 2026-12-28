@@ -1,7 +1,5 @@
 package com.sensescan.ui
 
-import com.sensescan.guidance.result.PrimaryResultAction
-import com.sensescan.guidance.result.primaryActionFor
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -9,10 +7,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -35,11 +31,9 @@ import com.sensescan.guidance.wording.ResultKeys
 import com.sensescan.scanner.BarcodeFormatName
 import com.sensescan.scanner.DecodedBarcode
 import com.sensescan.scanner.ImageCodeReader
-import com.sensescan.scanner.barcodeFormatNameFor
 import com.sensescan.scanner.document.DocumentFailure
 import com.sensescan.scanner.document.DocumentScanOutcome
 import com.sensescan.scanner.document.DocumentSource
-import com.sensescan.scanner.document.LocatedCode
 import com.sensescan.scanner.scannedContentForRestored
 import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.ProductLookupClient
@@ -78,7 +72,7 @@ import com.sensescan.ui.lookup.productNameFor
  * image", rotation, the announce path -- behaves the same in both modes.
  *
  * **Outcomes**, shown as a heading, an outcome [TextView] and a vertical container of
- * action buttons ([actionsContainer]):
+ * action buttons ([actions]):
  * - none found, or the image could not be opened: the message stays on screen with a
  *   single "Choose another image" action.
  * - one code: the decode haptic pattern plays if the haptics channel is on, and the
@@ -125,12 +119,11 @@ class ImageScanActivity : AppCompatActivity() {
 
     private lateinit var detailsHeading: TextView
     private lateinit var detailsToggle: DetailsToggle
-    private lateinit var readDetailsButton: Button
 
     /** "Read details", and the details that follow the outcome by themselves; see [DetailsReader]. */
     private val detailsReader by lazy {
         DetailsReader(
-            readDetailsButton,
+            actions.readDetails,
             outcomeText,
             speechRenderer,
             details = { if (outcome == Outcome.ONE) chosenDetails else ResultDetailLines() },
@@ -144,10 +137,8 @@ class ImageScanActivity : AppCompatActivity() {
 
     /** A product code was read with the lookup switch off and nothing saved; see [rebuildDetails]. */
     private var lookupOffHintShown = false
-    private lateinit var actionsContainer: LinearLayout
-    private lateinit var actionsStash: LinearLayout
-    private lateinit var personalLabelButtonsView: LinearLayout
-    private lateinit var personalLabelStatusView: TextView
+    /** The buttons of each outcome; see [ImageResultActions]. */
+    private lateinit var actions: ImageResultActions
 
     private lateinit var imageCodeReader: ImageCodeReader
     private lateinit var channelSettingsStore: ChannelSettingsStore
@@ -313,7 +304,6 @@ class ImageScanActivity : AppCompatActivity() {
         outcomeText = findViewById(R.id.imageScanOutcomeText)
         thumbnail = ImageThumbnail(findViewById(R.id.imageScanThumbnail), ImageThumbnailLoader.create(this))
         detailsHeading = findViewById(R.id.imageScanDetailsHeading)
-        readDetailsButton = findViewById(R.id.readDetailsButton)
         detailsToggle = DetailsToggle(detailsHeading, findViewById(R.id.imageScanDetailsRegion), findViewById(R.id.imageScanDetailsCard), DetailsExpandedStore(applicationContext)).also { it.bind() }
         detailViews = ResultDetailViews(
             identity = findViewById(R.id.imageScanIdentity),
@@ -323,11 +313,19 @@ class ImageScanActivity : AppCompatActivity() {
         lookupOffHint = findViewById(R.id.lookupOffHint)
         lookupOffSettingsButton = findViewById(R.id.lookupOffSettingsButton)
         lookupOffSettingsButton.setOnClickListener { startActivity(lookupSettingsIntent(this)) }
-        actionsContainer = findViewById(R.id.imageScanActionsContainer)
-        bindResultCard(findViewById(R.id.imageScanResultCard), outcomeText, actionsContainer)
-        actionsStash = findViewById(R.id.imageScanActionsStash)
-        personalLabelButtonsView = findViewById(R.id.personalLabelButtons)
-        personalLabelStatusView = findViewById(R.id.personalLabelStatus)
+        actions = ImageResultActions(
+            activity = this,
+            source = { chosenSource },
+            handlers = ImageActionHandlers(
+                pickFromGallery = ::launchGalleryPicker,
+                pickFile = ::launchFilePicker,
+                showChoices = ::showChoices,
+                paste = ::readFromClipboard,
+                copy = ::copyToClipboard,
+                useCode = ::useThisCode,
+            ),
+        )
+        bindResultCard(findViewById(R.id.imageScanResultCard), outcomeText, actions.container)
 
         imageCodeReader = ImageCodeReader(applicationContext)
         channelSettingsStore = ChannelSettingsStore(applicationContext)
@@ -361,8 +359,8 @@ class ImageScanActivity : AppCompatActivity() {
         personalLabels = PersonalLabelController(
             activity = this,
             store = PersonalLabelStore(personalLabelsFile(applicationContext)),
-            buttons = personalLabelButtonsView,
-            status = personalLabelStatusView,
+            buttons = actions.nameButtons,
+            status = actions.nameStatus,
             speak = screenVoice::say,
             onNameChanged = ::onPersonalLabelChanged,
             focusTarget = { outcomeText },
@@ -400,7 +398,7 @@ class ImageScanActivity : AppCompatActivity() {
                 // D7: a direct entry has no choices to show; its picker opens at once.
                 when (directSource) {
                     PickedSource.GALLERY -> launchGalleryPicker()
-                    PickedSource.FILE -> pickFile.launch(FILE_PICKER_MIME_TYPES)
+                    PickedSource.FILE -> launchFilePicker()
                     // Two choices: the heading comes first. A direct entry's picker is up front and
                     // the outcome (or the progress dialog) that follows takes the focus.
                     null -> focusHeading()
@@ -822,31 +820,6 @@ class ImageScanActivity : AppCompatActivity() {
         settleOnlyRead(imageScanReadOf(content, rawValue, formatName))
     }
 
-    private fun imageScanReadOf(decoded: DecodedBarcode): ImageScanRead =
-        imageScanReadOf(decoded.content, decoded.rawValue, barcodeFormatNameFor(decoded.format))
-
-    /** The read of [content], asking Android once which app opens its link; the sentence and details are built from that answer. */
-    private fun imageScanReadOf(content: ScannedContent, rawValue: String, formatName: BarcodeFormatName): ImageScanRead {
-        val linkApp = ContentActions.resolveLinkApp(packageManager, content)
-        val description = contentDescriptionFor(resources, content, formatName, opensIn = linkApp?.name)
-        val detailLines = detailLinesFor(resources, content, formatName, linkApp?.name)
-        return ImageScanRead(rawValue, formatName, description, detailLines, content, linkApp)
-    }
-
-    /**
-     * A code found in a document: the same read as an image's, plus where it was. The place is
-     * a detail line of the one-code result (see [selectRead]) and the start of its button in
-     * the several-codes list, never part of [ImageScanRead.description], which "Accept and go back"
-     * hands back to the caller.
-     */
-    private fun imageScanReadOf(located: LocatedCode): ImageScanRead {
-        val read = imageScanReadOf(located.code)
-        return read.copy(
-            foundText = documentFoundText(resources, located.location),
-            listLabel = documentEntryLabel(resources, located.location, read.description),
-        )
-    }
-
     /**
      * Settles on [read] as the confirmed one-code outcome, whether it was the only code
      * found or one the user picked from [Outcome.SEVERAL]'s list -- both paths feel the
@@ -859,15 +832,7 @@ class ImageScanActivity : AppCompatActivity() {
         chosenValue = read.value
         chosenFormatName = read.formatName
         chosenDescription = read.description
-        // A code found in a document says where, as the last identity line: format and code stay together first.
-        val identityCount = identityLineCountFor(read.content)
-        val foundText = read.foundText
-        chosenDetails = if (foundText == null) {
-            ResultDetailLines.split(read.detailLines, identityCount)
-        } else {
-            val at = identityCount.coerceAtMost(read.detailLines.size)
-            ResultDetailLines.split(read.detailLines.take(at) + foundText + read.detailLines.drop(at), at + 1)
-        }
+        chosenDetails = read.detailsWithPlace()
         chosenContent = read.content
         chosenLinkApp = read.linkApp
         personalLabels.startCode(read.content)
@@ -1108,99 +1073,39 @@ class ImageScanActivity : AppCompatActivity() {
     }
 
     private fun rebuildActions() {
-        parkActionViews()
         when (outcome) {
-            Outcome.ONE -> placeSingleResultActions()
+            Outcome.ONE -> showSingleResultActions()
             Outcome.SEVERAL -> {
-                reads.forEach { read -> addActionButton(read.listLabel ?: read.description) { settleOnlyRead(read) } }
-                addChooseAnotherButtons(ActionLevel.SECONDARY)
+                val listed = reads
+                actions.showCodes(listed.map { it.listLabel ?: it.description }) { index -> settleOnlyRead(listed[index]) }
             }
-            // D2: the two ways to pick; also what a cancelled document read goes back to.
-            Outcome.CHOOSING, Outcome.CANCELLED -> {
-                // D7: a direct entry offers only its own picker (reachable again if the first was dismissed
-                // by the system or a document read was cancelled).
-                if (directSource != PickedSource.FILE) addActionButton(getString(R.string.sensescan_image_scan_choose_gallery_button)) { launchGalleryPicker() }
-                if (directSource != PickedSource.GALLERY) addActionButton(getString(R.string.sensescan_image_scan_choose_file_button)) { pickFile.launch(FILE_PICKER_MIME_TYPES) }
-            }
+            // D2: also what a cancelled document read goes back to. D7: a direct entry's own picker is
+            // reachable again if the first was dismissed by the system or a document read was cancelled.
+            Outcome.CHOOSING, Outcome.CANCELLED -> actions.showPickers(only = directSource)
             // With nothing read, choosing another is the way forward, so it is the primary action.
-            Outcome.NONE, Outcome.FAILURE -> addChooseAnotherButtons(ActionLevel.PRIMARY)
+            Outcome.NONE, Outcome.FAILURE -> actions.showChooseAnother(ActionLevel.PRIMARY)
             // In clipboard mode there is nothing to choose or paste when the clipboard held
             // no image: the message and the toolbar's up arrow are the whole screen. In
             // gallery mode a failed paste must not strand the person without the picker.
             Outcome.NO_CLIPBOARD_IMAGE ->
-                if (!intent.getBooleanExtra(EXTRA_CLIPBOARD_MODE, false)) addChooseAnotherButtons(ActionLevel.SECONDARY)
-            Outcome.READING -> Unit
+                if (intent.getBooleanExtra(EXTRA_CLIPBOARD_MODE, false)) actions.clear() else actions.showChooseAnother(ActionLevel.SECONDARY)
+            Outcome.READING -> actions.clear()
         }
     }
 
-    /**
-     * A single result's actions in reading order, which is also the visual and the focus order: the
-     * primary action (the first content action, or Choose another when the content has none), Read details,
-     * the other content actions, the leaflet link, the name button and its confirmation, Accept and go back
-     * (not in shared mode), Copy, Choose another unless it is the primary action, and Paste from clipboard.
-     * See [chosenContent] for why the content may be reconstructed rather than the original decode.
-     */
-    private fun placeSingleResultActions() {
-        val rawValue = chosenValue.orEmpty()
+    /** See [chosenContent] for why the content may be reconstructed rather than the original decode. */
+    private fun showSingleResultActions() {
         val specs = chosenContent?.let { content ->
-            contentLauncher.actionsFor(content, rawValue, chosenLinkApp, ::showOpenLinkDialog) {
+            contentLauncher.actionsFor(content, chosenValue.orEmpty(), chosenLinkApp, ::showOpenLinkDialog) {
                 screenVoice.say(resources.wordingText(OutcomeKeys.copiedToClipboard))
             }
         }.orEmpty()
-        val chooseAnotherIsPrimary = specs.isEmpty() || chosenContent?.let(::primaryActionFor) == PrimaryResultAction.SCAN_AGAIN
-        val contentButtons = buildContentButtons(specs, firstIsPrimary = !chooseAnotherIsPrimary)
-        val (chooseAnother, paste) = newChooseAnotherButtons(if (chooseAnotherIsPrimary) ActionLevel.PRIMARY else ActionLevel.SECONDARY)
-        val accept = if (sharedMode) null else newActionButton(getString(R.string.sensescan_use_this_code_button), icon = R.drawable.sensescan_ic_check_22) { useThisCode() }
-        val copy = newActionButton(getString(R.string.sensescan_image_scan_copy_button), icon = R.drawable.sensescan_ic_copy_22) { copyToClipboard() }
-        val leaflet = chosenLeafletLink?.let { link -> newLinkButton(getString(R.string.sensescan_lookup_leaflet_link)) { showOpenLinkDialog(link) } }
-        actionsContainer.placeInOrder(
-            buildList {
-                if (chooseAnotherIsPrimary) add(chooseAnother) else add(contentButtons.first())
-                add(readDetailsButton)
-                addAll(if (chooseAnotherIsPrimary) contentButtons else contentButtons.drop(1))
-                leaflet?.let(::add)
-                add(personalLabelButtonsView)
-                add(personalLabelStatusView)
-                accept?.let(::add)
-                add(copy)
-                if (!chooseAnotherIsPrimary) add(chooseAnother)
-                add(paste)
-            },
-        )
+        val openLeaflet = chosenLeafletLink?.let { link -> { showOpenLinkDialog(link) } }
+        // Shared mode has no caller to hand the code back to.
+        actions.showFor(chosenContent, specs, offersUseCode = !sharedMode, openLeaflet)
     }
 
-    /** Empties the actions and sends the views that take part in the ordered ones back to the hidden stash. */
-    private fun parkActionViews() {
-        actionsContainer.removeAllViews()
-        listOf(readDetailsButton, personalLabelButtonsView, personalLabelStatusView).forEach { view ->
-            if (view.parent !== actionsStash) {
-                (view.parent as? ViewGroup)?.removeView(view)
-                actionsStash.addView(view)
-            }
-        }
-    }
-
-    /**
-     * One button, not a gallery/file pair: every result screen is walked through by swiping, so
-     * each extra button there costs a step on every read, while changing the file costs one
-     * extra tap only when the person actually wants another. Built, not attached, with Paste beside it.
-     */
-    private fun newChooseAnotherButtons(level: ActionLevel): Pair<Button, Button> {
-        val imageIcon = if (level == ActionLevel.PRIMARY) R.drawable.sensescan_ic_image_28 else R.drawable.sensescan_ic_image_22
-        val chooseAnother = when (chosenSource) {
-            PickedSource.GALLERY -> newActionButton(getString(R.string.sensescan_image_scan_choose_another_image_button), level, imageIcon) { launchGalleryPicker() }
-            PickedSource.FILE -> newActionButton(getString(R.string.sensescan_image_scan_choose_another_file_button), level, imageIcon) { pickFile.launch(FILE_PICKER_MIME_TYPES) }
-            null -> newActionButton(getString(R.string.sensescan_image_scan_choose_another_button), level, imageIcon) { showChoices() }
-        }
-        val paste = newActionButton(getString(R.string.sensescan_image_scan_paste_button), icon = R.drawable.sensescan_ic_clipboard_22) { readFromClipboard() }
-        return chooseAnother to paste
-    }
-
-    private fun addChooseAnotherButtons(level: ActionLevel) {
-        val (chooseAnother, paste) = newChooseAnotherButtons(level)
-        actionsContainer.addView(chooseAnother)
-        actionsContainer.addView(paste)
-    }
+    private fun launchFilePicker() = pickFile.launch(FILE_PICKER_MIME_TYPES)
 
     private fun launchGalleryPicker() {
         pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -1213,8 +1118,6 @@ class ImageScanActivity : AppCompatActivity() {
             headingText.post { headingText.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
         }
     }
-
-    private fun addActionButton(label: String, onClick: () -> Unit) = actionsContainer.addActionButton(label, onClick = onClick)
 
     /** See [ScanActivity.showOpenLinkDialog]. */
     internal fun showOpenLinkDialog(link: ScannedContent.WebLink) = contentLauncher.confirmOpenLink(link, chosenLinkApp) { url -> pdfLinkFlow.open(url) }
@@ -1360,6 +1263,3 @@ class ImageScanActivity : AppCompatActivity() {
 }
 
 private typealias Outcome = ImageScanOutcome
-
-/** D6: which picker the person used for the code on screen. */
-private enum class PickedSource { GALLERY, FILE }
