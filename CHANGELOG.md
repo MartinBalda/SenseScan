@@ -19,6 +19,8 @@ What changed for the people who use SenseScan. This repository starts from the c
 - iPhone app, in public beta on TestFlight as 0.1.0.
 - Product lookup in GS1 Argentina's registry, directly or through the server in `proxy/`. Release builds have it off.
 - With that lookup, the warnings on the front of an Argentine package (excess sodium, excess sugars and the rest) are said after the product and shown in the details, when the company loaded them. A code that only GS1's company list knows is now said to have the prefix of that company, since it is not proof of who makes the product.
+- Android: a smaller download, because the build leaves out code nobody uses.
+- For Android apps that embed SenseScan and shrink their own build: the list of web domains behind the link warnings is found again.
 
 ## Android 1.6.5 (code 15), 2026-12-23
 

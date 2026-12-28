@@ -43,16 +43,23 @@ android {
 
     buildTypes {
         release {
-            // R8 shrinking stays off for the first release: ML Kit, ZXing and reflection
-            // need keep rules, and turning it on is a separate, tested change.
-            isMinifyEnabled = false
+            // R8 removes the code and resources nobody uses. ML Kit and AndroidX bring their own
+            // keep rules, and ours are in proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
         }
         // A test build for designers and testers who also have the Play version: its own
         // application id lets it install next to that one, and its launcher label tells the two
-        // apart (src/preview). Signed with the debug key like debug builds; never uploaded.
+        // apart (src/preview). Signed with the debug key like debug builds; never uploaded. It is
+        // shrunk like the release, so what testers try is what the store will get.
         create("preview") {
             initWith(getByName("debug"))
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             applicationIdSuffix = ".preview"
             versionNameSuffix = "-preview"
             matchingFallbacks += listOf("debug")
