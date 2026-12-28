@@ -16,7 +16,6 @@ import androidx.core.view.ViewCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.test.core.app.ApplicationProvider
 import com.google.mlkit.common.sdkinternal.MlKitContext
-import com.sensescan.feedback.audio.ToneRenderer
 import com.sensescan.feedback.speech.SpeechRenderer
 import com.sensescan.guidance.audio.AudioChannel
 import com.sensescan.guidance.channels.GuidanceChannels
@@ -67,7 +66,7 @@ class AudioChannelSettingTest {
 
     private fun Activity.speechChannel() = renderer<SpeechRenderer>("speechRenderer").channel
 
-    private fun Activity.toneChannel() = renderer<ToneRenderer>("toneRenderer").channel
+    private fun ScanActivity.toneChannel() = signals.tone.channel
 
     private fun line(activity: Activity) = activity.findViewById<TextView>(R.id.volumeNoticeLine)
 

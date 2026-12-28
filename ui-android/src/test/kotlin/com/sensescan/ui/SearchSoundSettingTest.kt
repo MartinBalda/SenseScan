@@ -288,8 +288,7 @@ class SearchSoundSettingTest {
 
     // -- The scan screen -------------------------------------------------------------------------
 
-    private fun Activity.tones() =
-        javaClass.getDeclaredField("toneRenderer").apply { isAccessible = true }.get(this) as ToneRenderer
+    private fun ScanActivity.tones() = signals.tone
 
     private fun scanningWithNothingInView(): ScanActivity {
         val activity = Robolectric.buildActivity(ScanActivity::class.java).create().start().resume().get()

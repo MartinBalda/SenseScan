@@ -25,27 +25,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
-import com.sensescan.feedback.audio.AudioOutputDetector
-import com.sensescan.feedback.audio.ToneRenderer
-import com.sensescan.feedback.haptics.HapticRenderer
 import com.sensescan.feedback.haptics.SystemVibrationState
 import com.sensescan.feedback.haptics.VibrationSettingsProbe
 import com.sensescan.feedback.speech.SpeechRenderer
 import com.sensescan.feedback.speech.SpeechStatus
-import com.sensescan.guidance.audio.AudioCuePlan
-import com.sensescan.guidance.audio.AudioTuning
-import com.sensescan.guidance.audio.GlideDirection
-import com.sensescan.guidance.audio.planAudioCue
-import com.sensescan.guidance.audio.SearchSound
-import com.sensescan.guidance.audio.planSearchTone
 import com.sensescan.guidance.channels.Channel
 import com.sensescan.guidance.channels.GuidanceChannels
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.cue.CueSmoother
 import com.sensescan.guidance.cue.computeCue
-import com.sensescan.guidance.haptics.HapticDriver
-import com.sensescan.guidance.haptics.planHaptics
-import com.sensescan.guidance.haptics.quantizeProximity
 import com.sensescan.guidance.speech.NoCodeHint
 import com.sensescan.guidance.speech.SpeechAnnouncer
 import com.sensescan.guidance.speech.SpeechEvent
@@ -163,9 +151,9 @@ class ScanActivity : AppCompatActivity() {
 
     /** M4 seam: the frame to freeze when a read is accepted. A test supplies a bitmap, since Robolectric draws no camera frame. */
     internal var capturePreviewFrame: () -> Bitmap? = { previewView.bitmap }
-    private lateinit var audioOutputDetector: AudioOutputDetector
-    private lateinit var toneRenderer: ToneRenderer
-    private lateinit var hapticRenderer: HapticRenderer
+
+    /** The tone, the vibration and which feedback channels are on; internal only so a test can ask. */
+    internal lateinit var signals: ScanSignals
     private lateinit var speechRenderer: SpeechRenderer
     private lateinit var firstTimeHintStore: FirstTimeHintStore
 
@@ -212,7 +200,6 @@ class ScanActivity : AppCompatActivity() {
 
     private val stateMachine = GuidanceStateMachine()
     private val cueSmoother = CueSmoother()
-    private val hapticDriver = HapticDriver()
     private val speechAnnouncer = SpeechAnnouncer()
     private val voiceGuide = VoiceGuide()
 
@@ -230,11 +217,6 @@ class ScanActivity : AppCompatActivity() {
 
     /** Whether the "Product lookup is off" hint is showing; restored on rotation. */
     private var lookupOffHintShown = false
-
-    // Shared explicitly with pushSearchTone's planSearchTone call, so the search ping's
-    // "above the guidance range" pitch is computed against the exact tuning the
-    // guidance cue itself uses, not a second default instance that happens to match.
-    private val audioTuning = AudioTuning()
 
     private var lastDecodedValue: String? = null
     private var lastDecodedFormatName: BarcodeFormatName? = null
@@ -284,16 +266,6 @@ class ScanActivity : AppCompatActivity() {
 
     /** Save, change and delete of the user's own name for the code on screen; see [PersonalLabelController]. */
     private lateinit var personalLabels: PersonalLabelController
-
-    /** Tracks whether haptics was active on the previous frame, so [updateHaptics] can
-     * stop the vibrator and invalidate [hapticDriver] once, on the on-to-off transition,
-     * instead of every frame while the channel stays off (~13 binder calls per second
-     * otherwise). */
-    private var hapticsWasActive = false
-
-    /** Which feedback channels are on; re-read in [onResume] so a change made on the
-     * settings screen applies as soon as the user comes back to this one. */
-    private var channels: GuidanceChannels = GuidanceChannels()
 
     /** The [SenseScanLanguage] choice [attachBaseContext] resolved this instance with --
      * see [SenseScanLanguage.isStale]'s KDoc for why [onResume] compares against this
@@ -390,8 +362,9 @@ class ScanActivity : AppCompatActivity() {
         soundsSwitch = findViewById(R.id.soundsSwitch)
 
         channelSettingsStore = ChannelSettingsStore(applicationContext)
-        channels = channelSettingsStore.load()
-        soundsSwitch.isChecked = channels.soundsOn
+        signals = ScanSignals(applicationContext)
+        signals.channels = channelSettingsStore.load()
+        soundsSwitch.isChecked = signals.channels.soundsOn
         val soundsListener = CompoundButton.OnCheckedChangeListener { _, checked -> onSoundsToggled(checked) }
         soundsSwitch.setOnCheckedChangeListener(soundsListener)
         soundsSwitch.tag = soundsListener
@@ -413,9 +386,6 @@ class ScanActivity : AppCompatActivity() {
         )
         pdfLinkFlow = PdfLinkFlow(activity = this, openInBrowser = ::openLinkInBrowser)
 
-        audioOutputDetector = AudioOutputDetector(applicationContext)
-        toneRenderer = ToneRenderer()
-        hapticRenderer = HapticRenderer(applicationContext)
         // See ImageScanActivity's own construction of SpeechRenderer for why the locale
         // is passed explicitly here rather than left for SpeechRenderer to derive from
         // its own (never-wrapped) appContext.
@@ -436,7 +406,7 @@ class ScanActivity : AppCompatActivity() {
         volumeNotice = VolumeNotice(
             line = findViewById(R.id.volumeNoticeLine),
             status = AndroidVolumeStatus(applicationContext, { audioChannelSettingsStore.load() }, ::isTouchExplorationOn),
-            vibrate = { if (lowBatteryDialog == null && channels.isEnabled(Channel.HAPTICS)) hapticRenderer.play(planHaptics(GuidanceState.DECODED, 1f)) },
+            vibrate = { if (lowBatteryDialog == null) signals.vibrateOnce() },
             speak = ::speakVolumeNotice,
         )
         codeScanner = CodeScanner(
@@ -584,21 +554,21 @@ class ScanActivity : AppCompatActivity() {
             return
         }
         detailsToggle.refresh()
-        channels = channelSettingsStore.load()
+        signals.channels = channelSettingsStore.load()
         // The settings screen may have changed the sounds channels since this screen
         // was last visible; re-sync without re-entering onSoundsToggled (same technique
         // as revertSoundsSwitch below, since setting isChecked to a value that differs
         // from what is on screen right now would otherwise fire the listener).
-        applySoundsSwitchChecked(channels.soundsOn)
+        applySoundsSwitchChecked(signals.channels.soundsOn)
         torch.useMode(torchSettingsStore.load())
         speechRenderer.apply(speechSettingsStore.load())
         // The audio channel may have been changed in Configuración too; the tones take it at
         // their next start, the voice at once.
         val audioChannel = audioChannelSettingsStore.load()
         speechRenderer.setChannel(audioChannel)
-        toneRenderer.channel = audioChannel
+        signals.tone.channel = audioChannel
         // Configuración may have changed the search sound; read before the search starts below.
-        loadSearchSound()
+        signals.loadSearchSound()
         cameraPermissionGranted = hasCameraPermission()
         // A decoded result stays on screen until "Scan again"; resuming must not restart
         // the camera underneath it and announce the same code a second time.
@@ -619,7 +589,7 @@ class ScanActivity : AppCompatActivity() {
         // once per resume rather than continuously, and let the voice guide know so it
         // does not speak a direction right on top of this.
         // Not behind the low-battery dialog: nothing speaks over it.
-        if (lowBatteryDialog == null && channels.isEnabled(Channel.HAPTICS) &&
+        if (lowBatteryDialog == null && signals.channels.isEnabled(Channel.HAPTICS) &&
             vibrationSettingsProbe.notificationVibration() == SystemVibrationState.OFF
         ) {
             speechRenderer.speakVibrationOffWarning()
@@ -769,8 +739,7 @@ class ScanActivity : AppCompatActivity() {
             dialog.dismiss()
         }
         codeScanner.close()
-        toneRenderer.stop()
-        hapticRenderer.stop()
+        signals.stop()
         speechRenderer.shutdown()
         heldAnnouncement.cancel()
         productLookup.shutdown()
@@ -783,10 +752,7 @@ class ScanActivity : AppCompatActivity() {
     private fun stopLiveFeedback() {
         liveFeedbackStopped = true
         codeScanner.stop()
-        toneRenderer.stop()
-        hapticRenderer.stop()
-        hapticDriver.invalidate()
-        hapticsWasActive = false
+        signals.stop()
         speechRenderer.stop()
         torch.onCameraStopped()
     }
@@ -828,12 +794,12 @@ class ScanActivity : AppCompatActivity() {
         noCodeHintText.visibility = View.GONE
         torch.onScanStart()
         codeScanner.start(this, previewView)
-        toneRenderer.start()
+        signals.tone.start()
         // The state machine starts in SEARCHING (see GuidanceStateMachine), and no
         // frame has arrived yet, so this is the same "no box" case handleFrame handles
         // below, including its respect for the search ping switch. Pushing the ping
         // unconditionally here made it sound once on entry even when switched off.
-        if (channels.isEnabled(Channel.SEARCH_PING)) pushSearchTone() else pushSilentTone()
+        signals.search()
         // Last, so the dialog pauses everything started above before it can be heard. A dialog
         // that survived a pause is still open: the restart above must be silenced again.
         if (lowBatteryDialog != null) silenceBehindLowBatteryDialog() else queueTorchWithheldNotice()
@@ -873,27 +839,15 @@ class ScanActivity : AppCompatActivity() {
             // The cue is always computed, channel or no channel: quantizeProximity
             // below needs it for haptics even when the guidance tone itself is muted.
             val cue = cueSmoother.smooth(computeCue(box))
-            if (channels.isEnabled(Channel.GUIDANCE_TONES)) {
-                toneRenderer.update(planAudioCue(cue, audioOutputDetector.currentMode(), audioTuning))
-            } else {
-                pushSilentTone()
-            }
-            if (channels.voiceGuidance && state == GuidanceState.SIGHTED) {
+            signals.guide(cue)
+            if (signals.channels.voiceGuidance && state == GuidanceState.SIGHTED) {
                 voiceGuide.onCue(state, cue, SystemClock.elapsedRealtime())?.let { instruction ->
                     speechRenderer.speakDirection(instruction.direction, instruction.namesPhone)
                 }
             }
             proximity = cue.proximity
         } else if (state == GuidanceState.SEARCHING) {
-            // Nothing in view and no lock held: tell the user the scan is running with
-            // the soft, above-guidance-range search ping rather than silence, which the
-            // tester could not distinguish from the app doing nothing -- unless the
-            // search ping channel is off, in which case silence is exactly what was asked for.
-            if (channels.isEnabled(Channel.SEARCH_PING)) {
-                pushSearchTone()
-            } else {
-                pushSilentTone()
-            }
+            signals.search()
             proximity = 0f
         } else {
             // Silence is genuinely intended here: either DECODED (the result is on
@@ -901,11 +855,11 @@ class ScanActivity : AppCompatActivity() {
             // transient box-less frame during the detection-loss grace period while
             // SIGHTED/ALIGNED is still held -- there is no cue to compute yet, and the
             // state is not "searching" either, so the search ping would be misleading.
-            if (state != GuidanceState.DECODED) pushSilentTone()
+            if (state != GuidanceState.DECODED) signals.silenceTone()
             proximity = 0f
         }
 
-        updateHaptics(state, proximity)
+        signals.vibrate(state, proximity)
 
         // speak(CODE_DECODED) below must run before finishDecoding(), so "Scanned" is
         // already queued (QUEUE_FLUSH) before speakDecodedText's QUEUE_ADD call inside
@@ -938,7 +892,7 @@ class ScanActivity : AppCompatActivity() {
     private fun finishOnlyRead() {
         decodeHandled = true
         if (!returnsAtOnce()) return finishDecoding()
-        returnAtOnce(lastDecodedValue.orEmpty(), lastDecodedFormatName, decodedContent(), hapticRenderer)
+        returnAtOnce(lastDecodedValue.orEmpty(), lastDecodedFormatName, decodedContent(), signals.haptics)
         stopLiveFeedback()
     }
 
@@ -1027,10 +981,7 @@ class ScanActivity : AppCompatActivity() {
 
     /** Tone, haptics, voice and pending announcements stop; applied when the dialog opens and whenever a scan restarts under it. */
     private fun silenceBehindLowBatteryDialog() {
-        pushSilentTone()
-        hapticRenderer.stop()
-        hapticDriver.invalidate()
-        hapticsWasActive = false
+        signals.pause()
         speechRenderer.stop()
         // An announcement posted before the dialog opened would be read over it.
         // The volume warning is said once the dialog is closed, after the hint.
@@ -1047,7 +998,7 @@ class ScanActivity : AppCompatActivity() {
         if (decodeHandled || severalCodes.isNotEmpty()) return
         voiceGuide.onSpeech(SystemClock.elapsedRealtime())
         noCodeHint.reset()
-        if (channels.isEnabled(Channel.SEARCH_PING)) pushSearchTone()
+        signals.search()
         // After «Entendido» TalkBack landed on the back button. The title takes
         // focus, as when the screen opens; posted twice, so the closing dialog's window is gone.
         if (isTouchExplorationOn()) {
@@ -1071,23 +1022,23 @@ class ScanActivity : AppCompatActivity() {
      * refusal is spoken through [speechRenderer] rather than announced directly, per
      * this class's KDoc.
      *
-     * Turning the sounds off silences [toneRenderer] immediately, rather than waiting
+     * Turning the sounds off silences the tone immediately, rather than waiting
      * for the next analysed frame, so nothing keeps playing under a switch the user has
      * just watched (heard) turn off. Turning it back on needs no equivalent push: the
-     * next [handleFrame] call reads [channels] fresh and picks the right tone or ping
+     * next [handleFrame] call reads the channels fresh and picks the right tone or ping
      * for whatever state the scan is in, exactly how the search-ping channel already
      * behaves when toggled from the settings screen.
      */
     private fun onSoundsToggled(checked: Boolean) {
-        val updated = channelSettingsStore.applySounds(channels, checked)
+        val updated = channelSettingsStore.applySounds(signals.channels, checked)
         if (updated == null) {
             applySoundsSwitchChecked(!checked)
             speechRenderer.speakTextQueued(resources.wordingText(NoticeKeys.channelRefusal))
             voiceGuide.onSpeech(SystemClock.elapsedRealtime())
             return
         }
-        channels = updated
-        if (!checked) pushSilentTone()
+        signals.channels = updated
+        if (!checked) signals.silenceTone()
     }
 
     /**
@@ -1109,65 +1060,6 @@ class ScanActivity : AppCompatActivity() {
         lastDecodedValue = decoded.rawValue
         lastDecodedFormatName = barcodeFormatNameFor(decoded.format)
         lastDecodedContent = decoded.content
-    }
-
-    /**
-     * Restarts the vibration only when [HapticDriver] says the state or the plan changed.
-     *
-     * [proximity] is quantised first (see [quantizeProximity]) so a `SIGHTED` pulse
-     * period that would otherwise drift by a millisecond every frame settles into a
-     * small number of genuinely distinct plans, each of which restarts the pattern
-     * exactly once instead of every frame.
-     */
-    private fun updateHaptics(state: GuidanceState, proximity: Float) {
-        if (!channels.isEnabled(Channel.HAPTICS)) {
-            // Act only on the on-to-off transition, not on every frame while haptics
-            // stays off: stopping the vibrator and invalidating the driver are both
-            // binder calls, and handleFrame runs at camera analysis rate (about 13
-            // times a second), so doing this unconditionally was ~13 idle binder calls
-            // per second for as long as the channel stayed off. Once done, the driver
-            // stays invalidated on its own -- nothing here re-validates it -- so the
-            // first frame after haptics is switched back on is still treated as a
-            // genuine state change and plays from a clean state.
-            if (hapticsWasActive) {
-                hapticRenderer.stop()
-                hapticDriver.invalidate()
-                hapticsWasActive = false
-            }
-            return
-        }
-        hapticsWasActive = true
-        val plan = planHaptics(state, quantizeProximity(proximity))
-        hapticDriver.next(state, plan)?.let { hapticRenderer.play(it) }
-    }
-
-    private fun pushSilentTone() {
-        toneRenderer.update(
-            AudioCuePlan(
-                frequencyHz = SILENT_FREQUENCY_HZ,
-                leftGain = 0f,
-                rightGain = 0f,
-                pulseHz = 0f,
-                glide = GlideDirection.NONE,
-            ),
-        )
-    }
-
-    /** The soft ping that tells the user the scan is running while nothing is in view. */
-    private fun pushSearchTone() {
-        val sample = searchSample
-        if (sample != null) toneRenderer.loopSample(sample) else toneRenderer.update(planSearchTone(audioTuning))
-    }
-
-    /** The «Sonido grave» search sound's samples, or null for the synthesized «Sonido agudo» ping; read on resume. */
-    private var searchSample: ShortArray? = null
-    private var searchSampleSound: SearchSound? = null
-
-    private fun loadSearchSound() {
-        val sound = SearchSoundSettingsStore(applicationContext).load()
-        if (sound == searchSampleSound) return
-        searchSampleSound = sound
-        searchSample = sound.sampleRes()?.let { loadSearchSample(applicationContext, it) }
     }
 
     private fun finishDecoding() {
@@ -1234,7 +1126,7 @@ class ScanActivity : AppCompatActivity() {
      */
     private fun stopCameraForResult(): Bitmap? {
         val frozenFrame = if (resultStateShown) heldFrozenFrame else runCatching { capturePreviewFrame() }.getOrNull()
-        toneRenderer.stop()
+        signals.tone.stop()
         codeScanner.stop()
         // The result takes the hint's place.
         noCodeHintText.visibility = View.GONE
@@ -1296,7 +1188,7 @@ class ScanActivity : AppCompatActivity() {
         lastDecodedValue = code.value
         lastDecodedFormatName = code.formatName
         lastDecodedContent = code.content
-        if (channels.isEnabled(Channel.HAPTICS)) hapticRenderer.play(planHaptics(GuidanceState.DECODED, 1f))
+        signals.vibrateOnce()
         finishOnlyRead()
     }
 
@@ -1513,7 +1405,7 @@ class ScanActivity : AppCompatActivity() {
     internal fun simulateSeveralDecodedForTest(codes: List<DecodedBarcode>) = showSeveral(codes)
 
     /** Test seam: whether the tone is silent right now. */
-    internal fun toneIsSilentForTest(): Boolean = toneRenderer.isSilent
+    internal fun toneIsSilentForTest(): Boolean = signals.tone.isSilent
 
     /** Test seam: feeds [frame] to the same path a camera frame takes (see [simulateDecodedForTest]). */
     internal fun simulateFrameForTest(frame: DetectionFrame, luma: Int = 128) = handleFrame(frame, luma)
@@ -1561,8 +1453,7 @@ class ScanActivity : AppCompatActivity() {
         heldAnnouncement.cancel()
         stateMachine.reset()
         cueSmoother.reset()
-        hapticDriver.invalidate()
-        hapticsWasActive = false
+        signals.resetVibration()
         speechAnnouncer.reset()
         voiceGuide.reset()
         noCodeHint.reset()
@@ -1702,7 +1593,6 @@ class ScanActivity : AppCompatActivity() {
 
         /** The low-volume announcement follows the first-time hint. */
         const val TALKBACK_VOLUME_EXTRA_DELAY_MILLIS = 2500L
-        const val SILENT_FREQUENCY_HZ = 440f
         const val STATE_DECODE_HANDLED = "decodeHandled"
         const val STATE_LOOKUP_OFF_HINT = "lookupOffHint"
         const val STATE_LOOKUP_LINE_COUNT = "lookupLineCount"
