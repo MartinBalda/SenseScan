@@ -217,7 +217,7 @@ Se anuncian en la oración dicha y mostrada y en las líneas de detalle con etiq
 | `CAMERA_PERMISSION_DENIED` | El usuario denegó el permiso de cámara en la pantalla de escaneo en vivo. |
 | `IMAGE_UNREADABLE` | La pantalla de escaneo de imagen no pudo abrir la imagen elegida. |
 | `NO_CODE_FOUND` | La imagen se leyó, pero no contiene ningún código. |
-| `NO_CAMERA` | Reservado para un dispositivo sin cámara. Las pantallas de escaneo aún no lo informan. |
+| `NO_CAMERA` | El dispositivo no tiene cámara trasera. La pantalla de escaneo en vivo lo dice y sugiere leer desde una imagen. |
 
 `ScanContract` e `ImageScanContract` no cambian: siguen devolviendo `null` ante un error, como cualquier otra salida sin un valor confirmado.
 

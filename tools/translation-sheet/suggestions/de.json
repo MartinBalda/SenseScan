@@ -284,7 +284,7 @@
  "sensescan_volume_low|única": "Die Lautstärke ist niedrig.",
  "sensescan_volume_zero|única": "Die Lautstärke steht auf null: Stell sie lauter, um die Führung zu hören.",
  "sensescan_channel_refusal_message|única": "Töne, Vibration und Sprachführung können nicht alle aus sein. Du hättest dann keine Führung.",
- "sensescan_error_no_camera|única": "Dieses Gerät hat keine Kamera.",
+ "sensescan_error_no_camera|única": "Dieses Gerät hat keine Rückkamera. Du kannst Codes aus einem Bild lesen.",
  "sensescan_decoded_value|única": "Gescannt: %1$s",
  "sensescan_hidden_character_invisible|única": "[unsichtbares Leerzeichen]",
  "sensescan_hidden_character_direction|única": "[Richtungswechsel]",

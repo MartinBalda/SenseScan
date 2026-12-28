@@ -171,7 +171,7 @@ enum class ScanErrorReason {
     /** The camera permission was denied. */
     CAMERA_PERMISSION_DENIED,
 
-    /** The device has no usable camera. */
+    /** The device has no back camera. */
     NO_CAMERA,
 
     /** The chosen image could not be opened. */

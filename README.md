@@ -179,4 +179,4 @@ SenseScan's own screens and voice can be set independently of the host app: **Sy
 
 ## Status
 
-Android: tested end-to-end on two mid/low-end phones, running Android 11 and Android 12. iPhone: public beta, tested on an iPhone SE (2022) and an iPhone 8 with iOS 16. The `NO_CAMERA` error reason is defined but not reported yet.
+Android: tested end-to-end on two mid/low-end phones, running Android 11 and Android 12. iPhone: public beta, tested on an iPhone SE (2022) and an iPhone 8 with iOS 16.

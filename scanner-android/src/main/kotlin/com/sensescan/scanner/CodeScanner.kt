@@ -2,6 +2,7 @@ package com.sensescan.scanner
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.camera.core.CameraControl
@@ -85,10 +86,8 @@ data class DecodedBarcode(
  * through [mainExecutor] before touching [frameDecider] or [liveZxingScheduler] again
  * (see [onLiveZxingResult]), so neither is ever touched from two threads.
  *
- * Back camera only. A device with no back camera, or with the camera otherwise
- * unavailable, fails the [start] binding silently from this class's point of view --
- * `ProcessCameraProvider` surfaces that through its own logs; there is nothing this
- * class can usefully do about it beyond not crashing.
+ * Back camera only: ask [hasBackCamera] before [start]. A camera that is there but does not
+ * start is told through [onStartFailed].
  */
 class CodeScanner(
     private val context: Context,
@@ -110,6 +109,8 @@ class CodeScanner(
      * the initial 1x state or for [resetZoom].
      */
     private val onZoomChange: (ZoomChange) -> Unit = {},
+    /** Fires, on the main thread, when the camera could not be started. Another [start] tries again. */
+    private val onStartFailed: () -> Unit = {},
 ) {
 
     init {
@@ -195,6 +196,12 @@ class CodeScanner(
      */
     private var requestedTorchOn: Boolean = false
 
+    /** Whether the device has the camera this class reads with. A front camera alone is not enough. */
+    val hasBackCamera: Boolean get() = context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA)
+
+    /** Counts the calls to [start] and [stop]: the camera answers later, and by then it may not be wanted. */
+    private var startAttempt = 0
+
     /**
      * Binds the camera to [lifecycleOwner] and starts delivering frames. Safe to call
      * again after [stop] to resume; a no-op while already bound.
@@ -207,11 +214,18 @@ class CodeScanner(
         if (cameraProvider != null) return
 
         val executor = analysisExecutor ?: Executors.newSingleThreadExecutor().also { analysisExecutor = it }
+        val attempt = ++startAttempt
         val providerFuture = ProcessCameraProvider.getInstance(context)
         providerFuture.addListener(
             {
-                val provider = providerFuture.get()
-                bindCamera(provider, lifecycleOwner, previewView, executor)
+                if (attempt == startAttempt) {
+                    try {
+                        bindCamera(providerFuture.get(), lifecycleOwner, previewView, executor)
+                    } catch (error: Exception) {
+                        Log.e(TAG, "The camera could not be started", error)
+                        onStartFailed()
+                    }
+                }
             },
             mainExecutor,
         )
@@ -230,6 +244,7 @@ class CodeScanner(
      * starts with.
      */
     fun stop() {
+        startAttempt++
         cameraControl?.enableTorch(false)
         requestedTorchOn = false
         cameraProvider?.unbindAll()

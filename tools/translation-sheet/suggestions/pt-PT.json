@@ -54,7 +54,7 @@
  "sensescan_camera_permission_rationale|única": "O SenseScan precisa de acesso à câmara para encontrar e ler códigos.",
  "sensescan_camera_permission_denied|única": "A permissão da câmara foi recusada. Abra as definições desta aplicação no sistema e permita o uso da câmara para usar a orientação em tempo real.",
  "sensescan_volume_zero|única": "O volume está a zero: aumente-o para ouvir a orientação.",
- "sensescan_error_no_camera|única": "Este dispositivo não tem câmara.",
+ "sensescan_error_no_camera|única": "Este dispositivo não tem câmara traseira. Pode ler códigos a partir de uma imagem.",
  "sensescan_payment_notice|única": "O SenseScan não faz pagamentos nem transferências. Para pagar, abra a aplicação do seu banco ou da sua carteira digital e leia o código a partir daí.",
  "sensescan_wifi_choose_network_message|única": "Escolha a rede %1$s nas definições de Wi-Fi.",
  "sensescan_wifi_already_saved_message|única": "Esta rede já está guardada no telefone.",

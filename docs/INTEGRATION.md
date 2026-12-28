@@ -217,7 +217,7 @@ These are announced in the spoken and shown sentence and in the labeled detail l
 | `CAMERA_PERMISSION_DENIED` | The user denied the camera permission on the live scan screen. |
 | `IMAGE_UNREADABLE` | The image scan screen could not open the chosen image. |
 | `NO_CODE_FOUND` | The image was read, but holds no code. |
-| `NO_CAMERA` | Reserved for a device without a camera. The scan screens do not report it yet. |
+| `NO_CAMERA` | The device has no back camera. The live scan screen says so and suggests reading from an image. |
 
 `ScanContract` and `ImageScanContract` are unchanged: they still return `null` for an error, like any other exit without a confirmed value.
 

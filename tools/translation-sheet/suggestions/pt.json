@@ -289,7 +289,7 @@
  "sensescan_volume_low|única": "O volume está baixo.",
  "sensescan_volume_zero|única": "O volume está em zero: aumente-o para ouvir a orientação.",
  "sensescan_channel_refusal_message|única": "Os tons, a vibração e a voz de orientação não podem estar todos desligados. Não haveria nenhuma orientação.",
- "sensescan_error_no_camera|única": "Este dispositivo não tem câmera.",
+ "sensescan_error_no_camera|única": "Este dispositivo não tem câmera traseira. Você pode ler códigos a partir de uma imagem.",
  "sensescan_decoded_value|única": "Lido: %1$s",
  "sensescan_hidden_character_invisible|única": "[espaço invisível]",
  "sensescan_hidden_character_direction|única": "[mudança de direção]",

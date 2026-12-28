@@ -816,7 +816,7 @@ object NoticeKeys {
     )
     val noCamera = PhraseKey(
         "notice.error.no_camera",
-        note = "Mensaje de error cuando el dispositivo no tiene cámara; lo recibe la app que pidió el escaneo.",
+        note = "Aviso de la pantalla de la cámara cuando el dispositivo no tiene cámara trasera; también es el mensaje de error que recibe la app que pidió el escaneo.",
     )
 
     internal val all: List<PhraseKey> = listOf(
@@ -1327,7 +1327,7 @@ object SenseScanWording {
                     NoticeKeys.volumeLow to "The volume is low.",
                     NoticeKeys.volumeZero to "The volume is at zero: turn it up to hear the guidance.",
                     NoticeKeys.channelRefusal to "Tones, vibration and voice guidance cannot all be off. You would have no guidance.",
-                    NoticeKeys.noCamera to "This device has no camera.",
+                    NoticeKeys.noCamera to "This device has no back camera. You can read codes from an image.",
                     OutcomeKeys.decodedValue to "Scanned: %1\$s",
                     OutcomeKeys.imageScan to "Scanned: %1\$s",
                     OutcomeKeys.hiddenMarkerInvisible to "[invisible space]",
@@ -1699,7 +1699,7 @@ object SenseScanWording {
                     NoticeKeys.volumeLow to "El volumen está bajo.",
                     NoticeKeys.volumeZero to "El volumen está en cero: súbelo para escuchar la guía.",
                     NoticeKeys.channelRefusal to "Los tonos, la vibración y la guía por voz no pueden estar apagados a la vez. Te quedarías sin guía.",
-                    NoticeKeys.noCamera to "Este dispositivo no tiene cámara.",
+                    NoticeKeys.noCamera to "Este dispositivo no tiene cámara trasera. Puedes leer códigos desde una imagen.",
                     OutcomeKeys.decodedValue to "Escaneado: %1\$s",
                     OutcomeKeys.imageScan to "Escaneado: %1\$s",
                     OutcomeKeys.hiddenMarkerInvisible to "[espacio invisible]",

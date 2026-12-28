@@ -12,6 +12,8 @@ import com.sensescan.guidance.wording.NoticeKeys
  * low to hear the guidance. TalkBack gets both as announcements, each at its time so neither talks
  * over the title; without it the app's voice queues them, or keeps them until its engine is ready.
  *
+ * With no camera to use ([cameraNotice]), that is what the person hears instead of the hint.
+ *
  * Nothing is said behind the low-battery dialog ([dialogIsOpen]), which TalkBack reads by itself,
  * and the hint waits while that dialog may still open ([dialogMayCome]).
  */
@@ -22,6 +24,7 @@ internal class OpeningAnnouncements(
     private val voice: SpeechRenderer,
     private val dialogIsOpen: () -> Boolean,
     private val dialogMayCome: () -> Boolean,
+    private val cameraNotice: () -> String?,
 ) {
     private val hintStore = FirstTimeHintStore(activity.applicationContext)
 
@@ -50,8 +53,8 @@ internal class OpeningAnnouncements(
         sayHint()
     }
 
-    /** A new scan starts from its result: the hint is said again. */
-    fun onScanAgain() {
+    /** A new scan starts from its result, or the camera turned out not to work: there is something to say again. */
+    fun sayAgain() {
         hintHandled = false
         sayHint()
     }
@@ -69,9 +72,7 @@ internal class OpeningAnnouncements(
         // moment after the title, and is marked seen only once it was handed over.
         if (activity.isTouchExplorationOn()) return announceHintLater()
         if (!voice.isReady) return
-        hintHandled = true
-        hintStore.markSeen()
-        voice.speakTextQueued(activity.resources.wordingText(NoticeKeys.firstTime))
+        handOver(voice::speakTextQueued)
     }
 
     private fun announceHintLater() {
@@ -85,7 +86,7 @@ internal class OpeningAnnouncements(
             if (activity.isFinishing || activity.isDestroyed) return@Runnable
             // Once handed over, TalkBack reads the hint even after a dialog's heading, so it is
             // held while the low-battery dialog may still open.
-            val mayCome = dialogMayCome()
+            val mayCome = cameraNotice() == null && dialogMayCome()
             if (mayCome && SystemClock.elapsedRealtime() < holdUntil) {
                 held = true
                 pendingHint = announce
@@ -95,12 +96,17 @@ internal class OpeningAnnouncements(
             if (held) {
                 Log.i(DIAG_TAG, if (mayCome) "scan hint: held until the cap" else "scan hint: held until the low-battery dialog could no longer open")
             }
-            hintHandled = true
-            title.announceForAccessibility(activity.resources.wordingText(NoticeKeys.firstTime))
-            hintStore.markSeen()
+            handOver(title::announceForAccessibility)
         }
         pendingHint = announce
         title.postDelayed(announce, HINT_DELAY_MILLIS)
+    }
+
+    private fun handOver(say: (String) -> Unit) {
+        hintHandled = true
+        val notice = cameraNotice()
+        say(notice ?: activity.resources.wordingText(NoticeKeys.firstTime))
+        if (notice == null) hintStore.markSeen()
     }
 
     /** Says the low-volume warning. Behind the low-battery dialog its line is on screen, and nothing speaks. */

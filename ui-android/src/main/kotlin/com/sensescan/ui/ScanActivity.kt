@@ -211,6 +211,9 @@ class ScanActivity : AppCompatActivity() {
      * error result set in the permission callback is reapplied (like [markResultReadNotUsed]). */
     private var cameraPermissionDenied = false
 
+    /** Why there is no camera to scan with, once known; tried again by [startScanning]. */
+    private var cameraError: ScanOutcome.Error? = null
+
     /** G6: the decoded-value announcement waiting for the product lookup. */
     private val heldAnnouncement = HeldAnnouncement()
 
@@ -346,6 +349,7 @@ class ScanActivity : AppCompatActivity() {
             voice = speechRenderer,
             dialogIsOpen = lowBatteryNotice::isOpen,
             dialogMayCome = lowBatteryNotice::mayStillOpen,
+            cameraNotice = { cameraError?.message },
         )
         vibrationSettingsProbe = VibrationSettingsProbe(applicationContext)
         batteryStatus = AndroidBatteryStatus(applicationContext)
@@ -428,7 +432,8 @@ class ScanActivity : AppCompatActivity() {
             }
         }
 
-        if (cameraPermissionGranted) {
+        // Without a camera to use, the permission is not asked for: onResume says why there is no scan.
+        if (cameraPermissionGranted || !codeScanner.hasBackCamera) {
             permissionRationaleText.visibility = View.GONE
         } else {
             showPermissionRationale()
@@ -514,7 +519,7 @@ class ScanActivity : AppCompatActivity() {
         cameraPermissionGranted = hasCameraPermission()
         // A decoded result stays on screen until "Scan again"; resuming must not restart
         // the camera underneath it and announce the same code a second time.
-        if (cameraPermissionGranted && !decodeHandled) {
+        if ((cameraPermissionGranted || !codeScanner.hasBackCamera) && !decodeHandled) {
             permissionRationaleText.visibility = View.GONE
             // Granted from system settings after a denial: that denial is stale now.
             cameraPermissionDenied = false
@@ -531,14 +536,15 @@ class ScanActivity : AppCompatActivity() {
         // once per resume rather than continuously, and let the voice guide know so it
         // does not speak a direction right on top of this.
         // Not behind the low-battery dialog: nothing speaks over it.
-        if (!lowBatteryNotice.isOpen && signals.channels.isEnabled(Channel.HAPTICS) &&
+        if (!lowBatteryNotice.isOpen && cameraError == null && signals.channels.isEnabled(Channel.HAPTICS) &&
             vibrationSettingsProbe.notificationVibration() == SystemVibrationState.OFF
         ) {
             speechRenderer.speakVibrationOffWarning()
             voiceGuide.onSpeech(SystemClock.elapsedRealtime())
         }
         // The volume line follows the volume on every resume; the warning runs once per entry.
-        volumeNotice.check()
+        // With no camera there is no guidance to hear.
+        if (cameraError == null) volumeNotice.check()
         // After the announcements above, so it queues behind them; a no-op until the
         // engine is ready (its status callback covers that case) and after the first time.
         openingAnnouncements.sayHint()
@@ -623,9 +629,12 @@ class ScanActivity : AppCompatActivity() {
         // Z1: every scan starts at 1x, silently.
         zoomHintPolicy.reset()
         codeScanner.resetZoom()
-        if (!cameraPermissionGranted) return
-        liveFeedbackStopped = false
+        if (!cameraPermissionGranted && codeScanner.hasBackCamera) return
+        if (cameraError != null) leaveResultState()
+        cameraError = null
         decodeHandled = false
+        if (!codeScanner.hasBackCamera) return showCameraError(ScanErrorReason.NO_CAMERA)
+        liveFeedbackStopped = false
         voiceGuide.reset()
         noCodeHint.reset()
         noCodeHintText.visibility = View.GONE
@@ -640,6 +649,17 @@ class ScanActivity : AppCompatActivity() {
         // Last, so the dialog pauses everything started above before it can be heard. A dialog
         // that survived a pause is still open: the restart above must be silenced again.
         if (lowBatteryNotice.isOpen) silenceBehindLowBatteryDialog() else lowBatteryNotice.openIfDue()
+    }
+
+    /** There is nothing to search with: the notice takes the picture's place, nothing sounds, and the app that asked is told. */
+    private fun showCameraError(reason: ScanErrorReason) {
+        val error = scanErrorFor(resources, reason)
+        cameraError = error
+        stopLiveFeedback()
+        enterResultState()
+        permissionRationaleText.text = error.message
+        permissionRationaleText.visibility = View.VISIBLE
+        setResult(RESULT_CANCELED, ScanContract.errorIntent(error.reason, error.message))
     }
 
     private fun handleFrame(frame: DetectionFrame, luma: Int) {
@@ -1223,7 +1243,7 @@ class ScanActivity : AppCompatActivity() {
         // After "Scan again" TalkBack stayed on the button and nothing was said,
         // so a blind user could not tell the search had restarted. Do what opening the screen
         // does: the title takes focus and the camera hint is given again.
-        openingAnnouncements.onScanAgain()
+        openingAnnouncements.sayAgain()
         if (isTouchExplorationOn()) {
             scanTitle.post { scanTitle.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
         }

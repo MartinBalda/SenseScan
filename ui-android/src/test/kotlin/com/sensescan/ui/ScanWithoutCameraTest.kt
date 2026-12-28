@@ -98,6 +98,16 @@ class ScanWithoutCameraTest {
     }
 
     @Test
+    fun `without a camera to use, the permission is not asked for`() {
+        shadowOf(context).denyPermissions(Manifest.permission.CAMERA)
+        val activity = open()
+
+        assertEquals(notice, activity.findViewById<TextView>(R.id.permissionRationaleText).text.toString())
+        assertEquals(null, shadowOf(activity).peekNextStartedActivityForResult())
+        assertEquals(listOf(notice), spoken())
+    }
+
+    @Test
     fun `leaving tells the app that asked that there is no camera`() {
         val result = shadowOf(open())
 

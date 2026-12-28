@@ -289,7 +289,7 @@
  "sensescan_volume_low|única": "Le volume est bas.",
  "sensescan_volume_zero|única": "Le volume est à zéro : montez-le pour entendre le guidage.",
  "sensescan_channel_refusal_message|única": "Les sons, la vibration et le guidage vocal ne peuvent pas être tous désactivés. Vous n'auriez plus aucun guidage.",
- "sensescan_error_no_camera|única": "Cet appareil n'a pas de caméra.",
+ "sensescan_error_no_camera|única": "Cet appareil n'a pas de caméra arrière. Vous pouvez lire des codes à partir d'une image.",
  "sensescan_decoded_value|única": "Scanné : %1$s",
  "sensescan_hidden_character_invisible|única": "[espace invisible]",
  "sensescan_hidden_character_direction|única": "[changement de direction]",

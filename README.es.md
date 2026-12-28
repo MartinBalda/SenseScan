@@ -179,4 +179,4 @@ Las pantallas y la voz de SenseScan pueden configurarse de forma independiente d
 
 ## Estado
 
-Android: probada de extremo a extremo en dos teléfonos de gama media o baja, con Android 11 y Android 12. iPhone: beta pública, probada en un iPhone SE (2022) y en un iPhone 8 con iOS 16. El motivo de error `NO_CAMERA` está definido, pero aún no se informa.
+Android: probada de extremo a extremo en dos teléfonos de gama media o baja, con Android 11 y Android 12. iPhone: beta pública, probada en un iPhone SE (2022) y en un iPhone 8 con iOS 16.
