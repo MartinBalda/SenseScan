@@ -420,10 +420,9 @@ class ScanActivityLowBatteryTest {
         val activity = scanning(TorchMode.ALWAYS_ON, low)
         val shown = assertNotNull(dialog())
         // The gate keeps a result from arriving behind the dialog; take it away to prove the resume guard on its own.
-        val field = ScanActivity::class.java.getDeclaredField("lowBatteryDialog").apply { isAccessible = true }
-        field.set(activity, null)
+        activity.lowBatteryNotice.dialog = null
         activity.simulateDecodedForTest(ScannedContent.PlainText("hello"), "hello", BarcodeFormatName.QR_CODE)
-        field.set(activity, shown)
+        activity.lowBatteryNotice.dialog = shown
         val spokenBefore = spokenAll()
 
         closeDialog(shown)

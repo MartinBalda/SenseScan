@@ -19,7 +19,6 @@ import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
@@ -161,17 +160,11 @@ class ScanActivity : AppCompatActivity() {
     /** Test seam: where the battery state comes from. A test replaces it after `create()`. */
     internal lateinit var batteryStatus: BatteryStatus
 
-    /**
-     * The low-battery dialog while it is on screen; null otherwise. Guidance is paused behind it
-     * (see [showLowBatteryDialog]).
-     */
-    private var lowBatteryDialog: AlertDialog? = null
+    /** The dialog that says the flashlight stays off for a low battery; the search is paused behind it. */
+    internal lateinit var lowBatteryNotice: LowBatteryNotice
 
     /** True from pause or destroy until the next scan starts: frames arriving meanwhile are dropped. */
     private var liveFeedbackStopped = false
-
-    /** Whether the dialog was already shown in this scan session; saved so a rotation does not show it twice. */
-    private var lowBatteryNoticeShown = false
 
     /** The line and one-time warning for a volume too low to hear the guidance. */
     private lateinit var volumeNotice: VolumeNotice
@@ -346,6 +339,7 @@ class ScanActivity : AppCompatActivity() {
             readBattery = { batteryStatus.read() },
             setLight = { on -> codeScanner.setTorch(on) },
         )
+        lowBatteryNotice = LowBatteryNotice(this, torch, onOpened = ::silenceBehindLowBatteryDialog, onClosed = ::resumeAfterLowBatteryDialog)
         soundsSwitch = findViewById(R.id.soundsSwitch)
 
         channelSettingsStore = ChannelSettingsStore(applicationContext)
@@ -386,15 +380,15 @@ class ScanActivity : AppCompatActivity() {
             title = scanTitle,
             volumeLine = findViewById(R.id.volumeNoticeLine),
             voice = speechRenderer,
-            dialogIsOpen = { lowBatteryDialog != null },
-            dialogMayCome = ::lowBatteryDialogMayCome,
+            dialogIsOpen = lowBatteryNotice::isOpen,
+            dialogMayCome = lowBatteryNotice::mayStillOpen,
         )
         vibrationSettingsProbe = VibrationSettingsProbe(applicationContext)
         batteryStatus = AndroidBatteryStatus(applicationContext)
         volumeNotice = VolumeNotice(
             line = findViewById(R.id.volumeNoticeLine),
             status = AndroidVolumeStatus(applicationContext, { audioChannelSettingsStore.load() }, ::isTouchExplorationOn),
-            vibrate = { if (lowBatteryDialog == null) signals.vibrateOnce() },
+            vibrate = { if (!lowBatteryNotice.isOpen) signals.vibrateOnce() },
             speak = openingAnnouncements::sayVolume,
         )
         codeScanner = CodeScanner(
@@ -415,7 +409,7 @@ class ScanActivity : AppCompatActivity() {
         // meant to simply restart scanning, so nothing is restored in that case.
         if (savedInstanceState != null) {
             decodeHandled = savedInstanceState.getBoolean(STATE_DECODE_HANDLED)
-            lowBatteryNoticeShown = savedInstanceState.getBoolean(STATE_LOW_BATTERY_NOTICE_SHOWN)
+            lowBatteryNotice.wasShown = savedInstanceState.getBoolean(STATE_LOW_BATTERY_NOTICE_SHOWN)
             volumeNotice.warned = savedInstanceState.getBoolean(STATE_VOLUME_WARNED)
             torch.restore(savedInstanceState)
             lastDecodedValue = savedInstanceState.getString(STATE_DECODED_VALUE)
@@ -501,7 +495,7 @@ class ScanActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_DECODE_HANDLED, decodeHandled)
-        outState.putBoolean(STATE_LOW_BATTERY_NOTICE_SHOWN, lowBatteryNoticeShown)
+        outState.putBoolean(STATE_LOW_BATTERY_NOTICE_SHOWN, lowBatteryNotice.wasShown)
         outState.putBoolean(STATE_VOLUME_WARNED, volumeNotice.warned)
         outState.putBoolean(STATE_PERMISSION_DENIED, cameraPermissionDenied)
         outState.putString(STATE_DECODED_VALUE, lastDecodedValue)
@@ -577,7 +571,7 @@ class ScanActivity : AppCompatActivity() {
         // once per resume rather than continuously, and let the voice guide know so it
         // does not speak a direction right on top of this.
         // Not behind the low-battery dialog: nothing speaks over it.
-        if (lowBatteryDialog == null && signals.channels.isEnabled(Channel.HAPTICS) &&
+        if (!lowBatteryNotice.isOpen && signals.channels.isEnabled(Channel.HAPTICS) &&
             vibrationSettingsProbe.notificationVibration() == SystemVibrationState.OFF
         ) {
             speechRenderer.speakVibrationOffWarning()
@@ -610,13 +604,6 @@ class ScanActivity : AppCompatActivity() {
             Manifest.permission.CAMERA,
         ) == PackageManager.PERMISSION_GRANTED
 
-    /**
-     * The darkness rule in Automatic may still open the low-battery dialog: the battery is low, the
-     * person was not told yet, and no frame came yet or dark frames are counting.
-     */
-    private fun lowBatteryDialogMayCome(): Boolean =
-        !lowBatteryNoticeShown && lowBatteryDialog == null && torch.mayStillWithhold()
-
     /** Leaving the screen must not leave the phone buzzing, playing a tone or talking in the user's pocket. */
     override fun onPause() {
         volumeNotice.stopWatching()
@@ -627,12 +614,7 @@ class ScanActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         liveFeedbackStopped = true
-        // A window left open would leak; the dismissal must not resume anything on a dead screen.
-        lowBatteryDialog?.let { dialog ->
-            lowBatteryDialog = null
-            dialog.setOnDismissListener(null)
-            dialog.dismiss()
-        }
+        lowBatteryNotice.dismissSilently()
         codeScanner.close()
         signals.stop()
         speechRenderer.shutdown()
@@ -697,7 +679,7 @@ class ScanActivity : AppCompatActivity() {
         signals.search()
         // Last, so the dialog pauses everything started above before it can be heard. A dialog
         // that survived a pause is still open: the restart above must be silenced again.
-        if (lowBatteryDialog != null) silenceBehindLowBatteryDialog() else queueTorchWithheldNotice()
+        if (lowBatteryNotice.isOpen) silenceBehindLowBatteryDialog() else lowBatteryNotice.openIfDue()
     }
 
     private fun handleFrame(frame: DetectionFrame, luma: Int) {
@@ -714,13 +696,13 @@ class ScanActivity : AppCompatActivity() {
             speechRenderer.speakTorchOn()
             voiceGuide.onSpeech(nowForTorch)
         } else {
-            queueTorchWithheldNotice()
+            lowBatteryNotice.openIfDue()
         }
 
         torch.refreshBatteryLine(nowForTorch)
 
         // Behind the low-battery dialog the search is paused: no guidance, no hints.
-        if (lowBatteryDialog != null) return
+        if (lowBatteryNotice.isOpen) return
 
         val state = stateMachine.onFrame(frame)
         if (noCodeHint.onState(state, SystemClock.elapsedRealtime())) announceNoCodeYet()
@@ -816,7 +798,7 @@ class ScanActivity : AppCompatActivity() {
      * Nothing during a result, the list, or the low-battery dialog.
      */
     private fun announceZoom(change: ZoomChange) {
-        if (decodeHandled || severalCodes.isNotEmpty() || lowBatteryDialog != null) return
+        if (decodeHandled || severalCodes.isNotEmpty() || lowBatteryNotice.isOpen) return
         val shown = zoomHintPolicy.onChange(change) ?: return
         val message = resources.wordingText(
             when (shown) {
@@ -841,39 +823,6 @@ class ScanActivity : AppCompatActivity() {
     /** Test seam: the scanner, to observe the zoom reset and feed it zoom suggestions. */
     internal val codeScannerForTest: CodeScanner get() = codeScanner
 
-    /**
-     * The policy withheld a light for a low battery: tell the person once per scan session, in a
-     * dialog they can read on screen and on a braille display (see [showLowBatteryDialog]).
-     */
-    private fun queueTorchWithheldNotice() {
-        if (!torch.takeWithheldNotice() || lowBatteryNoticeShown || lowBatteryDialog != null) return
-        showLowBatteryDialog()
-    }
-
-    /**
-     * A modal dialog with a heading title and one button. TalkBack reads a dialog by itself, so
-     * nothing is announced or spoken on top of it. The search is paused behind it: the tone, the
-     * haptics and the voice stop, [handleFrame] skips guidance, and the first-time hint waits.
-     * Closing it, by the button or by back, resumes all of that. Never logged.
-     */
-    private fun showLowBatteryDialog() {
-        if (isFinishing || isDestroyed) return
-        silenceBehindLowBatteryDialog()
-        lowBatteryDialog =AlertDialog.Builder(this)
-            .setTitle(R.string.sensescan_low_battery_dialog_title)
-            .setMessage(
-                getString(
-                    // In the dark the notice says so: poor light may be why a code is not read.
-                    if (torch.withheldInDark) R.string.sensescan_torch_withheld_low_battery_dark
-                    else R.string.sensescan_torch_withheld_low_battery,
-                    torch.lastBatteryLevel ?: 0,
-                ),
-            )
-            .setPositiveButton(R.string.sensescan_low_battery_dialog_ok, null)
-            .setOnDismissListener { resumeAfterLowBatteryDialog() }
-            .showWithHeadingTitle()
-    }
-
     /** Tone, haptics, voice and pending announcements stop; applied when the dialog opens and whenever a scan restarts under it. */
     private fun silenceBehindLowBatteryDialog() {
         signals.pause()
@@ -882,9 +831,6 @@ class ScanActivity : AppCompatActivity() {
     }
 
     private fun resumeAfterLowBatteryDialog() {
-        lowBatteryDialog = null
-        // Seen only once the person closed it: a rotation with it open shows it again.
-        lowBatteryNoticeShown = true
         if (isFinishing || isDestroyed) return
         // A result or the list is on screen: the scan is over, so nothing restarts.
         if (decodeHandled || severalCodes.isNotEmpty()) return
@@ -944,14 +890,14 @@ class ScanActivity : AppCompatActivity() {
 
     internal fun onDecoded(decoded: DecodedBarcode) {
         // Behind the low-battery dialog nothing is accepted; the code is read again after it closes.
-        if (lowBatteryDialog != null || severalCodes.isNotEmpty()) return
+        if (lowBatteryNotice.isOpen || severalCodes.isNotEmpty()) return
         lastDecodedValue = decoded.rawValue
         lastDecodedFormatName = barcodeFormatNameFor(decoded.format)
         lastDecodedContent = decoded.content
     }
 
     private fun finishDecoding() {
-        if (lowBatteryDialog != null) {
+        if (lowBatteryNotice.isOpen) {
             decodeHandled = false
             return
         }
@@ -1038,7 +984,7 @@ class ScanActivity : AppCompatActivity() {
      * a result is already showing. A list is not a read: leaving now is a plain cancellation.
      */
     private fun showSeveral(codes: List<DecodedBarcode>) {
-        if (decodeHandled || codes.size < 2 || lowBatteryDialog != null) return
+        if (decodeHandled || codes.size < 2 || lowBatteryNotice.isOpen) return
         decodeHandled = true
         val frozenFrame = stopCameraForResult()
         severalCodes = codes.map { decoded ->
@@ -1347,7 +1293,7 @@ class ScanActivity : AppCompatActivity() {
         noCodeHint.reset()
         noCodeHintText.visibility = View.GONE
         // A new scan session: the low-battery dialog may show again.
-        lowBatteryNoticeShown = false
+        lowBatteryNotice.wasShown = false
         codeScanner.resetTarget()
         lastDecodedValue = null
         lastLinkApp = null
