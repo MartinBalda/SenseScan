@@ -36,6 +36,7 @@ class MainActivityTest {
     val screen = createAndroidComposeRule<MainActivity>()
 
     private val camera = "Scan with the camera"
+    private val image = "Read from an image or file"
     private val atOnce = "Return at once, without the result screen"
 
     private fun tap(label: String) = screen.onNodeWithText(label).performClick()
@@ -76,7 +77,7 @@ class MainActivityTest {
     @Test
     fun `the title is a heading, and each control says what it is`() {
         screen.onNodeWithText("SenseScan sample").assert(isHeading())
-        for (label in listOf(camera, "Read from an image or file", "SenseScan settings")) {
+        for (label in listOf(camera, image, "SenseScan settings")) {
             screen.onNodeWithText(label).assert(hasClickAction()).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         }
         // One stop for the label and its switch, not two.
@@ -88,7 +89,7 @@ class MainActivityTest {
     fun `each button opens its own screen`() {
         tap(camera)
         assertEquals(ScanActivity::class.java.name, opened().component?.className)
-        tap("Read from an image or file")
+        tap(image)
         assertEquals(ImageScanActivity::class.java.name, opened().component?.className)
         tap("SenseScan settings")
         assertEquals(ChannelSettingsActivity::class.java.name, opened().component?.className)
@@ -102,6 +103,20 @@ class MainActivityTest {
 
         inFront(true)
         assertSaidByItself("Link to example.com")
+    }
+
+    @Test
+    fun `an image answers like the camera, with the sentence or with the code itself`() {
+        tap(image)
+        answer(opened(), "https://example.com")
+        inFront(true)
+        assertSaidByItself("Link to example.com")
+
+        tap(atOnce)
+        tap(image)
+        answer(opened(), "https://example.com")
+        inFront(true)
+        assertSaidByItself("https://example.com")
     }
 
     @Test
