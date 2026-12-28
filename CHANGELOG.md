@@ -10,6 +10,7 @@ What changed for the people who use SenseScan. This repository starts from the c
 - Android: "Scan again" is no longer on the screen while you scan, only with a result or when the camera did not start, as on the iPhone.
 - "Save a name for this product" and "Scan the package text" are also offered when a product could not be looked up, for example without internet. On Android and on the iPhone.
 - For apps that embed SenseScan: `returnAtOnce` gives them the code as soon as it is read, without the result screen, with every warning as data. With several codes the person still chooses one. The SenseScan app does not use it.
+- For Android apps that embed SenseScan: the sample app to copy from, `:sample-host`, is now written in Jetpack Compose. SenseScan itself does not use it or ask for it.
 - For iPhone apps that embed SenseScan: the button that leaves the scan or the settings is now "Back", with an arrow, instead of "Close".
 - "Sign in with this code" passes a passkey sign-in QR code to the phone's own passkey screen, only when you tap it. On Android and on the iPhone.
 - iPhone: a voice you choose in the settings now guides the camera with VoiceOver on too. The default voice leaves everything to VoiceOver, and so to a braille display.

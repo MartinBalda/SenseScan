@@ -99,6 +99,7 @@ flowchart TB
 ./gradlew :feedback-android:testDebugUnitTest
 ./gradlew :ui-android:testDebugUnitTest
 ./gradlew :app:testDebugUnitTest
+./gradlew :sample-host:testDebugUnitTest
 ./gradlew :app:assembleDebug :ui-android:lintDebug :app:lintDebug
 ```
 

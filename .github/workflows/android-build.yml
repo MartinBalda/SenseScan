@@ -73,7 +73,7 @@ jobs:
         run: >-
           ./gradlew :guidance-core:jvmTest :scanner-android:testDebugUnitTest
           :feedback-android:testDebugUnitTest :ui-android:testDebugUnitTest
-          :app:testDebugUnitTest --continue
+          :app:testDebugUnitTest :sample-host:testDebugUnitTest --continue
 
       # :sample-host uses :ui-android as another app would.
       - name: Build the debug apps and run lint

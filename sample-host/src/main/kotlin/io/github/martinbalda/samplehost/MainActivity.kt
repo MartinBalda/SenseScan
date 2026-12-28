@@ -1,12 +1,49 @@
 package io.github.martinbalda.samplehost
 
 import android.content.Intent
+import android.content.res.Resources
 import android.os.Bundle
-import android.view.View
-import android.widget.Switch
-import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.sensescan.ui.ChannelSettingsActivity
 import com.sensescan.ui.ImageScanOutcomeContract
 import com.sensescan.ui.ScanOutcome
@@ -14,59 +51,96 @@ import com.sensescan.ui.ScanOutcomeContract
 
 /** The smallest app that embeds SenseScan: it opens the guided scan or an image, and shows what came back. */
 class MainActivity : ComponentActivity() {
-
-    // Registered as properties: Android wants them before the activity starts.
-    private val scan = registerForActivityResult(ScanOutcomeContract()) { show(it) }
-    private val readImage = registerForActivityResult(ImageScanOutcomeContract()) { show(it) }
-
-    // The same, for an app that wants the code as soon as it is read, without SenseScan's result screen.
-    private val scanAtOnce = registerForActivityResult(ScanOutcomeContract(returnAtOnce = true)) { show(it, asCode = true) }
-    private val readImageAtOnce = registerForActivityResult(ImageScanOutcomeContract(returnAtOnce = true)) { show(it, asCode = true) }
-
-    /** The answer, from the moment it arrives until this screen is back in front. */
-    private var waiting: String? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
-        waiting = savedInstanceState?.getString(WAITING)
-        val atOnce = findViewById<Switch>(R.id.returnAtOnce)
-        findViewById<View>(R.id.scanWithCamera).setOnClickListener { (if (atOnce.isChecked) scanAtOnce else scan).launch(Unit) }
-        findViewById<View>(R.id.readFromImage).setOnClickListener { (if (atOnce.isChecked) readImageAtOnce else readImage).launch(Unit) }
-        findViewById<View>(R.id.settings).setOnClickListener {
-            startActivity(Intent(this, ChannelSettingsActivity::class.java))
-        }
-    }
-
-    /** With [asCode] it shows the code itself, as an app that goes on by itself would use it. */
-    private fun show(outcome: ScanOutcome, asCode: Boolean = false) {
-        waiting = when (outcome) {
-            // `value` is the code, what an app acts on; `description` is the sentence SenseScan says.
-            is ScanOutcome.Used -> with(outcome.result) {
-                (listOf(if (asCode) value else description ?: "$formatName: $value") + warnings.map { it.message }).joinToString("\n")
+        setContent {
+            MaterialTheme(if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+                Surface(Modifier.fillMaxSize()) { SampleScreen() }
             }
-            ScanOutcome.ReadNotUsed -> getString(R.string.read_not_used)
-            ScanOutcome.Cancelled -> getString(R.string.nothing_read)
-            is ScanOutcome.Error -> outcome.message
         }
     }
+}
 
-    /** The answer is a live region: TalkBack says it when it changes, once this screen is in front. */
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) return
-        waiting?.let { findViewById<TextView>(R.id.answer).text = it }
-        waiting = null
+// Everything here is saveable: turning the phone on the way back makes a new screen, which must not lose the answer.
+@Composable
+private fun SampleScreen() {
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    var atOnce by rememberSaveable { mutableStateOf(false) }
+    var answer by rememberSaveable { mutableStateOf<String?>(null) }
+    // The next answer, from the moment it arrives until this screen is back in front.
+    var waiting by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val scan = rememberLauncherForActivityResult(ScanOutcomeContract()) { waiting = it.asText(resources) }
+    val readImage = rememberLauncherForActivityResult(ImageScanOutcomeContract()) { waiting = it.asText(resources) }
+
+    // The same, for an app that wants the code as soon as it is read, without SenseScan's result screen.
+    val scanAtOnce = rememberLauncherForActivityResult(ScanOutcomeContract(returnAtOnce = true)) {
+        waiting = it.asText(resources, asCode = true)
+    }
+    val readImageAtOnce = rememberLauncherForActivityResult(ImageScanOutcomeContract(returnAtOnce = true)) {
+        waiting = it.asText(resources, asCode = true)
     }
 
-    /** Turning the phone on the way back makes a new screen, which must not lose the answer. */
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putString(WAITING, waiting)
+    // The answer is a live region: TalkBack says it when it changes, once this screen is in front.
+    val inFront = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(inFront, waiting) {
+        if (inFront) waiting?.let { answer = it; waiting = null }
     }
 
-    private companion object {
-        const val WAITING = "waiting"
+    Column(
+        Modifier.verticalScroll(rememberScrollState()).safeDrawingPadding().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(stringResource(R.string.app_name), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+        // The last answer goes when a new read starts, so the same code read twice is said twice.
+        WideButton(stringResource(R.string.scan_with_camera)) {
+            answer = ""
+            (if (atOnce) scanAtOnce else scan).launch(Unit)
+        }
+        // Always next to the camera: not everyone can move the phone over a code.
+        WideButton(stringResource(R.string.read_from_image)) {
+            answer = ""
+            (if (atOnce) readImageAtOnce else readImage).launch(Unit)
+        }
+        LabeledSwitch(stringResource(R.string.return_at_once), atOnce) { atOnce = it }
+        WideButton(stringResource(R.string.sensescan_settings)) {
+            context.startActivity(Intent(context, ChannelSettingsActivity::class.java))
+        }
+        Text(
+            answer ?: stringResource(R.string.nothing_yet),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.bodyLarge,
+        )
     }
+}
+
+@Composable
+private fun WideButton(label: String, onClick: () -> Unit) {
+    Button(onClick, Modifier.fillMaxWidth()) { Text(label) }
+}
+
+/** The whole row is the switch: one stop for a screen reader, and a target as wide as the screen. */
+@Composable
+private fun LabeledSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, Modifier.weight(1f))
+        Switch(checked, onCheckedChange = null)
+    }
+}
+
+/** With [asCode] it is the code itself, as an app that goes on by itself would use it. */
+private fun ScanOutcome.asText(resources: Resources, asCode: Boolean = false): String = when (this) {
+    // `value` is the code, what an app acts on; `description` is the sentence SenseScan says.
+    is ScanOutcome.Used -> with(result) {
+        (listOf(if (asCode) value else description ?: "$formatName: $value") + warnings.map { it.message }).joinToString("\n")
+    }
+    ScanOutcome.ReadNotUsed -> resources.getString(R.string.read_not_used)
+    ScanOutcome.Cancelled -> resources.getString(R.string.nothing_read)
+    is ScanOutcome.Error -> message
 }

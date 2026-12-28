@@ -25,6 +25,7 @@ Run the checks before you open a pull request:
 ./gradlew :feedback-android:testDebugUnitTest
 ./gradlew :ui-android:testDebugUnitTest
 ./gradlew :app:testDebugUnitTest
+./gradlew :sample-host:testDebugUnitTest
 ./gradlew :app:assembleDebug :sample-host:assembleDebug :ui-android:lintDebug :app:lintDebug
 python3 tools/source-size/check_source_size.py
 ./gradlew :app:assemblePreview && python3 tools/shrunk-build/check_shrunk_build.py

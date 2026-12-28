@@ -30,7 +30,7 @@ dependencies {
 
 ### 2. Lanzar un escaneo
 
-`:ui-android` expone `ScanContract` (devuelve `ScanResult?`, `null` en cualquier salida no confirmada) y `ScanOutcomeContract` (devuelve un `ScanOutcome` que distingue una cancelación simple de "se leyó un código pero no se confirmó"). Registre el lanzador como propiedad de la actividad o del fragmento, antes de que el anfitrión llegue a `STARTED`; así lo hace `MainActivity.kt` en `:sample-host`:
+`:ui-android` expone `ScanContract` (devuelve `ScanResult?`, `null` en cualquier salida no confirmada) y `ScanOutcomeContract` (devuelve un `ScanOutcome` que distingue una cancelación simple de "se leyó un código pero no se confirmó"). Registre el lanzador como propiedad de la actividad o del fragmento, antes de que el anfitrión llegue a `STARTED`:
 
 ```kotlin
 private val scanLauncher =
@@ -38,6 +38,14 @@ private val scanLauncher =
 
 // later, on a button tap:
 scanLauncher.launch(Unit)
+```
+
+En Jetpack Compose, `rememberLauncherForActivityResult` (de `androidx.activity:activity-compose`) hace lo mismo, como muestra `MainActivity.kt` en `:sample-host`:
+
+```kotlin
+val scan = rememberLauncherForActivityResult(ScanOutcomeContract()) { outcome -> handleScanOutcome(outcome) }
+
+Button(onClick = { scan.launch(Unit) }) { Text("Scan") }
 ```
 
 ### 3. Manejar el resultado
@@ -320,7 +328,7 @@ Su aplicación conecta entonces esas partes y responde por la accesibilidad de s
 
 ### Aplicaciones de muestra como referencia
 
-`:sample-host` es la aplicación más pequeña que incorpora SenseScan, para copiar de ella: una pantalla que abre la cámara, una imagen o los ajustes y muestra la respuesta. De SenseScan usa solo `:ui-android`; `androidx.activity` es suya. Sus textos están en inglés y en español.
+`:sample-host` es la aplicación más pequeña que incorpora SenseScan, para copiar de ella: una pantalla que abre la cámara, una imagen o los ajustes y muestra la respuesta. Está escrita en Jetpack Compose y muestra cómo hacer que el lector de pantalla diga la respuesta cuando esa pantalla vuelve al frente. De SenseScan usa solo `:ui-android`; Compose y `androidx.activity` son suyos. Las pantallas de SenseScan usan vistas, así que una aplicación sin Compose no necesita agregarlo. Sus textos están en inglés y en español.
 
 `:app` es la propia aplicación SenseScan, un anfitrión completo. `MainActivity` (la pantalla de inicio) lanza los contratos de escaneo y `ChannelSettingsActivity`, y adopta `SenseScanLanguage` y `SenseScanTheme`. `PracticeActivity` es el banco de pruebas (tonos, vibración, voz y un informe de capacidades del dispositivo, una línea por elemento) y los adopta del mismo modo. `ShareImageActivity` acepta una imagen compartida desde otra aplicación (`image/*`) y la lee con el mismo escáner de imágenes.
 
