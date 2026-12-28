@@ -1,7 +1,9 @@
 package com.sensescan.guidance.content
 
+import com.sensescan.guidance.wording.SenseScanWording
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 /**
@@ -131,5 +133,11 @@ class PublicSuffixListTest {
                 "(${rules.exact.size} exact, ${rules.wildcardSuffixes.size} wildcard, ${rules.exceptions.size} exception rules)",
         )
         assertEquals(true, rules.loaded)
+    }
+
+    /** R8 renames our classes into other packages, in SenseScan and in apps that embed it. */
+    @Test
+    fun `the vendored list opens from a class of any package`() {
+        assertNotNull(SenseScanWording::class.java.getResourceAsStream(PSL_RESOURCE)).close()
     }
 }

@@ -5,10 +5,10 @@ import java.io.InputStream
 import java.net.IDN
 
 /** Where the vendored list lives, resolved relative to this file's own package. */
-private const val RESOURCE_NAME = "public_suffix_list.dat"
+internal const val PSL_RESOURCE = "public_suffix_list.dat"
 
 internal actual fun loadBundledPslRules(): PslRules =
-    loadRules { PslRulesHost::class.java.getResourceAsStream(RESOURCE_NAME) }
+    loadRules { PslRulesHost::class.java.getResourceAsStream(PSL_RESOURCE) }
 
 /**
  * Exists only to anchor [loadBundledPslRules]' class-loader lookup to this file's own
