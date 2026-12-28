@@ -277,11 +277,11 @@ class ProductLookupWordingTest {
 
     @Test
     fun `only database answers are resolved`() {
-        assertTrue(ProductLookupResult.Found("X", null, null) is ProductLookupResult.Resolved)
-        assertTrue(enalapril is ProductLookupResult.Resolved)
-        assertFalse(label is ProductLookupResult.Resolved)
-        assertFalse(ProductLookupResult.MedicineNotSearchable is ProductLookupResult.Resolved)
-        assertFalse(ProductLookupResult.ProductNotSearchable is ProductLookupResult.Resolved)
+        val database: List<ProductLookupResult> = listOf(ProductLookupResult.Found("X", null, null), enalapril)
+        val others: List<ProductLookupResult> =
+            listOf(label, ProductLookupResult.MedicineNotSearchable, ProductLookupResult.ProductNotSearchable)
+        assertTrue(database.all { it is ProductLookupResult.Resolved })
+        assertTrue(others.none { it is ProductLookupResult.Resolved })
     }
 
     // -- the warnings of the package -----------------------------------------------------------

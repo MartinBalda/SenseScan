@@ -1,6 +1,6 @@
 [versions]
 agp = "9.4.1"
-kotlin = "2.2.21"
+kotlin = "2.5.0"
 coreKtx = "1.13.1"
 appcompat = "1.7.0"
 activity = "1.9.3"
@@ -12,8 +12,7 @@ junit = "4.13.2"
 robolectric = "4.17"
 androidxTestCore = "1.7.0"
 browser = "1.10.0"
-# 1.9.0 is the last release built with Kotlin 2.2; 1.10.0 needs Kotlin 2.3.
-kotlinxSerialization = "1.9.0"
+kotlinxSerialization = "1.13.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

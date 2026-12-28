@@ -396,7 +396,7 @@ Cada módulo declara solo lo que necesita, y se combina automáticamente en el m
 | `android.permission.INTERNET` | `:ui-android` | Solo para la búsqueda de producto; nunca se usa mientras el ajuste esté desactivado. |
 | `android.hardware.camera` / `android.hardware.camera.any` (ambos con `required` en `false`) | `:scanner-android` | Se declaran de forma explícita para que un dispositivo sin cámara pueda instalar una aplicación que incorpore este módulo. |
 
-`minSdk` es 26 en todos los módulos Android; `compileSdk` es 36; el módulo de la aplicación usa `targetSdk` 36. La cadena de herramientas es JDK 17 (Kotlin 2.2.21, AGP 9.4.1).
+`minSdk` es 26 en todos los módulos Android; `compileSdk` es 36; el módulo de la aplicación usa `targetSdk` 36. La cadena de herramientas es JDK 17 (Kotlin 2.5.0, AGP 9.4.1).
 
 ### De borde a borde y barras del sistema
 

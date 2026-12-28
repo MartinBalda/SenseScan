@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 class ProductNotSearchableWordingTest {
 
     private val resources get() = ApplicationProvider.getApplicationContext<Application>().resources
-    private val result = ProductLookupResult.ProductNotSearchable
+    private val result: ProductLookupResult = ProductLookupResult.ProductNotSearchable
 
     @Test
     @Config(qualifiers = "en")

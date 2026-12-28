@@ -15,7 +15,7 @@ class PositionalFormatTest {
     fun `positional string and integer placeholders take their arguments`() {
         assertEquals(
             "QR code: hello - 3 of 12",
-            formatPositional("%1\$s code: %2\$s - %3\$d of %4\$d", arrayOf("QR", "hello", 3, 12L)),
+            formatPositional("%1\$s code: %2\$s - %3\$d of %4\$d", arrayOf<Any>("QR", "hello", 3, 12L)),
         )
     }
 
@@ -54,7 +54,7 @@ class PositionalFormatTest {
     @Test
     fun `unsupported specifiers fail loudly`() {
         listOf("%s", "%d", "%1\$f", "%1\$.2f", "%0\$s", "%1s", "50%", "%1\$", "%n", "%1\$5d").forEach { template ->
-            assertFailsWith<IllegalArgumentException>(template) { formatPositional(template, arrayOf("a", 1)) }
+            assertFailsWith<IllegalArgumentException>(template) { formatPositional(template, arrayOf<Any>("a", 1)) }
         }
     }
 
