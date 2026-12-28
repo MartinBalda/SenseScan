@@ -119,6 +119,39 @@ class CameraStarterTest {
     }
 
     @Test
+    fun `an error left from an earlier attempt does not end the new one`() {
+        state.value = CameraState.create(CameraState.Type.CLOSED, error(CameraState.ERROR_CAMERA_DISABLED))
+        start()
+        assertEquals(0, failures)
+        state.value = CameraState.create(CameraState.Type.OPENING)
+        state.value = CameraState.create(CameraState.Type.OPEN)
+        after(60_000)
+
+        assertEquals(0, failures)
+    }
+
+    @Test
+    fun `an error left from an earlier attempt that does not go away is said once`() {
+        state.value = CameraState.create(CameraState.Type.CLOSED, error(CameraState.ERROR_CAMERA_DISABLED))
+        start()
+        after(3_000)
+        state.value = CameraState.create(CameraState.Type.CLOSED, error(CameraState.ERROR_CAMERA_FATAL_ERROR))
+        after(60_000)
+
+        assertEquals(1, failures)
+    }
+
+    @Test
+    fun `a camera closed on purpose while it was waited for is not a failure`() {
+        start()
+        state.value = CameraState.create(CameraState.Type.PENDING_OPEN, error(CameraState.ERROR_CAMERA_IN_USE))
+        state.value = CameraState.create(CameraState.Type.CLOSED)
+        after(60_000)
+
+        assertEquals(0, failures)
+    }
+
+    @Test
     fun `an answer after stop neither binds nor fails`() {
         val late = Provider()
         val lateFailure = Provider()
