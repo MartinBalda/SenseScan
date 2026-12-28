@@ -3,13 +3,13 @@
 # "any" is for a file that may grow: SenseScanWording.kt is the list of the app's phrases, with
 # almost no logic.
 any guidance-core/src/commonMain/kotlin/com/sensescan/guidance/wording/SenseScanWording.kt
-1267 ui-android/src/main/kotlin/com/sensescan/ui/ScanActivity.kt
+1262 ui-android/src/main/kotlin/com/sensescan/ui/ScanActivity.kt
 1254 ui-android/src/main/kotlin/com/sensescan/ui/ImageScanActivity.kt
 1335 ios/SenseScanKit/Sources/SenseScanKit/CameraScanner.swift
 1120 ios/SenseScanKit/Sources/SenseScanKit/ScanView.swift
 966 ui-android/src/main/kotlin/com/sensescan/ui/ChannelSettingsActivity.kt
 741 feedback-android/src/main/kotlin/com/sensescan/feedback/speech/SpeechRenderer.kt
-734 scanner-android/src/main/kotlin/com/sensescan/scanner/CodeScanner.kt
+701 scanner-android/src/main/kotlin/com/sensescan/scanner/CodeScanner.kt
 624 ui-android/src/main/kotlin/com/sensescan/ui/PackageTextActivity.kt
 572 ios/SenseScanKit/Sources/SenseScanScanner/CodeScanner.swift
 504 ios/SenseScanKit/Sources/SenseScanKit/SettingsView.swift

@@ -87,7 +87,7 @@ import com.sensescan.ui.lookup.productNameFor
 @Suppress("UseSwitchCompatOrMaterialCode")
 class ScanActivity : AppCompatActivity() {
 
-    private lateinit var permissionRationaleText: TextView
+    private lateinit var cameraNotice: ScanCameraNotice
 
     /** The camera's picture, live or frozen on a result; see [ScanPreview]. */
     private lateinit var preview: ScanPreview
@@ -207,13 +207,6 @@ class ScanActivity : AppCompatActivity() {
     private var severalCodes: List<SeveralCode> = emptyList()
     private var cameraPermissionGranted = false
 
-    /** The user denied the camera and has not allowed it since; survives recreation so the
-     * error result set in the permission callback is reapplied (like [markResultReadNotUsed]). */
-    private var cameraPermissionDenied = false
-
-    /** Why there is no camera to scan with, once known; tried again by [startScanning]. */
-    private var cameraError: ScanOutcome.Error? = null
-
     /** G6: the decoded-value announcement waiting for the product lookup. */
     private val heldAnnouncement = HeldAnnouncement()
 
@@ -228,15 +221,13 @@ class ScanActivity : AppCompatActivity() {
     private val requestCameraPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             cameraPermissionGranted = granted
-            cameraPermissionDenied = !granted
             if (granted) {
-                permissionRationaleText.visibility = View.GONE
+                cameraNotice.hide()
                 // A denial reported earlier no longer applies once the camera is allowed.
                 resetResultToCancelled()
                 startScanning()
             } else {
-                showPermissionDenied()
-                markPermissionDeniedResult()
+                cameraNotice.showPermissionDenied()
             }
         }
 
@@ -278,7 +269,7 @@ class ScanActivity : AppCompatActivity() {
         title = getString(R.string.sensescan_live_guidance_title)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        permissionRationaleText = findViewById(R.id.permissionRationaleText)
+        cameraNotice = ScanCameraNotice(this, findViewById(R.id.permissionRationaleText))
         scanTitle = findViewById(R.id.scanTitle)
         ViewCompat.setAccessibilityHeading(scanTitle, true)
         preview = ScanPreview(findViewById(R.id.previewView), findViewById(R.id.frozenPreview))
@@ -349,7 +340,7 @@ class ScanActivity : AppCompatActivity() {
             voice = speechRenderer,
             dialogIsOpen = lowBatteryNotice::isOpen,
             dialogMayCome = lowBatteryNotice::mayStillOpen,
-            cameraNotice = { cameraError?.message },
+            cameraNotice = { cameraNotice.cameraError?.message },
         )
         vibrationSettingsProbe = VibrationSettingsProbe(applicationContext)
         batteryStatus = AndroidBatteryStatus(applicationContext)
@@ -365,6 +356,7 @@ class ScanActivity : AppCompatActivity() {
             onDecoded = { decoded -> onDecoded(decoded) },
             onSeveralDecoded = { codes -> showSeveral(codes) },
             onZoomChange = { change -> announceZoom(change) },
+            onStartFailed = ::onCameraFailed,
         )
 
         cameraPermissionGranted = hasCameraPermission()
@@ -384,9 +376,8 @@ class ScanActivity : AppCompatActivity() {
             lastDecodedFormatName = savedInstanceState.getString(STATE_DECODED_FORMAT_NAME)
                 ?.let { name -> runCatching { BarcodeFormatName.valueOf(name) }.getOrNull() }
             lastDecodedDescription = savedInstanceState.getString(STATE_DECODED_DESCRIPTION)
-            cameraPermissionDenied = savedInstanceState.getBoolean(STATE_PERMISSION_DENIED) && !cameraPermissionGranted
             // setResult does not survive recreation on its own (see T13 below).
-            if (cameraPermissionDenied) markPermissionDeniedResult()
+            if (savedInstanceState.getBoolean(STATE_PERMISSION_DENIED) && !cameraPermissionGranted) cameraNotice.returnPermissionDenied()
             // The content is rebuilt first: how many saved lines identify the code depends on its kind.
             val restoredContent = lastDecodedValue?.let { value -> scannedContentForRestored(value, lastDecodedFormatName) }
             lastLinkApp = restoredLinkApp(restoredContent, savedInstanceState.getString(STATE_LINK_APP), savedInstanceState.getString(STATE_LINK_APP_PACKAGE))
@@ -434,9 +425,10 @@ class ScanActivity : AppCompatActivity() {
 
         // Without a camera to use, the permission is not asked for: onResume says why there is no scan.
         if (cameraPermissionGranted || !codeScanner.hasBackCamera) {
-            permissionRationaleText.visibility = View.GONE
+            cameraNotice.hide()
         } else {
-            showPermissionRationale()
+            cameraNotice.showPermissionRationale()
+            requestCameraPermission.launch(Manifest.permission.CAMERA)
         }
     }
 
@@ -462,7 +454,7 @@ class ScanActivity : AppCompatActivity() {
         outState.putBoolean(STATE_DECODE_HANDLED, decodeHandled)
         outState.putBoolean(STATE_LOW_BATTERY_NOTICE_SHOWN, lowBatteryNotice.wasShown)
         outState.putBoolean(STATE_VOLUME_WARNED, volumeNotice.warned)
-        outState.putBoolean(STATE_PERMISSION_DENIED, cameraPermissionDenied)
+        outState.putBoolean(STATE_PERMISSION_DENIED, cameraNotice.permissionDenied)
         outState.putString(STATE_DECODED_VALUE, lastDecodedValue)
         outState.putString(STATE_DECODED_FORMAT_NAME, lastDecodedFormatName?.name)
         outState.putString(STATE_DECODED_DESCRIPTION, lastDecodedDescription)
@@ -520,9 +512,7 @@ class ScanActivity : AppCompatActivity() {
         // A decoded result stays on screen until "Scan again"; resuming must not restart
         // the camera underneath it and announce the same code a second time.
         if ((cameraPermissionGranted || !codeScanner.hasBackCamera) && !decodeHandled) {
-            permissionRationaleText.visibility = View.GONE
-            // Granted from system settings after a denial: that denial is stale now.
-            cameraPermissionDenied = false
+            cameraNotice.hide()
             resetResultToCancelled()
             startScanning()
         }
@@ -536,7 +526,7 @@ class ScanActivity : AppCompatActivity() {
         // once per resume rather than continuously, and let the voice guide know so it
         // does not speak a direction right on top of this.
         // Not behind the low-battery dialog: nothing speaks over it.
-        if (!lowBatteryNotice.isOpen && cameraError == null && signals.channels.isEnabled(Channel.HAPTICS) &&
+        if (!lowBatteryNotice.isOpen && cameraNotice.cameraError == null && signals.channels.isEnabled(Channel.HAPTICS) &&
             vibrationSettingsProbe.notificationVibration() == SystemVibrationState.OFF
         ) {
             speechRenderer.speakVibrationOffWarning()
@@ -544,7 +534,7 @@ class ScanActivity : AppCompatActivity() {
         }
         // The volume line follows the volume on every resume; the warning runs once per entry.
         // With no camera there is no guidance to hear.
-        if (cameraError == null) volumeNotice.check()
+        if (cameraNotice.cameraError == null) volumeNotice.check()
         // After the announcements above, so it queues behind them; a no-op until the
         // engine is ready (its status callback covers that case) and after the first time.
         openingAnnouncements.sayHint()
@@ -555,9 +545,13 @@ class ScanActivity : AppCompatActivity() {
         // on a device), so the request waits one more turn. Harmless where it was not needed.
         if (!titleFocusHandled && isTouchExplorationOn()) {
             titleFocusHandled = true
-            scanTitle.post {
-                scanTitle.post { scanTitle.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
-            }
+            focusTitle()
+        }
+    }
+
+    private fun focusTitle() {
+        scanTitle.post {
+            scanTitle.post { scanTitle.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
         }
     }
 
@@ -600,29 +594,9 @@ class ScanActivity : AppCompatActivity() {
         torch.onCameraStopped()
     }
 
-    private fun showPermissionRationale() {
-        permissionRationaleText.visibility = View.VISIBLE
-        permissionRationaleText.text = resources.wordingText(NoticeKeys.cameraPermissionRationale)
-        permissionRationaleText.announceForAccessibility(resources.wordingText(NoticeKeys.cameraPermissionRationale))
-        requestCameraPermission.launch(Manifest.permission.CAMERA)
-    }
-
     /** A plain cancellation with no extras. Two-argument form so the cleared data is explicit. */
     private fun resetResultToCancelled() {
         setResult(RESULT_CANCELED, null)
-    }
-
-    /** The caller can tell a denied permission from a plain cancellation. */
-    private fun markPermissionDeniedResult() {
-        val error = scanErrorFor(resources, ScanErrorReason.CAMERA_PERMISSION_DENIED)
-        setResult(RESULT_CANCELED, ScanContract.errorIntent(error.reason, error.message))
-    }
-
-    private fun showPermissionDenied() {
-        permissionRationaleText.visibility = View.VISIBLE
-        val text = resources.wordingText(NoticeKeys.cameraPermissionDenied)
-        permissionRationaleText.text = text
-        permissionRationaleText.announceForAccessibility(text)
     }
 
     private fun startScanning() {
@@ -630,8 +604,7 @@ class ScanActivity : AppCompatActivity() {
         zoomHintPolicy.reset()
         codeScanner.resetZoom()
         if (!cameraPermissionGranted && codeScanner.hasBackCamera) return
-        if (cameraError != null) leaveResultState()
-        cameraError = null
+        if (cameraNotice.clearCameraError()) leaveResultState()
         decodeHandled = false
         if (!codeScanner.hasBackCamera) return showCameraError(ScanErrorReason.NO_CAMERA)
         liveFeedbackStopped = false
@@ -653,13 +626,15 @@ class ScanActivity : AppCompatActivity() {
 
     /** There is nothing to search with: the notice takes the picture's place, nothing sounds, and the app that asked is told. */
     private fun showCameraError(reason: ScanErrorReason) {
-        val error = scanErrorFor(resources, reason)
-        cameraError = error
         stopLiveFeedback()
         enterResultState()
-        permissionRationaleText.text = error.message
-        permissionRationaleText.visibility = View.VISIBLE
-        setResult(RESULT_CANCELED, ScanContract.errorIntent(error.reason, error.message))
+        cameraNotice.showCameraError(reason)
+    }
+
+    /** The camera answers after the screen has opened, so the hint may have been said already. */
+    internal fun onCameraFailed() {
+        showCameraError(ScanErrorReason.CAMERA_FAILED)
+        openingAnnouncements.sayAgain()
     }
 
     private fun handleFrame(frame: DetectionFrame, luma: Int) {
@@ -814,15 +789,15 @@ class ScanActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed) return
         // A result or the list is on screen: the scan is over, so nothing restarts.
         if (decodeHandled || severalCodes.isNotEmpty()) return
+        // Without a camera nothing restarts, but why is still said.
+        if (cameraNotice.cameraError != null) return openingAnnouncements.onDialogClosed()
         voiceGuide.onSpeech(SystemClock.elapsedRealtime())
         noCodeHint.reset()
         signals.search()
         // After «Entendido» TalkBack landed on the back button. The title takes
         // focus, as when the screen opens; posted twice, so the closing dialog's window is gone.
         if (isTouchExplorationOn()) {
-            scanTitle.post {
-                scanTitle.post { scanTitle.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
-            }
+            focusTitle()
         }
         openingAnnouncements.onDialogClosed()
     }
@@ -1170,7 +1145,7 @@ class ScanActivity : AppCompatActivity() {
     internal fun simulateSeveralDecodedForTest(codes: List<DecodedBarcode>) = showSeveral(codes)
 
     /** Test seam: whether the tone is silent right now. */
-    internal fun toneIsSilentForTest(): Boolean = signals.tone.isSilent
+    internal fun toneIsSilentForTest(): Boolean = signals.tone.isSilent || !signals.tone.isRunning
 
     /** Test seam: feeds [frame] to the same path a camera frame takes (see [simulateDecodedForTest]). */
     internal fun simulateFrameForTest(frame: DetectionFrame, luma: Int = 128) = handleFrame(frame, luma)

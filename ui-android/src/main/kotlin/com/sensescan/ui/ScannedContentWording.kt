@@ -12,6 +12,7 @@ import com.sensescan.guidance.result.paymentNoticeFor as corePaymentNoticeFor
 import com.sensescan.guidance.result.withPaymentNotice as coreWithPaymentNotice
 import com.sensescan.guidance.wording.ImageOutcomeKeys
 import com.sensescan.guidance.wording.NoticeKeys
+import com.sensescan.guidance.wording.PackageTextKeys
 import com.sensescan.scanner.BarcodeFormatName
 import java.time.LocalDate
 import java.util.Calendar
@@ -104,6 +105,7 @@ internal fun scanErrorFor(resources: Resources, reason: ScanErrorReason): ScanOu
         when (reason) {
             ScanErrorReason.CAMERA_PERMISSION_DENIED -> resources.wordingText(NoticeKeys.cameraPermissionDenied)
             ScanErrorReason.NO_CAMERA -> resources.wordingText(NoticeKeys.noCamera)
+            ScanErrorReason.CAMERA_FAILED -> resources.wordingText(PackageTextKeys.cameraError)
             ScanErrorReason.IMAGE_UNREADABLE -> resources.wordingText(ImageOutcomeKeys.openFailed)
             ScanErrorReason.NO_CODE_FOUND -> resources.wordingText(ImageOutcomeKeys.noCode)
         },

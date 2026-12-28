@@ -111,7 +111,7 @@ class ScanWithoutCameraTest {
     fun `a camera that does not start is said too, and the search stops`() {
         shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA, true)
         val activity = open()
-        activity.simulateCameraFailureForTest()
+        activity.onCameraFailed()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
 
         val failure = "The camera could not be started. Try again."
@@ -126,7 +126,7 @@ class ScanWithoutCameraTest {
     fun `coming back to the screen tries the camera again`() {
         shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA, true)
         val activity = open()
-        activity.simulateCameraFailureForTest()
+        activity.onCameraFailed()
 
         opened.single().pause().resume()
 
