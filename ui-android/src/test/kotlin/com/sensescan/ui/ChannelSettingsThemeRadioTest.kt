@@ -8,15 +8,18 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
+import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
  * The settings screen's theme radio group maps each radio to its [SenseScanTheme], and
  * back, for every choice -- Light, System and Dark -- not only Dark (the theme review's
- * follow-up). These are guards written after the behaviour: they pass at once.
+ * follow-up). These are guards written after the behaviour: they pass at once. They run on
+ * Android 8.0, the oldest version SenseScan supports, where no other test opens a screen.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
+@Config(sdk = [26])
 class ChannelSettingsThemeRadioTest(
     private val theme: SenseScanTheme,
     private val radioId: Int,
