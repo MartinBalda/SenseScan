@@ -6,16 +6,12 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.PickVisualMediaRequest
@@ -104,7 +100,7 @@ import com.sensescan.ui.lookup.productNameFor
  * per outcome: with touch exploration on (TalkBack or an equivalent screen reader),
  * [outcomeText] becomes a polite live region when an outcome is announced, so the
  * screen reader reads it in the user's own voice and settings without moving their
- * focus (see [announceOutcome]); with it off, [SpeechRenderer.speakText] speaks the
+ * focus (see [ImageScanVoice.sayOutcome]); with it off, [SpeechRenderer.speakText] speaks the
  * same text this screen shows.
  *
  * **Rotation.** The outcome kind, every read (value, format, its spoken/shown
@@ -119,15 +115,14 @@ class ImageScanActivity : AppCompatActivity() {
 
     private lateinit var outcomeText: TextView
 
-    /** The chosen image's small preview; see [renderThumbnail]. */
-    private lateinit var thumbnailView: ImageView
+    /** The chosen image's small preview; see [mayShowThumbnail]. */
+    private lateinit var thumbnail: ImageThumbnail
 
     /** Decodes the thumbnail small and off the main thread. Internal for tests to inject a fake. */
-    internal lateinit var thumbnailLoader: ImageThumbnailLoader
+    internal var thumbnailLoader: ImageThumbnailLoader
+        get() = thumbnail.loader
+        set(loader) { thumbnail.loader = loader }
 
-    /** The decoded thumbnail, in memory only. Null until an image has loaded, and again when it is dropped. */
-    private var thumbnail: Bitmap? = null
-    private var shownThumbnail: Bitmap? = null
     private lateinit var detailsHeading: TextView
     private lateinit var detailsToggle: DetailsToggle
     private lateinit var readDetailsButton: Button
@@ -164,7 +159,9 @@ class ImageScanActivity : AppCompatActivity() {
 
     /** The line and one-time warning for a volume too low to hear the guidance. */
     private lateinit var volumeNotice: VolumeNotice
-    private var pendingVolumeText: String? = null
+
+    /** Says outcomes and messages, with TalkBack or with the app's voice; see [ImageScanVoice]. */
+    private lateinit var screenVoice: ImageScanVoice
 
     /** Asks for the product of the chosen code; what its answer shows and says is below, from [startProductLookup] on. */
     private val productLookup by lazy { ScreenProductLookup(this) { lookupSettingsStore.isEnabled() } }
@@ -268,20 +265,6 @@ class ImageScanActivity : AppCompatActivity() {
      */
     private var clipboardGate = ClipboardReadGate(armed = false)
 
-    /**
-     * A document outcome has just closed the progress dialog: the outcome's focus waits for this
-     * window to get input focus back. Asked for while the dialog's window is still going away, it
-     * is overridden when that window disappears and TalkBack falls back to "Navigate up".
-     */
-    private var outcomeFocusWaitsForWindow = false
-
-    /**
-     * Uptime until which the outcome takes TalkBack's focus back. After a picker or the progress
-     * dialog, TalkBack restores its own last focus 150-550 ms after the window returns (seen on a
-     * Moto G9 Plus), even though the outcome already has it. 0 when nothing is guarded.
-     */
-    private var outcomeFocusGuardUntil = 0L
-
     private val pickImage =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> onImagePicked(uri) }
 
@@ -290,7 +273,7 @@ class ImageScanActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> onFilePicked(uri) }
 
     /** Opens what the result's actions lead to; what it says never replaces the outcome on screen. */
-    private val contentLauncher = ContentLauncher(this) { text -> announceTransient(text) }
+    private val contentLauncher = ContentLauncher(this) { text -> screenVoice.say(text) }
 
     /** "Scan the package text": the package-text screen answers with the name it saved, or is cancelled. */
     private val packageTextLauncher =
@@ -319,7 +302,6 @@ class ImageScanActivity : AppCompatActivity() {
         appliedTheme = SenseScanTheme.applyTo(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_image_scan)
-        guardOutcomeFocus()
         applySystemBarInsets()
         installUpToolbar(withActions = true)
 
@@ -329,8 +311,7 @@ class ImageScanActivity : AppCompatActivity() {
             ?.let { name -> runCatching { PickedSource.valueOf(name) }.getOrNull() }
         updateScreenTitle()
         outcomeText = findViewById(R.id.imageScanOutcomeText)
-        thumbnailView = findViewById(R.id.imageScanThumbnail)
-        thumbnailLoader = ImageThumbnailLoader.create(this)
+        thumbnail = ImageThumbnail(findViewById(R.id.imageScanThumbnail), ImageThumbnailLoader.create(this))
         detailsHeading = findViewById(R.id.imageScanDetailsHeading)
         readDetailsButton = findViewById(R.id.readDetailsButton)
         detailsToggle = DetailsToggle(detailsHeading, findViewById(R.id.imageScanDetailsRegion), findViewById(R.id.imageScanDetailsCard), DetailsExpandedStore(applicationContext)).also { it.bind() }
@@ -357,13 +338,9 @@ class ImageScanActivity : AppCompatActivity() {
         // SenseScanLanguage.wrap before onCreate runs. SpeechRenderer needs it passed in
         // explicitly since its own appContext, unlike this activity, is never wrapped.
         speechRenderer = SpeechRenderer(applicationContext, SpeechLanguage.localeFor(this)) { status ->
-            if (status == SpeechStatus.READY) {
-                pendingVolumeText?.let { text ->
-                    pendingVolumeText = null
-                    speechRenderer.speakTextQueued(text)
-                }
-            }
+            if (status == SpeechStatus.READY && ::screenVoice.isInitialized) screenVoice.onVoiceReady()
         }
+        screenVoice = ImageScanVoice(this, outcomeText, findViewById(R.id.volumeNoticeLine), speechRenderer, speechSettingsStore)
         hapticRenderer = HapticRenderer(applicationContext)
         volumeNotice = VolumeNotice(
             line = findViewById(R.id.volumeNoticeLine),
@@ -377,7 +354,7 @@ class ImageScanActivity : AppCompatActivity() {
                     hapticRenderer.play(planHaptics(GuidanceState.DECODED, DECODED_PROXIMITY))
                 }
             },
-            speak = ::speakVolumeNotice,
+            speak = screenVoice::sayVolume,
         )
         volumeNotice.warned = savedInstanceState?.getBoolean(STATE_VOLUME_WARNED) ?: false
         lookupSettingsStore = LookupSettingsStore(applicationContext)
@@ -386,7 +363,7 @@ class ImageScanActivity : AppCompatActivity() {
             store = PersonalLabelStore(personalLabelsFile(applicationContext)),
             buttons = personalLabelButtonsView,
             status = personalLabelStatusView,
-            speak = ::announceTransient,
+            speak = screenVoice::say,
             onNameChanged = ::onPersonalLabelChanged,
             focusTarget = { outcomeText },
             onReadPackageText = { key ->
@@ -578,25 +555,6 @@ class ImageScanActivity : AppCompatActivity() {
     override fun onSupportNavigateUp(): Boolean = navigateUpLikeBack()
 
     /**
-     * Says the low-volume warning: TalkBack announces it; otherwise the app voice queues it, or
-     * holds it until the engine is ready.
-     */
-    private fun speakVolumeNotice(text: String) {
-        if (isTouchExplorationOn()) {
-            // Posted: at the first resume the window is not attached yet.
-            volumeNotice.line.postDelayed(
-                { if (!isFinishing && !isDestroyed) volumeNotice.line.announceForAccessibility(text) },
-                VOLUME_ANNOUNCE_DELAY_MILLIS,
-            )
-        } else if (speechRenderer.isReady) {
-            speechRenderer.apply(speechSettingsStore.load())
-            speechRenderer.speakTextQueued(text)
-        } else {
-            pendingVolumeText = text
-        }
-    }
-
-    /**
      * M2: coming back to a code read with lookup off (the hint is showing), with lookup now
      * turned on in Settings, drops the hint and looks the product up like a fresh read.
      * Still off: nothing changes and nothing is said.
@@ -634,8 +592,7 @@ class ImageScanActivity : AppCompatActivity() {
         // on the reader that closes next.
         documentFlow.destroy()
         // The thumbnail lives in memory only and goes with the screen.
-        thumbnailLoader.close()
-        dropThumbnail()
+        thumbnail.close()
         imageCodeReader.close()
         speechRenderer.shutdown()
         heldAnnouncement.cancel()
@@ -647,14 +604,8 @@ class ImageScanActivity : AppCompatActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) outcomeFocusGuardUntil = 0L
         if (clipboardGate.shouldReadOnFocus(hasFocus)) readFromClipboard()
-        // While an image is still being read there is nothing to focus yet: announceOutcome does it
-        // when the result arrives, now with the window back.
-        if (hasFocus && outcomeFocusWaitsForWindow && outcome != Outcome.READING) {
-            outcomeFocusWaitsForWindow = false
-            focusOutcome(guard = true)
-        }
+        screenVoice.onWindowFocusChanged(hasFocus, hasOutcome = outcome != Outcome.READING)
     }
 
     /**
@@ -669,7 +620,7 @@ class ImageScanActivity : AppCompatActivity() {
         if (uri == null) {
             // An earlier outcome (or result) stays as it was; only the message is announced.
             val next = outcomeAfterEmptyPaste(outcome)
-            if (next != null) setOutcome(next) else announceTransient(resources.wordingText(ImageOutcomeKeys.noClipboardImage))
+            if (next != null) setOutcome(next) else screenVoice.say(resources.wordingText(ImageOutcomeKeys.noClipboardImage))
         } else {
             pendingSharedCountPrefix = false
             // The code now comes from the clipboard, not from the gallery or file picked before; a direct
@@ -712,7 +663,7 @@ class ImageScanActivity : AppCompatActivity() {
             PickedFile.DOCUMENT -> readDocument(uri, source)
             PickedFile.UNSUPPORTED -> {
                 beginRead(uri, document = false)
-                outcomeFocusWaitsForWindow = true
+                screenVoice.waitsForWindow = true
                 documentMessage = documentFailureMessage(resources, DocumentFailure.Unsupported)
                 setOutcome(Outcome.FAILURE)
             }
@@ -750,7 +701,7 @@ class ImageScanActivity : AppCompatActivity() {
 
     /** The document read finished with codes, none, or a failure ([DocumentScanOutcome.Cancelled] never arrives here). */
     private fun onDocumentFinished(result: DocumentScanOutcome) {
-        outcomeFocusWaitsForWindow = true
+        screenVoice.waitsForWindow = true
         when (result) {
             is DocumentScanOutcome.Failed -> {
                 documentMessage = documentFailureMessage(resources, result.failure)
@@ -779,7 +730,7 @@ class ImageScanActivity : AppCompatActivity() {
 
     /** Cancel on the progress dialog: back to the two choices, with "Reading cancelled." visible and said. */
     private fun onDocumentCancelled() {
-        outcomeFocusWaitsForWindow = true
+        screenVoice.waitsForWindow = true
         setOutcome(Outcome.CANCELLED)
     }
 
@@ -794,15 +745,13 @@ class ImageScanActivity : AppCompatActivity() {
 
     /** What every new read, image or document, resets before it starts. */
     private fun beginRead(uri: Uri?, document: Boolean) {
-        outcomeFocusWaitsForWindow = false
+        screenVoice.waitsForWindow = false
         readingUri = uri
         readingDocument = document
         documentMessage = null
         documentNote = null
         outcome = Outcome.READING
-        // The previous image's thumbnail never stays while a new read starts.
-        thumbnailLoader.cancel()
-        dropThumbnail()
+        thumbnail.clear()
         // A new read starting must not leave a previous read's "not used" result
         // (or "Accept and go back" confirmation) attached to whatever this new read decides.
         setResult(RESULT_CANCELED)
@@ -819,12 +768,9 @@ class ImageScanActivity : AppCompatActivity() {
      */
     private fun readImage(uri: Uri, afterPicker: Boolean = false) {
         beginRead(uri, document = false)
-        outcomeFocusWaitsForWindow = afterPicker
+        screenVoice.waitsForWindow = afterPicker
         render(announce = false)
-        thumbnailLoader.load(uri, thumbnailMaxSidePx()) { bitmap ->
-            thumbnail = bitmap
-            renderThumbnail()
-        }
+        thumbnail.load(uri, ::mayShowThumbnail)
         imageCodeReader.read(
             uri = uri,
             onResult = { decoded -> handleReads(decoded) },
@@ -953,7 +899,7 @@ class ImageScanActivity : AppCompatActivity() {
 
     /** The outcome sentence (speech, or the focus move that makes TalkBack read it), then the details if the setting asks. */
     private fun announceChosen() {
-        announceOutcome(outcomeTextFor())
+        screenVoice.sayOutcome(outcomeTextFor())
         detailsReader.readAfterResult()
     }
 
@@ -971,7 +917,7 @@ class ImageScanActivity : AppCompatActivity() {
             // TalkBack reads the text that now carries the product from the focus; the app voice
             // says the product sentence only when TalkBack is off.
             handleLookupResult(result, announceResult = !talkBackReadsResult)
-            if (talkBackReadsResult) announceOutcome(outcomeTextFor())
+            if (talkBackReadsResult) screenVoice.sayOutcome(outcomeTextFor())
             detailsReader.readAfterResult()
         }
     }
@@ -1039,7 +985,7 @@ class ImageScanActivity : AppCompatActivity() {
 
     /**
      * Puts [result]'s detail lines in the lookup part of [chosenDetails] and
-     * announces its sentence through [announceTransient] -- this screen's existing
+     * announces its sentence through [ImageScanVoice.say] -- this screen's existing
      * one-voice-at-a-time channel for a message that is not the outcome text itself.
      */
     private fun handleLookupResult(result: ProductLookupResult, announceResult: Boolean = true) {
@@ -1052,7 +998,7 @@ class ImageScanActivity : AppCompatActivity() {
         if (chosenLeafletLink != null || result is ProductLookupResult.PersonalLabel) rebuildActions()
         rebuildDetails()
         // After a save the confirmation is the one thing said; the label itself is on screen.
-        if (announceResult) announceTransient(productLookupSpokenTextFor(resources, result))
+        if (announceResult) screenVoice.say(productLookupSpokenTextFor(resources, result))
     }
 
     private fun setOutcome(kind: Outcome) {
@@ -1102,49 +1048,20 @@ class ImageScanActivity : AppCompatActivity() {
         if (title.toString() != screenTitle) title = screenTitle
     }
 
-    /**
-     * The thumbnail shows only for an image that was (or is being) read and has loaded: not
-     * for a document, an error, the choices, a cancelled read or "no image on the clipboard". When
-     * it does not show, its bitmap is released rather than kept hidden.
-     */
-    private fun renderThumbnail() {
-        val showable = !readingDocument && (outcome == Outcome.READING || outcome == Outcome.NONE || outcome == Outcome.ONE || outcome == Outcome.SEVERAL)
-        val bitmap = thumbnail
-        if (bitmap == null || !showable) {
-            if (!showable) dropThumbnail()
-            return
-        }
-        if (shownThumbnail !== bitmap) {
-            thumbnailView.setImageBitmap(bitmap)
-            shownThumbnail = bitmap
-        }
-        thumbnailView.visibility = View.VISIBLE
-    }
-
-    /** Hides the thumbnail and lets go of its bitmap. */
-    private fun dropThumbnail() {
-        thumbnail = null
-        shownThumbnail = null
-        thumbnailView.setImageDrawable(null)
-        thumbnailView.visibility = View.GONE
-    }
-
-    /** The larger side, in pixels, the thumbnail needs: the screen width covers a full-width, 160dp-tall box at any aspect ratio. */
-    private fun thumbnailMaxSidePx(): Int {
-        val metrics = resources.displayMetrics
-        return maxOf(metrics.widthPixels, (THUMBNAIL_HEIGHT_DP * metrics.density).toInt())
-    }
+    /** Only for an image that was (or is being) read: not for a document, an error, the choices, a cancelled read or "no image on the clipboard". */
+    private fun mayShowThumbnail(): Boolean = !readingDocument &&
+        (outcome == Outcome.READING || outcome == Outcome.NONE || outcome == Outcome.ONE || outcome == Outcome.SEVERAL)
 
     private fun render(announce: Boolean) {
         updateScreenTitle()
-        renderThumbnail()
+        thumbnail.render(mayShowThumbnail())
         val text = outcomeTextFor()
         outcomeText.text = text
         // M1: only a read code is worth selecting; the other messages stay plain text.
         if (outcomeText.isTextSelectable != (outcome == Outcome.ONE)) outcomeText.setTextIsSelectable(outcome == Outcome.ONE)
         rebuildDetails()
         rebuildActions()
-        if (announce) announceOutcome(text)
+        if (announce) screenVoice.sayOutcome(text)
         if (announce) detailsReader.readAfterResult()
     }
 
@@ -1227,7 +1144,7 @@ class ImageScanActivity : AppCompatActivity() {
         val rawValue = chosenValue.orEmpty()
         val specs = chosenContent?.let { content ->
             contentLauncher.actionsFor(content, rawValue, chosenLinkApp, ::showOpenLinkDialog) {
-                announceTransient(resources.wordingText(OutcomeKeys.copiedToClipboard))
+                screenVoice.say(resources.wordingText(OutcomeKeys.copiedToClipboard))
             }
         }.orEmpty()
         val chooseAnotherIsPrimary = specs.isEmpty() || chosenContent?.let(::primaryActionFor) == PrimaryResultAction.SCAN_AGAIN
@@ -1308,99 +1225,6 @@ class ImageScanActivity : AppCompatActivity() {
     /** See [ScanActivity.connectToWifi]. */
     internal fun connectToWifi(wifi: ScannedContent.Wifi, rawValue: String) = contentLauncher.connectToWifi(wifi, rawValue)
 
-    /**
-     * Announces a one-off T11 action message (a missing handler, or which network to
-     * choose in the Wi-Fi settings fallback) through this screen's same one-voice-at-a-
-     * time rule as [announceOutcome], but without touching [outcomeText]'s own
-     * content: unlike an outcome, this message is not what the screen is currently
-     * showing, and [announceOutcome] would otherwise permanently overwrite the result
-     * still on screen with this transient text.
-     */
-    private fun announceTransient(text: String) {
-        if (isTouchExplorationOn()) {
-            outcomeText.announceForAccessibility(text)
-        } else {
-            speechRenderer.apply(speechSettingsStore.load())
-            speechRenderer.speakText(text)
-        }
-    }
-
-    /**
-     * Picks the single voice for [text], per this class's "one voice at a time" rule.
-     *
-     * With touch exploration on, this app's own TTS stays silent and accessibility focus
-     * moves to [outcomeText], so the screen reader reads it once, from there. (A polite
-     * live region was used before; once the toolbar's up arrow sat above the content,
-     * TalkBack's focus landed on it after a read, so focus is now set deliberately and
-     * the live region is off to avoid a double read.) Focus is requested only here, so a
-     * view recreated after rotation does not grab it again.
-     *
-     * With touch exploration off, nothing else would ever say this text, so
-     * [SpeechRenderer.speakText] speaks it directly, in the stored voice, rate and volume.
-     */
-    private fun announceOutcome(text: String) {
-        if (isTouchExplorationOn()) {
-            // Focus, not a live region. The toolbar's up arrow otherwise takes TalkBack's
-            // focus after a read; focusing the outcome makes TalkBack read it, so the live
-            // region stays off to avoid reading it twice.
-            ViewCompat.setAccessibilityLiveRegion(outcomeText, ViewCompat.ACCESSIBILITY_LIVE_REGION_NONE)
-            outcomeText.text = text
-            // Focus that is already on this text does not move, so TalkBack would stay silent
-            // for a repeated outcome (another image, again with no code): announce it instead.
-            if (outcomeText.isAccessibilityFocused) {
-                // Already said: a later window focus (back from another app) must not pull focus here.
-                outcomeFocusWaitsForWindow = false
-                outcomeText.announceForAccessibility(text)
-                return
-            }
-            // After a document the progress dialog's window is still closing: onWindowFocusChanged asks.
-            if (outcomeFocusWaitsForWindow && !hasWindowFocus()) return
-            // Back from a picker or the progress dialog: TalkBack may still restore its own focus.
-            val guard = outcomeFocusWaitsForWindow
-            outcomeFocusWaitsForWindow = false
-            focusOutcome(guard)
-        } else {
-            outcomeFocusWaitsForWindow = false
-            speechRenderer.apply(speechSettingsStore.load())
-            speechRenderer.speakText(text)
-        }
-    }
-
-    /** [guard]: for [OUTCOME_FOCUS_GUARD_MS] after the move, focus taken from the outcome goes back to it. */
-    private fun focusOutcome(guard: Boolean = false) {
-        outcomeText.post {
-            outcomeText.post {
-                outcomeText.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
-                if (guard) outcomeFocusGuardUntil = SystemClock.uptimeMillis() + OUTCOME_FOCUS_GUARD_MS
-            }
-        }
-    }
-
-    /**
-     * Watches TalkBack's focus moves on this screen. While [outcomeFocusGuardUntil] holds, a move away
-     * from the outcome (TalkBack restoring the button that was focused before the picker, or the up
-     * arrow) is undone. The guard is short, so a person exploring the screen is interrupted at most
-     * for that moment.
-     */
-    private fun guardOutcomeFocus() {
-        val root = findViewById<ViewGroup>(android.R.id.content)
-        root.accessibilityDelegate = object : View.AccessibilityDelegate() {
-            override fun onRequestSendAccessibilityEvent(host: ViewGroup, child: View, event: AccessibilityEvent): Boolean {
-                if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED &&
-                    SystemClock.uptimeMillis() < outcomeFocusGuardUntil &&
-                    !outcomeText.isAccessibilityFocused
-                ) {
-                    outcomeText.post {
-                        if (SystemClock.uptimeMillis() < outcomeFocusGuardUntil && !outcomeText.isAccessibilityFocused) {
-                            outcomeText.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
-                        }
-                    }
-                }
-                return super.onRequestSendAccessibilityEvent(host, child, event)
-            }
-        }
-    }
-
     /** "Accept and go back": confirms the chosen value back to the caller, exactly like [ScanActivity]'s. */
     private fun useThisCode() {
         val value = chosenValue ?: return
@@ -1414,13 +1238,13 @@ class ImageScanActivity : AppCompatActivity() {
      * content and every detail line shown right now, one per line, as plain text (see
      * [copyableResultText]); the lookup lines are in it once they arrived. Android 12 shows
      * no system "copied" toast of its own, so this screen announces it, through
-     * [announceTransient] so the result text on screen is not replaced by the message.
+     * [ImageScanVoice.say] so the result text on screen is not replaced by the message.
      * The content itself is never opened and nothing logs the text.
      */
     private fun copyToClipboard() {
         val description = chosenDescription ?: chosenValue ?: return
         copyResultToClipboard(copyableResult(resources, description, chosenDetails.all, chosenContent, chosenValue))
-        announceTransient(resources.wordingText(OutcomeKeys.copiedToClipboard))
+        screenVoice.say(resources.wordingText(OutcomeKeys.copiedToClipboard))
     }
 
     companion object {
@@ -1472,7 +1296,6 @@ class ImageScanActivity : AppCompatActivity() {
         private const val STATE_IDENTITY_LINE_COUNT = "identityLineCount"
         private const val STATE_LABEL_OFFERED = "labelOffered"
         private const val STATE_VOLUME_WARNED = "volumeWarned"
-        private const val VOLUME_ANNOUNCE_DELAY_MILLIS = 600L
         private const val STATE_LABEL_STATUS = "labelStatus"
         private const val STATE_LABEL_DIALOG = "labelDialog"
         private const val STATE_READ_VALUES = "readValues"
@@ -1486,12 +1309,6 @@ class ImageScanActivity : AppCompatActivity() {
 
         /** The decode pattern does not depend on proximity; any value plays the same. */
         private const val DECODED_PROXIMITY = 1f
-
-        /** How long the outcome takes focus back after a picker or the progress dialog (TalkBack restored its own after up to ~550 ms). */
-        private const val OUTCOME_FOCUS_GUARD_MS = 1500L
-
-        /** The thumbnail's height in activity_image_scan.xml. */
-        private const val THUMBNAIL_HEIGHT_DP = 160
 
         /**
          * Builds the intent a host uses to hand a shared image to [ImageScanActivity]. **The host owns the `ACTION_SEND` / `ACTION_SEND_MULTIPLE` intent

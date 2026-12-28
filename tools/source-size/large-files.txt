@@ -4,7 +4,7 @@
 # almost no logic.
 any guidance-core/src/commonMain/kotlin/com/sensescan/guidance/wording/SenseScanWording.kt
 1335 ui-android/src/main/kotlin/com/sensescan/ui/ScanActivity.kt
-1548 ui-android/src/main/kotlin/com/sensescan/ui/ImageScanActivity.kt
+1365 ui-android/src/main/kotlin/com/sensescan/ui/ImageScanActivity.kt
 1335 ios/SenseScanKit/Sources/SenseScanKit/CameraScanner.swift
 1120 ios/SenseScanKit/Sources/SenseScanKit/ScanView.swift
 966 ui-android/src/main/kotlin/com/sensescan/ui/ChannelSettingsActivity.kt
