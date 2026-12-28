@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 
 plugins {
@@ -5,14 +6,21 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
 
     compilerOptions {
         // PlatformLocale is an expect class (a type alias to java.util.Locale on the JVM).
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
-    jvm()
+    // Built with Java 21, for Java 17: apps that embed SenseScan need nothing newer, and the
+    // release flag keeps out the APIs that only 21 has.
+    jvm {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+            freeCompilerArgs.add("-Xjdk-release=17")
+        }
+    }
     // The iOS app links the core as one static XCFramework, built on
     // the macOS CI because Windows cannot build Apple targets.
     val coreFramework = XCFramework("SenseScanCore")

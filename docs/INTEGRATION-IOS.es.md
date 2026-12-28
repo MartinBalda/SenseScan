@@ -10,7 +10,7 @@ Esta es una guía para quien desarrolla aplicaciones para iPhone y desea agregar
 
 ### 1. Agregar el paquete
 
-Necesita iOS 16 o posterior, y una Mac con Xcode y JDK 17. Todavía no hay un paquete publicado: tenga el repositorio de SenseScan junto al suyo y compile una vez su núcleo compartido, desde la raíz del repositorio de SenseScan:
+Necesita iOS 16 o posterior, y una Mac con Xcode y JDK 21. Todavía no hay un paquete publicado: tenga el repositorio de SenseScan junto al suyo y compile una vez su núcleo compartido, desde la raíz del repositorio de SenseScan:
 
 ```bash
 ./gradlew :guidance-core:assembleSenseScanCoreReleaseXCFramework

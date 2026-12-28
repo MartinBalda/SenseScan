@@ -78,11 +78,13 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // Robolectric reaches inside Java 21 to emulate API 36.
+        unitTests.all { it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED") }
     }
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
 }
 
 dependencies {

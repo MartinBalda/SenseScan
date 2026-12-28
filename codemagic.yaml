@@ -12,7 +12,7 @@ definitions:
     # The same Xcode as GitHub's runner, known to build. Apple wants the iOS 27 SDK (Xcode 27) for
     # uploads from April 2027 (ITMS-90725); Codemagic already offers 27.x.
     xcode: 26.6
-    java: 17
+    java: 21
     cocoapods: default
   scripts:
     - &core

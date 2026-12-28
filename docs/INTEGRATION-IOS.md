@@ -10,7 +10,7 @@ This is a guide for an iOS developer who wants to add SenseScan's accessible sca
 
 ### 1. Add the package
 
-You need iOS 16 or later, and a Mac with Xcode and JDK 17. There is no published package yet: bring the SenseScan repository alongside your own and build its shared core once, from the root of the SenseScan repository:
+You need iOS 16 or later, and a Mac with Xcode and JDK 21. There is no published package yet: bring the SenseScan repository alongside your own and build its shared core once, from the root of the SenseScan repository:
 
 ```bash
 ./gradlew :guidance-core:assembleSenseScanCoreReleaseXCFramework

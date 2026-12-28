@@ -52,7 +52,7 @@ class CopyNumericDatesTest {
     @Test
     fun `an event keeps its time and gets a numeric date`() {
         val lines = copiedLines(event)
-        assertTrue(lines.contains("Starts: 01/15/2026 2:30 PM"), "$lines")
+        assertTrue(lines.contains("Starts: 01/15/2026 2:30\u202FPM"), "$lines")
         assertTrue(lines.contains("Ends: 01/16/2026"), "$lines")
     }
 

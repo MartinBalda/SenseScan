@@ -14,7 +14,7 @@ Do not attach photos of real documents, invoices, tickets or cards, and do not p
 
 ## Set up
 
-- JDK 17 and the Android SDK. Set `ANDROID_HOME`, or write `sdk.dir` in `local.properties`, which Git ignores.
+- JDK 21 and the Android SDK. Set `ANDROID_HOME`, or write `sdk.dir` in `local.properties`, which Git ignores.
 - The iPhone app also needs a Mac; see [ios/README.md](ios/README.md).
 
 Run the checks before you open a pull request:

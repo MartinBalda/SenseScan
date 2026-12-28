@@ -46,7 +46,7 @@ class NumericDatesJvmTest {
     fun `in US English the month comes first and times keep their form`() {
         assertTrue(copiedEnglish(contact).contains("Birthday: 02/01/1990"), "${copiedEnglish(contact)}")
         assertTrue(copiedEnglish(contact).contains("Name: Ana"), "${copiedEnglish(contact)}")
-        assertTrue(copiedEnglish(event).contains("Starts: 01/15/2026 2:30 PM"), "${copiedEnglish(event)}")
+        assertTrue(copiedEnglish(event).contains("Starts: 01/15/2026 2:30\u202FPM"), "${copiedEnglish(event)}")
         assertTrue(copiedEnglish(event).contains("Ends: 01/16/2026"), "${copiedEnglish(event)}")
         assertTrue(copiedEnglish(product).contains("Expires: 04/03/2020, expired"), "${copiedEnglish(product)}")
         assertTrue(copiedEnglish(product).contains("Best before: 12/31/2099"), "${copiedEnglish(product)}")

@@ -66,12 +66,16 @@ android {
         unitTests.isIncludeAndroidResources = true
         // Hundreds of Robolectric activities in one forked JVM: the default heap ran out
         // (OutOfMemoryError in ShadowArscApkAssets) once the PDF flow tests were added.
-        unitTests.all { it.maxHeapSize = "2g" }
+        unitTests.all {
+            it.maxHeapSize = "2g"
+            // Robolectric reaches inside Java 21 to emulate API 36.
+            it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
+        }
     }
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
 }
 
 dependencies {

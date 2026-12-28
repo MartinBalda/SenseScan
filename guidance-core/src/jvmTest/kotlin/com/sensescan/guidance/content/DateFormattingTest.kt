@@ -25,25 +25,25 @@ class DateFormattingTest {
     @Test
     fun `a date-only event is localised for Spanish`() {
         val time = ScannedContent.EventTime(year = 2026, month = 1, day = 15)
-        assertEquals("15 ene. 2026", formatEventTime(time, spanish))
+        assertEquals("15 ene 2026", formatEventTime(time, spanish))
     }
 
     @Test
     fun `an event with a floating time keeps its digits and is not marked UTC`() {
         val time = ScannedContent.EventTime(year = 2026, month = 1, day = 15, hour = 14, minute = 30)
-        assertEquals("Jan 15, 2026 2:30 PM", formatEventTime(time, Locale.US))
+        assertEquals("Jan 15, 2026 2:30\u202FPM", formatEventTime(time, Locale.US))
     }
 
     @Test
     fun `an event with a floating time is localised for Spanish`() {
         val time = ScannedContent.EventTime(year = 2026, month = 1, day = 15, hour = 14, minute = 30)
-        assertEquals("15 ene. 2026 14:30", formatEventTime(time, spanish))
+        assertEquals("15 ene 2026 14:30", formatEventTime(time, spanish))
     }
 
     @Test
     fun `a UTC event keeps its raw digits and is marked UTC, not converted to the local zone`() {
         val time = ScannedContent.EventTime(year = 2026, month = 1, day = 15, hour = 14, minute = 30, isUtc = true)
-        assertEquals("Jan 15, 2026 2:30 PM UTC", formatEventTime(time, Locale.US))
+        assertEquals("Jan 15, 2026 2:30\u202FPM UTC", formatEventTime(time, Locale.US))
     }
 
     @Test
@@ -53,7 +53,7 @@ class DateFormattingTest {
 
     @Test
     fun `a plain YYYYMMDD birthday is localised for Spanish`() {
-        assertEquals("1 ene. 1980", formatBirthday("19800101", spanish))
+        assertEquals("1 ene 1980", formatBirthday("19800101", spanish))
     }
 
     @Test
