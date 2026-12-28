@@ -2,7 +2,6 @@ package com.sensescan.scanner
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.camera.core.CameraControl
@@ -197,7 +196,7 @@ class CodeScanner(
     private var requestedTorchOn: Boolean = false
 
     /** Whether the device has the camera this class reads with. A front camera alone is not enough. */
-    val hasBackCamera: Boolean get() = context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA)
+    val hasBackCamera: Boolean get() = deviceHasBackCamera(context)
 
     /** Counts the calls to [start] and [stop]: the camera answers later, and by then it may not be wanted. */
     private var startAttempt = 0

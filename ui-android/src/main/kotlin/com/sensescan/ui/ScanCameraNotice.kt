@@ -44,7 +44,12 @@ internal class ScanCameraNotice(private val activity: Activity, private val line
     }
 
     /** The camera is tried again. Returns whether it had failed before. */
-    fun clearCameraError(): Boolean = (cameraError != null).also { cameraError = null }
+    fun clearCameraError(): Boolean {
+        if (cameraError == null) return false
+        cameraError = null
+        hide()
+        return true
+    }
 
     /** Nothing keeps the camera from being used, so an earlier denial is stale too. */
     fun hide() {
