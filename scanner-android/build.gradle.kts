@@ -8,6 +8,8 @@ android {
 
     defaultConfig {
         minSdk = 26
+        // For every app that uses this module, SenseScan and those that embed it.
+        consumerProguardFiles("consumer-rules.pro")
     }
 
     compileOptions {
