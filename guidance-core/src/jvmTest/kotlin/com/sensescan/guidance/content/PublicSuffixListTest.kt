@@ -140,4 +140,10 @@ class PublicSuffixListTest {
     fun `the vendored list opens from a class of any package`() {
         assertNotNull(SenseScanWording::class.java.getResourceAsStream(PSL_RESOURCE)).close()
     }
+
+    /** Java 21 refuses a very long name with a plain RuntimeException, not the documented one. */
+    @Test
+    fun `a name too long to convert is no name, not a crash`() {
+        assertNull(idnToAsciiOrNull("\u00f1".repeat(7_100)))
+    }
 }
