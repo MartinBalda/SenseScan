@@ -9,14 +9,11 @@ import android.os.SystemClock
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.Button
 import android.widget.CompoundButton
-import android.widget.ImageView
 import android.widget.Switch
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import com.sensescan.feedback.haptics.SystemVibrationState
@@ -91,12 +88,11 @@ import com.sensescan.ui.lookup.productNameFor
 class ScanActivity : AppCompatActivity() {
 
     private lateinit var permissionRationaleText: TextView
-    private lateinit var previewView: PreviewView
-    private lateinit var frozenPreview: ImageView
+
+    /** The camera's picture, live or frozen on a result; see [ScanPreview]. */
+    private lateinit var preview: ScanPreview
     private lateinit var scanTitle: TextView
     private lateinit var decodedValueText: TextView
-    private lateinit var resultDetailsHeading: TextView
-    private lateinit var detailsToggle: DetailsToggle
 
     /** "Read details", and the details that follow the sentence by themselves; see [DetailsReader]. */
     private val detailsReader by lazy {
@@ -105,9 +101,8 @@ class ScanActivity : AppCompatActivity() {
         }
     }
 
-    private lateinit var resultDetailViews: ResultDetailViews
-    private lateinit var lookupOffHint: TextView
-    private lateinit var lookupOffSettingsButton: Button
+    private lateinit var detailsCard: ResultDetailsCard
+
     /** The buttons under a result; see [ScanResultActions]. */
     private lateinit var resultActions: ScanResultActions
 
@@ -137,7 +132,9 @@ class ScanActivity : AppCompatActivity() {
     internal lateinit var pdfLinkFlow: PdfLinkFlow
 
     /** M4 seam: the frame to freeze when a read is accepted. A test supplies a bitmap, since Robolectric draws no camera frame. */
-    internal var capturePreviewFrame: () -> Bitmap? = { previewView.bitmap }
+    internal var capturePreviewFrame: () -> Bitmap?
+        get() = preview.captureFrame
+        set(capture) { preview.captureFrame = capture }
 
     /** The tone, the vibration and which feedback channels are on; internal only so a test can ask. */
     internal lateinit var signals: ScanSignals
@@ -178,15 +175,6 @@ class ScanActivity : AppCompatActivity() {
     /** Z1: each automatic-zoom hint at most once per scan; reset by [startScanning]. */
     private val zoomHintPolicy = ZoomHintPolicy()
 
-    /** True while a decoded result is on screen (camera off); see [enterResultState]. */
-    private var resultStateShown = false
-
-    /** What [previewView]'s accessibility importance was (the framework makes it YES from its description) before the result. */
-    private var previewImportanceBeforeResult = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-
-    /** Whether the "Product lookup is off" hint is showing; restored on rotation. */
-    private var lookupOffHintShown = false
-
     private var lastDecodedValue: String? = null
     private var lastDecodedFormatName: BarcodeFormatName? = null
 
@@ -210,7 +198,7 @@ class ScanActivity : AppCompatActivity() {
     private var lastLinkApp: LinkApp? = null
 
     /** Every field [finishDecoding] built from [lastDecodedContent], one per line in the three parts
-     * [resultDetailViews] shows in order (identity, lookup, rest); restored on rotation, the same
+     * [detailsCard] shows in order (identity, lookup, rest); restored on rotation, the same
      * reason as [lastDecodedDescription]. */
     private var lastDecodedDetails = ResultDetailLines()
     private var decodeHandled = false
@@ -221,9 +209,6 @@ class ScanActivity : AppCompatActivity() {
      * the raw value and format with the mapping the live path uses (see [scannedContentForRestored]).
      */
     private var severalCodes: List<SeveralCode> = emptyList()
-
-    /** The frame frozen when the result (or the list) appeared, kept so choosing from the list needs no second capture. */
-    private var heldFrozenFrame: Bitmap? = null
     private var cameraPermissionGranted = false
 
     /** The user denied the camera and has not allowed it since; survives recreation so the
@@ -297,19 +282,19 @@ class ScanActivity : AppCompatActivity() {
         permissionRationaleText = findViewById(R.id.permissionRationaleText)
         scanTitle = findViewById(R.id.scanTitle)
         ViewCompat.setAccessibilityHeading(scanTitle, true)
-        previewView = findViewById(R.id.previewView)
-        frozenPreview = findViewById(R.id.frozenPreview)
+        preview = ScanPreview(findViewById(R.id.previewView), findViewById(R.id.frozenPreview))
         decodedValueText = findViewById(R.id.decodedValueText)
-        resultDetailsHeading = findViewById(R.id.resultDetailsHeading)
-        detailsToggle = DetailsToggle(resultDetailsHeading, findViewById(R.id.resultDetailsRegion), findViewById(R.id.resultDetailsCard), DetailsExpandedStore(applicationContext)).also { it.bind() }
-        resultDetailViews = ResultDetailViews(
-            identity = findViewById(R.id.resultIdentity),
-            lookup = findViewById(R.id.resultLookup),
-            rest = findViewById(R.id.resultMoreDetails),
+        detailsCard = ResultDetailsCard(
+            toggle = DetailsToggle(findViewById(R.id.resultDetailsHeading), findViewById(R.id.resultDetailsRegion), findViewById(R.id.resultDetailsCard), DetailsExpandedStore(applicationContext)),
+            lines = ResultDetailViews(
+                identity = findViewById(R.id.resultIdentity),
+                lookup = findViewById(R.id.resultLookup),
+                rest = findViewById(R.id.resultMoreDetails),
+            ),
+            lookupOffHint = findViewById(R.id.lookupOffHint),
+            lookupOffSettingsButton = findViewById(R.id.lookupOffSettingsButton),
+            onOpenSettings = { startActivity(lookupSettingsIntent(this)) },
         )
-        lookupOffHint = findViewById(R.id.lookupOffHint)
-        lookupOffSettingsButton = findViewById(R.id.lookupOffSettingsButton)
-        lookupOffSettingsButton.setOnClickListener { startActivity(lookupSettingsIntent(this)) }
         resultActions = ScanResultActions(this, onScanAgain = ::scanAgain, onCopy = ::copyResult, onUseCode = ::useThisCode)
         bindResultCard(findViewById(R.id.resultCard), decodedValueText, resultActions.container)
         noCodeHintText = findViewById(R.id.noCodeHintText)
@@ -417,12 +402,8 @@ class ScanActivity : AppCompatActivity() {
                 val description = lastDecodedDescription ?: lastDecodedValue.orEmpty()
                 decodedValueText.text = endSentence(resources.wordingText(OutcomeKeys.decodedValue, withPaymentNotice(resources, description, restoredContent)))
                 decodedValueText.setTextIsSelectable(true)
-                if (lastDecodedDetails.all.isNotEmpty()) {
-                    detailsToggle.show(true)
-                    detailsReader.updateButton()
-                    resultDetailViews.show(lastDecodedDetails)
-                }
-                setLookupOffHint(savedInstanceState.getBoolean(STATE_LOOKUP_OFF_HINT))
+                showDetails(lastDecodedDetails)
+                detailsCard.showsLookupOff = savedInstanceState.getBoolean(STATE_LOOKUP_OFF_HINT)
                 resultActions.offerUseCode(true)
                 enterResultState()
                 // ScannedContent is not Parcelable (see this field's own KDoc), so a
@@ -484,7 +465,7 @@ class ScanActivity : AppCompatActivity() {
         outState.putString(STATE_LINK_APP, lastLinkApp?.name)
         outState.putString(STATE_LINK_APP_PACKAGE, lastLinkApp?.packageName)
         outState.putStringArrayList(STATE_DECODED_DETAIL_LINES, ArrayList(lastDecodedDetails.all))
-        outState.putBoolean(STATE_LOOKUP_OFF_HINT, lookupOffHintShown)
+        outState.putBoolean(STATE_LOOKUP_OFF_HINT, detailsCard.showsLookupOff)
         outState.putInt(STATE_LOOKUP_LINE_COUNT, lastDecodedDetails.lookup.size)
         outState.putInt(STATE_IDENTITY_LINE_COUNT, lastDecodedDetails.identity.size)
         outState.putBoolean(STATE_LABEL_OFFERED, personalLabels.saveOffered)
@@ -515,7 +496,7 @@ class ScanActivity : AppCompatActivity() {
             recreate()
             return
         }
-        detailsToggle.refresh()
+        detailsCard.refresh()
         signals.channels = channelSettingsStore.load()
         // The settings screen may have changed the sounds channels since this screen
         // was last visible; re-sync without re-entering onSoundsToggled (same technique
@@ -544,7 +525,7 @@ class ScanActivity : AppCompatActivity() {
         // M2: the person may have turned product lookup on through "Turn on in Settings" and come
         // back to a result that still says it is off: drop the hint and look the product up now,
         // as a fresh scan would. With lookup still off nothing changes, and nothing is said.
-        if (decodeHandled && lookupOffHintShown && lookupSettingsStore.isEnabled()) {
+        if (decodeHandled && detailsCard.showsLookupOff && lookupSettingsStore.isEnabled()) {
             startProductLookup(lastDecodedContent ?: ScannedContent.PlainText(lastDecodedValue.orEmpty()))
         }
         // The user may have just come back from the system vibration settings; say so
@@ -650,7 +631,7 @@ class ScanActivity : AppCompatActivity() {
         noCodeHint.reset()
         noCodeHintText.visibility = View.GONE
         torch.onScanStart()
-        codeScanner.start(this, previewView)
+        codeScanner.start(this, preview.live)
         signals.tone.start()
         // The state machine starts in SEARCHING (see GuidanceStateMachine), and no
         // frame has arrived yet, so this is the same "no box" case handleFrame handles
@@ -895,10 +876,7 @@ class ScanActivity : AppCompatActivity() {
         // The on-screen half of that decision: speech stays the bare sentence
         // above, but every field content carries is shown here, one per line.
         val details = resultDetailLinesFor(resources, content, lastDecodedFormatName, opensIn)
-        lastDecodedDetails = details
-        detailsToggle.show(!(details.all.isEmpty()))
-        detailsReader.updateButton()
-        resultDetailViews.show(details)
+        showDetails(details)
         personalLabels.startCode(content)
         rebuildResultActions(content, value)
         val text = endSentence(resources.wordingText(OutcomeKeys.decodedValue, withPaymentNotice(resources, description, content)))
@@ -939,7 +917,7 @@ class ScanActivity : AppCompatActivity() {
      * is off and the preview hidden, so the frame frozen then is kept rather than captured again.
      */
     private fun stopCameraForResult(): Bitmap? {
-        val frozenFrame = if (resultStateShown) heldFrozenFrame else runCatching { capturePreviewFrame() }.getOrNull()
+        val frozenFrame = preview.frameForResult()
         signals.tone.stop()
         codeScanner.stop()
         // The result takes the hint's place.
@@ -974,7 +952,6 @@ class ScanActivity : AppCompatActivity() {
         lastDecodedValue = null
         lastDecodedDescription = null
         lastLinkApp = null
-        lastDecodedDetails = ResultDetailLines()
         val message = severalCodesMessage(resources, severalCodes.size)
         renderSeveralList(message, frozenFrame)
         voiceGuide.onSpeech(SystemClock.elapsedRealtime())
@@ -985,10 +962,8 @@ class ScanActivity : AppCompatActivity() {
     private fun renderSeveralList(message: String, frozenFrame: Bitmap?) {
         decodedValueText.text = message
         decodedValueText.setTextIsSelectable(false)
-        detailsToggle.show(false)
-        detailsReader.updateButton()
-        resultDetailViews.show(ResultDetailLines())
-        setLookupOffHint(false)
+        showDetails(ResultDetailLines())
+        detailsCard.showsLookupOff = false
         val codes = severalCodes
         resultActions.showChoices(codes.map { it.description }) { index -> pickSeveral(codes[index]) }
         personalLabels.startCode(null)
@@ -1019,47 +994,21 @@ class ScanActivity : AppCompatActivity() {
     }
 
     /**
-     * The scan has finished and the camera is off, so "Torch" and "Sounds" mean nothing
-     * any more and are hidden, and the frozen preview must not be announced as the
-     * "Live camera preview". It is marked not important for accessibility rather than
-     * relabelled: the decoded value, its details and its actions follow right after it, so
-     * a label would only add a stop that tells a screen reader user nothing they can use.
-     * [leaveResultState] undoes all of it on "Scan again". Neither touches the torch logic.
+     * The scan has finished and the camera is off, so "Torch" and "Sounds" mean nothing any more
+     * and are hidden, and [frozenFrame] takes the live picture's place. [leaveResultState] undoes all
+     * of it on "Scan again". Neither touches the torch logic.
      */
     private fun enterResultState(frozenFrame: Bitmap? = null) {
-        if (!resultStateShown) {
-            previewImportanceBeforeResult = previewView.importantForAccessibility
-            resultStateShown = true
-        }
         torch.hideForResult()
         soundsSwitch.visibility = View.GONE
-        previewView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        showFrozenFrame(frozenFrame)
-    }
-
-    /**
-     * M4: the preview's SurfaceView keeps a stale frame that redraws stretched when the screen scrolls, so
-     * on a result it is hidden and [frame] stands in for it in [frozenPreview] (fixed scale, not for
-     * accessibility). With no frame (none captured, or a result restored after a rotation: the bitmap is
-     * never saved) both stay hidden, a judgement call: a blank gap is better than a distorted picture.
-     */
-    private fun showFrozenFrame(frame: Bitmap?) {
-        heldFrozenFrame = frame
-        previewView.visibility = View.GONE
-        if (frame != null) frozenPreview.setImageBitmap(frame) else frozenPreview.setImageDrawable(null)
-        frozenPreview.visibility = if (frame != null) View.VISIBLE else View.GONE
+        preview.freeze(frozenFrame)
     }
 
     /** Scanning again: the switches return with their real state, and the preview is live (and described) again. */
     private fun leaveResultState() {
-        resultStateShown = false
         soundsSwitch.visibility = View.VISIBLE
         torch.showAfterResult()
-        previewView.importantForAccessibility = previewImportanceBeforeResult
-        heldFrozenFrame = null
-        frozenPreview.setImageDrawable(null)
-        frozenPreview.visibility = View.GONE
-        previewView.visibility = View.VISIBLE
+        preview.showLive()
     }
 
     /** See [finishDecoding]'s and [onCreate]'s calls for when this applies. */
@@ -1073,11 +1022,11 @@ class ScanActivity : AppCompatActivity() {
      * [LOOKUP_ANNOUNCE_WAIT_MILLIS]: [finishDecoding] holds it, [onLookupAnswer] settles it.
      */
     private fun startProductLookup(content: ScannedContent): Boolean {
-        setLookupOffHint(false)
+        detailsCard.showsLookupOff = false
         return productLookup.start(
             content,
             onSwitchedOff = {
-                setLookupOffHint(true)
+                detailsCard.showsLookupOff = true
                 personalLabels.offerSave()
             },
             // Never looked up (a medicine outside CIMA's reach): nothing will name it, so offer a name.
@@ -1138,7 +1087,7 @@ class ScanActivity : AppCompatActivity() {
             return
         }
         productLookup.cancel()
-        setLookupOffHint(false)
+        detailsCard.showsLookupOff = false
         rebuildResultActions(content, lastDecodedValue.orEmpty())
         handleLookupResult(ProductLookupResult.PersonalLabel(name), speakResult = false)
     }
@@ -1155,26 +1104,14 @@ class ScanActivity : AppCompatActivity() {
         decodedValueText.text = endSentence(resources.wordingText(OutcomeKeys.decodedValue, description))
     }
 
-    /** Shows [lines] as the lookup's part of the details, in place of the previous lookup lines. */
-    private fun replaceLookupLines(lines: List<String>) {
-        lastDecodedDetails = lastDecodedDetails.withLookup(lines)
-        detailsToggle.show(!(lastDecodedDetails.all.isEmpty()))
+    private fun showDetails(details: ResultDetailLines) {
+        lastDecodedDetails = details
         detailsReader.updateButton()
-        resultDetailViews.show(lastDecodedDetails)
+        detailsCard.show(details)
     }
 
-    /**
-     * With the lookup switch off and nothing saved for a product code, the details say so
-     * and offer "Turn on in Settings". Shown only -- never spoken, so repeated scans stay quiet.
-     * Cleared on "Scan again" and by every new decode.
-     */
-    private fun setLookupOffHint(show: Boolean) {
-        lookupOffHintShown = show
-        val visibility = if (show) View.VISIBLE else View.GONE
-        lookupOffHint.visibility = visibility
-        lookupOffSettingsButton.visibility = visibility
-        if (show) detailsToggle.show(true)
-    }
+    /** Shows [lines] as the lookup's part of the details, in place of the previous lookup lines. */
+    private fun replaceLookupLines(lines: List<String>) = showDetails(lastDecodedDetails.withLookup(lines))
 
     /**
      * Adds [result]'s detail lines to whatever is already on screen and speaks its
@@ -1185,7 +1122,6 @@ class ScanActivity : AppCompatActivity() {
     private fun handleLookupResult(result: ProductLookupResult, speakResult: Boolean = true) {
         replaceLookupLines(productLookupDetailLines(resources, result))
         showProductName(productNameFor(resources, result))
-        detailsToggle.show(true)
         // A CIMA answer with a patient leaflet adds it as a link (it opens a web page), through
         // the same confirmation dialog as "Open link".
         (result as? ProductLookupResult.MedicineFound)?.let(::medicineLeafletLink)?.let { leaflet ->
@@ -1278,13 +1214,10 @@ class ScanActivity : AppCompatActivity() {
 
         decodedValueText.text = ""
         decodedValueText.setTextIsSelectable(false)
-        lastDecodedDetails = ResultDetailLines()
-        detailsToggle.show(false)
-        detailsReader.updateButton()
-        resultDetailViews.show(ResultDetailLines())
+        showDetails(ResultDetailLines())
         resultActions.clear()
         personalLabels.startCode(null)
-        setLookupOffHint(false)
+        detailsCard.showsLookupOff = false
         resultActions.offerUseCode(false)
         leaveResultState()
         startScanning()

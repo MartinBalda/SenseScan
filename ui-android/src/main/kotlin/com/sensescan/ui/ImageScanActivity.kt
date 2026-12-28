@@ -6,9 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.Button
 import android.widget.TextView
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -117,8 +115,6 @@ class ImageScanActivity : AppCompatActivity() {
         get() = thumbnail.loader
         set(loader) { thumbnail.loader = loader }
 
-    private lateinit var detailsHeading: TextView
-    private lateinit var detailsToggle: DetailsToggle
 
     /** "Read details", and the details that follow the outcome by themselves; see [DetailsReader]. */
     private val detailsReader by lazy {
@@ -131,9 +127,7 @@ class ImageScanActivity : AppCompatActivity() {
         )
     }
 
-    private lateinit var detailViews: ResultDetailViews
-    private lateinit var lookupOffHint: TextView
-    private lateinit var lookupOffSettingsButton: Button
+    private lateinit var detailsCard: ResultDetailsCard
 
     /** A product code was read with the lookup switch off and nothing saved; see [rebuildDetails]. */
     private var lookupOffHintShown = false
@@ -193,7 +187,7 @@ class ImageScanActivity : AppCompatActivity() {
     private var chosenDescription: String? = null
 
     /** Every field [chosenValue]'s content carries, built once by [imageScanReadOf] and
-     * shown on [detailViews] for the one-code outcome, in three parts (identity, lookup, rest); see
+     * shown on [detailsCard] for the one-code outcome, in three parts (identity, lookup, rest); see
      * [resultDetailLinesFor]. */
     private var chosenDetails = ResultDetailLines()
 
@@ -303,16 +297,17 @@ class ImageScanActivity : AppCompatActivity() {
         updateScreenTitle()
         outcomeText = findViewById(R.id.imageScanOutcomeText)
         thumbnail = ImageThumbnail(findViewById(R.id.imageScanThumbnail), ImageThumbnailLoader.create(this))
-        detailsHeading = findViewById(R.id.imageScanDetailsHeading)
-        detailsToggle = DetailsToggle(detailsHeading, findViewById(R.id.imageScanDetailsRegion), findViewById(R.id.imageScanDetailsCard), DetailsExpandedStore(applicationContext)).also { it.bind() }
-        detailViews = ResultDetailViews(
-            identity = findViewById(R.id.imageScanIdentity),
-            lookup = findViewById(R.id.imageScanLookup),
-            rest = findViewById(R.id.imageScanMoreDetails),
+        detailsCard = ResultDetailsCard(
+            toggle = DetailsToggle(findViewById(R.id.imageScanDetailsHeading), findViewById(R.id.imageScanDetailsRegion), findViewById(R.id.imageScanDetailsCard), DetailsExpandedStore(applicationContext)),
+            lines = ResultDetailViews(
+                identity = findViewById(R.id.imageScanIdentity),
+                lookup = findViewById(R.id.imageScanLookup),
+                rest = findViewById(R.id.imageScanMoreDetails),
+            ),
+            lookupOffHint = findViewById(R.id.lookupOffHint),
+            lookupOffSettingsButton = findViewById(R.id.lookupOffSettingsButton),
+            onOpenSettings = { startActivity(lookupSettingsIntent(this)) },
         )
-        lookupOffHint = findViewById(R.id.lookupOffHint)
-        lookupOffSettingsButton = findViewById(R.id.lookupOffSettingsButton)
-        lookupOffSettingsButton.setOnClickListener { startActivity(lookupSettingsIntent(this)) }
         actions = ImageResultActions(
             activity = this,
             source = { chosenSource },
@@ -567,7 +562,7 @@ class ImageScanActivity : AppCompatActivity() {
             recreate()
             return
         }
-        detailsToggle.refresh()
+        detailsCard.refresh()
         volumeNotice.check()
         val content = chosenContent
         if (lookupOffHintShown && outcome == Outcome.ONE && content != null && lookupSettingsStore.isEnabled()) {
@@ -1039,14 +1034,9 @@ class ImageScanActivity : AppCompatActivity() {
      * whether a stale value happens to still be set.
      */
     private fun rebuildDetails() {
-        val details = if (outcome == Outcome.ONE) chosenDetails else ResultDetailLines()
         // Shown only, never announced, and only for the chosen single code.
-        val showLookupHint = lookupOffHintShown && outcome == Outcome.ONE
-        val hintVisibility = if (showLookupHint) View.VISIBLE else View.GONE
-        lookupOffHint.visibility = hintVisibility
-        lookupOffSettingsButton.visibility = hintVisibility
-        detailsToggle.show(!(details.all.isEmpty() && !showLookupHint))
-        detailViews.show(details)
+        detailsCard.showsLookupOff = lookupOffHintShown && outcome == Outcome.ONE
+        detailsCard.show(if (outcome == Outcome.ONE) chosenDetails else ResultDetailLines())
         detailsReader.updateButton()
     }
 
