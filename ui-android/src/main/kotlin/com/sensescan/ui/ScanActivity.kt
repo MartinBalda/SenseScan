@@ -3,9 +3,7 @@ package com.sensescan.ui
 import com.sensescan.guidance.result.PrimaryResultAction
 import com.sensescan.guidance.result.primaryActionFor
 import android.Manifest
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Bundle
@@ -22,7 +20,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
-import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -45,8 +42,6 @@ import com.sensescan.guidance.audio.planSearchTone
 import com.sensescan.guidance.channels.Channel
 import com.sensescan.guidance.channels.GuidanceChannels
 import com.sensescan.guidance.content.ScannedContent
-import com.sensescan.guidance.content.WifiAddOutcome
-import com.sensescan.guidance.content.wifiAddOutcomeOf
 import com.sensescan.guidance.cue.CueSmoother
 import com.sensescan.guidance.cue.computeCue
 import com.sensescan.guidance.haptics.HapticDriver
@@ -70,7 +65,6 @@ import com.sensescan.scanner.CodeScanner
 import com.sensescan.scanner.DecodedBarcode
 import com.sensescan.scanner.barcodeFormatNameFor
 import com.sensescan.scanner.scannedContentForRestored
-import com.sensescan.scanner.scannedContentFromZxingText
 import com.sensescan.ui.lookup.CachingProductLookup
 import com.sensescan.ui.lookup.Gs1Credentials
 import com.sensescan.ui.lookup.Gs1ProxySettings
@@ -88,7 +82,6 @@ import com.sensescan.ui.lookup.productCacheFile
 import com.sensescan.ui.lookup.productLookupSpokenTextFor
 import com.sensescan.ui.lookup.productNameFor
 import com.sensescan.ui.lookup.productLookupUserAgent
-import kotlin.math.roundToInt
 
 /**
  * Public scan screen: real camera, real ML Kit, the full guidance pipeline (state
@@ -369,15 +362,11 @@ class ScanActivity : AppCompatActivity() {
             }
         }
 
-    /**
-     * See [performWifiAddNetworkAction]'s KDoc for why "Connect" needs this rather
-     * than plain `startActivity`. Reopened the same day: launching for a result was not
-     * enough on its own -- see [handleWifiAddNetworkResult] for the second half.
-     */
-    private val wifiAddNetworkLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            handleWifiAddNetworkResult(result)
-        }
+    /** Opens what the result's actions lead to; what it says goes through the scan's own voice. */
+    private val contentLauncher = ContentLauncher(this) { text ->
+        speechRenderer.speakTextQueued(text)
+        voiceGuide.onSpeech(SystemClock.elapsedRealtime())
+    }
 
     /** "Scan the package text": the package-text screen answers with the name it saved, or is cancelled. */
     private val packageTextLauncher =
@@ -1886,7 +1875,7 @@ class ScanActivity : AppCompatActivity() {
                 // The password is read only when this is tapped.
                 showWifiPassword = { wifi, password -> showWifiPasswordDialog(wifi, password) { announceCopied() } },
                 showTwoFactorSecret = { setup, secret -> showTwoFactorSecretDialog(setup, secret) { announceCopied() } },
-                perform = { intent -> performContentAction(intent) },
+                perform = { intent -> contentLauncher.open(intent) },
             ),
         )
         // The primary action is the first content action, or scanning again when there is none.
@@ -1952,108 +1941,14 @@ class ScanActivity : AppCompatActivity() {
 
     private fun addResultActionButton(label: String, onClick: () -> Unit) = resultActionsContainer.addActionButton(label, onClick = onClick)
 
-    /**
-     * "Open link"'s confirmation: names the real host and every warning
-     * [ContentActions.openLinkDialogMessage] found before anything opens, per the
-     * feature's "announce first, act never" rule. Only tapping "Open" does
-     * anything: it starts [pdfLinkFlow], which asks the link's server what it leads to, opens
-     * a PDF in the PDF reader and sends everything else to the browser. "Cancel" (or leaving
-     * the dialog) does nothing, and nothing is requested before "Open".
-     */
-    internal fun showOpenLinkDialog(link: ScannedContent.WebLink) {
-        AlertDialog.Builder(this)
-            .setMessage(ContentActions.openLinkDialogMessage(resources, link, lastLinkApp?.nameFor(link.url)))
-            .setPositiveButton(R.string.sensescan_open_link_dialog_open) { _, _ -> pdfLinkFlow.open(link.url) }
-            .setNegativeButton(R.string.sensescan_open_link_dialog_cancel, null)
-            .show()
-    }
+    /** "Open" starts [pdfLinkFlow], which opens a PDF in the PDF reader and sends everything else to the browser. */
+    internal fun showOpenLinkDialog(link: ScannedContent.WebLink) = contentLauncher.confirmOpenLink(link, lastLinkApp) { url -> pdfLinkFlow.open(url) }
 
-    /**
-     * The browser, exactly as "Open" did before the PDF flow existed; [pdfLinkFlow] falls
-     * back to it for anything that is not a PDF. Internal only so a test can wire it in.
-     */
-    internal fun openLinkInBrowser(url: String) {
-        performContentAction(lastLinkApp?.openIntentFor(url) ?: ContentActions.openLinkIntent(url, null))
-    }
+    /** Internal only so a test can wire it into [pdfLinkFlow]. */
+    internal fun openLinkInBrowser(url: String) = contentLauncher.openLink(url, lastLinkApp)
 
-    /**
-     * "Connect": Android's own add-network confirmation from API 30 (see
-     * [ContentActions.canSuggestWifiNetwork]); below that, or for a security type
-     * suggestions cannot express (WEP, unknown), this only opens plain Wi-Fi settings
-     * and tells the user which network to choose there -- the password is never
-     * touched in that fallback at all.
-     *
-     * Internal (rather than private) only so a Robolectric test can call it directly
-     * without first driving a whole decode through the camera pipeline -- see
-     * `WifiConnectLaunchTest`.
-     */
-    internal fun connectToWifi(wifi: ScannedContent.Wifi, rawValue: String) {
-        val addNetworkIntent = if (ContentActions.canSuggestWifiNetwork(wifi.security)) {
-            ContentActions.wifiAddNetworkIntent(wifi, rawValue)
-        } else {
-            null
-        }
-        if (addNetworkIntent != null) {
-            performWifiAddNetworkAction(addNetworkIntent)
-        } else if (performContentAction(ContentActions.wifiSettingsIntent())) {
-            speechRenderer.speakTextQueued(resources.wordingText(OutcomeKeys.wifiChooseNetwork, wifi.ssid))
-            voiceGuide.onSpeech(SystemClock.elapsedRealtime())
-        }
-    }
-
-    /**
-     * [addNetworkIntent] must be started *for a result*, not with plain
-     * [android.app.Activity.startActivity] -- on Android 11, `Settings`' own
-     * `AddAppNetworksActivity` reads the calling package to decide who is asking, which
-     * a plain `startActivity` never supplies, so the system dialog finished itself in
-     * about 40 ms with nothing shown (found by the tester on a Moto G9 Plus). Routing
-     * through [wifiAddNetworkLauncher] -- registered at construction, same as
-     * [requestCameraPermission] -- supplies that calling package the way `Settings`
-     * expects on every API level this intent can be built on. The result must be read:
-     * for a network already saved on the phone Android shows nothing and returns
-     * "already exists" at once, so [handleWifiAddNetworkResult] is the only thing that
-     * tells the user (see [ContentActions.wifiAddResultMessage]).
-     */
-    private fun performWifiAddNetworkAction(addNetworkIntent: Intent) {
-        try {
-            wifiAddNetworkLauncher.launch(addNetworkIntent)
-        } catch (error: ActivityNotFoundException) {
-            speechRenderer.speakTextQueued(resources.wordingText(OutcomeKeys.noApp))
-            voiceGuide.onSpeech(SystemClock.elapsedRealtime())
-        }
-    }
-
-    /**
-     * Reopened: when the scanned network is already saved on the phone, Android's
-     * own add-network dialog shows nothing at all and finishes at once -- found by the
-     * tester with an invented network still working while a real, already-saved one did
-     * not. [wifiAddOutcomeOf] reads [result] to tell that apart from an actual add or
-     * failure; only [WifiAddOutcome.ALREADY_SAVED] and [WifiAddOutcome.FAILED] are
-     * spoken here, since those are the two outcomes with no dialog UI of their own to
-     * have told the user already -- see [WifiAddOutcome]'s own KDoc.
-     */
-    private fun handleWifiAddNetworkResult(result: ActivityResult) {
-        val message = ContentActions.wifiAddResultMessage(resources, result.resultCode, result.data) ?: return
-        speechRenderer.speakTextQueued(message)
-        voiceGuide.onSpeech(SystemClock.elapsedRealtime())
-    }
-
-    /**
-     * Starts [intent], the one place any T11 action actually acts. Every action is
-     * reached only through an explicit tap the user made with TalkBack (a button or a
-     * dialog's "Open"), never automatically. Returns whether it started, so a caller
-     * that has more to say only when it actually launched (see [connectToWifi]) can
-     * check that first. A missing handler announces the same "no app" message
-     * [speechRenderer] already uses for every other queued announcement on this screen.
-     */
-    private fun performContentAction(intent: Intent): Boolean = try {
-        startActivity(intent)
-        true
-    } catch (error: ActivityNotFoundException) {
-        speechRenderer.speakTextQueued(resources.wordingText(OutcomeKeys.noApp))
-        voiceGuide.onSpeech(SystemClock.elapsedRealtime())
-        false
-    }
+    /** Internal only so a test can call it without driving a whole decode through the camera. */
+    internal fun connectToWifi(wifi: ScannedContent.Wifi, rawValue: String) = contentLauncher.connectToWifi(wifi, rawValue)
 
     private companion object {
         /** How long after the title takes focus TalkBack gets before the first-time hint. */

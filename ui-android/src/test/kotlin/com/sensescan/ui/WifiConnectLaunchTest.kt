@@ -36,12 +36,7 @@ import kotlin.test.assertTrue
  * distinguishes the fix from the bug; a first version of this test that only checked
  * `getNextStartedActivityForResult()` for non-null passed against the unfixed code too.
  *
- * `ImageScanActivity` carries the identical fix (see
- * [ImageScanActivity.performWifiAddNetworkAction] and, for the reopened bug below,
- * [ImageScanActivity.handleWifiAddNetworkResult]) but is not covered by a matching
- * Robolectric test here: its `onCreate` constructs [com.sensescan.scanner.ImageCodeReader],
- * which touches ML Kit and throws `IllegalStateException: MlKitContext has not been
- * initialized` under Robolectric -- the same gap T15 already recorded for this screen.
+ * [ContentLauncher] serves both scan screens; `ContentLauncherTest` pins it on each of them.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [30])
@@ -72,7 +67,7 @@ class WifiConnectLaunchTest {
      * the dialog shows nothing and finishes at once for that case, and the app ignored
      * the result. [ShadowTextToSpeech.getSpokenTextList] is asserted rather than any
      * on-screen text, since [ScanActivity] has no separate transient-message view (see
-     * [ScanActivity.handleWifiAddNetworkResult]'s KDoc) -- speech is the only channel
+     * [ContentLauncher]'s KDoc) -- speech is the only channel
      * this outcome reaches the user through.
      */
     @Test

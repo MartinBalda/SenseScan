@@ -2,7 +2,6 @@ package com.sensescan.ui
 
 import com.sensescan.guidance.result.PrimaryResultAction
 import com.sensescan.guidance.result.primaryActionFor
-import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -20,10 +19,8 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.activity.result.ActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.IntentCompat
 import androidx.core.os.BundleCompat
@@ -33,9 +30,7 @@ import com.sensescan.feedback.speech.SpeechRenderer
 import com.sensescan.feedback.speech.SpeechStatus
 import com.sensescan.guidance.channels.Channel
 import com.sensescan.guidance.content.ScannedContent
-import com.sensescan.guidance.content.WifiAddOutcome
 import com.sensescan.guidance.content.midSentence
-import com.sensescan.guidance.content.wifiAddOutcomeOf
 import com.sensescan.guidance.haptics.planHaptics
 import com.sensescan.guidance.state.GuidanceState
 import com.sensescan.guidance.wording.DocumentKeys
@@ -68,7 +63,6 @@ import com.sensescan.ui.lookup.productCacheFile
 import com.sensescan.ui.lookup.productLookupSpokenTextFor
 import com.sensescan.ui.lookup.productNameFor
 import com.sensescan.ui.lookup.productLookupUserAgent
-import kotlin.math.roundToInt
 
 /**
  * Reads a code from a still image, with no camera, tone, search ping or
@@ -297,15 +291,8 @@ class ImageScanActivity : AppCompatActivity() {
     private val pickFile =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> onFilePicked(uri) }
 
-    /**
-     * See [ScanActivity.performWifiAddNetworkAction]'s KDoc for why "Connect"
-     * needs this rather than plain `startActivity`. Reopened the same day: see
-     * [handleWifiAddNetworkResult] for the second half.
-     */
-    private val wifiAddNetworkLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            handleWifiAddNetworkResult(result)
-        }
+    /** Opens what the result's actions lead to; what it says never replaces the outcome on screen. */
+    private val contentLauncher = ContentLauncher(this) { text -> announceTransient(text) }
 
     /** "Scan the package text": the package-text screen answers with the name it saved, or is cancelled. */
     private val packageTextLauncher =
@@ -1335,7 +1322,7 @@ class ImageScanActivity : AppCompatActivity() {
                     showTwoFactorSecret = { setup, secret ->
                         showTwoFactorSecretDialog(setup, secret) { announceTransient(resources.wordingText(OutcomeKeys.copiedToClipboard)) }
                     },
-                    perform = { intent -> performContentAction(intent) },
+                    perform = { intent -> contentLauncher.open(intent) },
                 ),
             )
         }.orEmpty()
@@ -1408,81 +1395,14 @@ class ImageScanActivity : AppCompatActivity() {
 
     private fun addActionButton(label: String, onClick: () -> Unit) = actionsContainer.addActionButton(label, onClick = onClick)
 
-    /**
-     * "Open link"'s confirmation, same rule and wording as [ScanActivity]'s own: "Open"
-     * starts [pdfLinkFlow] (link check, then PDF reader or browser).
-     */
-    internal fun showOpenLinkDialog(link: ScannedContent.WebLink) {
-        AlertDialog.Builder(this)
-            .setMessage(ContentActions.openLinkDialogMessage(resources, link, chosenLinkApp?.nameFor(link.url)))
-            .setPositiveButton(R.string.sensescan_open_link_dialog_open) { _, _ -> pdfLinkFlow.open(link.url) }
-            .setNegativeButton(R.string.sensescan_open_link_dialog_cancel, null)
-            .show()
-    }
+    /** See [ScanActivity.showOpenLinkDialog]. */
+    internal fun showOpenLinkDialog(link: ScannedContent.WebLink) = contentLauncher.confirmOpenLink(link, chosenLinkApp) { url -> pdfLinkFlow.open(url) }
 
     /** See [ScanActivity.openLinkInBrowser]. */
-    internal fun openLinkInBrowser(url: String) {
-        performContentAction(chosenLinkApp?.openIntentFor(url) ?: ContentActions.openLinkIntent(url, null))
-    }
+    internal fun openLinkInBrowser(url: String) = contentLauncher.openLink(url, chosenLinkApp)
 
-    /**
-     * "Connect", same rule as [ScanActivity.connectToWifi]: the system dialog from API
-     * 30, else plain Wi-Fi settings.
-     *
-     * Internal (rather than private) only so a Robolectric test can call it directly --
-     * see `WifiConnectLaunchTest`.
-     */
-    internal fun connectToWifi(wifi: ScannedContent.Wifi, rawValue: String) {
-        val addNetworkIntent = if (ContentActions.canSuggestWifiNetwork(wifi.security)) {
-            ContentActions.wifiAddNetworkIntent(wifi, rawValue)
-        } else {
-            null
-        }
-        if (addNetworkIntent != null) {
-            performWifiAddNetworkAction(addNetworkIntent)
-        } else if (performContentAction(ContentActions.wifiSettingsIntent())) {
-            announceTransient(resources.wordingText(OutcomeKeys.wifiChooseNetwork, wifi.ssid))
-        }
-    }
-
-    /**
-     * Same fix as [ScanActivity.performWifiAddNetworkAction] -- see its KDoc for
-     * why [addNetworkIntent] must be started for a result rather than with plain
-     * `startActivity`.
-     */
-    private fun performWifiAddNetworkAction(addNetworkIntent: Intent) {
-        try {
-            wifiAddNetworkLauncher.launch(addNetworkIntent)
-        } catch (error: ActivityNotFoundException) {
-            announceTransient(resources.wordingText(OutcomeKeys.noApp))
-        }
-    }
-
-    /**
-     * Reopened: same fix as [ScanActivity.handleWifiAddNetworkResult] -- see its
-     * KDoc for why [result] must be read at all, and [WifiAddOutcome]'s KDoc for why
-     * only [WifiAddOutcome.ALREADY_SAVED] and [WifiAddOutcome.FAILED] are announced.
-     * Uses [announceTransient], the same mechanism "no app" already uses on this
-     * screen, so this message never overwrites [outcomeText]'s own outcome (see
-     * [announceTransient]'s KDoc).
-     */
-    private fun handleWifiAddNetworkResult(result: ActivityResult) {
-        ContentActions.wifiAddResultMessage(resources, result.resultCode, result.data)?.let { announceTransient(it) }
-    }
-
-    /**
-     * Starts [intent], the one place any T11 action actually acts, reached only
-     * through an explicit tap. Returns whether it started, so [connectToWifi] only
-     * follows up when it actually launched. A missing handler is announced through
-     * [announceTransient].
-     */
-    private fun performContentAction(intent: Intent): Boolean = try {
-        startActivity(intent)
-        true
-    } catch (error: ActivityNotFoundException) {
-        announceTransient(resources.wordingText(OutcomeKeys.noApp))
-        false
-    }
+    /** See [ScanActivity.connectToWifi]. */
+    internal fun connectToWifi(wifi: ScannedContent.Wifi, rawValue: String) = contentLauncher.connectToWifi(wifi, rawValue)
 
     /**
      * Announces a one-off T11 action message (a missing handler, or which network to

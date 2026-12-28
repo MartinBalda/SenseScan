@@ -34,11 +34,9 @@ import com.sensescan.guidance.wording.PhraseKey
  * The system-mediated intents behind T11's tester-approved actions -- shared by
  * [ScanActivity] and [ImageScanActivity] so both screens act identically on the same
  * [ScannedContent]. Everything here only builds an [Intent] (or picks which of two to
- * build, for Wi-Fi); nothing starts an activity by itself. Each screen stays the one
- * place that actually calls `startActivity`, catches
- * [android.content.ActivityNotFoundException] and announces the outcome through its
- * own existing speech path -- see [ScanActivity.performContentAction] and
- * [ImageScanActivity.performContentAction].
+ * build, for Wi-Fi); nothing starts an activity by itself. [ContentLauncher] is the one
+ * place that calls `startActivity`, catches [android.content.ActivityNotFoundException] and
+ * tells the person, through each screen's own way of speaking.
  *
  * Per the feature's scope: **Payment, ProductNumber, PlainText, Email, Sms and
  * GeoPoint have no action here at all** -- the actionable kinds are a link, Wi-Fi, a
