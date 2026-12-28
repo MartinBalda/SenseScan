@@ -252,6 +252,30 @@ class ReadDetailsTest {
         assertFalse(spoken().any { it.contains("hunter2pass") }, "spoken: ${spoken()}")
     }
 
+    @Test
+    fun `image Read details goes through TalkBack when it is on, and the app voice stays quiet`() {
+        talkBackOn()
+        val activity = imageActivity(shown = true)
+        activity.simulateDecodedForTest(plain, "hello", BarcodeFormatName.QR_CODE)
+        val text = activity.shownDetailLines().joinToString(". ")
+
+        activity.findViewById<Button>(R.id.readDetailsButton).performClick()
+
+        assertEquals(listOf(text), announcements())
+        assertFalse(spoken().contains(text), "spoken: ${spoken()}")
+    }
+
+    @Test
+    fun `image details are announced once with the setting on and TalkBack on`() {
+        talkBackOn()
+        DetailsReadingStore(context).setEnabled(true)
+        val activity = imageActivity(shown = true)
+        activity.simulateDecodedForTest(plain, "hello", BarcodeFormatName.QR_CODE)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(listOf(activity.shownDetailLines().joinToString(". ")), announcements())
+    }
+
     // -- stop reading without TalkBack -------------------------------------------
 
     private fun readButton(activity: android.app.Activity) = activity.findViewById<Button>(R.id.readDetailsButton)
