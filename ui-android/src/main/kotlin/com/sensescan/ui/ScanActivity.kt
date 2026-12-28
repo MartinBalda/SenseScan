@@ -63,23 +63,14 @@ import com.sensescan.scanner.CodeScanner
 import com.sensescan.scanner.DecodedBarcode
 import com.sensescan.scanner.barcodeFormatNameFor
 import com.sensescan.scanner.scannedContentForRestored
-import com.sensescan.ui.lookup.CachingProductLookup
-import com.sensescan.ui.lookup.Gs1Credentials
-import com.sensescan.ui.lookup.Gs1ProxySettings
-import com.sensescan.ui.lookup.gs1Source
-import com.sensescan.ui.lookup.HttpUrlConnectionTransport
 import com.sensescan.ui.lookup.PersonalLabelStore
-import com.sensescan.ui.lookup.ProductCache
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.ProductLookupResult
-import com.sensescan.ui.lookup.isDeviceOnline
 import com.sensescan.ui.lookup.medicineLeafletLink
 import com.sensescan.ui.lookup.productLookupDetailLines
 import com.sensescan.ui.lookup.personalLabelsFile
-import com.sensescan.ui.lookup.productCacheFile
 import com.sensescan.ui.lookup.productLookupSpokenTextFor
 import com.sensescan.ui.lookup.productNameFor
-import com.sensescan.ui.lookup.productLookupUserAgent
 
 /**
  * Public scan screen: real camera, real ML Kit, the full guidance pipeline (state
@@ -153,9 +144,13 @@ class ScanActivity : AppCompatActivity() {
     private lateinit var audioChannelSettingsStore: AudioChannelSettingsStore
     private lateinit var lookupSettingsStore: LookupSettingsStore
 
-    /** Internal, not private, so a Robolectric test can substitute a fake-transport
-     * client (see `ScanActivityProductLookupTest`) without touching a real network. */
-    internal lateinit var lookupClient: ProductLookupClient
+    /** Asks for the product of the code on screen; what its answer shows and says is below, from [startProductLookup] on. */
+    private val productLookup by lazy { ScreenProductLookup(this) { lookupSettingsStore.isEnabled() } }
+
+    /** Internal (rather than private) only so a Robolectric test can substitute a fake client. */
+    internal var lookupClient: ProductLookupClient
+        get() = productLookup.client
+        set(client) { productLookup.client = client }
 
     /** What "Open" in the open-link dialog runs: PDF links are downloaded and read in-app, the rest go to the browser. */
     internal lateinit var pdfLinkFlow: PdfLinkFlow
@@ -278,24 +273,8 @@ class ScanActivity : AppCompatActivity() {
      * error result set in the permission callback is reapplied (like [markResultReadNotUsed]). */
     private var cameraPermissionDenied = false
 
-    /**
-     * The token [lookupClient] returned for the lookup currently in flight, or
-     * [NO_ACTIVE_LOOKUP] when none is (no lookup started, or the scan it belonged to
-     * has since moved on). [maybeStartProductLookup] sets this; [handleLookupResult]'s
-     * caller compares its own token against this field and drops a mismatch -- the
-     * same class of stale-result bug `bcf5771` fixed before. Reset on "Scan again"
-     * ([scanAgain]) and [onDestroy], per this feature's constraint.
-     */
-    private var activeLookupToken: Int = NO_ACTIVE_LOOKUP
-
-    /**
-     * G6: the decoded-value announcement waiting for the product lookup, or null when none is.
-     * Cancelled with the scan it belongs to, like [activeLookupToken].
-     */
-    private var heldAnnouncement: Runnable? = null
-
-    /** Runs [heldAnnouncement]'s timeout; a view would queue it until attached, a handler never does. */
-    private val announceHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    /** G6: the decoded-value announcement waiting for the product lookup. */
+    private val heldAnnouncement = HeldAnnouncement()
 
     /** Save, change and delete of the user's own name for the code on screen; see [PersonalLabelController]. */
     private lateinit var personalLabels: PersonalLabelController
@@ -428,13 +407,6 @@ class ScanActivity : AppCompatActivity() {
             onReadPackageText = { key ->
                 packageTextLauncher.launch(readPackageTextIntent(this, key, lastDecodedDescription))
             },
-        )
-        val gs1Proxy = Gs1ProxySettings.fromBuildConfig()
-        val lookupTransport = HttpUrlConnectionTransport(productLookupUserAgent(applicationContext), gs1Proxy.host)
-        lookupClient = ProductLookupClient(
-            transport = lookupTransport,
-            isOnline = { isDeviceOnline(applicationContext) },
-            gs1 = gs1Source(lookupTransport, Gs1Credentials.fromBuildConfig(), gs1Proxy),
         )
         pdfLinkFlow = PdfLinkFlow(activity = this, openInBrowser = ::openLinkInBrowser)
 
@@ -638,7 +610,7 @@ class ScanActivity : AppCompatActivity() {
         // back to a result that still says it is off: drop the hint and look the product up now,
         // as a fresh scan would. With lookup still off nothing changes, and nothing is said.
         if (decodeHandled && lookupOffHintShown && lookupSettingsStore.isEnabled()) {
-            maybeStartProductLookup(lastDecodedContent ?: ScannedContent.PlainText(lastDecodedValue.orEmpty()))
+            startProductLookup(lastDecodedContent ?: ScannedContent.PlainText(lastDecodedValue.orEmpty()))
         }
         // The user may have just come back from the system vibration settings; say so
         // once per resume rather than continuously, and let the voice guide know so it
@@ -802,10 +774,8 @@ class ScanActivity : AppCompatActivity() {
         toneRenderer.stop()
         hapticRenderer.stop()
         speechRenderer.shutdown()
-        // A lookup still in flight must never touch a view after this activity is gone.
-        activeLookupToken = NO_ACTIVE_LOOKUP
-        cancelHeldAnnouncement()
-        lookupClient.shutdown()
+        heldAnnouncement.cancel()
+        productLookup.shutdown()
         personalLabels.dismiss()
         pdfLinkFlow.destroy()
         super.onDestroy()
@@ -1241,16 +1211,16 @@ class ScanActivity : AppCompatActivity() {
         // With TalkBack on, accessibility focus moves to the result below and TalkBack reads
         // it from there, so the app's own voice stays quiet for it: two voices would say it twice.
         // With TalkBack on the app does not say "Scanned" either. TalkBack off: the app speaks it.
-        cancelHeldAnnouncement()
+        heldAnnouncement.cancel()
         val spokenDescription = withPaymentNotice(resources, description, content)
         // Product lookup: started right here, but its request never delays the announcement by more
-        // than LOOKUP_ANNOUNCE_WAIT_MILLIS -- see maybeStartProductLookup's own KDoc.
-        val answerExpected = maybeStartProductLookup(content)
+        // than LOOKUP_ANNOUNCE_WAIT_MILLIS -- see startProductLookup's own KDoc.
+        val answerExpected = startProductLookup(content)
         useThisCodeButton.visibility = View.VISIBLE
         enterResultState(frozenFrame)
         // G6: while a lookup answer is expected the number is held, so a product that arrives in time
         // is announced instead of it. The text above is on screen already; only speech and focus wait.
-        if (answerExpected) holdAnnouncement(spokenDescription) else announceDecoded(spokenDescription)
+        if (answerExpected) heldAnnouncement.hold { announceDecoded(spokenDescription) } else announceDecoded(spokenDescription)
         // From this point the result is on screen; leaving by the system back
         // button now tells the caller a code was read, without ever handing over its
         // value -- see ScanContract.EXTRA_READ_NOT_USED's KDoc for why. "Accept and go back"
@@ -1395,63 +1365,34 @@ class ScanActivity : AppCompatActivity() {
     }
 
     /**
-     * Starts a product lookup for [content] when [content] is a kind this feature looks
-     * up ([CachingProductLookup.lookupFor]); called only from
-     * [finishDecoding], strictly after the offline announcement it already spoke, so a
-     * lookup -- which needs the network -- never delays or blocks it.
-     *
-     * The switch does not stop the call: [CachingProductLookup] answers from the on-device
-     * cache whatever the switch says, and with the switch off it never makes a request
-     * and says nothing when nothing is saved.
-     *
-     * Always resets [activeLookupToken] to [NO_ACTIVE_LOOKUP] first: a decode replacing
-     * whatever was on screen before must drop any lookup still in flight for the
-     * *previous* one, exactly like "Scan again" does in [scanAgain].
+     * Starts the product lookup of [content] (see [ScreenProductLookup.start]) and returns whether an
+     * answer is on its way. A request never delays the announcement by more than
+     * [LOOKUP_ANNOUNCE_WAIT_MILLIS]: [finishDecoding] holds it, [onLookupAnswer] settles it.
      */
-    private fun maybeStartProductLookup(content: ScannedContent): Boolean {
-        activeLookupToken = NO_ACTIVE_LOOKUP
+    private fun startProductLookup(content: ScannedContent): Boolean {
         setLookupOffHint(false)
-        var nothingToShow = false
-        val preferLocalizedName = resources.configuration.locales[0].language.equals(SPANISH_LANGUAGE_TAG, ignoreCase = true)
-        // lookupFor sends a Spanish medicine to CIMA and a product to Open Food Facts; it returns
-        // null for every other kind (and for a medicine of any other country), so nothing is asked.
-        // A name the user saved for this code is answered first, with no request (see CachingProductLookup).
-        val lookup = CachingProductLookup(
-            lookupClient,
-            ProductCache(productCacheFile(applicationContext)),
-            labels = PersonalLabelStore(personalLabelsFile(applicationContext)),
-        )
-        activeLookupToken = lookup.lookupFor(
+        return productLookup.start(
             content,
-            preferLocalizedName,
-            lookupSettingsStore.isEnabled(),
-            onNothingToShow = {
-                nothingToShow = true
+            onSwitchedOff = {
                 setLookupOffHint(true)
                 personalLabels.offerSave()
             },
-        ) { token, result ->
-            if (token != activeLookupToken) return@lookupFor
-            onLookupAnswer(result)
-        } ?: run {
             // Never looked up (a medicine outside CIMA's reach): nothing will name it, so offer a name.
-            personalLabels.offerSave()
-            return false
-        }
-        // True when an answer (a request's, the cache's or the user's own label) is on its way.
-        return !nothingToShow
+            onNeverLookedUp = personalLabels::offerSave,
+            onAnswer = ::onLookupAnswer,
+        )
     }
 
     /** What a lookup answer does: with an announcement held, a named product replaces the number in it. */
     private fun onLookupAnswer(result: ProductLookupResult) {
-        if (heldAnnouncement == null) {
+        if (!heldAnnouncement.isHeld) {
             handleLookupResult(result)
         } else if (productNameFor(resources, result) == null) {
             // Nothing that names it: the number goes out first, as it always did, then the result follows.
-            releaseHeldAnnouncement()
+            heldAnnouncement.release()
             handleLookupResult(result)
         } else {
-            cancelHeldAnnouncement()
+            heldAnnouncement.cancel()
             val talkBackReadsResult = isTouchExplorationOn()
             // TalkBack reads the text that now carries the product from the focus; the app voice
             // speaks the product sentence itself only when TalkBack is off.
@@ -1480,29 +1421,6 @@ class ScanActivity : AppCompatActivity() {
         }
     }
 
-    /** G6: [announceDecoded] after [LOOKUP_ANNOUNCE_WAIT_MILLIS], unless a lookup answer settles it first. */
-    private fun holdAnnouncement(spokenDescription: String) {
-        val release = Runnable {
-            heldAnnouncement = null
-            announceDecoded(spokenDescription)
-        }
-        heldAnnouncement = release
-        announceHandler.postDelayed(release, LOOKUP_ANNOUNCE_WAIT_MILLIS)
-    }
-
-    /** Drops a held announcement without saying it: the scan it belonged to is gone. */
-    private fun cancelHeldAnnouncement() {
-        heldAnnouncement?.let(announceHandler::removeCallbacks)
-        heldAnnouncement = null
-    }
-
-    /** Says a held announcement now. */
-    private fun releaseHeldAnnouncement() {
-        val release = heldAnnouncement ?: return
-        announceHandler.removeCallbacks(release)
-        release.run()
-    }
-
     /**
      * The user saved, changed or deleted the name of the code on screen. A name replaces the
      * lookup's lines and buttons with their own; a delete (null) runs the lookup again so the
@@ -1512,14 +1430,14 @@ class ScanActivity : AppCompatActivity() {
     private fun onPersonalLabelChanged(name: String?) {
         val content = lastDecodedContent ?: return
         // Naming the code settles a held announcement: it is said now, then the confirmation follows.
-        releaseHeldAnnouncement()
+        heldAnnouncement.release()
         replaceLookupLines(emptyList())
         showProductName(null)
         if (name == null) {
-            maybeStartProductLookup(content)
+            startProductLookup(content)
             return
         }
-        activeLookupToken = NO_ACTIVE_LOOKUP
+        productLookup.cancel()
         setLookupOffHint(false)
         rebuildResultActions(content, lastDecodedValue.orEmpty())
         handleLookupResult(ProductLookupResult.PersonalLabel(name), speakResult = false)
@@ -1676,9 +1594,9 @@ class ScanActivity : AppCompatActivity() {
         // report the old one as read-but-unused.
         resetResultToCancelled()
         // A product lookup still in flight for the scan just left behind must never
-        // land on the fresh one -- see maybeStartProductLookup's own KDoc.
-        activeLookupToken = NO_ACTIVE_LOOKUP
-        cancelHeldAnnouncement()
+        // land on the fresh one -- see startProductLookup's own KDoc.
+        productLookup.cancel()
+        heldAnnouncement.cancel()
         stateMachine.reset()
         cueSmoother.reset()
         hapticDriver.invalidate()
@@ -1823,9 +1741,6 @@ class ScanActivity : AppCompatActivity() {
         /** The low-volume announcement follows the first-time hint. */
         const val TALKBACK_VOLUME_EXTRA_DELAY_MILLIS = 2500L
         const val SILENT_FREQUENCY_HZ = 440f
-        /** No lookup in flight, or its scan has since moved on; never a token [ProductLookupClient.lookup] actually returns (starts at 1). */
-        const val NO_ACTIVE_LOOKUP = 0
-        const val SPANISH_LANGUAGE_TAG = "es"
         const val STATE_DECODE_HANDLED = "decodeHandled"
         const val STATE_LOOKUP_OFF_HINT = "lookupOffHint"
         const val STATE_LOOKUP_LINE_COUNT = "lookupLineCount"

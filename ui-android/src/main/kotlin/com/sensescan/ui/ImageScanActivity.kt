@@ -46,23 +46,14 @@ import com.sensescan.scanner.document.DocumentScanOutcome
 import com.sensescan.scanner.document.DocumentSource
 import com.sensescan.scanner.document.LocatedCode
 import com.sensescan.scanner.scannedContentForRestored
-import com.sensescan.ui.lookup.CachingProductLookup
-import com.sensescan.ui.lookup.Gs1Credentials
-import com.sensescan.ui.lookup.Gs1ProxySettings
-import com.sensescan.ui.lookup.gs1Source
-import com.sensescan.ui.lookup.HttpUrlConnectionTransport
 import com.sensescan.ui.lookup.PersonalLabelStore
-import com.sensescan.ui.lookup.ProductCache
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.ProductLookupResult
-import com.sensescan.ui.lookup.isDeviceOnline
 import com.sensescan.ui.lookup.medicineLeafletLink
 import com.sensescan.ui.lookup.productLookupDetailLines
 import com.sensescan.ui.lookup.personalLabelsFile
-import com.sensescan.ui.lookup.productCacheFile
 import com.sensescan.ui.lookup.productLookupSpokenTextFor
 import com.sensescan.ui.lookup.productNameFor
-import com.sensescan.ui.lookup.productLookupUserAgent
 
 /**
  * Reads a code from a still image, with no camera, tone, search ping or
@@ -166,24 +157,22 @@ class ImageScanActivity : AppCompatActivity() {
     private lateinit var volumeNotice: VolumeNotice
     private var pendingVolumeText: String? = null
 
-    /** Internal, not private, purely for parity with [ScanActivity.lookupClient];
-     * this screen itself cannot be instantiated under Robolectric (ML Kit -- see
-     * `WifiConnectLaunchTest`'s KDoc), so its wiring is covered through the shared
-     * `com.sensescan.ui.lookup` pure helpers instead of a substituted fake client here. */
-    internal lateinit var lookupClient: ProductLookupClient
+    /** Asks for the product of the chosen code; what its answer shows and says is below, from [startProductLookup] on. */
+    private val productLookup by lazy { ScreenProductLookup(this) { lookupSettingsStore.isEnabled() } }
+
+    /** See [ScanActivity.lookupClient]. */
+    internal var lookupClient: ProductLookupClient
+        get() = productLookup.client
+        set(client) { productLookup.client = client }
 
     /** See [ScanActivity.pdfLinkFlow]. */
     internal lateinit var pdfLinkFlow: PdfLinkFlow
 
-    /** See [ScanActivity.activeLookupToken]'s own KDoc; reset in [readImage] and [onDestroy]. */
-    private var activeLookupToken: Int = NO_ACTIVE_LOOKUP
-
-    /** G6: see [ScanActivity.heldAnnouncement]; cancelled with the read it belongs to. */
-    private var heldAnnouncement: Runnable? = null
+    /** G6: the announcement of the chosen code waiting for the product lookup; cancelled with the read it belongs to. */
+    private val heldAnnouncement = HeldAnnouncement()
 
     /** True only while [selectRead] renders its outcome without announcing it yet. */
     private var outcomeAnnouncementHeld = false
-    private val announceHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     /** Save, change and delete of the user's own name for the chosen code; see [PersonalLabelController]. */
     private lateinit var personalLabels: PersonalLabelController
@@ -401,13 +390,6 @@ class ImageScanActivity : AppCompatActivity() {
             },
             // A document's page image is not kept, so only an image can be read again.
             canReadPackageText = { readingUri != null && !readingDocument },
-        )
-        val gs1Proxy = Gs1ProxySettings.fromBuildConfig()
-        val lookupTransport = HttpUrlConnectionTransport(productLookupUserAgent(applicationContext), gs1Proxy.host)
-        lookupClient = ProductLookupClient(
-            transport = lookupTransport,
-            isOnline = { isDeviceOnline(applicationContext) },
-            gs1 = gs1Source(lookupTransport, Gs1Credentials.fromBuildConfig(), gs1Proxy),
         )
         pdfLinkFlow = PdfLinkFlow(activity = this, openInBrowser = ::openLinkInBrowser)
         documentFlow = DocumentScanFlow(
@@ -628,7 +610,7 @@ class ImageScanActivity : AppCompatActivity() {
         volumeNotice.check()
         val content = chosenContent
         if (lookupOffHintShown && outcome == Outcome.ONE && content != null && lookupSettingsStore.isEnabled()) {
-            maybeStartProductLookup(content)
+            startProductLookup(content)
             rebuildDetails()
         }
     }
@@ -651,10 +633,8 @@ class ImageScanActivity : AppCompatActivity() {
         dropThumbnail()
         imageCodeReader.close()
         speechRenderer.shutdown()
-        // A lookup still in flight must never touch a view after this activity is gone.
-        activeLookupToken = NO_ACTIVE_LOOKUP
-        cancelHeldAnnouncement()
-        lookupClient.shutdown()
+        heldAnnouncement.cancel()
+        productLookup.shutdown()
         personalLabels.dismiss()
         pdfLinkFlow.destroy()
         super.onDestroy()
@@ -822,8 +802,8 @@ class ImageScanActivity : AppCompatActivity() {
         // (or "Accept and go back" confirmation) attached to whatever this new read decides.
         setResult(RESULT_CANCELED)
         // A product lookup still in flight for whatever was on screen before must never land here.
-        activeLookupToken = NO_ACTIVE_LOOKUP
-        cancelHeldAnnouncement()
+        productLookup.cancel()
+        heldAnnouncement.cancel()
         personalLabels.startCode(null)
     }
 
@@ -923,7 +903,7 @@ class ImageScanActivity : AppCompatActivity() {
      * feedback a live read gets from the state machine.
      */
     private fun selectRead(read: ImageScanRead) {
-        // The previous code's hint must not flash while this one renders; maybeStartProductLookup decides afresh.
+        // The previous code's hint must not flash while this one renders; startProductLookup decides afresh.
         lookupOffHintShown = false
         chosenValue = read.value
         chosenFormatName = read.formatName
@@ -942,7 +922,7 @@ class ImageScanActivity : AppCompatActivity() {
         personalLabels.startCode(read.content)
         reads = emptyList()
         vibrateForRead()
-        cancelHeldAnnouncement()
+        heldAnnouncement.cancel()
         // The text is on screen at once; its announcement is held below while a lookup answer is expected.
         outcomeAnnouncementHeld = true
         try {
@@ -951,8 +931,8 @@ class ImageScanActivity : AppCompatActivity() {
             outcomeAnnouncementHeld = false
         }
         // Product lookup: started right here; its request never delays the announcement by more
-        // than LOOKUP_ANNOUNCE_WAIT_MILLIS -- see maybeStartProductLookup's own KDoc.
-        if (maybeStartProductLookup(read.content)) holdAnnouncement() else announceChosen()
+        // than LOOKUP_ANNOUNCE_WAIT_MILLIS -- see startProductLookup's own KDoc.
+        if (startProductLookup(read.content)) heldAnnouncement.hold(::announceChosen) else announceChosen()
     }
 
     /** The only code found, or the chosen one: it goes back at once if the caller asked for that, and shows as the result otherwise. */
@@ -973,39 +953,16 @@ class ImageScanActivity : AppCompatActivity() {
         if (detailsReadingStore.isEnabled()) readDetails(automatic = true)
     }
 
-    /** G6: [announceChosen] after [LOOKUP_ANNOUNCE_WAIT_MILLIS], unless a lookup answer settles it first. */
-    private fun holdAnnouncement() {
-        val release = Runnable {
-            heldAnnouncement = null
-            announceChosen()
-        }
-        heldAnnouncement = release
-        announceHandler.postDelayed(release, LOOKUP_ANNOUNCE_WAIT_MILLIS)
-    }
-
-    /** Drops a held announcement without saying it: the read it belonged to is gone. */
-    private fun cancelHeldAnnouncement() {
-        heldAnnouncement?.let(announceHandler::removeCallbacks)
-        heldAnnouncement = null
-    }
-
-    /** Says a held announcement now. */
-    private fun releaseHeldAnnouncement() {
-        val release = heldAnnouncement ?: return
-        announceHandler.removeCallbacks(release)
-        release.run()
-    }
-
     /** What a lookup answer does: with an announcement held, a named product replaces the number in it. */
     private fun onLookupAnswer(result: ProductLookupResult) {
-        if (heldAnnouncement == null) {
+        if (!heldAnnouncement.isHeld) {
             handleLookupResult(result)
         } else if (productNameFor(resources, result) == null) {
             // Nothing that names it: the number goes out first, as it always did, then the result follows.
-            releaseHeldAnnouncement()
+            heldAnnouncement.release()
             handleLookupResult(result)
         } else {
-            cancelHeldAnnouncement()
+            heldAnnouncement.cancel()
             val talkBackReadsResult = accessibilityManager.isEnabled && accessibilityManager.isTouchExplorationEnabled
             // TalkBack reads the text that now carries the product from the focus; the app voice
             // says the product sentence only when TalkBack is off.
@@ -1016,66 +973,24 @@ class ImageScanActivity : AppCompatActivity() {
     }
 
     /**
-     * Starts a product lookup for [content] when [content] is a kind this feature looks
-     * up ([CachingProductLookup.lookupFor]), answered from the on-device cache even with the
-     * switch off (see [CachingProductLookup]) -- same rule as
-     * [ScanActivity.maybeStartProductLookup]. Always resets [activeLookupToken] first,
-     * for the same reason as there.
-     *
-     * **P4 review finding (S): this screen's own stale-drop paths ("Choose another
-     * image", destroy) are not covered by an activity-level test the way
-     * `ScanActivityProductLookupTest` now covers `ScanActivity`'s.** This screen cannot
-     * be instantiated under Robolectric at all (ML Kit -- see `WifiConnectLaunchTest`'s
-     * KDoc, and `ScanActivityProductLookupTest`'s own class KDoc), so there is no seam
-     * to drive a real decode-then-late-result sequence through it in a JVM test. Rather
-     * than force an extraction whose only reason to exist would be to dodge that
-     * limitation, the decision here is to document the guard instead: the callback
-     * below (`token != activeLookupToken || outcome != Outcome.ONE`) is structurally
-     * the same token-freshness check `ScanActivity`'s does, plus one extra condition
-     * specific to this screen (a result must still belong to the *chosen* single-code
-     * outcome, not a since-changed [Outcome.SEVERAL] list or a fresh read). Every path
-     * that can make a previous lookup stale resets [activeLookupToken] to
-     * [NO_ACTIVE_LOOKUP] the same way [ScanActivity] does: [readImage] (covers both
-     * "Choose another image" and a rotation that re-reads mid-flight) and [onDestroy].
-     * [NO_ACTIVE_LOOKUP] is never a token [ProductLookupClient.lookup] actually returns
-     * (it starts at 1), so a result delivered after either reset is always dropped
-     * before it can reach [handleLookupResult], which is the only place that touches a
-     * view.
+     * Starts the product lookup of [content] (see [ScreenProductLookup.start]) and returns whether an
+     * answer is on its way. An answer must still belong to the *chosen* single-code outcome, not to
+     * a since-changed [Outcome.SEVERAL] list; a fresh read cancels it in [readImage].
      */
-    private fun maybeStartProductLookup(content: ScannedContent): Boolean {
-        activeLookupToken = NO_ACTIVE_LOOKUP
+    private fun startProductLookup(content: ScannedContent): Boolean {
         lookupOffHintShown = false
         chosenLeafletLink = null
-        var nothingToShow = false
-        val preferLocalizedName = resources.configuration.locales[0].language.equals(SPANISH_LANGUAGE_TAG, ignoreCase = true)
-        // lookupFor sends a Spanish medicine to CIMA and a product to Open Food Facts; it returns
-        // null for every other kind (and for a medicine of any other country), so nothing is asked.
-        // A name the user saved for this code is answered first, with no request (see CachingProductLookup).
-        val lookup = CachingProductLookup(
-            lookupClient,
-            ProductCache(productCacheFile(applicationContext)),
-            labels = PersonalLabelStore(personalLabelsFile(applicationContext)),
-        )
-        activeLookupToken = lookup.lookupFor(
+        return productLookup.start(
             content,
-            preferLocalizedName,
-            lookupSettingsStore.isEnabled(),
-            onNothingToShow = {
-                nothingToShow = true
+            onSwitchedOff = {
                 lookupOffHintShown = true
                 rebuildDetails()
                 personalLabels.offerSave()
             },
-        ) { token, result ->
-            if (token != activeLookupToken || outcome != Outcome.ONE) return@lookupFor
-            onLookupAnswer(result)
-        } ?: run {
             // Never looked up (a medicine outside CIMA's reach): nothing will name it, so offer a name.
-            personalLabels.offerSave()
-            return false
-        }
-        // True when an answer (a request's, the cache's or the user's own label) is on its way.
-        return !nothingToShow
+            onNeverLookedUp = personalLabels::offerSave,
+            onAnswer = { result -> if (outcome == Outcome.ONE) onLookupAnswer(result) },
+        )
     }
 
     /**
@@ -1087,16 +1002,16 @@ class ImageScanActivity : AppCompatActivity() {
     private fun onPersonalLabelChanged(name: String?) {
         val content = chosenContent ?: return
         // Naming the code settles a held announcement: it is said now, then the confirmation follows.
-        releaseHeldAnnouncement()
+        heldAnnouncement.release()
         replaceLookupLines(emptyList())
         showProductName(null)
         if (name == null) {
-            maybeStartProductLookup(content)
+            startProductLookup(content)
             rebuildActions()
             rebuildDetails()
             return
         }
-        activeLookupToken = NO_ACTIVE_LOOKUP
+        productLookup.cancel()
         lookupOffHintShown = false
         handleLookupResult(ProductLookupResult.PersonalLabel(name), announceResult = false)
     }
@@ -1614,15 +1529,11 @@ class ImageScanActivity : AppCompatActivity() {
         /** The decode pattern does not depend on proximity; any value plays the same. */
         private const val DECODED_PROXIMITY = 1f
 
-        /** See [ScanActivity]'s own constant of the same name. */
-        private const val NO_ACTIVE_LOOKUP = 0
-
         /** How long the outcome takes focus back after a picker or the progress dialog (TalkBack restored its own after up to ~550 ms). */
         private const val OUTCOME_FOCUS_GUARD_MS = 1500L
 
         /** The thumbnail's height in activity_image_scan.xml. */
         private const val THUMBNAIL_HEIGHT_DP = 160
-        private const val SPANISH_LANGUAGE_TAG = "es"
 
         /**
          * Builds the intent a host uses to hand a shared image to [ImageScanActivity]. **The host owns the `ACTION_SEND` / `ACTION_SEND_MULTIPLE` intent

@@ -89,7 +89,7 @@ class ScanActivityProductLookupTest {
      * posting production uses, where the posted callback always runs *after* the caller
      * of `lookup()` has already stored the token it returned. Running it eagerly, in the
      * same call stack as `lookup()` itself, would deliver the result before
-     * `ScanActivity.maybeStartProductLookup` finishes assigning `activeLookupToken`,
+     * `ScreenProductLookup.start` finishes assigning `activeToken`,
      * which would make every result look "late" and get dropped -- a test artifact, not
      * a real race (a real background executor can never resolve faster than the
      * assignment right after it completes on the calling thread).
