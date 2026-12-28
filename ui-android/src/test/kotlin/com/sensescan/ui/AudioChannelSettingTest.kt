@@ -72,7 +72,8 @@ class AudioChannelSettingTest {
 
     @Before
     fun setUp() {
-        shadowOf(context).grantPermissions(Manifest.permission.CAMERA)
+        // Without the permission the camera stays off: it would answer late, in the middle of the next test.
+        shadowOf(context).denyPermissions(Manifest.permission.CAMERA)
         MlKitContext.initializeIfNeeded(context)
         talkBack(false)
         setStream(AudioManager.STREAM_MUSIC, 8)
