@@ -4,19 +4,13 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.IDN
 
-/** Where the vendored list lives, resolved relative to this file's own package. */
-internal const val PSL_RESOURCE = "public_suffix_list.dat"
+/** Where the vendored list lives, from the root: R8 moves our classes to other packages, not this file. */
+internal const val PSL_RESOURCE = "/com/sensescan/guidance/content/public_suffix_list.dat"
 
 internal actual fun loadBundledPslRules(): PslRules =
     loadRules { PslRulesHost::class.java.getResourceAsStream(PSL_RESOURCE) }
 
-/**
- * Exists only to anchor [loadBundledPslRules]' class-loader lookup to this file's own
- * package: [Class.getResourceAsStream] with a name that has no leading `/` resolves
- * relative to the class's own package, which is exactly where the vendored resource
- * sits (`com/sensescan/guidance/content/public_suffix_list.dat`) -- and works
- * identically from a JVM unit test and from the packaged APK.
- */
+/** Its class loader opens the list, the same in a JVM unit test and in the packaged APK. */
 private object PslRulesHost
 
 /**
