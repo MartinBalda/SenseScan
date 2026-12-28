@@ -562,6 +562,7 @@ object ResultKeys {
     val gs1Product = PhraseKey("result.gs1.product", note = "Comienzo de la frase de un código GS1 de producto (DataMatrix o Digital Link) leído sin conexión; nunca dice «medicamento». Pueden seguir el vencimiento y el lote.")
     val gs1Expires = PhraseKey("result.gs1.expires", note = clauseNote("a la frase de producto GS1 cuando su fecha de vencimiento todavía no pasó", "la fecha"))
     val gs1Expired = PhraseKey("result.gs1.expired", note = clauseNote("a la frase de producto GS1 cuando su fecha de vencimiento ya pasó", "la fecha"))
+    val gs1ExpiredWarning = PhraseKey("result.gs1.expired_warning", note = "Advertencia para otra aplicación que usa SenseScan, cuando la fecha de vencimiento del producto ya pasó. %1\$s es la fecha.")
     val gs1BestBefore = PhraseKey("result.gs1.best_before", note = clauseNote("a la frase de producto GS1 cuando trae fecha de consumo preferente", "la fecha"))
     val gs1Batch = PhraseKey("result.gs1.batch", note = clauseNote("a la frase de producto GS1 cuando trae lote", "el lote"))
     val gs1NetWeight = PhraseKey("result.gs1.net_weight", note = clauseNote("al final de la frase de producto GS1 cuando trae peso neto en kilos (DataBar Expanded de alimentos pesados)", "el peso, con todos sus decimales"))
@@ -615,7 +616,7 @@ object ResultKeys {
         email, sms, messageSubject, messageBody, geoPoint, contactNamed, contactNameless, calendarEventNamed,
         calendarEventNameless, unreadablePayment, paymentAmountInvalid, hiddenInvisible, hiddenDirection, withFormat, withNote,
         withWarnings, noteItfPayment, noteTextBarcode, encoded, noteEncoded,
-        gs1Product, gs1Expires, gs1Expired, gs1BestBefore, gs1Batch, gs1NetWeight, gs1Price, gs1WithBatchOnly, gs1Unreadable, dniType, dni,
+        gs1Product, gs1Expires, gs1Expired, gs1ExpiredWarning, gs1BestBefore, gs1Batch, gs1NetWeight, gs1Price, gs1WithBatchOnly, gs1Unreadable, dniType, dni,
         arcaInvoice, spainInvoice, chileReceipt, chileInvoice, chileDocument, driverLicenseType, driverLicense,
         healthCardType, healthCardOntario, healthCardQuebec, italianTaxCode,
         twoFactorIssuerAccount, twoFactorIssuer, twoFactorAccount, twoFactorPlain, twoFactorExport, passkeySignIn,
@@ -1189,6 +1190,7 @@ object SenseScanWording {
                     ResultKeys.gs1Product to "Product",
                     ResultKeys.gs1Expires to ", expires %1\$s",
                     ResultKeys.gs1Expired to ", expired on %1\$s",
+                    ResultKeys.gs1ExpiredWarning to "The product expired on %1\$s.",
                     ResultKeys.gs1BestBefore to ", best before %1\$s",
                     ResultKeys.gs1Batch to ", batch %1\$s",
                     ResultKeys.gs1NetWeight to ", net weight %1\$s kg",
@@ -1560,6 +1562,7 @@ object SenseScanWording {
                     ResultKeys.gs1Product to "Producto",
                     ResultKeys.gs1Expires to ", vence el %1\$s",
                     ResultKeys.gs1Expired to ", vencido el %1\$s",
+                    ResultKeys.gs1ExpiredWarning to "El producto venció el %1\$s.",
                     ResultKeys.gs1BestBefore to ", consumir preferentemente antes del %1\$s",
                     ResultKeys.gs1Batch to ", lote %1\$s",
                     ResultKeys.gs1NetWeight to ", peso neto %1\$s kg",
@@ -1941,6 +1944,7 @@ object SenseScanWording {
         ResultKeys.gs1Product to "sensescan_content_gs1_product",
         ResultKeys.gs1Expires to "sensescan_content_gs1_expires",
         ResultKeys.gs1Expired to "sensescan_content_gs1_expired",
+        ResultKeys.gs1ExpiredWarning to "sensescan_content_gs1_expired_warning",
         ResultKeys.gs1BestBefore to "sensescan_content_gs1_best_before",
         ResultKeys.gs1Batch to "sensescan_content_gs1_batch",
         ResultKeys.gs1NetWeight to "sensescan_content_gs1_net_weight",

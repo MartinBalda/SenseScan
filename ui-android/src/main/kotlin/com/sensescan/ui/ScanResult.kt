@@ -29,7 +29,8 @@ package com.sensescan.ui
  * before this field existed. Warnings travel inside the successful result on purpose:
  * a host that only checks for success still receives the usable value. A host must
  * handle a [ScanWarningKind] it does not know with a default branch, since later
- * versions may add kinds.
+ * versions may add kinds. A contract with `returnAtOnce` also gets the warnings about the
+ * code itself, such as an expired product, which nobody heard on the result screen.
  * @property dni the typed fields of a current Argentine DNI, set only when the code read
  * is the front-of-card barcode of one (see [ScanDni]); null for everything else and for a
  * result produced before this field existed. [value] stays the raw payload, unchanged,
@@ -73,13 +74,14 @@ data class ScanDni(
 }
 
 /**
- * One warning about a scanned link: [kind] is the fixed code a host decides on, and
+ * One warning about what was scanned: [kind] is the fixed code a host decides on, and
  * [message] the same sentence SenseScan spoke and showed, in its language.
  */
 data class ScanWarning(val kind: ScanWarningKind, val message: String)
 
 /**
- * What a [ScanWarning] is about; one value per link warning SenseScan raises. Always
+ * What a [ScanWarning] is about. Those after [LOOKALIKE_BRAND] are not about a link, and
+ * come only with `returnAtOnce`: otherwise the person heard them before accepting. Always
  * handle a kind you do not know with a default branch: values may be added.
  */
 enum class ScanWarningKind {
@@ -103,4 +105,19 @@ enum class ScanWarningKind {
 
     /** The name looks like a well-known brand but is not its official site. */
     LOOKALIKE_BRAND,
+
+    /** The text has characters that are not seen, or that change the order it is read in. */
+    HIDDEN_CHARACTERS,
+
+    /** The amount of a payment code cannot be read. */
+    INVALID_AMOUNT,
+
+    /** The product's expiry date has passed. */
+    EXPIRED_PRODUCT,
+
+    /** SenseScan could not read the code's data safely, such as a payment with nobody to pay. */
+    UNREADABLE_CONTENT,
+
+    /** Only a part of the document was read, so it may hold another code. */
+    PARTLY_READ,
 }

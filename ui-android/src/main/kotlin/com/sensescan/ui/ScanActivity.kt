@@ -1031,7 +1031,7 @@ class ScanActivity : AppCompatActivity() {
         // default engine the screen reader used to cut it short; on another engine both
         // were heard. Only the speaking is skipped: VoiceGuide still hears about the event.
         // A read that returns at once says nothing either: closing would cut it.
-        val leavesOutScanned = event == SpeechEvent.CODE_DECODED && (isTouchExplorationOn() || returnsAtOnce(decodedContent()))
+        val leavesOutScanned = event == SpeechEvent.CODE_DECODED && (isTouchExplorationOn() || returnsAtOnce())
         if (event != null) {
             if (!leavesOutScanned) speechRenderer.speak(event)
             voiceGuide.onSpeech(now)
@@ -1047,10 +1047,10 @@ class ScanActivity : AppCompatActivity() {
 
     private fun decodedContent(): ScannedContent = lastDecodedContent ?: ScannedContent.PlainText(lastDecodedValue.orEmpty())
 
-    /** The camera read one code: it goes back at once if the caller asked for that, and shows as the result otherwise. */
+    /** The only code read, or the chosen one: it goes back at once if the caller asked for that, and shows as the result otherwise. */
     private fun finishOnlyRead() {
         decodeHandled = true
-        if (!returnsAtOnce(decodedContent())) return finishDecoding()
+        if (!returnsAtOnce()) return finishDecoding()
         returnAtOnce(lastDecodedValue.orEmpty(), lastDecodedFormatName, decodedContent(), hapticRenderer)
         stopLiveFeedback()
     }
@@ -1479,7 +1479,7 @@ class ScanActivity : AppCompatActivity() {
         lastDecodedFormatName = code.formatName
         lastDecodedContent = code.content
         if (channels.isEnabled(Channel.HAPTICS)) hapticRenderer.play(planHaptics(GuidanceState.DECODED, 1f))
-        finishDecoding()
+        finishOnlyRead()
     }
 
     /**

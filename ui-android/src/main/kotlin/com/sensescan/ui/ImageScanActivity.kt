@@ -968,11 +968,11 @@ class ImageScanActivity : AppCompatActivity() {
         if (maybeStartProductLookup(read.content)) holdAnnouncement() else announceChosen()
     }
 
-    /** The only code found: it goes back at once if the caller asked for that, and shows as the result otherwise. */
+    /** The only code found, or the chosen one: it goes back at once if the caller asked for that, and shows as the result otherwise. */
     private fun settleOnlyRead(read: ImageScanRead) {
-        if (!returnsAtOnce(read.content, wholeSourceRead = documentNote == null)) return selectRead(read)
+        if (!returnsAtOnce()) return selectRead(read)
         vibrateForRead()
-        returnAtOnce(read.value, read.formatName, read.content, hapticRenderer)
+        returnAtOnce(read.value, read.formatName, read.content, hapticRenderer, documentNote)
     }
 
     private fun vibrateForRead() {
@@ -1290,7 +1290,7 @@ class ImageScanActivity : AppCompatActivity() {
         when (outcome) {
             Outcome.ONE -> placeSingleResultActions()
             Outcome.SEVERAL -> {
-                reads.forEach { read -> addActionButton(read.listLabel ?: read.description) { selectRead(read) } }
+                reads.forEach { read -> addActionButton(read.listLabel ?: read.description) { settleOnlyRead(read) } }
                 addChooseAnotherButtons(ActionLevel.SECONDARY)
             }
             // D2: the two ways to pick; also what a cancelled document read goes back to.

@@ -40,10 +40,10 @@ class SenseScanWordingTest {
     }
 
     @Test
-    fun `the catalog holds 19 guide cues and 17 format names and 28 ARCA voucher types and 25 document outcomes and 9 personal label phrases and 19 product lookup phrases and 107 result phrases and 85 detail entries and 5 scan hints and 20 notices and 7 image scan outcomes and 8 PDF status phrases and 15 package text phrases and nothing else`() {
+    fun `the catalog holds 19 guide cues and 17 format names and 28 ARCA voucher types and 25 document outcomes and 9 personal label phrases and 19 product lookup phrases and 108 result phrases and 85 detail entries and 5 scan hints and 20 notices and 7 image scan outcomes and 8 PDF status phrases and 15 package text phrases and nothing else`() {
         val ids = catalog.phraseKeys.map { it.id } + catalog.pluralKeys.map { it.id }
         val byArea = ids.groupBy { it.substringBefore('.') }.mapValues { it.value.size }
-        assertEquals(mapOf("guide" to 19, "format" to 17, "arca" to 28, "document" to 25, "label" to 9, "lookup" to 19, "result" to 107, "detail" to 85, "hint" to 5, "notice" to 20, "image" to 7, "pdf" to 8, "package" to 15), byArea)
+        assertEquals(mapOf("guide" to 19, "format" to 17, "arca" to 28, "document" to 25, "label" to 9, "lookup" to 19, "result" to 108, "detail" to 85, "hint" to 5, "notice" to 20, "image" to 7, "pdf" to 8, "package" to 15), byArea)
         assertEquals((DocumentKeys.plurals + OutcomeKeys.plurals + ImageOutcomeKeys.plurals + PackageTextKeys.plurals).map { it.id }, catalog.pluralKeys.map { it.id })
     }
 
@@ -183,7 +183,7 @@ class SenseScanWordingTest {
     @Test
     fun `the product and identity document and invoice result sentences moved from the Android content strings`() {
         val legacy = SenseScanWording.legacyAndroidNames
-        assertEquals(22, ResultKeys.all.count { it.id.split('.')[1] in documentAreas })
+        assertEquals(23, ResultKeys.all.count { it.id.split('.')[1] in documentAreas })
         assertEquals("sensescan_content_gs1_with_batch_only", legacy[ResultKeys.gs1WithBatchOnly.id])
         assertEquals("sensescan_content_dni", legacy[ResultKeys.dni.id])
         assertEquals("sensescan_content_chile_document", legacy[ResultKeys.chileDocument.id])

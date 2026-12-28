@@ -17,10 +17,10 @@ import androidx.activity.result.contract.ActivityResultContract
  * acts on the content itself (for example, never opens a URL) -- it only hands the
  * confirmed value back, and the host decides what to do with it.
  *
- * [returnAtOnce] skips that wait, for an app that goes straight to its own next screen: one code
- * with no warning vibrates and comes back as accepted, and SenseScan says nothing. Several codes, or
- * a code with a warning, still wait on screen. The host must then announce its next screen, and ask
- * for confirmation before it pays or opens anything.
+ * [returnAtOnce] skips that wait, for an app that goes straight to its own next screen: the code
+ * vibrates and comes back as accepted, and SenseScan says nothing. Several codes still show a list,
+ * and the chosen one comes back at once. The host must then show [ScanResult.warnings], which nobody
+ * heard, announce its next screen, and ask for confirmation before it pays or opens anything.
  *
  * [parseResult] delegates to [parseScanResultIntent], the wire format shared with
  * [ImageScanContract]: both screens hand back the same [ScanResult] shape on
