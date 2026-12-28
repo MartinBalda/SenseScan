@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.camera.core.CameraControl
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.CameraState
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
@@ -13,6 +14,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.ZoomSuggestionOptions
@@ -108,7 +110,7 @@ class CodeScanner(
      * the initial 1x state or for [resetZoom].
      */
     private val onZoomChange: (ZoomChange) -> Unit = {},
-    /** Fires, on the main thread, when the camera could not be started. Another [start] tries again. */
+    /** Fires, on the main thread, when the camera does not start or is taken away. Another [start] tries again. */
     private val onStartFailed: () -> Unit = {},
 ) {
 
@@ -198,8 +200,10 @@ class CodeScanner(
     /** Whether the device has the camera this class reads with. A front camera alone is not enough. */
     val hasBackCamera: Boolean get() = deviceHasBackCamera(context)
 
-    /** Counts the calls to [start] and [stop]: the camera answers later, and by then it may not be wanted. */
-    private var startAttempt = 0
+    private val cameraStarter = CameraStarter(mainExecutor) {
+        stop()
+        onStartFailed()
+    }
 
     /**
      * Binds the camera to [lifecycleOwner] and starts delivering frames. Safe to call
@@ -213,21 +217,9 @@ class CodeScanner(
         if (cameraProvider != null) return
 
         val executor = analysisExecutor ?: Executors.newSingleThreadExecutor().also { analysisExecutor = it }
-        val attempt = ++startAttempt
-        val providerFuture = ProcessCameraProvider.getInstance(context)
-        providerFuture.addListener(
-            {
-                if (attempt == startAttempt) {
-                    try {
-                        bindCamera(providerFuture.get(), lifecycleOwner, previewView, executor)
-                    } catch (error: Exception) {
-                        Log.e(TAG, "The camera could not be started", error)
-                        onStartFailed()
-                    }
-                }
-            },
-            mainExecutor,
-        )
+        cameraStarter.start(ProcessCameraProvider.getInstance(context)) { provider ->
+            bindCamera(provider, lifecycleOwner, previewView, executor)
+        }
     }
 
     /**
@@ -243,7 +235,7 @@ class CodeScanner(
      * starts with.
      */
     fun stop() {
-        startAttempt++
+        cameraStarter.stop()
         cameraControl?.enableTorch(false)
         requestedTorchOn = false
         cameraProvider?.unbindAll()
@@ -301,7 +293,9 @@ class CodeScanner(
         lifecycleOwner: LifecycleOwner,
         previewView: PreviewView?,
         executor: ExecutorService,
-    ) {
+    ): LiveData<CameraState> {
+        // First, so that a failure below is also undone by [stop].
+        cameraProvider = provider
         val previewUseCase = Preview.Builder().build().also { preview ->
             previewView?.let { view -> preview.surfaceProvider = view.surfaceProvider }
         }
@@ -330,7 +324,7 @@ class CodeScanner(
         }
 
         analysisUseCase.setAnalyzer(executor) { imageProxy -> analyze(imageProxy, scanner) }
-        cameraProvider = provider
+        return camera.cameraInfo.cameraState
     }
 
     /**

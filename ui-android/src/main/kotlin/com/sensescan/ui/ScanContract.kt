@@ -174,7 +174,7 @@ enum class ScanErrorReason {
     /** The device has no back camera. */
     NO_CAMERA,
 
-    /** The camera could not be started, for example because another app holds it. Another try may work. */
+    /** The camera did not start or was taken away, for example because another app holds it. Another try may work. */
     CAMERA_FAILED,
 
     /** The chosen image could not be opened. */

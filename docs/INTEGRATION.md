@@ -218,7 +218,7 @@ These are announced in the spoken and shown sentence and in the labeled detail l
 | `IMAGE_UNREADABLE` | The image scan screen could not open the chosen image. |
 | `NO_CODE_FOUND` | The image was read, but holds no code. |
 | `NO_CAMERA` | The device has no back camera. The live scan screen says so and suggests reading from an image. |
-| `CAMERA_FAILED` | The camera did not start, for example because another app holds it. Another try may work. |
+| `CAMERA_FAILED` | The camera did not start or was taken away, for example because another app holds it. Another try may work. |
 
 `ScanContract` and `ImageScanContract` are unchanged: they still return `null` for an error, like any other exit without a confirmed value.
 
