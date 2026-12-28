@@ -214,7 +214,11 @@ jobs:
           echo "Simulator: $device"
           xcodebuild test -project SenseScan.xcodeproj -scheme SenseScan \
             -destination "platform=iOS Simulator,name=$device" -derivedDataPath build/test \
-            CODE_SIGNING_ALLOWED=NO -quiet
+            CODE_SIGNING_ALLOWED=NO -quiet || {
+              # -quiet names the failed tests and leaves out why.
+              xcrun xcresulttool get test-results summary --path build/test/Logs/Test/*.xcresult || true
+              exit 1
+            }
 
       # The smallest app that embeds SenseScanKit, with its public interface only: it stops
       # compiling when something another app needs is gone. Its unsigned IPA is for trying on a phone
