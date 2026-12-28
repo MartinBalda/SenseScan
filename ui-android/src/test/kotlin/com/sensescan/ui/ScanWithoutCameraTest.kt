@@ -108,6 +108,36 @@ class ScanWithoutCameraTest {
     }
 
     @Test
+    fun `a camera that does not start is said too, and the search stops`() {
+        shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA, true)
+        val activity = open()
+        activity.simulateCameraFailureForTest()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+
+        val failure = "The camera could not be started. Try again."
+        assertEquals(failure, activity.findViewById<TextView>(R.id.permissionRationaleText).text.toString())
+        assertEquals(failure, spoken().last())
+        assertTrue(activity.toneIsSilentForTest())
+        val result = shadowOf(activity)
+        assertEquals(ScanOutcome.Error(ScanErrorReason.CAMERA_FAILED, failure), parseScanOutcomeIntent(result.resultCode, result.resultIntent))
+    }
+
+    @Test
+    fun `coming back to the screen tries the camera again`() {
+        shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA, true)
+        val activity = open()
+        activity.simulateCameraFailureForTest()
+
+        opened.single().pause().resume()
+
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.permissionRationaleText).visibility)
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.previewView).visibility)
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.soundsSwitch).visibility)
+        val result = shadowOf(activity)
+        assertEquals(ScanOutcome.Cancelled, parseScanOutcomeIntent(result.resultCode, result.resultIntent))
+    }
+
+    @Test
     fun `leaving tells the app that asked that there is no camera`() {
         val result = shadowOf(open())
 
