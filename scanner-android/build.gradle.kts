@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.kotlinAndroid)
 }
 
 android {
@@ -32,7 +31,7 @@ dependencies {
     implementation(libs.mlkit.text.recognition)
     implementation(libs.zxing.core)
 
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
     // AnalysisResolutionTest builds a CameraX selector, which needs android.util.Size.
     testImplementation(libs.robolectric)
 }

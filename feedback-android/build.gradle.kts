@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.kotlinAndroid)
 }
 
 android {
@@ -33,7 +32,7 @@ dependencies {
     implementation(project(":guidance-core"))
     implementation(libs.androidx.core.ktx)
 
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
     // SenseScan language setting: JVM tests for SpeechRenderer's locale-following
     // phrases and TTS language, using ShadowTextToSpeech rather than a real engine.
     testImplementation(libs.robolectric)

@@ -396,7 +396,7 @@ Each module declares only what it needs, merged automatically into your app's ma
 | `android.permission.INTERNET` | `:ui-android` | Product lookup only -- never used while the setting is off. |
 | `android.hardware.camera` / `android.hardware.camera.any` (both `required="false"`) | `:scanner-android` | Declared explicitly so a device without a camera can still install an app that merges this module. |
 
-`minSdk` is 26 across every Android module; `compileSdk` is 36; the app module targets `targetSdk` 36. The toolchain is JDK 17 (Kotlin 2.2.21, AGP 8.13.2).
+`minSdk` is 26 across every Android module; `compileSdk` is 36; the app module targets `targetSdk` 36. The toolchain is JDK 17 (Kotlin 2.2.21, AGP 9.4.1).
 
 ### Edge-to-edge and system bars
 

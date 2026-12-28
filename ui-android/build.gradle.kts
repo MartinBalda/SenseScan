@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.kotlinAndroid)
 }
 
 android {
@@ -91,7 +90,7 @@ dependencies {
     // ScanActivity's PreviewView field is private, so this stays implementation, not api.
     implementation(libs.androidx.camera.view)
 
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
     // JVM tests for the Android glue (ContentActions, contract parsing, wording
     // and detail lines) that need a real android.content.Intent/Resources rather than
     // a hand-rolled fake.

@@ -3,7 +3,6 @@
 // longer public. It is never published.
 plugins {
     alias(libs.plugins.androidApplication)
-    alias(libs.plugins.kotlinAndroid)
 }
 
 android {

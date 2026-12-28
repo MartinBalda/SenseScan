@@ -45,7 +45,7 @@ tasks.named("jvmTest") {
 // Kotlin/Native rejects some characters in backticked names that the JVM accepts, so a common
 // test named `a, b` or `x (y)` only fails on the macOS iOS build. Catch it on Windows instead.
 val commonTestSources = layout.projectDirectory.dir("src/commonTest/kotlin")
-val checkKotlinNativeNames by tasks.registering {
+val checkKotlinNativeNames = tasks.register("checkKotlinNativeNames") {
     inputs.dir(commonTestSources)
     inputs.dir(layout.projectDirectory.dir("src"))
     doLast {
@@ -90,7 +90,7 @@ fun relativeKotlinFiles(root: File): Set<String> =
 // jvmMain/resources is compiled into the iOS binary as a Kotlin string instead.
 val pslSource = layout.projectDirectory.file("src/jvmMain/resources/com/sensescan/guidance/content/public_suffix_list.dat")
 val generatedPslDir = layout.buildDirectory.dir("generated/psl/iosMain/kotlin")
-val generatePslSource by tasks.registering {
+val generatePslSource = tasks.register("generatePslSource") {
     inputs.file(pslSource)
     outputs.dir(generatedPslDir)
     doLast {
@@ -129,7 +129,7 @@ kotlin {
 
 // The core catalog as JSON for tools/translation-sheet/export_sheet.py.
 val wordingJson = layout.buildDirectory.file("wording/catalog.json")
-val exportWording by tasks.registering(JavaExec::class) {
+val exportWording = tasks.register<JavaExec>("exportWording") {
     group = "wording"
     description = "Writes the announced wording catalog to build/wording/catalog.json."
     val jvmMainCompilation = kotlin.jvm().compilations.getByName("main")

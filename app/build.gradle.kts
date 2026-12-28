@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.androidApplication)
-    alias(libs.plugins.kotlinAndroid)
 }
 
 // The upload key lives outside the repository. keystore.properties (git-ignored, written
@@ -92,7 +91,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.browser)
 
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
     // H1: JVM tests of the activities (same Robolectric and androidx.test versions as
     // :ui-android), which need the module's own resources on the test classpath.
     testImplementation(libs.robolectric)
