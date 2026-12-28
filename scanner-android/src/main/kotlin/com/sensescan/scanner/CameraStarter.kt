@@ -25,6 +25,9 @@ internal class CameraStarter(private val executor: Executor, private val onFaile
     private var state: LiveData<CameraState>? = null
     private var givingUp = false
 
+    /** The state from before this attempt while [watch] hears it again: its error only starts the wait. */
+    private var stale: CameraState? = null
+
     /** Waits for [provider] and binds the camera with it; [bind] returns the bound camera's state. */
     fun <P> start(provider: ListenableFuture<P>, bind: (P) -> LiveData<CameraState>) {
         stop()
@@ -33,7 +36,7 @@ internal class CameraStarter(private val executor: Executor, private val onFaile
             {
                 if (mine == attempt) {
                     try {
-                        state = bind(provider.get()).also { it.observeForever(onState) }
+                        watch(bind(provider.get()))
                     } catch (error: Exception) {
                         Log.e(TAG, "The camera could not be started", error)
                         fail()
@@ -42,6 +45,14 @@ internal class CameraStarter(private val executor: Executor, private val onFaile
             },
             executor,
         )
+    }
+
+    private fun watch(bound: LiveData<CameraState>) {
+        // Observing repeats the state the camera already had, which may be how an earlier attempt ended.
+        stale = bound.value
+        state = bound
+        bound.observeForever(onState)
+        stale = null
     }
 
     fun stop() {
@@ -53,16 +64,17 @@ internal class CameraStarter(private val executor: Executor, private val onFaile
 
     /**
      * CameraX keeps trying while another app holds the camera, for longer than anybody should hear a
-     * search that sees nothing, so it gets [PATIENCE_MILLIS] from the first error until it opens.
+     * search that sees nothing, so it gets [PATIENCE_MILLIS] from the first error until it opens or is closed.
      */
     private fun onState(now: CameraState) {
         val error = now.error
         when {
-            error?.type == CameraState.ErrorType.CRITICAL -> {
+            error?.type == CameraState.ErrorType.CRITICAL && now !== stale -> {
                 Log.w(TAG, "The camera failed: ${now.type} code=${error.code}")
                 fail()
             }
-            now.type == CameraState.Type.OPEN -> waitNoMore()
+            // Closed with no error: on purpose, because the screen went to the background.
+            now.type == CameraState.Type.OPEN || (now.type == CameraState.Type.CLOSED && error == null) -> waitNoMore()
             (error != null || now.type == CameraState.Type.PENDING_OPEN) && !givingUp -> {
                 Log.w(TAG, "The camera is not available yet: ${now.type} code=${error?.code}")
                 givingUp = true
