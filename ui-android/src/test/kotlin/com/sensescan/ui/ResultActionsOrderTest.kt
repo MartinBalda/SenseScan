@@ -10,8 +10,10 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.google.mlkit.common.sdkinternal.MlKitContext
+import com.google.mlkit.vision.barcode.common.Barcode
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.scanner.BarcodeFormatName
+import com.sensescan.scanner.DecodedBarcode
 import com.sensescan.ui.lookup.HttpResponse
 import com.sensescan.ui.lookup.HttpTransport
 import com.sensescan.ui.lookup.PersonalLabelStore
@@ -301,6 +303,41 @@ class ResultActionsOrderTest {
 
         assertTrue(activity.isSecondary(activity.button("Scan again")))
         assertTrue(activity.isPrimary(activity.button("Open link")))
+    }
+
+    @Test
+    fun `camera - scanning again leaves no action of the result, and Scan again back after the details`() {
+        val activity = cameraWith()
+        activity.scan(plain, "hello there")
+
+        activity.findViewById<Button>(R.id.scanAgainButton).performClick()
+        runPending()
+
+        assertEquals(0, activity.findViewById<ViewGroup>(R.id.resultActionsContainer).childCount)
+        val details = activity.findViewById<View>(R.id.resultDetailsCard)
+        val column = details.parent as ViewGroup
+        val again = activity.findViewById<Button>(R.id.scanAgainButton)
+        assertEquals(column.indexOfChild(details) + 1, column.indexOfChild(again))
+        assertTrue(activity.isSecondary(again))
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.useThisCodeButton).visibility)
+    }
+
+    @Test
+    fun `camera - a list of codes offers its codes and Scan again, once each`() {
+        val activity = cameraWith()
+
+        activity.simulateSeveralDecodedForTest(
+            listOf(
+                DecodedBarcode("https://example.com/menu", Barcode.FORMAT_QR_CODE, link),
+                DecodedBarcode("hello there", Barcode.FORMAT_QR_CODE, plain),
+            ),
+        )
+        runPending()
+
+        val offered = activity.findViewById<ViewGroup>(R.id.resultActionsContainer)
+        assertEquals(2, offered.childCount)
+        assertEquals(1, activity.buttonsLabelled("Scan again").size)
+        listOf("Read details", "Accept and go back", "Copy").forEach { assertEquals(0, activity.buttonsLabelled(it).size, it) }
     }
 
     @Test
