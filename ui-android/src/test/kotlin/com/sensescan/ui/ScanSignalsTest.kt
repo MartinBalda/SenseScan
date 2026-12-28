@@ -13,6 +13,7 @@ import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.geometry.NormalizedRect
 import com.sensescan.guidance.state.DetectionFrame
 import com.sensescan.scanner.BarcodeFormatName
+import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -41,8 +42,14 @@ class ScanSignalsTest {
         store.save(GuidanceChannels())
     }
 
+    /** The screen turns the camera on: left open, it would answer in the middle of another test. */
+    @After
+    fun close() = opened.forEach { it.close() }
+
+    private val opened = mutableListOf<ActivityController<ScanActivity>>()
+
     private fun scanning(): ActivityController<ScanActivity> {
-        val controller = Robolectric.buildActivity(ScanActivity::class.java).create().start().resume()
+        val controller = Robolectric.buildActivity(ScanActivity::class.java).create().start().resume().also(opened::add)
         shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).onInitListener.onInit(TextToSpeech.SUCCESS)
         return controller
     }

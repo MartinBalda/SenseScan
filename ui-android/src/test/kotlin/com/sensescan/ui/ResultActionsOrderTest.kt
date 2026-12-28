@@ -335,9 +335,14 @@ class ResultActionsOrderTest {
         runPending()
 
         val offered = activity.findViewById<ViewGroup>(R.id.resultActionsContainer)
-        assertEquals(2, offered.childCount)
+        assertEquals(listOf("Link to example.com, QR code", "hello there, QR code"), List(offered.childCount) { (offered.getChildAt(it) as Button).text.toString() })
         assertEquals(1, activity.buttonsLabelled("Scan again").size)
         listOf("Read details", "Accept and go back", "Copy").forEach { assertEquals(0, activity.buttonsLabelled(it).size, it) }
+
+        offered.getChildAt(1).performClick()
+        runPending()
+
+        assertTrue("hello there" in activity.findViewById<TextView>(R.id.decodedValueText).text, "the second button settles on the second code")
     }
 
     @Test

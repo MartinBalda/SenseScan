@@ -117,15 +117,7 @@ class ImageScanActivity : AppCompatActivity() {
 
 
     /** "Read details", and the details that follow the outcome by themselves; see [DetailsReader]. */
-    private val detailsReader by lazy {
-        DetailsReader(
-            actions.readDetails,
-            outcomeText,
-            speechRenderer,
-            details = { if (outcome == Outcome.ONE) chosenDetails else ResultDetailLines() },
-            beforeSpeaking = { speechRenderer.apply(speechSettingsStore.load()) },
-        )
-    }
+    private lateinit var detailsReader: DetailsReader
 
     private lateinit var detailsCard: ResultDetailsCard
 
@@ -333,6 +325,13 @@ class ImageScanActivity : AppCompatActivity() {
         speechRenderer = SpeechRenderer(applicationContext, SpeechLanguage.localeFor(this)) { status ->
             if (status == SpeechStatus.READY && ::screenVoice.isInitialized) screenVoice.onVoiceReady()
         }
+        detailsReader = DetailsReader(
+            actions.readDetails,
+            outcomeText,
+            speechRenderer,
+            details = { if (outcome == Outcome.ONE) chosenDetails else ResultDetailLines() },
+            beforeSpeaking = { speechRenderer.apply(speechSettingsStore.load()) },
+        )
         screenVoice = ImageScanVoice(this, outcomeText, findViewById(R.id.volumeNoticeLine), speechRenderer, speechSettingsStore)
         hapticRenderer = HapticRenderer(applicationContext)
         volumeNotice = VolumeNotice(

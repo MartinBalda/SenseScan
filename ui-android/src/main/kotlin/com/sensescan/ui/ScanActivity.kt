@@ -95,11 +95,7 @@ class ScanActivity : AppCompatActivity() {
     private lateinit var decodedValueText: TextView
 
     /** "Read details", and the details that follow the sentence by themselves; see [DetailsReader]. */
-    private val detailsReader by lazy {
-        DetailsReader(resultActions.readDetails, decodedValueText, speechRenderer, { lastDecodedDetails }) {
-            voiceGuide.onSpeech(SystemClock.elapsedRealtime())
-        }
-    }
+    private lateinit var detailsReader: DetailsReader
 
     private lateinit var detailsCard: ResultDetailsCard
 
@@ -339,6 +335,9 @@ class ScanActivity : AppCompatActivity() {
         // the engine starts asynchronously, so at the first onResume it usually is not.
         speechRenderer = SpeechRenderer(applicationContext, SpeechLanguage.localeFor(this)) { status ->
             if (status == SpeechStatus.READY && ::openingAnnouncements.isInitialized) openingAnnouncements.onVoiceReady()
+        }
+        detailsReader = DetailsReader(resultActions.readDetails, decodedValueText, speechRenderer, { lastDecodedDetails }) {
+            voiceGuide.onSpeech(SystemClock.elapsedRealtime())
         }
         openingAnnouncements = OpeningAnnouncements(
             activity = this,
@@ -674,8 +673,8 @@ class ScanActivity : AppCompatActivity() {
 
         val proximity: Float
         if (state != GuidanceState.DECODED && box != null) {
-            // The cue is always computed, channel or no channel: quantizeProximity
-            // below needs it for haptics even when the guidance tone itself is muted.
+            // The cue is always computed, channel or no channel: the vibration needs its
+            // proximity below even when the guidance tone itself is muted.
             val cue = cueSmoother.smooth(computeCue(box))
             signals.guide(cue)
             if (signals.channels.voiceGuidance && state == GuidanceState.SIGHTED) {

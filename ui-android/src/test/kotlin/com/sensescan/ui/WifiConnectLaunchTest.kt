@@ -66,9 +66,8 @@ class WifiConnectLaunchTest {
      * system dialog and worked; the tester's own already-saved network did not, because
      * the dialog shows nothing and finishes at once for that case, and the app ignored
      * the result. [ShadowTextToSpeech.getSpokenTextList] is asserted rather than any
-     * on-screen text, since [ScanActivity] has no separate transient-message view (see
-     * [ContentLauncher]'s KDoc) -- speech is the only channel
-     * this outcome reaches the user through.
+     * on-screen text: [ScanActivity] shows no text for a passing message like this one, so
+     * speech is the only channel this outcome reaches the user through.
      */
     @Test
     fun `an already-saved network is announced after the dialog returns with no visible UI`() {

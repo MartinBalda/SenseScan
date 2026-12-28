@@ -92,9 +92,11 @@ internal class ContentLauncher(private val activity: AppCompatActivity, private 
     /**
      * For a network already saved on the phone, Android's add-network dialog shows nothing at all
      * and finishes at once -- found by the tester with an invented network still working while a
-     * real, already-saved one did not. Only [WifiAddOutcome.ALREADY_SAVED] and
-     * [WifiAddOutcome.FAILED] are said here, since those are the two outcomes with no dialog of
-     * their own to have told the user already -- see [ContentActions.wifiAddResultMessage].
+     * real, already-saved one did not. Only
+     * [ALREADY_SAVED][com.sensescan.guidance.content.WifiAddOutcome.ALREADY_SAVED] and
+     * [FAILED][com.sensescan.guidance.content.WifiAddOutcome.FAILED] are said here, since those
+     * are the two outcomes with no dialog of their own to have told the user already -- see
+     * [ContentActions.wifiAddResultMessage].
      */
     private fun onAddNetworkResult(result: ActivityResult) {
         ContentActions.wifiAddResultMessage(activity.resources, result.resultCode, result.data)?.let(say)
