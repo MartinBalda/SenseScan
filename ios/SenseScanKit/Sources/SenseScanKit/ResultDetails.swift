@@ -36,12 +36,6 @@ import UIKit
                           wording: wording)
     }
 
-    /// Whether this only read goes back to the app without the result screen, as the core decides.
-    func returnsAtOnce(asked: Bool, wholeSourceRead: Bool) -> Bool {
-        ReturnAtOnceKt.returnsAtOnce(requested: asked, codesRead: 1, wholeSourceRead: wholeSourceRead,
-                                     content: content, today: wording.today)
-    }
-
     /// The sentence with a product name from the lookup in place of the number, as Android's
     /// showProductName through the core's contentDescriptionFor.
     func sentence(productName: String) -> String {

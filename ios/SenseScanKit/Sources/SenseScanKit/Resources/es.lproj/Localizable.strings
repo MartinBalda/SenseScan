@@ -107,6 +107,7 @@
 "wifi_password_title_blank" = "Contraseña de Wi-Fi";
 "wifi_password_copy" = "Copiar contraseña";
 "copy_wifi_password %@" = "Contraseña: %@";
+"back" = "Atrás";
 "close" = "Cerrar";
 "show_two_factor_secret" = "Mostrar clave secreta";
 "two_factor_secret_title %@" = "Clave secreta de %@";

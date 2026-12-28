@@ -227,7 +227,7 @@ final class CameraScanner: NSObject, ObservableObject {
     private var lowBatteryNoticeShown = false
     private static let openingHintHoldMillis: Int64 = 7_500
 
-    /// The app around asked for one code without warnings to come back at once.
+    /// The app around asked for the code to come back at once.
     let returnAtOnce: Bool
     /// That code, once read: the screen closes with it, without showing or saying it.
     @Published private(set) var returned: ScanResult?
@@ -576,20 +576,17 @@ final class CameraScanner: NSObject, ObservableObject {
         }
     }
 
-    /// The only code read: it goes back at once if the app asked for that, and shows as the result
-    /// otherwise. A document read in part shows its note first. The camera has already vibrated.
-    private func finishOnlyRead(_ code: GatheredCode, wholeSourceRead: Bool = true, vibrates: Bool = false) {
+    /// The only code read, or the chosen one: it goes back at once if the app asked for that, and
+    /// shows as the result otherwise. The camera has already vibrated.
+    private func finishOnlyRead(_ code: GatheredCode, vibrates: Bool = false) {
+        guard returnAtOnce else { return finishReading(code) }
         let read = ReadResult.of(code, language: language)
-        guard read.returnsAtOnce(asked: returnAtOnce, wholeSourceRead: wholeSourceRead) else {
-            sayHeldScanned()
-            finishReading(code)
-            return
-        }
         speaker.stop()
         stopCamera()
         if vibrates { vibrateForRead() }
         haptics.leavePlaying()
-        returned = ScanResult(read, sentence: read.sentence, language: language)
+        returned = ScanResult(read, sentence: read.sentence, language: language,
+                              unheard: ScanWarning.unheard(in: read, partlyRead: documentNotes))
     }
 
     private func sayHeldScanned() {
@@ -685,7 +682,7 @@ final class CameraScanner: NSObject, ObservableObject {
         // The list already said it.
         sharedNote = nil
         vibrateForRead()
-        finishReading(choice.code)
+        finishOnlyRead(choice.code)
     }
 
     private func finishReading(_ code: GatheredCode) {
@@ -1180,7 +1177,7 @@ final class CameraScanner: NSObject, ObservableObject {
         switch DocumentReads.outcome(result) {
         case .one(let located):
             documentCodes = [located]
-            finishOnlyRead(located.code, wholeSourceRead: documentNotes == nil, vibrates: true)
+            finishOnlyRead(located.code, vibrates: true)
         case .several(let located):
             documentCodes = located
             showSeveral(located.map(\.code))

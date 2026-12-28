@@ -232,7 +232,7 @@ import UniformTypeIdentifiers
             }
         }
         .padding()
-        .brandToolbar()
+        .brandToolbar(atRoot: close != nil)
         .toolbar {
             // Android's camera toolbar ends with Help and Settings. Help opens the app's own,
             // as Android's ACTION_HELP; like «Configuración», it pauses the scan.

@@ -71,7 +71,7 @@ screen.modalPresentationStyle = .fullScreen
 present(screen, animated: true)
 ```
 
-`ScanScreen` has its own navigation and **Close** button, and closes itself. Show it full screen; do not push it into your own navigation.
+`ScanScreen` has its own navigation and **Back** button, and closes itself. Show it full screen; do not push it into your own navigation.
 
 ### 5. Handle the outcome
 
@@ -102,7 +102,8 @@ ScanScreen(source, returnAtOnce: true) { outcome in handle(outcome) }
 
 It works for the camera and for the image. The answer is the usual `.used`: `value` is the code itself, for your app to use, and `description` is the sentence SenseScan would have said, for you to show.
 
-- It closes at once only when it reads **one code with no warning**. With several codes, a link or an amount it warns about, an expired product, a code it cannot read safely, or a document it could not read whole, it stops and asks as always.
+- It always closes at once with **one code**. With several it shows the list, because someone has to choose, and closes as soon as the person picks one.
+- **Show the warnings.** Nobody has heard them, and SenseScan does not stop for them. They come in `warnings`, apart from the code in `value`: a suspicious link, and, only with this option, hidden characters (`hiddenCharacters`), an amount that is not valid (`invalidAmount`), an expired product (`expiredProduct`), a code that could not be read safely (`unreadableContent`) and a document that was not read whole (`partlyRead`).
 - The person feels the vibration of the read, if they have vibration on, and SenseScan says nothing: closing would cut the sentence. No product is looked up, so `description` carries the number of a product and not its name.
 - **Say what comes next.** Your next screen must tell the screen reader where the person is, with a heading that takes the focus or a text it announces.
 - **Ask before acting.** Nobody has accepted the code yet. Show what was read and ask for confirmation before you pay, open a link, or do anything that cannot be undone.
@@ -111,7 +112,7 @@ It works for the camera and for the image. The answer is the usual `.used`: `val
 
 ### Result
 
-- `value`, `formatName` (such as "QR code"), `description` and `warnings`. Each `ScanWarning` has a `kind` to decide on and a `message` to show. The kinds are `notHttps`, `ipAddress`, `punycode`, `userInfo`, `unusualPort`, `embeddedDomain`, `lookalikeBrand` and `other`.
+- `value`, `formatName` (such as "QR code"), `description` and `warnings`. Each `ScanWarning` has a `kind` to decide on and a `message` to show. The kinds are `notHttps`, `ipAddress`, `punycode`, `userInfo`, `unusualPort`, `embeddedDomain`, `lookalikeBrand` and `other`, plus those of `returnAtOnce`.
 - `dni`: the fields of a current Argentine identity card, nil for anything else. This is personal data: do not log it, and do not store it without a reason. SenseScan does neither.
 
 ### Errors

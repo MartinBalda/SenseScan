@@ -77,6 +77,7 @@ enum SettingsFocus: Hashable {
     /// A section to open at, with VoiceOver focus on its heading, as Android's lookup shortcut
     /// scrolls to «Búsqueda de productos».
     var startSection: SettingsSection?
+    var atRoot = false
     @AccessibilityFocusState private var focus: SettingsFocus?
     /// The stored channels; each accepted switch saves them, and the next scan reads them.
     @State private var channels = ChannelSettingsStore().load()
@@ -112,8 +113,7 @@ enum SettingsFocus: Hashable {
     @Environment(\.scenePhase) private var scenePhase
 
     public init() { self.init(startSection: nil) }
-
-    init(startSection: SettingsSection?) { self.startSection = startSection }
+    init(startSection: SettingsSection?, atRoot: Bool = false) { (self.startSection, self.atRoot) = (startSection, atRoot) }
 
     public var body: some View {
         ScrollViewReader { proxy in
@@ -171,7 +171,7 @@ enum SettingsFocus: Hashable {
         .onChange(of: scenePhase) { phase in
             if phase != .active { soundPreview.silence() }
         }
-        .brandToolbar()
+        .brandToolbar(atRoot: atRoot)
     }
 
     @ViewBuilder private func controls(of section: SettingsSection) -> some View {

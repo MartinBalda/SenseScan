@@ -10,7 +10,8 @@ public struct ScanResult: Equatable, CustomDebugStringConvertible {
     public let formatName: String
     /// The sentence SenseScan showed and said, to show or say the same.
     public let description: String
-    /// What SenseScan warned about the code's link; empty when there was nothing to warn.
+    /// What SenseScan warned about the code's link; empty when there was nothing to warn. With
+    /// `returnAtOnce`, also what it would have said about the code itself, such as an expired product.
     public let warnings: [ScanWarning]
     /// The fields of a current Argentine identity card (DNI); nil for anything else.
     public let dni: ScanDni?
@@ -25,15 +26,16 @@ public struct ScanResult: Equatable, CustomDebugStringConvertible {
         self.dni = dni
     }
 
-    /// [sentence] is the one on the screen, which may hold a product's name found later.
-    init(_ read: ReadResult, sentence: String, language: WordingLanguage) {
+    /// [sentence] is the one on the screen, which may hold a product's name found later; [unheard]
+    /// are the warnings a result screen would have said.
+    init(_ read: ReadResult, sentence: String, language: WordingLanguage, unheard: [ScanWarning] = []) {
         self.init(value: read.raw, formatName: FormatNamesKt.formatNameFor(language: language, format: read.format),
-                  description: sentence, warnings: ScanWarning.of(read.content, language: language),
+                  description: sentence, warnings: ScanWarning.of(read.content, language: language) + unheard,
                   dni: (read.content as? ScannedContentArgentineDni).map(ScanDni.init))
     }
 }
 
-/// One warning about a scanned link: a kind to decide on, and the sentence SenseScan said.
+/// One warning about what was scanned: a kind to decide on, and its sentence.
 public struct ScanWarning: Equatable {
     public enum Kind: Equatable {
         /// The link does not use a secure connection.
@@ -50,6 +52,17 @@ public struct ScanWarning: Equatable {
         case embeddedDomain
         /// The name looks like a well-known brand but is not its official site.
         case lookalikeBrand
+        // From here on, only with `returnAtOnce`: otherwise the person heard them before accepting.
+        /// The text has characters that are not seen, or that change the order it is read in.
+        case hiddenCharacters
+        /// The amount of a payment code cannot be read.
+        case invalidAmount
+        /// The product's expiry date has passed.
+        case expiredProduct
+        /// SenseScan could not read the code's data safely, such as a payment with nobody to pay.
+        case unreadableContent
+        /// Only a part of the document was read, so it may hold another code.
+        case partlyRead
         /// A warning newer than this list; its message says what it is.
         case other
 
@@ -65,6 +78,16 @@ public struct ScanWarning: Equatable {
             default: self = .other
             }
         }
+
+        init(_ warning: ContentWarning) {
+            switch warning {
+            case .hiddenCharacters: self = .hiddenCharacters
+            case .invalidAmount: self = .invalidAmount
+            case .expiredProduct: self = .expiredProduct
+            case .unreadableContent: self = .unreadableContent
+            default: self = .other
+            }
+        }
     }
 
     public let kind: Kind
@@ -77,6 +100,18 @@ public struct ScanWarning: Equatable {
             guard let warning = pair.first, let sentence = pair.second else { return nil }
             return ScanWarning(kind: Kind(warning), message: sentence as String)
         }
+    }
+
+    /// The warnings about the code itself, which only a result screen says; [partlyRead] is the one
+    /// of a document that was not read whole.
+    static func unheard(in read: ReadResult, partlyRead: String?) -> [ScanWarning] {
+        let pairs = ContentWarningsKt.contentWarningsWithSentences(wording: read.wording, content: read.content)
+        var warnings: [ScanWarning] = pairs.compactMap { pair in
+            guard let warning = pair.first, let sentence = pair.second else { return nil }
+            return ScanWarning(kind: Kind(warning), message: sentence as String)
+        }
+        if let partlyRead { warnings.append(ScanWarning(kind: .partlyRead, message: partlyRead)) }
+        return warnings
     }
 }
 

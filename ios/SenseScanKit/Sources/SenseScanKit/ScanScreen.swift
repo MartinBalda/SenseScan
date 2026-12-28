@@ -17,10 +17,10 @@ public struct ScanScreen: View {
     private let returnAtOnce: Bool
     private let onFinish: (ScanOutcome) -> Void
 
-    /// With `returnAtOnce`, one code with no warning vibrates and comes back as `.used` without the
-    /// result screen, and SenseScan says nothing. Several codes, or a code with a warning, still wait
-    /// for the person. Your app must then announce its next screen, and ask for confirmation before
-    /// it pays or opens anything.
+    /// With `returnAtOnce`, the code vibrates and comes back as `.used` without the result screen, and
+    /// SenseScan says nothing. Several codes still show a list, and the chosen one comes back at once.
+    /// Your app must then show the result's `warnings`, which nobody heard, announce its next screen,
+    /// and ask for confirmation before it pays or opens anything.
     public init(_ source: Source = .camera, returnAtOnce: Bool = false, onFinish: @escaping (ScanOutcome) -> Void) {
         self.source = source
         self.returnAtOnce = returnAtOnce
@@ -39,11 +39,11 @@ public struct SettingsScreen: View {
     public init() {}
 
     public var body: some View {
-        ModalScreen { _ in SettingsView() }
+        ModalScreen { _ in SettingsView(startSection: nil, atRoot: true) }
     }
 }
 
-/// A SenseScan screen shown over an app: its own navigation, «Cerrar», and the theme the person chose.
+/// A SenseScan screen shown over an app: its own navigation, «Atrás» as in SenseScan, and the theme the person chose.
 struct ModalScreen<Content: View>: View {
     @ViewBuilder let content: (_ close: @escaping () -> Void) -> Content
     @AppStorage(ThemeChoice.storageKey, store: ScanStorage.current.defaults) private var theme = ThemeChoice.system.rawValue
@@ -55,12 +55,13 @@ struct ModalScreen<Content: View>: View {
                 .closesOnEscape { dismiss() }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(ScreenText.of("close")) { dismiss() }
+                        Button { dismiss() } label: { Image(systemName: "chevron.backward").fontWeight(.semibold) }
+                            .accessibilityLabel(Text(ScreenText.of("back")))
+                            // VoiceOver may be here, outside the content.
+                            .closesOnEscape { dismiss() }
                     }
                 }
         }
-        // Again for the bar, which is outside the content.
-        .closesOnEscape { dismiss() }
         .preferredColorScheme(ThemeChoice(stored: theme).colorScheme)
     }
 }

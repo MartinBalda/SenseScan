@@ -73,10 +73,9 @@ private struct ShareScreen: View {
                 .closesOnEscape(close)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(ScreenText.of("close"), action: close)
+                        Button(ScreenText.of("close"), action: close).closesOnEscape(close)
                     }
                 }
         }
-        .closesOnEscape(close)
     }
 }

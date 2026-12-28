@@ -104,7 +104,7 @@ struct FirstStepsView: View {
         .toolbar {
             if firstLaunch {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("first_steps_skip", action: close)
+                    Button("first_steps_skip", action: close).closesOnEscape(close)
                 }
             }
         }

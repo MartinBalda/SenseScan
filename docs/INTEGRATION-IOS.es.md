@@ -71,7 +71,7 @@ screen.modalPresentationStyle = .fullScreen
 present(screen, animated: true)
 ```
 
-`ScanScreen` tiene su propia navegación y su botón **Cerrar**, y se cierra sola. Muéstrela a pantalla completa; no la agregue a su propia navegación.
+`ScanScreen` tiene su propia navegación y su botón **Atrás**, y se cierra sola. Muéstrela a pantalla completa; no la agregue a su propia navegación.
 
 ### 5. Manejar el resultado
 
@@ -102,7 +102,8 @@ ScanScreen(source, returnAtOnce: true) { outcome in handle(outcome) }
 
 Funciona con la cámara y con la imagen. La respuesta es el `.used` habitual: `value` es el código en sí, para que lo use su aplicación, y `description` es la frase que habría dicho SenseScan, para mostrarla.
 
-- Se cierra enseguida solo cuando lee **un código sin advertencias**. Si hay varios códigos, un enlace o un importe con advertencia, un producto vencido, un código que no puede leer con seguridad o un documento que no pudo leer entero, se detiene y pregunta como siempre.
+- Con **un solo código**, siempre se cierra enseguida. Si hay varios, muestra la lista, porque alguien tiene que elegir, y se cierra apenas la persona elige uno.
+- **Muestre las advertencias.** Nadie las escuchó todavía, y SenseScan no se detiene por ellas. Llegan en `warnings`, separadas del código, que está en `value`: un enlace sospechoso y, solo con esta opción, caracteres ocultos (`hiddenCharacters`), un importe que no es válido (`invalidAmount`), un producto vencido (`expiredProduct`), un código que no se pudo leer con seguridad (`unreadableContent`) y un documento que no se leyó entero (`partlyRead`).
 - La persona siente la vibración de la lectura, si la tiene activada, y SenseScan no dice nada: al cerrarse, la frase quedaría cortada. No se busca el producto, así que `description` lleva el número del producto y no su nombre.
 - **Diga qué sigue.** Su pantalla siguiente debe indicarle al lector de pantalla dónde está la persona, con un encabezado que reciba el foco o un texto que se anuncie.
 - **Pregunte antes de actuar.** Nadie aceptó todavía el código. Muestre lo que se leyó y pida confirmación antes de pagar, abrir un enlace o hacer algo que no se pueda deshacer.
@@ -111,7 +112,7 @@ Funciona con la cámara y con la imagen. La respuesta es el `.used` habitual: `v
 
 ### Resultado
 
-- `value`, `formatName` (por ejemplo, "Código QR"), `description` y `warnings`. Cada `ScanWarning` tiene un `kind` para decidir y un `message` para mostrar. Los tipos son `notHttps`, `ipAddress`, `punycode`, `userInfo`, `unusualPort`, `embeddedDomain`, `lookalikeBrand` y `other`.
+- `value`, `formatName` (por ejemplo, "Código QR"), `description` y `warnings`. Cada `ScanWarning` tiene un `kind` para decidir y un `message` para mostrar. Los tipos son `notHttps`, `ipAddress`, `punycode`, `userInfo`, `unusualPort`, `embeddedDomain`, `lookalikeBrand` y `other`, más los de `returnAtOnce`.
 - `dni`: los campos de un DNI argentino vigente; nil para todo lo demás. Son datos personales: no los registre, ni los guarde sin un motivo. SenseScan no hace ninguna de las dos cosas.
 
 ### Errores

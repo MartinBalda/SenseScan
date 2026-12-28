@@ -54,11 +54,13 @@ extension View {
     /// The decorative brand right after the back arrow (or «Cancelar» on a sheet), and no title
     /// in the bar. The back button shows only its arrow, so the brand fits on an iPhone SE; its
     /// label is the system's «Atrás».
-    @_spi(SenseScanApp) public func brandToolbar() -> some View {
+    /// At the root of a screen another app opens, the bar has its own button to leave: with the
+    /// editor's role iOS was found to add a second one.
+    @_spi(SenseScanApp) public func brandToolbar(atRoot: Bool = false) -> some View {
         toolbar {
             BrandToolbarItem()
         }
-        .toolbarRole(.editor)
+        .toolbarRole(atRoot ? .automatic : .editor)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

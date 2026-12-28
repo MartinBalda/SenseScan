@@ -82,7 +82,6 @@ struct HomeView: View {
                     FirstStepsView(firstLaunch: true) { showingFirstSteps = false }
                         .closesOnEscape { showingFirstSteps = false }
                 }
-                .closesOnEscape { showingFirstSteps = false }
             }
             .navigationDestination(isPresented: $showingAbout) {
                 AboutScreen()
