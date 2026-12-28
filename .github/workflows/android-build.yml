@@ -78,3 +78,10 @@ jobs:
       # :sample-host uses :ui-android as another app would.
       - name: Build the debug apps and run lint
         run: ./gradlew :app:assembleDebug :sample-host:assembleDebug :ui-android:lintDebug :app:lintDebug
+
+      # R8 shrinks this build as it does the store's, and no unit test runs the shrunk app.
+      - name: Build the shrunk app and check what it keeps
+        run: |
+          python3 -m unittest discover -s tools/shrunk-build
+          ./gradlew :app:assemblePreview
+          python3 tools/shrunk-build/check_shrunk_build.py

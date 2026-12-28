@@ -27,10 +27,11 @@ Run the checks before you open a pull request:
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug :sample-host:assembleDebug :ui-android:lintDebug :app:lintDebug
 python3 tools/source-size/check_source_size.py
+./gradlew :app:assemblePreview && python3 tools/shrunk-build/check_shrunk_build.py
 ```
 
 - Lint is set up for `:ui-android` and `:app` only.
-- The last check needs Python 3 and Git. On Windows, run it with `py -3` instead of `python3`.
+- The last two checks need Python 3, and the first of them Git. On Windows, run them with `py -3` instead of `python3`. The last one confirms that R8, which shrinks the app, kept what the app only opens by name.
 - The core also compiles for iOS, which Windows and Linux cannot do. Its `jvmTest` therefore runs two guards: one rejects JVM-only APIs in `commonMain`, the other rejects names that Kotlin/Native does not allow.
 - On Windows, a Gradle home whose path has an accent makes the test workers fail. Set `GRADLE_USER_HOME` to a path without accents.
 - If a Robolectric test fails with `FileSystemAlreadyExistsException`, run it once more.
