@@ -1,9 +1,9 @@
 package com.sensescan.ui
 
 import android.Manifest
-import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager
+import android.hardware.camera2.CameraCharacteristics
 import android.os.Looper
 import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
@@ -32,14 +32,16 @@ import kotlin.test.assertTrue
 @Config(sdk = [34], qualifiers = "en")
 class ScanWithoutCameraTest {
 
-    private val context get() = ApplicationProvider.getApplicationContext<Application>()
+    private val context get() = ApplicationProvider.getApplicationContext<PhoneWithCamera>()
     private val notice = "This device has no back camera. You can read codes from an image."
     private val opened = mutableListOf<ActivityController<ScanActivity>>()
 
     @Before
     fun setUp() {
         shadowOf(context).grantPermissions(Manifest.permission.CAMERA)
-        shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA, false)
+        // Some devices, like this one, still say they have a camera.
+        shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA, true)
+        context.removeBackCamera()
     }
 
     @After
@@ -109,7 +111,7 @@ class ScanWithoutCameraTest {
 
     @Test
     fun `a camera that does not start is said too, and the search stops`() {
-        shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA, true)
+        context.addCamera("0", CameraCharacteristics.LENS_FACING_BACK)
         val activity = open()
         activity.onCameraFailed()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
@@ -124,7 +126,7 @@ class ScanWithoutCameraTest {
 
     @Test
     fun `coming back to the screen tries the camera again`() {
-        shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA, true)
+        context.addCamera("0", CameraCharacteristics.LENS_FACING_BACK)
         val activity = open()
         activity.onCameraFailed()
 
@@ -135,6 +137,26 @@ class ScanWithoutCameraTest {
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.soundsSwitch).visibility)
         val result = shadowOf(activity)
         assertEquals(ScanOutcome.Cancelled, parseScanOutcomeIntent(result.resultCode, result.resultIntent))
+    }
+
+    @Test
+    fun `Scan again tries the camera again and takes the notice away`() {
+        context.addCamera("0", CameraCharacteristics.LENS_FACING_BACK)
+        val activity = open()
+        activity.onCameraFailed()
+
+        activity.findViewById<View>(R.id.scanAgainButton).performClick()
+
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.permissionRationaleText).visibility)
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.previewView).visibility)
+    }
+
+    @Test
+    fun `a front camera alone is not enough`() {
+        context.addCamera("1", CameraCharacteristics.LENS_FACING_FRONT)
+        val activity = open()
+
+        assertEquals(notice, activity.findViewById<TextView>(R.id.permissionRationaleText).text.toString())
     }
 
     @Test

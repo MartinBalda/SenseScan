@@ -627,12 +627,14 @@ class ScannedContentWordingTest {
             listOf(
                 "Camera permission was denied. Open this app's system settings and allow the camera to use live guidance.",
                 "This device has no back camera. You can read codes from an image.",
+                "The camera could not be started. Try again.",
                 "Could not open the image.",
                 "No code found in the image.",
             ),
             listOf(
                 ScanErrorReason.CAMERA_PERMISSION_DENIED,
                 ScanErrorReason.NO_CAMERA,
+                ScanErrorReason.CAMERA_FAILED,
                 ScanErrorReason.IMAGE_UNREADABLE,
                 ScanErrorReason.NO_CODE_FOUND,
             ).map { scanErrorFor(resources, it).message },
@@ -646,6 +648,7 @@ class ScannedContentWordingTest {
             listOf(
                 "Se denegó el permiso de cámara. Abre los ajustes del sistema de esta app y permite la cámara para usar la guía en vivo.",
                 "Este dispositivo no tiene cámara trasera. Puedes leer códigos desde una imagen.",
+                "No se pudo iniciar la cámara. Inténtalo de nuevo.",
                 "No se pudo abrir la imagen.",
                 "No se encontró ningún código en la imagen.",
             ),
