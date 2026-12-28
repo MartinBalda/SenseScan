@@ -12,7 +12,6 @@ import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.CompoundButton
@@ -117,7 +116,14 @@ class ScanActivity : AppCompatActivity() {
     private lateinit var resultDetailsHeading: TextView
     private lateinit var detailsToggle: DetailsToggle
     private lateinit var readDetailsButton: Button
-    private lateinit var detailsReadingStore: DetailsReadingStore
+
+    /** "Read details", and the details that follow the sentence by themselves; see [DetailsReader]. */
+    private val detailsReader by lazy {
+        DetailsReader(readDetailsButton, decodedValueText, speechRenderer, { lastDecodedDetails }) {
+            voiceGuide.onSpeech(SystemClock.elapsedRealtime())
+        }
+    }
+
     private lateinit var resultDetailViews: ResultDetailViews
     private lateinit var lookupOffHint: TextView
     private lateinit var lookupOffSettingsButton: Button
@@ -355,9 +361,6 @@ class ScanActivity : AppCompatActivity() {
         decodedValueText = findViewById(R.id.decodedValueText)
         resultDetailsHeading = findViewById(R.id.resultDetailsHeading)
         readDetailsButton = findViewById(R.id.readDetailsButton)
-        readDetailsButton.setOnClickListener { readDetails() }
-        readDetailsButton.setActionIcon(R.drawable.sensescan_ic_practice_22)
-        detailsReadingStore = DetailsReadingStore(applicationContext)
         detailsToggle = DetailsToggle(resultDetailsHeading, findViewById(R.id.resultDetailsRegion), findViewById(R.id.resultDetailsCard), DetailsExpandedStore(applicationContext)).also { it.bind() }
         resultDetailViews = ResultDetailViews(
             identity = findViewById(R.id.resultIdentity),
@@ -484,7 +487,7 @@ class ScanActivity : AppCompatActivity() {
                 decodedValueText.setTextIsSelectable(true)
                 if (lastDecodedDetails.all.isNotEmpty()) {
                     detailsToggle.show(true)
-                    updateReadDetailsButton()
+                    detailsReader.updateButton()
                     resultDetailViews.show(lastDecodedDetails)
                 }
                 setLookupOffHint(savedInstanceState.getBoolean(STATE_LOOKUP_OFF_HINT))
@@ -674,11 +677,6 @@ class ScanActivity : AppCompatActivity() {
 
     /** The toolbar's up arrow: the same exit as the system back, with the same result. */
     override fun onSupportNavigateUp(): Boolean = navigateUpLikeBack()
-
-    private fun isTouchExplorationOn(): Boolean {
-        val manager = getSystemService(ACCESSIBILITY_SERVICE) as AccessibilityManager
-        return manager.isEnabled && manager.isTouchExplorationEnabled
-    }
 
     /**
      * H4: says how to use the screen through the same queued channel as the screen's other
@@ -1193,7 +1191,7 @@ class ScanActivity : AppCompatActivity() {
         val details = resultDetailLinesFor(resources, content, lastDecodedFormatName, opensIn)
         lastDecodedDetails = details
         detailsToggle.show(!(details.all.isEmpty()))
-        updateReadDetailsButton()
+        detailsReader.updateButton()
         resultDetailViews.show(details)
         personalLabels.startCode(content)
         rebuildResultActions(content, value)
@@ -1282,7 +1280,7 @@ class ScanActivity : AppCompatActivity() {
         decodedValueText.text = message
         decodedValueText.setTextIsSelectable(false)
         detailsToggle.show(false)
-        updateReadDetailsButton()
+        detailsReader.updateButton()
         resultDetailViews.show(ResultDetailLines())
         setLookupOffHint(false)
         useThisCodeButton.visibility = View.GONE
@@ -1415,10 +1413,7 @@ class ScanActivity : AppCompatActivity() {
 
     private fun afterAnnouncement(talkBackReadsResult: Boolean) {
         if (talkBackReadsResult) focusDecodedValue()
-        // The Settings switch: the details follow the sentence (after the focus move with TalkBack).
-        if (detailsReadingStore.isEnabled()) {
-            if (talkBackReadsResult) decodedValueText.post { decodedValueText.post { readDetails() } } else readDetails(automatic = true)
-        }
+        detailsReader.readAfterResult()
     }
 
     /**
@@ -1459,7 +1454,7 @@ class ScanActivity : AppCompatActivity() {
     private fun replaceLookupLines(lines: List<String>) {
         lastDecodedDetails = lastDecodedDetails.withLookup(lines)
         detailsToggle.show(!(lastDecodedDetails.all.isEmpty()))
-        updateReadDetailsButton()
+        detailsReader.updateButton()
         resultDetailViews.show(lastDecodedDetails)
     }
 
@@ -1543,39 +1538,6 @@ class ScanActivity : AppCompatActivity() {
         announceCopied()
     }
 
-    /** "Read details" shows whenever the result has details to read. */
-    private fun updateReadDetailsButton() {
-        readDetailsButton.visibility = if (lastDecodedDetails.all.isEmpty()) View.GONE else View.VISIBLE
-    }
-
-    /**
-     * Speaks the Details section, the same way [announceCopied] says its confirmation: through
-     * TalkBack when it is on, otherwise in the app voice. A press interrupts what is being said;
-     * [automatic] (the Settings switch) queues behind the result sentence instead.
-     */
-    private fun readDetails(automatic: Boolean = false) {
-        val text = lastDecodedDetails.spokenText()
-        if (text.isEmpty()) return
-        if (isTouchExplorationOn()) {
-            decodedValueText.announceForAccessibility(text)
-        } else if (detailsSpeaking && !automatic) {
-            // The button reads "Stop reading" while the app voice reads the details.
-            speechRenderer.stop()
-            setDetailsSpeaking(false)
-        } else {
-            setDetailsSpeaking(speechRenderer.speakDetails(text, queued = automatic) { setDetailsSpeaking(false) })
-            voiceGuide.onSpeech(SystemClock.elapsedRealtime())
-        }
-    }
-
-    /** True from when the app voice gets the details until they finish or are dropped. */
-    private var detailsSpeaking = false
-
-    private fun setDetailsSpeaking(speaking: Boolean) {
-        detailsSpeaking = speaking
-        readDetailsButton.setText(if (speaking) R.string.sensescan_stop_reading_button else R.string.sensescan_read_details_button)
-    }
-
     /** The confirmation both Copy actions share. */
     private fun announceCopied() {
         val message = resources.wordingText(OutcomeKeys.copiedToClipboard)
@@ -1617,7 +1579,7 @@ class ScanActivity : AppCompatActivity() {
         decodedValueText.setTextIsSelectable(false)
         lastDecodedDetails = ResultDetailLines()
         detailsToggle.show(false)
-        updateReadDetailsButton()
+        detailsReader.updateButton()
         resultDetailViews.show(ResultDetailLines())
         parkActionViews(ActionLevel.SECONDARY)
         personalLabels.startCode(null)

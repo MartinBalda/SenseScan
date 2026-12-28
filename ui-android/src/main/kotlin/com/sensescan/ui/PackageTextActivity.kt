@@ -12,7 +12,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.CheckBox
@@ -83,7 +82,6 @@ class PackageTextActivity : AppCompatActivity() {
     private lateinit var speechSettingsStore: SpeechSettingsStore
     private lateinit var audioChannelSettingsStore: AudioChannelSettingsStore
     private lateinit var hapticRenderer: HapticRenderer
-    private lateinit var accessibilityManager: AccessibilityManager
 
     /** The line and one-time warning for a volume too low to hear the guidance. */
     private lateinit var volumeNotice: VolumeNotice
@@ -174,7 +172,6 @@ class PackageTextActivity : AppCompatActivity() {
             contextText.visibility = View.VISIBLE
         }
 
-        accessibilityManager = getSystemService(ACCESSIBILITY_SERVICE) as AccessibilityManager
         channelSettingsStore = ChannelSettingsStore(applicationContext)
         speechSettingsStore = SpeechSettingsStore(applicationContext)
         audioChannelSettingsStore = AudioChannelSettingsStore(applicationContext)
@@ -570,8 +567,6 @@ class PackageTextActivity : AppCompatActivity() {
         speechRenderer.apply(speechSettingsStore.load())
         speechRenderer.speakText(text)
     }
-
-    private fun isTouchExplorationOn(): Boolean = accessibilityManager.isEnabled && accessibilityManager.isTouchExplorationEnabled
 
     private fun hasCameraPermission(): Boolean =
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED

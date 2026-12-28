@@ -13,7 +13,6 @@ import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.ImageView
@@ -132,7 +131,18 @@ class ImageScanActivity : AppCompatActivity() {
     private lateinit var detailsHeading: TextView
     private lateinit var detailsToggle: DetailsToggle
     private lateinit var readDetailsButton: Button
-    private lateinit var detailsReadingStore: DetailsReadingStore
+
+    /** "Read details", and the details that follow the outcome by themselves; see [DetailsReader]. */
+    private val detailsReader by lazy {
+        DetailsReader(
+            readDetailsButton,
+            outcomeText,
+            speechRenderer,
+            details = { if (outcome == Outcome.ONE) chosenDetails else ResultDetailLines() },
+            beforeSpeaking = { speechRenderer.apply(speechSettingsStore.load()) },
+        )
+    }
+
     private lateinit var detailViews: ResultDetailViews
     private lateinit var lookupOffHint: TextView
     private lateinit var lookupOffSettingsButton: Button
@@ -150,7 +160,6 @@ class ImageScanActivity : AppCompatActivity() {
     private lateinit var audioChannelSettingsStore: AudioChannelSettingsStore
     private lateinit var speechRenderer: SpeechRenderer
     private lateinit var hapticRenderer: HapticRenderer
-    private lateinit var accessibilityManager: AccessibilityManager
     private lateinit var lookupSettingsStore: LookupSettingsStore
 
     /** The line and one-time warning for a volume too low to hear the guidance. */
@@ -324,9 +333,6 @@ class ImageScanActivity : AppCompatActivity() {
         thumbnailLoader = ImageThumbnailLoader.create(this)
         detailsHeading = findViewById(R.id.imageScanDetailsHeading)
         readDetailsButton = findViewById(R.id.readDetailsButton)
-        readDetailsButton.setOnClickListener { readDetails() }
-        readDetailsButton.setActionIcon(R.drawable.sensescan_ic_practice_22)
-        detailsReadingStore = DetailsReadingStore(applicationContext)
         detailsToggle = DetailsToggle(detailsHeading, findViewById(R.id.imageScanDetailsRegion), findViewById(R.id.imageScanDetailsCard), DetailsExpandedStore(applicationContext)).also { it.bind() }
         detailViews = ResultDetailViews(
             identity = findViewById(R.id.imageScanIdentity),
@@ -359,13 +365,12 @@ class ImageScanActivity : AppCompatActivity() {
             }
         }
         hapticRenderer = HapticRenderer(applicationContext)
-        accessibilityManager = getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
         volumeNotice = VolumeNotice(
             line = findViewById(R.id.volumeNoticeLine),
             status = AndroidVolumeStatus(
                 applicationContext,
                 channel = { audioChannelSettingsStore.load() },
-                talkBack = { accessibilityManager.isEnabled && accessibilityManager.isTouchExplorationEnabled },
+                talkBack = { isTouchExplorationOn() },
             ),
             vibrate = {
                 if (channelSettingsStore.load().isEnabled(Channel.HAPTICS)) {
@@ -577,7 +582,7 @@ class ImageScanActivity : AppCompatActivity() {
      * holds it until the engine is ready.
      */
     private fun speakVolumeNotice(text: String) {
-        if (accessibilityManager.isEnabled && accessibilityManager.isTouchExplorationEnabled) {
+        if (isTouchExplorationOn()) {
             // Posted: at the first resume the window is not attached yet.
             volumeNotice.line.postDelayed(
                 { if (!isFinishing && !isDestroyed) volumeNotice.line.announceForAccessibility(text) },
@@ -949,8 +954,7 @@ class ImageScanActivity : AppCompatActivity() {
     /** The outcome sentence (speech, or the focus move that makes TalkBack read it), then the details if the setting asks. */
     private fun announceChosen() {
         announceOutcome(outcomeTextFor())
-        // The Settings switch: the details follow the result sentence.
-        if (detailsReadingStore.isEnabled()) readDetails(automatic = true)
+        detailsReader.readAfterResult()
     }
 
     /** What a lookup answer does: with an announcement held, a named product replaces the number in it. */
@@ -963,12 +967,12 @@ class ImageScanActivity : AppCompatActivity() {
             handleLookupResult(result)
         } else {
             heldAnnouncement.cancel()
-            val talkBackReadsResult = accessibilityManager.isEnabled && accessibilityManager.isTouchExplorationEnabled
+            val talkBackReadsResult = isTouchExplorationOn()
             // TalkBack reads the text that now carries the product from the focus; the app voice
             // says the product sentence only when TalkBack is off.
             handleLookupResult(result, announceResult = !talkBackReadsResult)
             if (talkBackReadsResult) announceOutcome(outcomeTextFor())
-            if (detailsReadingStore.isEnabled()) readDetails(automatic = true)
+            detailsReader.readAfterResult()
         }
     }
 
@@ -1141,8 +1145,7 @@ class ImageScanActivity : AppCompatActivity() {
         rebuildDetails()
         rebuildActions()
         if (announce) announceOutcome(text)
-        // The Settings switch: the details follow the result sentence.
-        if (announce && outcome == Outcome.ONE && detailsReadingStore.isEnabled()) readDetails(automatic = true)
+        if (announce) detailsReader.readAfterResult()
     }
 
     /**
@@ -1162,7 +1165,7 @@ class ImageScanActivity : AppCompatActivity() {
         lookupOffSettingsButton.visibility = hintVisibility
         detailsToggle.show(!(details.all.isEmpty() && !showLookupHint))
         detailViews.show(details)
-        readDetailsButton.visibility = if (details.all.isEmpty()) View.GONE else View.VISIBLE
+        detailsReader.updateButton()
     }
 
     private fun outcomeTextFor(): String {
@@ -1302,7 +1305,7 @@ class ImageScanActivity : AppCompatActivity() {
 
     /** TalkBack's focus goes to the screen heading, the first thing on the two-choice screen; sighted users need no move. */
     private fun focusHeading() {
-        if (!(accessibilityManager.isEnabled && accessibilityManager.isTouchExplorationEnabled)) return
+        if (!isTouchExplorationOn()) return
         headingText.post {
             headingText.post { headingText.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
         }
@@ -1328,7 +1331,7 @@ class ImageScanActivity : AppCompatActivity() {
      * still on screen with this transient text.
      */
     private fun announceTransient(text: String) {
-        if (accessibilityManager.isEnabled && accessibilityManager.isTouchExplorationEnabled) {
+        if (isTouchExplorationOn()) {
             outcomeText.announceForAccessibility(text)
         } else {
             speechRenderer.apply(speechSettingsStore.load())
@@ -1350,7 +1353,7 @@ class ImageScanActivity : AppCompatActivity() {
      * [SpeechRenderer.speakText] speaks it directly, in the stored voice, rate and volume.
      */
     private fun announceOutcome(text: String) {
-        if (accessibilityManager.isEnabled && accessibilityManager.isTouchExplorationEnabled) {
+        if (isTouchExplorationOn()) {
             // Focus, not a live region. The toolbar's up arrow otherwise takes TalkBack's
             // focus after a read; focusing the outcome makes TalkBack read it, so the live
             // region stays off to avoid reading it twice.
@@ -1375,37 +1378,6 @@ class ImageScanActivity : AppCompatActivity() {
             speechRenderer.apply(speechSettingsStore.load())
             speechRenderer.speakText(text)
         }
-    }
-
-    /**
-     * Speaks the Details section through [announceTransient]'s one-voice rule (TalkBack when
-     * it is on, otherwise the app voice). A press interrupts; [automatic] (the Settings switch)
-     * queues behind the result sentence just spoken, and waits for the focus move with TalkBack.
-     */
-    private fun readDetails(automatic: Boolean = false) {
-        val text = if (outcome == Outcome.ONE) chosenDetails.spokenText() else ""
-        if (text.isEmpty()) return
-        if (accessibilityManager.isEnabled && accessibilityManager.isTouchExplorationEnabled) {
-            if (automatic) outcomeText.post { outcomeText.post { outcomeText.announceForAccessibility(text) } }
-            else outcomeText.announceForAccessibility(text)
-        } else {
-            if (detailsSpeaking && !automatic) {
-                // The button reads "Stop reading" while the app voice reads the details.
-                speechRenderer.stop()
-                setDetailsSpeaking(false)
-                return
-            }
-            speechRenderer.apply(speechSettingsStore.load())
-            setDetailsSpeaking(speechRenderer.speakDetails(text, queued = automatic) { setDetailsSpeaking(false) })
-        }
-    }
-
-    /** True from when the app voice gets the details until they finish or are dropped. */
-    private var detailsSpeaking = false
-
-    private fun setDetailsSpeaking(speaking: Boolean) {
-        detailsSpeaking = speaking
-        readDetailsButton.setText(if (speaking) R.string.sensescan_stop_reading_button else R.string.sensescan_read_details_button)
     }
 
     /** [guard]: for [OUTCOME_FOCUS_GUARD_MS] after the move, focus taken from the outcome goes back to it. */

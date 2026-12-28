@@ -350,7 +350,7 @@ internal class PersonalLabelController(
         status.text = text
         status.visibility = View.VISIBLE
         if (!announce) return
-        if (touchExplorationOn()) {
+        if (activity.isTouchExplorationOn()) {
             // The pressed button is gone, so TalkBack's focus would be lost: put it on the top
             // result text, which now holds the new name. The confirmation is announced a moment
             // later (so it follows that reading) and never takes focus itself.
@@ -383,10 +383,5 @@ internal class PersonalLabelController(
         event.className = javaClass.name
         event.packageName = activity.packageName
         manager.sendAccessibilityEvent(event)
-    }
-
-    private fun touchExplorationOn(): Boolean {
-        val manager = activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-        return manager.isEnabled && manager.isTouchExplorationEnabled
     }
 }
