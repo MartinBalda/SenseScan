@@ -40,6 +40,7 @@ internal fun loadRules(resourceStream: () -> InputStream?): PslRules {
 internal actual fun idnToAsciiOrNull(label: String): String? =
     try {
         IDN.toASCII(label, IDN.ALLOW_UNASSIGNED)
-    } catch (error: IllegalArgumentException) {
+    } catch (error: RuntimeException) {
+        // The documented IllegalArgumentException, or the plain one Java 21 has for a very long name.
         null
     }
