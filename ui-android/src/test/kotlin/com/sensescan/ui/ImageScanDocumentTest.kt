@@ -258,17 +258,34 @@ class ImageScanDocumentTest {
     }
 
     @Test
-    fun `a document's only code returns at once when asked, unless part of it was not read`() {
-        for ((limits, closes) in listOf(DocumentLimits() to true, DocumentLimits(maxPages = 2) to false)) {
+    fun `a document's only code returns at once when asked, and says when part of it was not read`() {
+        val partly = ScanWarning(ScanWarningKind.PARTLY_READ, "The first 2 pages were read.")
+        for ((limits, warnings) in listOf(DocumentLimits() to emptyList(), DocumentLimits(maxPages = 2) to listOf(partly))) {
             val fake = FakeEngine(pages = 3, limits = limits, codesOnPage = { page -> if (page == 2) listOf(code("hello")) else emptyList() })
             val activity = controllerWith(fake, FileImageScanContract(returnAtOnce = true).createIntent(ApplicationProvider.getApplicationContext(), Unit)).get()
             pickDocument(activity)
 
             fake.runPosted()
 
-            assertEquals(closes, activity.isFinishing)
-            assertEquals(if (closes) Activity.RESULT_OK else Activity.RESULT_CANCELED, shadowOf(activity).resultCode)
+            assertTrue(activity.isFinishing)
+            val outcome = shadowOf(activity).run { parseScanOutcomeIntent(resultCode, resultIntent) }
+            assertEquals(warnings, (outcome as ScanOutcome.Used).result.warnings)
         }
+    }
+
+    @Test
+    fun `the code chosen among a document's returns at once when asked`() {
+        val fake = FakeEngine(pages = 2, codesOnPage = { page -> listOf(code("code $page")) })
+        val activity = controllerWith(fake, FileImageScanContract(returnAtOnce = true).createIntent(ApplicationProvider.getApplicationContext(), Unit)).get()
+        pickDocument(activity)
+        fake.runPosted()
+        assertFalse(activity.isFinishing)
+
+        click(activity, buttons(activity).first { "code 2" in it })
+
+        assertTrue(activity.isFinishing)
+        val outcome = shadowOf(activity).run { parseScanOutcomeIntent(resultCode, resultIntent) }
+        assertEquals("code 2", (outcome as ScanOutcome.Used).result.value)
     }
 
     @Test

@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.test.core.app.ApplicationProvider
 import com.google.mlkit.common.sdkinternal.MlKitContext
 import com.google.mlkit.vision.barcode.common.Barcode
+import com.sensescan.guidance.content.Gs1Date
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.state.DetectionFrame
 import com.sensescan.scanner.BarcodeFormatName
@@ -31,8 +32,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * An app can ask for the answer as soon as one code without warnings is read. The screen then
- * vibrates, says nothing and closes; with several codes or a warning it shows the result as always.
+ * An app can ask for the answer as soon as a code is read. The screen then vibrates, says nothing
+ * and closes, with whatever it would have warned about in the result. Only several codes stop it:
+ * the person chooses one, and that one goes back at once.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en")
@@ -130,28 +132,47 @@ class ReturnAtOnceTest {
         }
     }
 
+    private fun warningsOf(activity: Activity) = (outcomeOf(activity) as ScanOutcome.Used).result.warnings.map { it.kind }
+
     @Test
-    fun `a code with a warning waits to be accepted`() {
-        val activity = camera(ScanOutcomeContract(returnAtOnce = true)).get()
+    fun `a code with a warning goes back at once too, with the warning`() {
+        val expired = ScannedContent.Gs1Product(gtin = "07790895000997", expiry = Gs1Date(2020, 1, 31))
+        val cases = listOf(
+            insecure to ScanWarningKind.NOT_HTTPS,
+            expired to ScanWarningKind.EXPIRED_PRODUCT,
+            ScannedContent.PlainText("pay\u200Bme") to ScanWarningKind.HIDDEN_CHARACTERS,
+            ScannedContent.UnreadablePayment to ScanWarningKind.UNREADABLE_CONTENT,
+            ScannedContent.Payment("Corner Store", null, "12abc", "840") to ScanWarningKind.INVALID_AMOUNT,
+        )
+        for ((content, kind) in cases) {
+            val activity = camera(ScanOutcomeContract(returnAtOnce = true)).get()
 
-        activity.read(insecure, insecure.url)
+            activity.read(content, "raw")
 
-        assertFalse(activity.isFinishing)
-        assertEquals(ScanOutcome.ReadNotUsed, outcomeOf(activity))
-        assertTrue(spoken().contains("Scanned"), "spoken: ${spoken()}")
+            assertTrue(activity.isFinishing, "$kind")
+            assertEquals(listOf(kind), warningsOf(activity))
+        }
     }
 
     @Test
-    fun `several codes are a list, and the chosen one waits to be accepted`() {
+    fun `without the option the result keeps only the warnings of the link, as before`() {
+        val result = imageScanUsedResult(context.resources, "raw", BarcodeFormatName.QR_CODE, "text", ScannedContent.UnreadablePayment)
+        assertEquals(emptyList(), result.warnings)
+    }
+
+    @Test
+    fun `several codes are a list, and the chosen one goes back at once`() {
         val activity = camera(ScanOutcomeContract(returnAtOnce = true)).get()
 
         activity.simulateSeveralDecodedForTest(
             listOf("hello", "bye").map { DecodedBarcode(it, Barcode.FORMAT_QR_CODE, ScannedContent.PlainText(it)) },
         )
+        assertFalse(activity.isFinishing)
         activity.findViewById<android.widget.LinearLayout>(R.id.resultActionsContainer).shownButtons().first().performClick()
 
-        assertFalse(activity.isFinishing)
-        assertEquals(ScanOutcome.ReadNotUsed, outcomeOf(activity))
+        assertTrue(activity.isFinishing)
+        assertEquals(helloUsed, outcomeOf(activity))
+        assertTrue(vibrator.isVibrating)
     }
 
     @Test
@@ -173,7 +194,7 @@ class ReturnAtOnceTest {
     }
 
     @Test
-    fun `an image waits without the option, and with it when there is a warning`() {
+    fun `an image waits without the option, and with it a warning goes back too`() {
         for (contract in listOf(ImageScanContract(), ImageScanOutcomeContract(), ClipboardImageScanContract(), GalleryImageScanContract(), FileImageScanContract())) {
             val activity = image(contract)
             activity.simulateDecodedForTest(hello, "hello", BarcodeFormatName.QR_CODE)
@@ -182,7 +203,7 @@ class ReturnAtOnceTest {
         }
         val warned = image(ImageScanOutcomeContract(returnAtOnce = true))
         warned.simulateDecodedForTest(insecure, insecure.url, BarcodeFormatName.QR_CODE)
-        assertFalse(warned.isFinishing)
-        assertEquals(ScanOutcome.ReadNotUsed, outcomeOf(warned))
+        assertTrue(warned.isFinishing)
+        assertEquals(listOf(ScanWarningKind.NOT_HTTPS), warningsOf(warned))
     }
 }
