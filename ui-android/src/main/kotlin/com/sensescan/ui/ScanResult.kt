@@ -75,7 +75,8 @@ data class ScanDni(
 
 /**
  * One warning about what was scanned: [kind] is the fixed code a host decides on, and
- * [message] the same sentence SenseScan spoke and showed, in its language.
+ * [message] its sentence, in SenseScan's language: the one spoken and shown or, with
+ * `returnAtOnce`, one nobody has heard yet.
  */
 data class ScanWarning(val kind: ScanWarningKind, val message: String)
 

@@ -5,6 +5,7 @@ What changed for the people who use SenseScan. This repository starts from the c
 ## Unreleased
 
 - For apps that embed SenseScan: `returnAtOnce` gives them the code as soon as it is read, without the result screen, with every warning as data. With several codes the person still chooses one. The SenseScan app does not use it.
+- For iPhone apps that embed SenseScan: the button that leaves the scan or the settings is now "Back", with an arrow, instead of "Close".
 - "Sign in with this code" passes a passkey sign-in QR code to the phone's own passkey screen, only when you tap it. On Android and on the iPhone.
 - iPhone: a voice you choose in the settings now guides the camera with VoiceOver on too. The default voice leaves everything to VoiceOver, and so to a braille display.
 - iPhone: with VoiceOver, "Choose voice" opens on its heading instead of on "Cancel", and coming back from practice, the settings, the help or "About" returns to the button you used.
