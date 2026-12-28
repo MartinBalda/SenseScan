@@ -56,8 +56,6 @@ import com.sensescan.guidance.speech.ZoomHintPolicy
 import com.sensescan.guidance.state.DetectionFrame
 import com.sensescan.guidance.state.GuidanceState
 import com.sensescan.guidance.state.GuidanceStateMachine
-import com.sensescan.guidance.torch.TorchMode
-import com.sensescan.guidance.torch.TorchPolicy
 import com.sensescan.guidance.wording.NoticeKeys
 import com.sensescan.guidance.wording.OutcomeKeys
 import com.sensescan.scanner.BarcodeFormatName
@@ -141,11 +139,8 @@ class ScanActivity : AppCompatActivity() {
 
     /** The level the current scan-again button was built at; it is rebuilt only when the primary rule changes it. */
     private var scanAgainLevel = ActionLevel.SECONDARY
-    private lateinit var torchSwitch: Switch
-
-    /** The "Battery low: N%" line below [torchSwitch]; shown while the torch is on by hand on a low battery. */
-    private lateinit var torchBatteryLine: TextView
-    private var torchBatteryLineReadAt = 0L
+    /** The flashlight's switch, its battery line and what the person chose; see [ScanTorch]. */
+    private lateinit var torch: ScanTorch
 
     /** The "No code found yet" hint as text below the preview; hidden whenever a scan starts or ends. */
     private lateinit var noCodeHintText: TextView
@@ -175,7 +170,6 @@ class ScanActivity : AppCompatActivity() {
 
     /** Test seam: where the battery state comes from. A test replaces it after `create()`. */
     internal lateinit var batteryStatus: BatteryStatus
-    private var lastBatteryLevel: Int? = null
 
     /**
      * The low-battery dialog while it is on screen; null otherwise. Guidance is paused behind it
@@ -227,40 +221,14 @@ class ScanActivity : AppCompatActivity() {
     /** Z1: each automatic-zoom hint at most once per scan; reset by [startScanning]. */
     private val zoomHintPolicy = ZoomHintPolicy()
 
-    /** Rebuilt from the stored mode in [onResume] (re-read like [channels]) and
-     * [TorchPolicy.reset] each time [startScanning] (re)starts a scan; see T10f. */
-    private var torchPolicy = TorchPolicy(TorchMode.AUTOMATIC)
-
-    /**
-     * The torch state the person chose with the switch during this visit, or null when
-     * they have not touched it. Stopping the camera at a result turns the torch off, so
-     * "Scan again" (and coming back from another screen, and a rotation) re-requests it on
-     * the new camera binding. It is dropped when the torch mode changes in Settings.
-     */
-    private var userTorchChoice: Boolean? = null
-
-    /** The torch mode [torchPolicy] was last built from, to notice a change made in Settings. */
-    private var torchModeInUse: TorchMode? = null
-
     /** True while a decoded result is on screen (camera off); see [enterResultState]. */
     private var resultStateShown = false
-
-    /** Whether [torchSwitch] was shown when the result replaced the live screen, so "Scan again" restores it. */
-    private var torchSwitchShownBeforeResult = false
 
     /** What [previewView]'s accessibility importance was (the framework makes it YES from its description) before the result. */
     private var previewImportanceBeforeResult = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
 
     /** Whether the "Product lookup is off" hint is showing; restored on rotation. */
     private var lookupOffHintShown = false
-
-    /** Mirrors whether the torch is currently lit, for [torchSwitch]. */
-    private var torchOn = false
-
-    /** Set once per [startScanning] after [torchSwitch]'s visibility has been decided
-     * from [CodeScanner.hasTorch], which is only known once binding completes; see
-     * [handleFrame]. */
-    private var torchVisibilityKnown = false
 
     // Shared explicitly with pushSearchTone's planSearchTone call, so the search ping's
     // "above the guidance range" pitch is computed against the exact tuning the
@@ -430,10 +398,13 @@ class ScanActivity : AppCompatActivity() {
         useThisCodeButton.setActionIcon(R.drawable.sensescan_ic_check_22)
         scanAgainButton = findViewById(R.id.scanAgainButton)
         scanAgainButton.setOnClickListener { scanAgain() }
-        torchSwitch = findViewById(R.id.torchSwitch)
-        torchBatteryLine = findViewById(R.id.torchBatteryLine)
         noCodeHintText = findViewById(R.id.noCodeHintText)
-        torchSwitch.setOnCheckedChangeListener { _, checked -> if (checked != torchOn) toggleTorch() }
+        torch = ScanTorch(
+            switch = findViewById(R.id.torchSwitch),
+            batteryLine = findViewById(R.id.torchBatteryLine),
+            readBattery = { batteryStatus.read() },
+            setLight = { on -> codeScanner.setTorch(on) },
+        )
         soundsSwitch = findViewById(R.id.soundsSwitch)
 
         channelSettingsStore = ChannelSettingsStore(applicationContext)
@@ -513,11 +484,7 @@ class ScanActivity : AppCompatActivity() {
             decodeHandled = savedInstanceState.getBoolean(STATE_DECODE_HANDLED)
             lowBatteryNoticeShown = savedInstanceState.getBoolean(STATE_LOW_BATTERY_NOTICE_SHOWN)
             volumeNotice.warned = savedInstanceState.getBoolean(STATE_VOLUME_WARNED)
-            if (savedInstanceState.getBoolean(STATE_TORCH_CHOSEN)) {
-                userTorchChoice = savedInstanceState.getBoolean(STATE_TORCH_CHOICE)
-            }
-            torchModeInUse = savedInstanceState.getString(STATE_TORCH_MODE_IN_USE)
-                ?.let { name -> runCatching { TorchMode.valueOf(name) }.getOrNull() }
+            torch.restore(savedInstanceState)
             lastDecodedValue = savedInstanceState.getString(STATE_DECODED_VALUE)
             lastDecodedFormatName = savedInstanceState.getString(STATE_DECODED_FORMAT_NAME)
                 ?.let { name -> runCatching { BarcodeFormatName.valueOf(name) }.getOrNull() }
@@ -619,11 +586,7 @@ class ScanActivity : AppCompatActivity() {
         outState.putStringArrayList(STATE_SEVERAL_VALUES, ArrayList(severalCodes.map { it.value }))
         outState.putStringArrayList(STATE_SEVERAL_FORMAT_NAMES, ArrayList(severalCodes.map { it.formatName?.name.orEmpty() }))
         outState.putStringArrayList(STATE_SEVERAL_DESCRIPTIONS, ArrayList(severalCodes.map { it.description }))
-        outState.putBoolean(STATE_TORCH_CHOSEN, userTorchChoice != null)
-        outState.putBoolean(STATE_TORCH_CHOICE, userTorchChoice == true)
-        // The mode the choice was made under, so a mode changed in Settings while this screen
-        // is recreated still drops the choice on the next resume.
-        outState.putString(STATE_TORCH_MODE_IN_USE, torchModeInUse?.name)
+        torch.save(outState)
     }
 
     /**
@@ -652,14 +615,7 @@ class ScanActivity : AppCompatActivity() {
         // as revertSoundsSwitch below, since setting isChecked to a value that differs
         // from what is on screen right now would otherwise fire the listener).
         applySoundsSwitchChecked(channels.soundsOn)
-        // A fresh TorchPolicy per resume, same reasoning as channels above -- the
-        // user may have just changed the torch mode on the settings screen and come
-        // back. reset() happens in startScanning, not here, since a scan may already be
-        // running (this resume did not necessarily follow a restart of it).
-        val torchMode = torchSettingsStore.load()
-        if (torchModeInUse != null && torchModeInUse != torchMode) userTorchChoice = null
-        torchModeInUse = torchMode
-        torchPolicy = TorchPolicy(torchMode, lowBattery = ::isBatteryLow)
+        torch.useMode(torchSettingsStore.load())
         speechRenderer.apply(speechSettingsStore.load())
         // The audio channel may have been changed in Configuración too; the tones take it at
         // their next start, the voice at once.
@@ -813,9 +769,7 @@ class ScanActivity : AppCompatActivity() {
      * person was not told yet, and no frame came yet or dark frames are counting.
      */
     private fun lowBatteryDialogMayCome(): Boolean =
-        !lowBatteryNoticeShown && lowBatteryDialog == null &&
-            torchModeInUse == TorchMode.AUTOMATIC && isBatteryLow() &&
-            (!torchVisibilityKnown || torchPolicy.darknessPending)
+        !lowBatteryNoticeShown && lowBatteryDialog == null && torch.mayStillWithhold()
 
     /** Leaving the screen must not leave the phone buzzing, playing a tone or talking in the user's pocket. */
     override fun onPause() {
@@ -866,11 +820,7 @@ class ScanActivity : AppCompatActivity() {
         hapticDriver.invalidate()
         hapticsWasActive = false
         speechRenderer.stop()
-        // codeScanner.stop() already turned the torch off; mirror that here so the
-        // button's label is not left saying "Turn torch off" for a torch that is not lit.
-        torchOn = false
-        Log.d(TORCH_LOG_TAG, "requested=false reason=camera_stopped")
-        updateTorchSwitch()
+        torch.onCameraStopped()
     }
 
     private fun showPermissionRationale() {
@@ -906,19 +856,9 @@ class ScanActivity : AppCompatActivity() {
         liveFeedbackStopped = false
         decodeHandled = false
         voiceGuide.reset()
-        torchPolicy.reset()
         noCodeHint.reset()
         noCodeHintText.visibility = View.GONE
-        torchVisibilityKnown = false
-        // What the person chose by hand wins, in every mode; without a choice, only "Always on"
-        // lights a new scan by itself.
-        val torchChoice = userTorchChoice
-        if (torchChoice != null) torchPolicy.onUserToggle()
-        torchOn = torchChoice ?: torchPolicy.startsLit()
-        requestTorch(torchOn, "scan_start")
-        updateTorchSwitch()
-        // A hand-lit torch restored for this scan: the line follows the real torch and battery.
-        if (torchOn) updateTorchBatteryLine()
+        torch.onScanStart()
         codeScanner.start(this, previewView)
         toneRenderer.start()
         // The state machine starts in SEARCHING (see GuidanceStateMachine), and no
@@ -938,27 +878,17 @@ class ScanActivity : AppCompatActivity() {
         if (liveFeedbackStopped) return
         // M5: the camera is off and the list is on screen; a frame still in flight must not restart any guidance.
         if (severalCodes.isNotEmpty()) return
-        if (!torchVisibilityKnown) {
-            torchVisibilityKnown = true
-            // Only known once the camera has actually bound (see CodeScanner.hasTorch);
-            // by the time the first frame arrives, binding has completed.
-            // A late first frame after a result must not bring the switch back: the camera is off.
-            if (resultStateShown) torchSwitchShownBeforeResult = codeScanner.hasTorch
-            else torchSwitch.visibility = if (codeScanner.hasTorch) View.VISIBLE else View.GONE
-        }
+        torch.showSwitchIfAvailable { codeScanner.hasTorch }
 
         val nowForTorch = SystemClock.elapsedRealtime()
-        if (torchPolicy.onFrame(luma, nowForTorch)) {
-            torchOn = true
-            requestTorch(true, "auto_dark")
-            updateTorchSwitch()
+        if (torch.lightIfDark(luma, nowForTorch)) {
             speechRenderer.speakTorchOn()
             voiceGuide.onSpeech(nowForTorch)
         } else {
             queueTorchWithheldNotice()
         }
 
-        refreshTorchBatteryLine(nowForTorch)
+        torch.refreshBatteryLine(nowForTorch)
 
         // Behind the low-battery dialog the search is paused: no guidance, no hints.
         if (lowBatteryDialog != null) return
@@ -1094,19 +1024,12 @@ class ScanActivity : AppCompatActivity() {
     /** Test seam: the scanner, to observe the zoom reset and feed it zoom suggestions. */
     internal val codeScannerForTest: CodeScanner get() = codeScanner
 
-    /** Reads the battery for [torchPolicy]; remembers the level so the notice can name it. Never logged. */
-    private fun isBatteryLow(): Boolean {
-        val reading = batteryStatus.read()
-        lastBatteryLevel = reading?.levelPercent
-        return reading?.isLow == true
-    }
-
     /**
      * The policy withheld a light for a low battery: tell the person once per scan session, in a
      * dialog they can read on screen and on a braille display (see [showLowBatteryDialog]).
      */
     private fun queueTorchWithheldNotice() {
-        if (!torchPolicy.takeWithheldNotice() || lowBatteryNoticeShown || lowBatteryDialog != null) return
+        if (!torch.takeWithheldNotice() || lowBatteryNoticeShown || lowBatteryDialog != null) return
         showLowBatteryDialog()
     }
 
@@ -1124,9 +1047,9 @@ class ScanActivity : AppCompatActivity() {
             .setMessage(
                 getString(
                     // In the dark the notice says so: poor light may be why a code is not read.
-                    if (torchPolicy.withheldInDark) R.string.sensescan_torch_withheld_low_battery_dark
+                    if (torch.withheldInDark) R.string.sensescan_torch_withheld_low_battery_dark
                     else R.string.sensescan_torch_withheld_low_battery,
-                    lastBatteryLevel ?: 0,
+                    torch.lastBatteryLevel ?: 0,
                 ),
             )
             .setPositiveButton(R.string.sensescan_low_battery_dialog_ok, null)
@@ -1169,63 +1092,6 @@ class ScanActivity : AppCompatActivity() {
             volumeTextHeldByDialog = null
             speakVolumeNotice(text)
         }
-    }
-
-    /** The user flipped [torchSwitch]: applies it and stops automatic control for the
-     * rest of this session (see [TorchPolicy.onUserToggle]). */
-    private fun toggleTorch() {
-        torchPolicy.onUserToggle()
-        torchOn = !torchOn
-        userTorchChoice = torchOn
-        requestTorch(torchOn, "user")
-        updateTorchSwitch()
-        if (torchOn) updateTorchBatteryLine()
-    }
-
-    /**
-     * The torch is on by the person's own choice: while the battery is low, a plain line below
-     * the switch says so. It is announced once, when it appears (it is not a live region, so
-     * nothing reads it twice), and hidden as soon as a read finds the battery fine. Never logged.
-     */
-    private fun updateTorchBatteryLine() {
-        torchBatteryLineReadAt = SystemClock.elapsedRealtime()
-        val reading = batteryStatus.read()
-        if (!torchOn || reading?.isLow != true) {
-            torchBatteryLine.visibility = View.GONE
-            return
-        }
-        val wasShown = torchBatteryLine.visibility == View.VISIBLE
-        torchBatteryLine.text = resources.wordingText(NoticeKeys.torchBattery, reading.levelPercent)
-        torchBatteryLine.visibility = View.VISIBLE
-        if (!wasShown) torchBatteryLine.announceForAccessibility(torchBatteryLine.text)
-    }
-
-    /** The next battery read for the line, at most every few seconds; only while the line is on screen. */
-    private fun refreshTorchBatteryLine(now: Long) {
-        if (torchBatteryLine.visibility != View.VISIBLE) return
-        if (now - torchBatteryLineReadAt < BATTERY_LINE_REFRESH_MILLIS) return
-        updateTorchBatteryLine()
-    }
-
-    /**
-     * The single place the camera is asked for a torch state, logged under `SenseScanTorch`
-     * so it can be compared with `adb shell dumpsys media.camera` on a device. It carries
-     * the requested state and a fixed reason only, never anything that was scanned.
-     */
-    private fun requestTorch(on: Boolean, reason: String) {
-        Log.d(TORCH_LOG_TAG, "requested=$on reason=$reason")
-        codeScanner.setTorch(on)
-    }
-
-    /**
-     * Mirrors [torchOn] on [torchSwitch]. The switch's listener only acts when the
-     * checked state differs from [torchOn], so setting it here, after [torchOn] has
-     * already been updated, cannot loop back into [toggleTorch].
-     */
-    private fun updateTorchSwitch() {
-        torchSwitch.isChecked = torchOn
-        // Torch off (by hand, or the scan ended): the battery line has nothing left to say.
-        if (!torchOn) torchBatteryLine.visibility = View.GONE
     }
 
     /**
@@ -1404,12 +1270,7 @@ class ScanActivity : AppCompatActivity() {
         codeScanner.stop()
         // The result takes the hint's place.
         noCodeHintText.visibility = View.GONE
-        // codeScanner.stop() already turned the torch off; mirror that here so the
-        // button's label matches once the result screen (with the button still visible)
-        // is shown.
-        torchOn = false
-        Log.d(TORCH_LOG_TAG, "requested=false reason=camera_stopped")
-        updateTorchSwitch()
+        torch.onCameraStopped()
         return frozenFrame
     }
 
@@ -1494,11 +1355,10 @@ class ScanActivity : AppCompatActivity() {
      */
     private fun enterResultState(frozenFrame: Bitmap? = null) {
         if (!resultStateShown) {
-            torchSwitchShownBeforeResult = torchSwitch.visibility == View.VISIBLE
             previewImportanceBeforeResult = previewView.importantForAccessibility
             resultStateShown = true
         }
-        torchSwitch.visibility = View.GONE
+        torch.hideForResult()
         soundsSwitch.visibility = View.GONE
         previewView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         showFrozenFrame(frozenFrame)
@@ -1521,7 +1381,7 @@ class ScanActivity : AppCompatActivity() {
     private fun leaveResultState() {
         resultStateShown = false
         soundsSwitch.visibility = View.VISIBLE
-        torchSwitch.visibility = if (torchSwitchShownBeforeResult) View.VISIBLE else View.GONE
+        torch.showAfterResult()
         previewView.importantForAccessibility = previewImportanceBeforeResult
         heldFrozenFrame = null
         frozenPreview.setImageDrawable(null)
@@ -1963,8 +1823,6 @@ class ScanActivity : AppCompatActivity() {
         /** The low-volume announcement follows the first-time hint. */
         const val TALKBACK_VOLUME_EXTRA_DELAY_MILLIS = 2500L
         const val SILENT_FREQUENCY_HZ = 440f
-        /** How often the battery is read again while the battery line is shown. */
-        const val BATTERY_LINE_REFRESH_MILLIS = 5_000L
         /** No lookup in flight, or its scan has since moved on; never a token [ProductLookupClient.lookup] actually returns (starts at 1). */
         const val NO_ACTIVE_LOOKUP = 0
         const val SPANISH_LANGUAGE_TAG = "es"
@@ -1977,10 +1835,6 @@ class ScanActivity : AppCompatActivity() {
         const val STATE_LABEL_DIALOG = "labelDialog"
         const val STATE_LOW_BATTERY_NOTICE_SHOWN = "lowBatteryNoticeShown"
         const val STATE_VOLUME_WARNED = "volumeWarned"
-        const val STATE_TORCH_CHOSEN = "torchChosen"
-        const val STATE_TORCH_CHOICE = "torchChoice"
-        const val STATE_TORCH_MODE_IN_USE = "torchModeInUse"
-        const val TORCH_LOG_TAG = "SenseScanTorch"
 
         /** Diagnostic log tag the device checks read with `adb logcat -s SenseScanDiag`. */
         const val DIAG_TAG = "SenseScanDiag"
