@@ -335,7 +335,7 @@ class SenseScanWordingTest {
             "Tones, vibration and voice guidance cannot all be off. You would have no guidance.",
             catalog.text(NoticeKeys.channelRefusal, ENGLISH),
         )
-        assertEquals("Este dispositivo no tiene cámara.", catalog.text(NoticeKeys.noCamera, SPANISH))
+        assertEquals("Este dispositivo no tiene cámara trasera. Puedes leer códigos desde una imagen.", catalog.text(NoticeKeys.noCamera, SPANISH))
     }
 
     @Test
