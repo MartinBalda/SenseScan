@@ -22,6 +22,30 @@ internal class ContentLauncher(private val activity: AppCompatActivity, private 
     private val addNetworkLauncher =
         activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult(), ::onAddNetworkResult)
 
+    /**
+     * What [content] can be used for, in the order a result offers it, each wired to what it opens.
+     * [rawValue] is only read at a tap, so a Wi-Fi password or a secret key is never kept.
+     * [onOpenLink] asks before opening a link; [onCopied] confirms a password or a key copied.
+     */
+    fun actionsFor(
+        content: ScannedContent,
+        rawValue: String,
+        linkApp: LinkApp?,
+        onOpenLink: (ScannedContent.WebLink) -> Unit,
+        onCopied: () -> Unit,
+    ): List<ResultActionSpec> = activity.contentActionSpecs(
+        content,
+        rawValue,
+        opensIn = { link -> linkApp?.nameFor(link.url) },
+        handlers = ContentActionHandlers(
+            openLink = onOpenLink,
+            connectWifi = { wifi -> connectToWifi(wifi, rawValue) },
+            showWifiPassword = { wifi, password -> activity.showWifiPasswordDialog(wifi, password, onCopied) },
+            showTwoFactorSecret = { setup, secret -> activity.showTwoFactorSecretDialog(setup, secret, onCopied) },
+            perform = { intent -> open(intent) },
+        ),
+    )
+
     /** Starts [intent] and returns whether it started; without an app for it, says so. */
     fun open(intent: Intent): Boolean = sayingWhenNoApp { activity.startActivity(intent) }
 

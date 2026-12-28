@@ -1226,23 +1226,9 @@ class ImageScanActivity : AppCompatActivity() {
     private fun placeSingleResultActions() {
         val rawValue = chosenValue.orEmpty()
         val specs = chosenContent?.let { content ->
-            contentActionSpecs(
-                content,
-                rawValue,
-                opensIn = { link -> chosenLinkApp?.nameFor(link.url) },
-                handlers = ContentActionHandlers(
-                    openLink = ::showOpenLinkDialog,
-                    connectWifi = { wifi -> connectToWifi(wifi, rawValue) },
-                    // The password is read only when this is tapped.
-                    showWifiPassword = { wifi, password ->
-                        showWifiPasswordDialog(wifi, password) { announceTransient(resources.wordingText(OutcomeKeys.copiedToClipboard)) }
-                    },
-                    showTwoFactorSecret = { setup, secret ->
-                        showTwoFactorSecretDialog(setup, secret) { announceTransient(resources.wordingText(OutcomeKeys.copiedToClipboard)) }
-                    },
-                    perform = { intent -> contentLauncher.open(intent) },
-                ),
-            )
+            contentLauncher.actionsFor(content, rawValue, chosenLinkApp, ::showOpenLinkDialog) {
+                announceTransient(resources.wordingText(OutcomeKeys.copiedToClipboard))
+            }
         }.orEmpty()
         val chooseAnotherIsPrimary = specs.isEmpty() || chosenContent?.let(::primaryActionFor) == PrimaryResultAction.SCAN_AGAIN
         val contentButtons = buildContentButtons(specs, firstIsPrimary = !chooseAnotherIsPrimary)

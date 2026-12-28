@@ -1,7 +1,5 @@
 package com.sensescan.ui
 
-import com.sensescan.guidance.result.PrimaryResultAction
-import com.sensescan.guidance.result.primaryActionFor
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -9,13 +7,11 @@ import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.CompoundButton
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -65,8 +61,8 @@ import com.sensescan.ui.lookup.productNameFor
  * third-party app can launch it exactly as the sample app does, through [ScanContract].
  *
  * After a decoded value is announced, this screen does not finish on its own.
- * It waits with [useThisCodeButton] ("Accept and go back", `RESULT_OK` with the decoded
- * value) and [scanAgainButton] ("Scan again", restarts scanning) both on screen, -- see [ScanContract]'s KDoc for why. Leaving
+ * It waits with "Accept and go back" (`RESULT_OK` with the decoded value) and "Scan again"
+ * (restarts scanning) both on screen -- see [ScanContract]'s KDoc for why. Leaving
  * by the back button, without tapping either, finishes with the default
  * `RESULT_CANCELED` Android already gives an activity that never called [setResult].
  *
@@ -101,11 +97,10 @@ class ScanActivity : AppCompatActivity() {
     private lateinit var decodedValueText: TextView
     private lateinit var resultDetailsHeading: TextView
     private lateinit var detailsToggle: DetailsToggle
-    private lateinit var readDetailsButton: Button
 
     /** "Read details", and the details that follow the sentence by themselves; see [DetailsReader]. */
     private val detailsReader by lazy {
-        DetailsReader(readDetailsButton, decodedValueText, speechRenderer, { lastDecodedDetails }) {
+        DetailsReader(resultActions.readDetails, decodedValueText, speechRenderer, { lastDecodedDetails }) {
             voiceGuide.onSpeech(SystemClock.elapsedRealtime())
         }
     }
@@ -113,15 +108,9 @@ class ScanActivity : AppCompatActivity() {
     private lateinit var resultDetailViews: ResultDetailViews
     private lateinit var lookupOffHint: TextView
     private lateinit var lookupOffSettingsButton: Button
-    private lateinit var resultActionsContainer: LinearLayout
-    private lateinit var useThisCodeButton: Button
-    private lateinit var scanAgainButton: Button
-    private lateinit var resultActionsStash: LinearLayout
-    private lateinit var personalLabelButtonsView: LinearLayout
-    private lateinit var personalLabelStatusView: TextView
+    /** The buttons under a result; see [ScanResultActions]. */
+    private lateinit var resultActions: ScanResultActions
 
-    /** The level the current scan-again button was built at; it is rebuilt only when the primary rule changes it. */
-    private var scanAgainLevel = ActionLevel.SECONDARY
     /** The flashlight's switch, its battery line and what the person chose; see [ScanTorch]. */
     private lateinit var torch: ScanTorch
 
@@ -312,7 +301,6 @@ class ScanActivity : AppCompatActivity() {
         frozenPreview = findViewById(R.id.frozenPreview)
         decodedValueText = findViewById(R.id.decodedValueText)
         resultDetailsHeading = findViewById(R.id.resultDetailsHeading)
-        readDetailsButton = findViewById(R.id.readDetailsButton)
         detailsToggle = DetailsToggle(resultDetailsHeading, findViewById(R.id.resultDetailsRegion), findViewById(R.id.resultDetailsCard), DetailsExpandedStore(applicationContext)).also { it.bind() }
         resultDetailViews = ResultDetailViews(
             identity = findViewById(R.id.resultIdentity),
@@ -322,16 +310,8 @@ class ScanActivity : AppCompatActivity() {
         lookupOffHint = findViewById(R.id.lookupOffHint)
         lookupOffSettingsButton = findViewById(R.id.lookupOffSettingsButton)
         lookupOffSettingsButton.setOnClickListener { startActivity(lookupSettingsIntent(this)) }
-        resultActionsContainer = findViewById(R.id.resultActionsContainer)
-        bindResultCard(findViewById(R.id.resultCard), decodedValueText, resultActionsContainer)
-        resultActionsStash = findViewById(R.id.resultActionsStash)
-        personalLabelButtonsView = findViewById(R.id.personalLabelButtons)
-        personalLabelStatusView = findViewById(R.id.personalLabelStatus)
-        useThisCodeButton = findViewById(R.id.useThisCodeButton)
-        useThisCodeButton.setOnClickListener { useThisCode() }
-        useThisCodeButton.setActionIcon(R.drawable.sensescan_ic_check_22)
-        scanAgainButton = findViewById(R.id.scanAgainButton)
-        scanAgainButton.setOnClickListener { scanAgain() }
+        resultActions = ScanResultActions(this, onScanAgain = ::scanAgain, onCopy = ::copyResult, onUseCode = ::useThisCode)
+        bindResultCard(findViewById(R.id.resultCard), decodedValueText, resultActions.container)
         noCodeHintText = findViewById(R.id.noCodeHintText)
         torch = ScanTorch(
             switch = findViewById(R.id.torchSwitch),
@@ -356,8 +336,8 @@ class ScanActivity : AppCompatActivity() {
         personalLabels = PersonalLabelController(
             activity = this,
             store = PersonalLabelStore(personalLabelsFile(applicationContext)),
-            buttons = personalLabelButtonsView,
-            status = personalLabelStatusView,
+            buttons = resultActions.nameButtons,
+            status = resultActions.nameStatus,
             speak = { speechRenderer.speakTextQueued(it) },
             onNameChanged = ::onPersonalLabelChanged,
             focusTarget = { decodedValueText },
@@ -443,7 +423,7 @@ class ScanActivity : AppCompatActivity() {
                     resultDetailViews.show(lastDecodedDetails)
                 }
                 setLookupOffHint(savedInstanceState.getBoolean(STATE_LOOKUP_OFF_HINT))
-                useThisCodeButton.visibility = View.VISIBLE
+                resultActions.offerUseCode(true)
                 enterResultState()
                 // ScannedContent is not Parcelable (see this field's own KDoc), so a
                 // rotation rebuilds it from the raw value with the same classifier a
@@ -940,7 +920,7 @@ class ScanActivity : AppCompatActivity() {
         // Product lookup: started right here, but its request never delays the announcement by more
         // than LOOKUP_ANNOUNCE_WAIT_MILLIS -- see startProductLookup's own KDoc.
         val answerExpected = startProductLookup(content)
-        useThisCodeButton.visibility = View.VISIBLE
+        resultActions.offerUseCode(true)
         enterResultState(frozenFrame)
         // G6: while a lookup answer is expected the number is held, so a product that arrives in time
         // is announced instead of it. The text above is on screen already; only speech and focus wait.
@@ -1009,10 +989,9 @@ class ScanActivity : AppCompatActivity() {
         detailsReader.updateButton()
         resultDetailViews.show(ResultDetailLines())
         setLookupOffHint(false)
-        useThisCodeButton.visibility = View.GONE
-        parkActionViews(ActionLevel.SECONDARY)
+        val codes = severalCodes
+        resultActions.showChoices(codes.map { it.description }) { index -> pickSeveral(codes[index]) }
         personalLabels.startCode(null)
-        severalCodes.forEach { code -> addResultActionButton(code.description) { pickSeveral(code) } }
         enterResultState(frozenFrame)
     }
 
@@ -1210,10 +1189,7 @@ class ScanActivity : AppCompatActivity() {
         // A CIMA answer with a patient leaflet adds it as a link (it opens a web page), through
         // the same confirmation dialog as "Open link".
         (result as? ProductLookupResult.MedicineFound)?.let(::medicineLeafletLink)?.let { leaflet ->
-            // After the other content actions, before the name buttons: the place the order gives it.
-            val leafletButton = newLinkButton(getString(R.string.sensescan_lookup_leaflet_link)) { showOpenLinkDialog(leaflet) }
-            val at = resultActionsContainer.indexOfChild(personalLabelButtonsView)
-            if (at >= 0) resultActionsContainer.addView(leafletButton, at) else resultActionsContainer.addView(leafletButton)
+            resultActions.addLeafletLink { showOpenLinkDialog(leaflet) }
         }
         personalLabels.onLookupResult(result)
         // After a save the confirmation is the one thing said; the label itself is on screen.
@@ -1306,10 +1282,10 @@ class ScanActivity : AppCompatActivity() {
         detailsToggle.show(false)
         detailsReader.updateButton()
         resultDetailViews.show(ResultDetailLines())
-        parkActionViews(ActionLevel.SECONDARY)
+        resultActions.clear()
         personalLabels.startCode(null)
         setLookupOffHint(false)
-        useThisCodeButton.visibility = View.GONE
+        resultActions.offerUseCode(false)
         leaveResultState()
         startScanning()
         // After "Scan again" TalkBack stayed on the button and nothing was said,
@@ -1321,89 +1297,10 @@ class ScanActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * One button per tester-approved action for [content]'s kind, right after
-     * "Accept and go back" and before the details section -- see [ContentActions] for what
-     * each kind gets and why payment and the other untyped kinds get nothing at all.
-     * [rawValue] is passed through only so a "Connect" tap can read a Wi-Fi password
-     * out of it at the moment it is needed; it is never read here.
-     */
+    /** The buttons for [content]; see [ContentLauncher.actionsFor] for when [rawValue] is read. */
     private fun rebuildResultActions(content: ScannedContent, rawValue: String) {
-        val specs = contentActionSpecs(
-            content,
-            rawValue,
-            opensIn = { link -> lastLinkApp?.nameFor(link.url) },
-            handlers = ContentActionHandlers(
-                openLink = ::showOpenLinkDialog,
-                connectWifi = { wifi -> connectToWifi(wifi, rawValue) },
-                // The password is read only when this is tapped.
-                showWifiPassword = { wifi, password -> showWifiPasswordDialog(wifi, password) { announceCopied() } },
-                showTwoFactorSecret = { setup, secret -> showTwoFactorSecretDialog(setup, secret) { announceCopied() } },
-                perform = { intent -> contentLauncher.open(intent) },
-            ),
-        )
-        // The primary action is the first content action, or scanning again when there is none.
-        val scanAgainIsPrimary = specs.isEmpty() || primaryActionFor(content) == PrimaryResultAction.SCAN_AGAIN
-        val contentButtons = buildContentButtons(specs, firstIsPrimary = !scanAgainIsPrimary)
-        parkActionViews(if (scanAgainIsPrimary) ActionLevel.PRIMARY else ActionLevel.SECONDARY)
-        // M1: "Copy" after "Accept and go back".
-        val copy = newActionButton(getString(R.string.sensescan_image_scan_copy_button), icon = R.drawable.sensescan_ic_copy_22) { copyResult() }
-        // The visual order is the reading and the focus order: the primary action, Read details, the other
-        // content actions (the leaflet link joins them when it arrives), the name buttons and their
-        // confirmation, Accept and go back, Copy and, unless it is the primary action, Scan again.
-        resultActionsContainer.placeInOrder(
-            buildList {
-                if (scanAgainIsPrimary) add(scanAgainButton) else add(contentButtons.first())
-                add(readDetailsButton)
-                addAll(if (scanAgainIsPrimary) contentButtons else contentButtons.drop(1))
-                add(personalLabelButtonsView)
-                add(personalLabelStatusView)
-                add(useThisCodeButton)
-                add(copy)
-                if (!scanAgainIsPrimary) add(scanAgainButton)
-            },
-        )
+        resultActions.showFor(content, contentLauncher.actionsFor(content, rawValue, lastLinkApp, ::showOpenLinkDialog, ::announceCopied))
     }
-
-    /**
-     * Empties the ordered actions and sends the views that take part in them back to their places:
-     * Read details, Accept and the name views to the hidden stash, and Scan again, rebuilt at [scanAgainLevel]
-     * when that is not its current one, to where it sits while scanning, after the details.
-     */
-    private fun parkActionViews(scanAgainLevel: ActionLevel) {
-        resultActionsContainer.removeAllViews()
-        listOf(readDetailsButton, useThisCodeButton, personalLabelButtonsView, personalLabelStatusView).forEach { view ->
-            if (view.parent !== resultActionsStash) {
-                (view.parent as? ViewGroup)?.removeView(view)
-                resultActionsStash.addView(view)
-            }
-        }
-        setScanAgainLevel(scanAgainLevel)
-        val detailsCard = findViewById<View>(R.id.resultDetailsCard)
-        val column = detailsCard.parent as ViewGroup
-        if (scanAgainButton.parent !== column) {
-            (scanAgainButton.parent as? ViewGroup)?.removeView(scanAgainButton)
-            column.addView(scanAgainButton, column.indexOfChild(detailsCard) + 1)
-        }
-    }
-
-    /** The Primary and Secondary look come from the theme's style, which cannot change on a built view, so a change of level builds a new button. */
-    private fun setScanAgainLevel(level: ActionLevel) {
-        if (level == scanAgainLevel) return
-        val icon = if (level == ActionLevel.PRIMARY) R.drawable.sensescan_ic_camera_28 else R.drawable.sensescan_ic_camera_22
-        val fresh = newActionButton(getString(R.string.sensescan_scan_again_button), level, icon) { scanAgain() }
-        fresh.id = R.id.scanAgainButton
-        val parent = scanAgainButton.parent as? ViewGroup
-        if (parent != null) {
-            val index = parent.indexOfChild(scanAgainButton)
-            parent.removeView(scanAgainButton)
-            parent.addView(fresh, index)
-        }
-        scanAgainButton = fresh
-        scanAgainLevel = level
-    }
-
-    private fun addResultActionButton(label: String, onClick: () -> Unit) = resultActionsContainer.addActionButton(label, onClick = onClick)
 
     /** "Open" starts [pdfLinkFlow], which opens a PDF in the PDF reader and sends everything else to the browser. */
     internal fun showOpenLinkDialog(link: ScannedContent.WebLink) = contentLauncher.confirmOpenLink(link, lastLinkApp) { url -> pdfLinkFlow.open(url) }
