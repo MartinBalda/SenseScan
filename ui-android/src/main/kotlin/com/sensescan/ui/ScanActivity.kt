@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.SystemClock
-import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -155,7 +154,9 @@ class ScanActivity : AppCompatActivity() {
     /** The tone, the vibration and which feedback channels are on; internal only so a test can ask. */
     internal lateinit var signals: ScanSignals
     private lateinit var speechRenderer: SpeechRenderer
-    private lateinit var firstTimeHintStore: FirstTimeHintStore
+
+    /** How to use the screen and the low-volume warning, said when it opens; see [OpeningAnnouncements]. */
+    private lateinit var openingAnnouncements: OpeningAnnouncements
 
     /** Test seam: where the battery state comes from. A test replaces it after `create()`. */
     internal lateinit var batteryStatus: BatteryStatus
@@ -172,22 +173,8 @@ class ScanActivity : AppCompatActivity() {
     /** Whether the dialog was already shown in this scan session; saved so a rotation does not show it twice. */
     private var lowBatteryNoticeShown = false
 
-    /** Set once [speakFirstTimeHintOnce] has decided for this instance, so it never runs twice. */
-    private var firstTimeHintHandled = false
-
-    /** The delayed TalkBack hint while it is waiting to fire; [onPause] removes it so it never speaks over another screen. */
-    private var pendingTalkBackHint: Runnable? = null
-
     /** The line and one-time warning for a volume too low to hear the guidance. */
     private lateinit var volumeNotice: VolumeNotice
-    private var pendingVolumeText: String? = null
-
-    /** The low-volume text of [pendingVolumeAnnouncement]; said again when the low-battery dialog closes. */
-    private var volumeAnnouncementText: String? = null
-
-    /** A low-volume announcement the low-battery dialog dropped; it is said once the dialog is closed. */
-    private var volumeTextHeldByDialog: String? = null
-    private var pendingVolumeAnnouncement: Runnable? = null
 
     /**
      * Whether this instance already moved accessibility focus to the title. A recreated
@@ -392,22 +379,23 @@ class ScanActivity : AppCompatActivity() {
         // The status callback speaks the first-time hint the moment the engine is ready:
         // the engine starts asynchronously, so at the first onResume it usually is not.
         speechRenderer = SpeechRenderer(applicationContext, SpeechLanguage.localeFor(this)) { status ->
-            if (status == SpeechStatus.READY) {
-                pendingVolumeText?.let { text ->
-                    pendingVolumeText = null
-                    speechRenderer.speakTextQueued(text)
-                }
-                speakFirstTimeHintOnce()
-            }
+            if (status == SpeechStatus.READY && ::openingAnnouncements.isInitialized) openingAnnouncements.onVoiceReady()
         }
-        firstTimeHintStore = FirstTimeHintStore(applicationContext)
+        openingAnnouncements = OpeningAnnouncements(
+            activity = this,
+            title = scanTitle,
+            volumeLine = findViewById(R.id.volumeNoticeLine),
+            voice = speechRenderer,
+            dialogIsOpen = { lowBatteryDialog != null },
+            dialogMayCome = ::lowBatteryDialogMayCome,
+        )
         vibrationSettingsProbe = VibrationSettingsProbe(applicationContext)
         batteryStatus = AndroidBatteryStatus(applicationContext)
         volumeNotice = VolumeNotice(
             line = findViewById(R.id.volumeNoticeLine),
             status = AndroidVolumeStatus(applicationContext, { audioChannelSettingsStore.load() }, ::isTouchExplorationOn),
             vibrate = { if (lowBatteryDialog == null) signals.vibrateOnce() },
-            speak = ::speakVolumeNotice,
+            speak = openingAnnouncements::sayVolume,
         )
         codeScanner = CodeScanner(
             context = applicationContext,
@@ -599,7 +587,7 @@ class ScanActivity : AppCompatActivity() {
         volumeNotice.check()
         // After the announcements above, so it queues behind them; a no-op until the
         // engine is ready (its status callback covers that case) and after the first time.
-        speakFirstTimeHintOnce()
+        openingAnnouncements.sayHint()
         // H9: TalkBack would otherwise start on the camera preview; the title comes first.
         // First entry only: later returns must not make TalkBack lose its place.
         // Posted twice: once the toolbar sat above the content, a focus taken at attach time
@@ -613,90 +601,8 @@ class ScanActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Says the low-volume warning. TalkBack gets it as an announcement; otherwise the app voice
-     * queues it, or holds it until the engine is ready. Behind the low-battery dialog nothing speaks
-     * (the line is on screen and the dialog is read); a TalkBack announcement the dialog dropped is
-     * made once it is closed, after the hint.
-     */
-    private fun speakVolumeNotice(text: String) {
-        if (lowBatteryDialog != null) return
-        if (isTouchExplorationOn()) {
-            // Posted: at the first resume the window is not attached yet, and the title and the hint go first.
-            // A hint still held for the low-battery dialog keeps it waiting, so it never comes first.
-            lateinit var announce: Runnable
-            announce = Runnable {
-                pendingVolumeAnnouncement = null
-                if (isFinishing || isDestroyed) return@Runnable
-                if (pendingTalkBackHint != null) {
-                    pendingVolumeAnnouncement = announce
-                    volumeNotice.line.postDelayed(announce, LOW_BATTERY_HINT_RECHECK_MILLIS)
-                    return@Runnable
-                }
-                volumeNotice.line.announceForAccessibility(text)
-            }
-            pendingVolumeAnnouncement = announce
-            volumeAnnouncementText = text
-            volumeNotice.line.postDelayed(announce, TALKBACK_HINT_DELAY_MILLIS + TALKBACK_VOLUME_EXTRA_DELAY_MILLIS)
-        } else if (speechRenderer.isReady) {
-            speechRenderer.speakTextQueued(text)
-        } else {
-            pendingVolumeText = text
-        }
-    }
-
     /** The toolbar's up arrow: the same exit as the system back, with the same result. */
     override fun onSupportNavigateUp(): Boolean = navigateUpLikeBack()
-
-    /**
-     * H4: says how to use the screen through the same queued channel as the screen's other
-     * announcements. It was once ever; now it is every time the camera screen opens (testers did not know what moves). The stored flag is
-     * still set when the hint was really handed over, but no longer silences it, and
-     * [firstTimeHintHandled] stops the resume path and the status callback from both
-     * speaking it in one session.
-     */
-    private fun speakFirstTimeHintOnce() {
-        if (!::speechRenderer.isInitialized || !::firstTimeHintStore.isInitialized) return
-        if (firstTimeHintHandled || pendingTalkBackHint != null) return
-        // Behind the low-battery dialog nothing speaks; the dismissal asks again.
-        if (lowBatteryDialog != null) return
-        // H9: with TalkBack on the app voice would be talked over by TalkBack announcing the
-        // title and preview, so the hint goes through the accessibility system instead, a
-        // moment after the title, and is marked seen only once it was handed over.
-        if (isTouchExplorationOn()) {
-            // Pending, not handled: it counts only once it fires with the screen resumed, and
-            // onPause cancels it so the next resume schedules it again.
-            val holdUntil = SystemClock.elapsedRealtime() + TALKBACK_HINT_DELAY_MILLIS + LOW_BATTERY_HINT_HOLD_MILLIS
-            var hintHeld = false
-            lateinit var announce: Runnable
-            announce = Runnable {
-                pendingTalkBackHint = null
-                if (isFinishing || isDestroyed) return@Runnable
-                // Once handed over, TalkBack reads the hint even after a dialog's heading, so it is
-                // held while the low-battery dialog may still open.
-                val mayCome = lowBatteryDialogMayCome()
-                if (mayCome && SystemClock.elapsedRealtime() < holdUntil) {
-                    hintHeld = true
-                    pendingTalkBackHint = announce
-                    scanTitle.postDelayed(announce, LOW_BATTERY_HINT_RECHECK_MILLIS)
-                    return@Runnable
-                }
-                if (hintHeld) {
-                    Log.i(DIAG_TAG, if (mayCome) "scan hint: held until the cap" else "scan hint: held until the low-battery dialog could no longer open")
-                }
-                firstTimeHintHandled = true
-                scanTitle.announceForAccessibility(resources.wordingText(NoticeKeys.firstTime))
-                firstTimeHintStore.markSeen()
-            }
-            pendingTalkBackHint = announce
-            scanTitle.postDelayed(announce, TALKBACK_HINT_DELAY_MILLIS)
-            return
-        }
-        if (!speechRenderer.isReady) return
-        firstTimeHintHandled = true
-        firstTimeHintStore.markSeen()
-        speechRenderer.speakTextQueued(resources.wordingText(NoticeKeys.firstTime))
-    }
 
     private fun hasCameraPermission(): Boolean =
         ContextCompat.checkSelfPermission(
@@ -714,20 +620,9 @@ class ScanActivity : AppCompatActivity() {
     /** Leaving the screen must not leave the phone buzzing, playing a tone or talking in the user's pocket. */
     override fun onPause() {
         volumeNotice.stopWatching()
-        cancelPendingAnnouncements()
+        openingAnnouncements.cancelPending()
         stopLiveFeedback()
         super.onPause()
-    }
-
-    /**
-     * Drops the TalkBack announcements still waiting for their turn. The hint is not marked as
-     * said, so the next resume, or closing the low-battery dialog, schedules it again.
-     */
-    private fun cancelPendingAnnouncements() {
-        pendingTalkBackHint?.let { scanTitle.removeCallbacks(it) }
-        pendingVolumeAnnouncement?.let { volumeNotice.line.removeCallbacks(it) }
-        pendingVolumeAnnouncement = null
-        pendingTalkBackHint = null
     }
 
     override fun onDestroy() {
@@ -983,10 +878,7 @@ class ScanActivity : AppCompatActivity() {
     private fun silenceBehindLowBatteryDialog() {
         signals.pause()
         speechRenderer.stop()
-        // An announcement posted before the dialog opened would be read over it.
-        // The volume warning is said once the dialog is closed, after the hint.
-        if (pendingVolumeAnnouncement != null) volumeTextHeldByDialog = volumeAnnouncementText
-        cancelPendingAnnouncements()
+        openingAnnouncements.onDialogOpened()
     }
 
     private fun resumeAfterLowBatteryDialog() {
@@ -1006,11 +898,7 @@ class ScanActivity : AppCompatActivity() {
                 scanTitle.post { scanTitle.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
             }
         }
-        speakFirstTimeHintOnce()
-        volumeTextHeldByDialog?.let { text ->
-            volumeTextHeldByDialog = null
-            speakVolumeNotice(text)
-        }
+        openingAnnouncements.onDialogClosed()
     }
 
     /**
@@ -1481,8 +1369,7 @@ class ScanActivity : AppCompatActivity() {
         // After "Scan again" TalkBack stayed on the button and nothing was said,
         // so a blind user could not tell the search had restarted. Do what opening the screen
         // does: the title takes focus and the camera hint is given again.
-        firstTimeHintHandled = false
-        speakFirstTimeHintOnce()
+        openingAnnouncements.onScanAgain()
         if (isTouchExplorationOn()) {
             scanTitle.post { scanTitle.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
         }
@@ -1582,17 +1469,6 @@ class ScanActivity : AppCompatActivity() {
     internal fun connectToWifi(wifi: ScannedContent.Wifi, rawValue: String) = contentLauncher.connectToWifi(wifi, rawValue)
 
     private companion object {
-        /** How long after the title takes focus TalkBack gets before the first-time hint. */
-        const val TALKBACK_HINT_DELAY_MILLIS = 1500L
-
-        /** How often a held hint asks again whether the low-battery dialog may still open. */
-        const val LOW_BATTERY_HINT_RECHECK_MILLIS = 250L
-
-        /** The longest a hint is held for the low-battery dialog, after its usual delay. */
-        const val LOW_BATTERY_HINT_HOLD_MILLIS = 6000L
-
-        /** The low-volume announcement follows the first-time hint. */
-        const val TALKBACK_VOLUME_EXTRA_DELAY_MILLIS = 2500L
         const val STATE_DECODE_HANDLED = "decodeHandled"
         const val STATE_LOOKUP_OFF_HINT = "lookupOffHint"
         const val STATE_LOOKUP_LINE_COUNT = "lookupLineCount"
@@ -1602,9 +1478,6 @@ class ScanActivity : AppCompatActivity() {
         const val STATE_LABEL_DIALOG = "labelDialog"
         const val STATE_LOW_BATTERY_NOTICE_SHOWN = "lowBatteryNoticeShown"
         const val STATE_VOLUME_WARNED = "volumeWarned"
-
-        /** Diagnostic log tag the device checks read with `adb logcat -s SenseScanDiag`. */
-        const val DIAG_TAG = "SenseScanDiag"
         const val STATE_PERMISSION_DENIED = "permissionDenied"
         const val STATE_DECODED_VALUE = "decodedValue"
         const val STATE_DECODED_FORMAT_NAME = "decodedFormatName"
