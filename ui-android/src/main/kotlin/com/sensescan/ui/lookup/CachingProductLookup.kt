@@ -114,7 +114,8 @@ internal class CachingProductLookup(
     /**
      * GS1 Argentina first, when it is configured: its product answers alone. When it has no product
      * (a message, or a licensee only) or fails, Open Food Facts is asked next; if that has nothing
-     * either and GS1 named the licensee, the licensee is the answer, otherwise the usual outcome.
+     * either and GS1 named the licensee, the licensee is the answer; if GS1 failed, the failure is;
+     * otherwise the usual outcome.
      * The caller gets the first request's token for the one result, so a stale-token check still works,
      * and the day to save it under ([savedDayAfterGs1]).
      */

@@ -78,7 +78,8 @@ final class ProductLookup {
 
     /// Android's askSources: GS1 Argentina first, when set; its product answers alone. Without a
     /// product from it, Open Food Facts is asked, and when that has nothing either the licensee GS1
-    /// named, if any, is the answer (the core's rules). The day is the one the answer is saved under:
+    /// named, if any, is the answer, or the failure when GS1 failed (the core's rules). The day is the one
+    /// the answer is saved under:
     /// already old when GS1 failed, so it answers offline and GS1 is asked again on the next scan.
     private func askSources(_ digits: String,
                             preferLocalizedName: Bool) async -> (result: ProductLookupResult, savedDay: Int64) {
