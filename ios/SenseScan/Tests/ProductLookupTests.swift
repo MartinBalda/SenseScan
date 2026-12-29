@@ -138,4 +138,17 @@ final class ProductLookupTests: XCTestCase {
         XCTAssertEqual(kept?.name, "Jugo")
         XCTAssertEqual(kept?.packageWarnings, [])
     }
+
+    /// Two warnings saved by a later version are told once, as on Android.
+    func testWarningsOfALaterVersionAreToldOnce() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let later = """
+        {"v":1,"entries":[{"key":"07791854204067","local":false,"day":5,"medicine":false,"name":"Jugo","type":"gs1ar",
+        "warnings":["excess_sodium","later_one","later_two"]}]}
+        """
+        try Data(later.utf8).write(to: file)
+        let kept = ProductCache(file: file).get(key: "7791854204067", local: false)?.result as? ProductLookupResultFound
+        XCTAssertEqual(kept?.packageWarnings, [.excessSodium, .other])
+    }
 }
