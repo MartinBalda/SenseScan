@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.view.View
@@ -202,6 +203,22 @@ class ScanActivityPackageTextTest {
         controller.pause().resume()
 
         assertTrue(openedLit(activity))
+    }
+
+    @Test
+    fun `it opens with the flashlight as the scan left it after the result is rotated`() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>()).grantPermissions(Manifest.permission.CAMERA)
+        val controller = start().resume()
+        clearLabels(controller.get())
+        torch(controller.get()).isChecked = true
+        scan(controller.get())
+        val state = Bundle()
+        controller.pause().stop().saveInstanceState(state).destroy()
+
+        val recreated = Robolectric.buildActivity(ScanActivity::class.java).create(state).start().resume().get()
+        runPending()
+
+        assertTrue(openedLit(recreated))
     }
 
     @Test
