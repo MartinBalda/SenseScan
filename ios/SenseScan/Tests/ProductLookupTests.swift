@@ -27,7 +27,7 @@ final class ProductLookupTests: XCTestCase {
             askMedicine: { [unowned self] cn in asked.append("cn:\(cn)"); return answer })
     }
 
-    private let galletitas = ProductLookupResultFound(name: "Galletitas", brand: "Marca", quantity: "200 g", productType: .food)
+    private let galletitas = ProductLookupResultFound(name: "Galletitas", brand: "Marca", quantity: "200 g", productType: .food, packageWarnings: [])
     private let product = ScannedContentProductNumber(digits: "7790001001054", upcE: false)
 
     private func isSame(_ outcome: ProductLookup.Outcome, _ expected: NSObject) -> Bool {
@@ -118,5 +118,24 @@ final class ProductLookupTests: XCTestCase {
         cache.clear()
         cache.put(key: "7790001001054", local: false, result: galletitas, day: today, clearsAtStart: clearsAtStart)
         XCTAssertNil(cache.get(key: "7790001001054", local: false))
+    }
+
+    /// The package warnings are kept with the product; one saved before they existed has none.
+    func testThePackageWarningsAreKeptWithTheProduct() throws {
+        let juice = ProductLookupResultFound(name: "Jugo", brand: nil, quantity: nil, productType: .gs1Ar,
+                                             packageWarnings: [.excessSodium, .excessSugars])
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let cache = ProductCache(file: file)
+        cache.put(key: "7791854204067", local: false, result: juice, day: 5, clearsAtStart: cache.clears)
+        XCTAssertEqual(ProductCache(file: file).get(key: "7791854204067", local: false)?.result as? ProductLookupResultFound, juice)
+
+        let old = """
+        {"v":1,"entries":[{"key":"07791854204067","local":false,"day":5,"medicine":false,"name":"Jugo","type":"gs1ar"}]}
+        """
+        try Data(old.utf8).write(to: file)
+        let kept = ProductCache(file: file).get(key: "7791854204067", local: false)?.result as? ProductLookupResultFound
+        XCTAssertEqual(kept?.name, "Jugo")
+        XCTAssertEqual(kept?.packageWarnings, [])
     }
 }

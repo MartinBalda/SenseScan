@@ -78,7 +78,7 @@ final class Gs1ProxyTests: XCTestCase {
         let transport = ScriptedTransport([.success((200, found))])
         let result = await client(transport, gs1: proxy).lookUpGs1(digits: "7790010007344")
 
-        assertResult(result, ProductLookupResultFound(name: "Colonia caricia", brand: "Caricia", quantity: nil, productType: .gs1Ar))
+        assertResult(result, ProductLookupResultFound(name: "Colonia caricia", brand: "Caricia", quantity: nil, productType: .gs1Ar, packageWarnings: []))
         XCTAssertEqual(transport.asked, [URL(string: "https://proxy.example.org/v1/gtin/7790010007344")!])
         XCTAssertEqual(transport.headers, [["X-SenseScan-Key": "app-key"]])
     }
@@ -164,7 +164,7 @@ final class Gs1ProxyTests: XCTestCase {
     }
 
     func testAProductFromGs1AnswersAlone() async {
-        let colonia = ProductLookupResultFound(name: "Colonia", brand: nil, quantity: nil, productType: .gs1Ar)
+        let colonia = ProductLookupResultFound(name: "Colonia", brand: nil, quantity: nil, productType: .gs1Ar, packageWarnings: [])
         let outcome = await lookup(gs1: colonia, off: ProductLookupResultNotFound.shared)
             .lookUp(product, preferLocalizedName: false, enabled: true)
         XCTAssertTrue(isSame(outcome, colonia))
@@ -172,7 +172,7 @@ final class Gs1ProxyTests: XCTestCase {
     }
 
     func testWithoutAProductFromGs1OpenFoodFactsIsAskedNext() async {
-        let galletitas = ProductLookupResultFound(name: "Galletitas", brand: nil, quantity: nil, productType: .food)
+        let galletitas = ProductLookupResultFound(name: "Galletitas", brand: nil, quantity: nil, productType: .food, packageWarnings: [])
         let outcome = await lookup(gs1: ProductLookupResultNotFound.shared, off: galletitas)
             .lookUp(product, preferLocalizedName: false, enabled: true)
         XCTAssertTrue(isSame(outcome, galletitas))
@@ -180,8 +180,8 @@ final class Gs1ProxyTests: XCTestCase {
     }
 
     func testAnAnswerGivenBecauseGs1FailedAnswersOfflineAndGs1IsAskedAgainOnTheNextScan() async {
-        let galletitas = ProductLookupResultFound(name: "Galletitas", brand: nil, quantity: nil, productType: .food)
-        let colonia = ProductLookupResultFound(name: "Colonia", brand: nil, quantity: nil, productType: .gs1Ar)
+        let galletitas = ProductLookupResultFound(name: "Galletitas", brand: nil, quantity: nil, productType: .food, packageWarnings: [])
+        let colonia = ProductLookupResultFound(name: "Colonia", brand: nil, quantity: nil, productType: .gs1Ar, packageWarnings: [])
         let failing = lookup(gs1: ProductLookupResultServiceUnavailable.shared, off: galletitas)
         let first = await failing.lookUp(product, preferLocalizedName: false, enabled: true)
         XCTAssertTrue(isSame(first, galletitas))

@@ -9,7 +9,7 @@ final class LookupPresentationTests: XCTestCase {
     private let read = ReadResult.of(raw: "7790001001054", format: .ean13, language: .spanish,
                                      today: Gs1Date(year: 2026, month: 11, day: 30))
     private let galletitas = ProductLookupResultFound(name: "Galletitas", brand: "Marca", quantity: "200 g",
-                                                      productType: .food)
+                                                      productType: .food, packageWarnings: [])
 
     /// A known name replaces the number in the sentence, and the lookup lines join the details.
     func testANameReplacesTheNumberInTheSentence() {
@@ -71,5 +71,19 @@ final class LookupPresentationTests: XCTestCase {
         XCTAssertNil(LookupPresentation.of(.result(medicine("http://cima.aemps.es/p.html")), read: read).leaflet)
         XCTAssertNil(LookupPresentation.of(.nothing, read: read).leaflet)
     }
-}
 
+    /// The warnings a GS1 package carries end the sentence, after the format, and are a detail line.
+    func testThePackageWarningsEndTheSentenceAndJoinTheDetails() {
+        func juice(_ warnings: [PackageWarning]) -> ProductLookupResultFound {
+            ProductLookupResultFound(name: "Jugo de naranja", brand: nil, quantity: "750 mililitros", productType: .gs1Ar,
+                                     packageWarnings: warnings)
+        }
+        let warnings = "Advertencias del envase: exceso en sodio, exceso en azúcares"
+        let plain = LookupPresentation.of(.result(juice([])), read: read)
+        let shown = LookupPresentation.of(.result(juice([.excessSodium, .excessSugars])), read: read)
+        XCTAssertEqual(shown.sentence, "\(plain.sentence). \(warnings)")
+        XCTAssertEqual(shown.spoken, "Jugo de naranja, 750 mililitros. \(warnings)")
+        XCTAssertTrue(shown.details.contains(warnings), "\(shown.details)")
+        XCTAssertFalse(plain.sentence.contains("Advertencias"), plain.sentence)
+    }
+}

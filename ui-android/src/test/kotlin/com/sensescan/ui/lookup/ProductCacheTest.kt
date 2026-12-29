@@ -253,4 +253,27 @@ class ProductCacheTest {
 
         assertEquals(medicine, cache.get(medicineCacheKey("677381"), false)?.product)
     }
+
+    @Test
+    fun `the warnings of the package are kept with the product`() {
+        val juice = cola.copy(
+            productType = ProductType.GS1_AR,
+            packageWarnings = listOf(PackageWarning.EXCESS_SODIUM, PackageWarning.EXCESS_SUGARS),
+        )
+        ProductCache(file).put("7791854204067", false, juice, 5)
+
+        assertEquals(juice, ProductCache(file).get("7791854204067", false)?.product)
+    }
+
+    @Test
+    fun `a product saved before the warnings existed has none, and a warning of a later version is still one`() {
+        fun saved(extra: String) =
+            """{"v":1,"entries":[{"digits":"07791854204067","local":false,"name":"Jugo","type":"gs1ar"$extra,"day":5}]}"""
+        fun warnings() = (ProductCache(file).get("7791854204067", false)?.product as ProductLookupResult.Found).packageWarnings
+
+        file.writeText(saved(""))
+        assertEquals(emptyList(), warnings())
+        file.writeText(saved(""","warnings":["excess_sodium","from_a_later_version"]"""))
+        assertEquals(listOf(PackageWarning.EXCESS_SODIUM, PackageWarning.OTHER), warnings())
+    }
 }

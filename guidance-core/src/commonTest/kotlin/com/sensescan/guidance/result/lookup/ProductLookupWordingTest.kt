@@ -1,6 +1,8 @@
 package com.sensescan.guidance.result.lookup
 
+import com.sensescan.guidance.content.BarcodeFormat
 import com.sensescan.guidance.content.Gs1Date
+import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.content.formatLongDate
 import com.sensescan.guidance.content.platformLocaleOf
 import com.sensescan.guidance.wording.LookupKeys
@@ -217,11 +219,11 @@ class ProductLookupWordingTest {
 
     @Test
     fun `a licensee-only answer names the company spoken and shown`() {
-        val en = "Product not registered. The code belongs to Editorial Albatros."
+        val en = "Product not registered. The prefix of the code corresponds to Editorial Albatros."
         assertEquals(en, productLookupSpokenTextFor(english, licensee))
         assertEquals(listOf(en, "Source: GS1 Argentina"), productLookupDetailLines(english, licensee))
 
-        val es = "Producto no registrado. El código pertenece a Editorial Albatros."
+        val es = "Producto no registrado. El prefijo del código corresponde a Editorial Albatros."
         assertEquals(es, productLookupSpokenTextFor(spanish, licensee))
         assertEquals(listOf(es, "Fuente: GS1 Argentina"), productLookupDetailLines(spanish, licensee))
     }
@@ -280,5 +282,85 @@ class ProductLookupWordingTest {
         assertFalse(label is ProductLookupResult.Resolved)
         assertFalse(ProductLookupResult.MedicineNotSearchable is ProductLookupResult.Resolved)
         assertFalse(ProductLookupResult.ProductNotSearchable is ProductLookupResult.Resolved)
+    }
+
+    // -- the warnings of the package -----------------------------------------------------------
+
+    private val juice = ProductLookupResult.Found(
+        name = "Jugo de naranja",
+        brand = null,
+        quantity = "750 mililitros",
+        productType = ProductType.GS1_AR,
+        packageWarnings = listOf(PackageWarning.EXCESS_SODIUM, PackageWarning.EXCESS_SUGARS),
+    )
+    private val scanned = ScannedContent.ProductNumber("7791854204067")
+
+    @Test
+    fun `the warnings of the package are said after the name and the quantity`() {
+        assertEquals(
+            "Jugo de naranja, 750 mililitros. Advertencias del envase: exceso en sodio, exceso en azúcares",
+            productLookupSpokenTextFor(spanish, juice),
+        )
+        assertEquals(
+            "Jugo de naranja, 750 mililitros. Package warnings: excess sodium, excess sugars",
+            productLookupSpokenTextFor(english, juice),
+        )
+    }
+
+    @Test
+    fun `the warnings of the package are a detail line before the source`() {
+        assertEquals(
+            listOf(
+                "Producto: Jugo de naranja", "Cantidad: 750 mililitros",
+                "Advertencias del envase: exceso en sodio, exceso en azúcares", "Fuente: GS1 Argentina",
+            ),
+            productLookupDetailLines(spanish, juice),
+        )
+    }
+
+    @Test
+    fun `the top sentence ends with the warnings and keeps the format next to the name`() {
+        val plain = productDescriptionFor(spanish, scanned, BarcodeFormat.EAN_13, juice.copy(packageWarnings = emptyList()), null)
+        assertTrue(plain.startsWith("Jugo de naranja, 750 mililitros, "), plain)
+        assertEquals(
+            "$plain. Advertencias del envase: exceso en sodio, exceso en azúcares",
+            productDescriptionFor(spanish, scanned, BarcodeFormat.EAN_13, juice, null),
+        )
+    }
+
+    @Test
+    fun `without a name or without an answer the top sentence keeps the number alone`() {
+        val number = productDescriptionFor(spanish, scanned, BarcodeFormat.EAN_13, null, null)
+        assertTrue(number.startsWith("7791854204067"), number)
+        assertEquals(number, productDescriptionFor(spanish, scanned, BarcodeFormat.EAN_13, juice.copy(name = null), null))
+        assertEquals(number, productDescriptionFor(spanish, scanned, BarcodeFormat.EAN_13, ProductLookupResult.NotFound, null))
+    }
+
+    @Test
+    fun `a product outside the labelling law is said as it is and never as a warning`() {
+        val jam = juice.copy(packageWarnings = listOf(PackageWarning.LAW_EXEMPT))
+        assertEquals("Jugo de naranja, 750 mililitros. Exceptuado de la ley de etiquetado frontal", productLookupSpokenTextFor(spanish, jam))
+        val biscuits = juice.copy(packageWarnings = listOf(PackageWarning.EXCESS_SODIUM, PackageWarning.LAW_NOT_COVERED))
+        assertEquals(
+            listOf("Advertencias del envase: exceso en sodio", "No alcanzado por la ley de etiquetado frontal"),
+            productLookupDetailLines(spanish, biscuits).drop(2).dropLast(1),
+        )
+    }
+
+    @Test
+    fun `a product with no warnings loaded says nothing about them`() {
+        val unknown = juice.copy(packageWarnings = emptyList())
+        assertEquals("Jugo de naranja, 750 mililitros", productLookupSpokenTextFor(spanish, unknown))
+        assertEquals(3, productLookupDetailLines(spanish, unknown).size)
+    }
+
+    @Test
+    fun `every warning has its words and is read back from its saved code`() {
+        PackageWarning.entries.forEach { warning ->
+            val lines = productLookupDetailLines(spanish, juice.copy(packageWarnings = listOf(warning)))
+            assertEquals(4, lines.size, "$warning")
+            assertEquals(warning, PackageWarning.fromCode(warning.code))
+        }
+        assertEquals(PackageWarning.OTHER, PackageWarning.fromCode("from_a_later_version"))
     }
 }

@@ -36,7 +36,7 @@ final class ProductLookupClientTests: XCTestCase {
     func testAnAnswerIsReadAndTheUserAgentSent() async {
         let transport = ScriptedTransport([.success((200, product))])
         let result = await client(transport).lookUpProduct(digits: "7790001001054", preferLocalizedName: false)
-        assertResult(result, ProductLookupResultFound(name: "Galletitas", brand: nil, quantity: nil, productType: .food))
+        assertResult(result, ProductLookupResultFound(name: "Galletitas", brand: nil, quantity: nil, productType: .food, packageWarnings: []))
         XCTAssertEqual(transport.asked.count, 1)
         XCTAssertEqual(transport.userAgents, ["SenseScan/test (iOS; +x)"])
     }
