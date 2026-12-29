@@ -228,7 +228,7 @@ final class ProductCache {
         }
         return ProductLookupResultFound(name: entry.name, brand: entry.brand, quantity: entry.quantity,
                                         productType: ProductType.companion.fromApiValue(value: entry.type),
-                                        packageWarnings: (entry.warnings ?? []).map { PackageWarning.companion.fromCode(code: $0) })
+                                        packageWarnings: PackageWarning.companion.fromCodes(codes: entry.warnings ?? []))
     }
 
     private static func defaultFile() -> URL {
