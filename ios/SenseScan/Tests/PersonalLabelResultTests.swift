@@ -29,7 +29,7 @@ final class PersonalLabelResultTests: XCTestCase {
         return PersonalLabelStore(file: file)
     }
 
-    /// A name is offered when the lookup has none to say, when lookup is off, or when the code is
+    /// A name is offered when the lookup has none to say or gets no answer, when lookup is off, or when the code is
     /// never looked up; a saved name offers changing and deleting it; codes without a key, nothing.
     func testWhenANameIsOffered() {
         XCTAssertEqual(LabelState.of(.result(ProductLookupResultNotFound.shared), key: key), .offerSave)
@@ -39,7 +39,8 @@ final class PersonalLabelResultTests: XCTestCase {
                        .saved("Jabón"))
         let named = ProductLookupResultFound(name: "Galletitas", brand: nil, quantity: nil, productType: .food)
         XCTAssertEqual(LabelState.of(.result(named), key: key), .none)
-        XCTAssertEqual(LabelState.of(.result(ProductLookupResultNoConnection.shared), key: key), .none)
+        XCTAssertEqual(LabelState.of(.result(ProductLookupResultNoConnection.shared), key: key), .offerSave)
+        XCTAssertEqual(LabelState.of(.result(ProductLookupResultServiceUnavailable.shared), key: key), .offerSave)
         XCTAssertEqual(LabelState.of(.lookupOff, key: nil), .none)
     }
 

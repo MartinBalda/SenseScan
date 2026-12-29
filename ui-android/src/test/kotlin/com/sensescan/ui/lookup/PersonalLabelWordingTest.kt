@@ -39,7 +39,7 @@ class PersonalLabelWordingTest {
         assertFalse(lookupResultHasNoName(ProductLookupResult.Found("Jabón", null, null)))
         assertFalse(lookupResultHasNoName(ProductLookupResult.MedicineFound("Enalapril", null, null, null, null)))
         assertFalse(lookupResultHasNoName(label))
-        assertFalse(lookupResultHasNoName(ProductLookupResult.NoConnection))
-        assertFalse(lookupResultHasNoName(ProductLookupResult.ServiceUnavailable))
+        assertTrue(lookupResultHasNoName(ProductLookupResult.NoConnection))
+        assertTrue(lookupResultHasNoName(ProductLookupResult.ServiceUnavailable))
     }
 }

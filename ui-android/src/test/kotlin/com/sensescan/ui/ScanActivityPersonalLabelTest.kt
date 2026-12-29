@@ -29,6 +29,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowTextToSpeech
+import java.net.UnknownHostException
 import java.util.concurrent.Executor
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,11 +47,12 @@ import kotlin.test.assertTrue
 @Config(sdk = [30], qualifiers = "en")
 class ScanActivityPersonalLabelTest {
 
-    private class FakeTransport(private val response: HttpResponse) : HttpTransport {
+    /** With no [response] it fails as a phone with no internet does. */
+    private class FakeTransport(private val response: HttpResponse?) : HttpTransport {
         var calls = 0
         override fun fetch(url: String): HttpResponse {
             calls++
-            return response
+            return response ?: throw UnknownHostException()
         }
     }
 
@@ -62,16 +64,16 @@ class ScanActivityPersonalLabelTest {
     private val brandOnly = HttpResponse(200, """{"product":{"brands":"Dove"},"status":1}""")
     private val named = HttpResponse(200, """{"product":{"product_name":"Sprite Zero"},"status":1}""")
 
-    private fun startedActivity(response: HttpResponse? = null, lookupOn: Boolean = true): Pair<ScanActivity, FakeTransport> {
+    private fun startedActivity(response: HttpResponse? = null, lookupOn: Boolean = true, online: Boolean = true): Pair<ScanActivity, FakeTransport> {
         val activity = Robolectric.buildActivity(ScanActivity::class.java).create().start().get()
         shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).onInitListener.onInit(TextToSpeech.SUCCESS)
         LookupSettingsStore(activity).setEnabled(lookupOn)
-        val transport = FakeTransport(response ?: notFound)
+        val transport = FakeTransport(if (online) response ?: notFound else null)
         activity.lookupClient = ProductLookupClient(
             transport = transport,
             backgroundExecutor = Executor { it.run() },
             mainThreadPoster = { pending.add(it) },
-            isOnline = { true },
+            isOnline = { online },
         )
         PersonalLabelStore(personalLabelsFile(activity)).clear()
         return activity to transport
@@ -168,10 +170,30 @@ class ScanActivityPersonalLabelTest {
     }
 
     @Test
-    fun `a connection problem or a text code does not offer it`() {
+    fun `a database that does not answer offers to save a name and to scan the package text`() {
         val (activity, _) = startedActivity(HttpResponse(500, ""))
         scan(activity)
-        assertFalse(buttons(activity).contains("Save a name for this product"))
+        assertEquals(listOf("Save a name for this product", "Scan the package text"), buttons(activity))
+    }
+
+    @Test
+    fun `without internet the name can be saved, and the next scan says it`() {
+        val (activity, transport) = startedActivity(online = false)
+        scan(activity)
+        assertEquals(1, transport.calls)
+        assertEquals(listOf("Save a name for this product", "Scan the package text"), buttons(activity))
+
+        saveName(activity, "Soap")
+        activity.findViewById<Button>(R.id.scanAgainButton).performClick()
+        scan(activity)
+
+        assertTrue(details(activity).contains("Product: Soap"), "details: ${details(activity)}")
+        assertEquals(1, transport.calls, "a saved name is said without asking")
+    }
+
+    @Test
+    fun `a text code does not offer it`() {
+        val (activity, _) = startedActivity()
         scan(activity, ScannedContent.PlainText("hola"), "hola")
         assertFalse(buttons(activity).contains("Save a name for this product"))
     }
