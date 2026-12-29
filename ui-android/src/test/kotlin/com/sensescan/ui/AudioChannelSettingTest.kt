@@ -280,16 +280,14 @@ class AudioChannelSettingTest {
     }
 
     @Test
-    fun `the image screen speaks on media and reads its volume when chosen`() {
+    fun `the image screen speaks on media when chosen`() {
         talkBack(true)
         store.save(AudioChannel.MEDIA)
-        setStream(AudioManager.STREAM_MUSIC, 0)
         val intent = FileImageScanContract().createIntent(context, Unit)
 
         val activity = Robolectric.buildActivity(ImageScanActivity::class.java, intent).create().start().resume().get()
         ready()
 
         assertEquals(AudioChannel.MEDIA, activity.speechChannel())
-        assertEquals(zeroText, line(activity).text.toString())
     }
 }

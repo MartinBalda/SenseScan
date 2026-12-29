@@ -11,6 +11,7 @@ import android.os.VibratorManager
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.view.View
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import android.widget.TextView
@@ -37,7 +38,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The scan screens check the volume of the stream the app's audio plays on and warn once per
+ * The screens that guide with the camera check the volume of the stream the app's audio plays on and warn once per
  * entry: zero vibrates and shows text, low is spoken and shown. Every spoken hint is also visible.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -392,22 +393,43 @@ class VolumeWarningTest {
         return controller.get()
     }
 
-    @Test
-    fun `the image screen shows and vibrates at zero, and stays quiet when fine`() {
-        val fine = imageScreen()
-        assertEquals(View.GONE, line(fine).visibility)
+    /** What the screen shows. `isShown` is false here for every view: the test's window is not attached. */
+    private fun texts(view: View): List<String> = when {
+        view.visibility != View.VISIBLE -> emptyList()
+        view is ViewGroup -> (0 until view.childCount).flatMap { texts(view.getChildAt(it)) }
+        view is TextView -> listOf(view.text.toString())
+        else -> emptyList()
+    }
 
-        setMusic(0)
-        val activity = imageScreen()
-
-        assertEquals(zeroText, line(activity).text.toString())
-        assertTrue(vibrating())
+    /** An image is read without the guidance the notice is about: no sounds and no camera directions to miss. */
+    private fun assertNoNotice(activity: Activity) {
+        ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS)
+        val said = spoken() + announcements() + texts(activity.findViewById(android.R.id.content))
+        assertTrue(said.none { it == lowText || it == zeroText }, said.toString())
     }
 
     @Test
-    fun `the image screen shows low volume`() {
+    fun `the image screen says nothing about a volume at zero and does not vibrate`() {
+        setMusic(0)
+
+        val activity = imageScreen()
+
+        assertFalse(vibrating())
+        assertNoNotice(activity)
+    }
+
+    @Test
+    fun `the image screen says nothing about a low volume`() {
         setMusic(2)
 
-        assertEquals(lowText, line(imageScreen()).text.toString())
+        assertNoNotice(imageScreen())
+    }
+
+    @Test
+    fun `the image screen says nothing about a low volume with TalkBack`() {
+        talkBack(true)
+        setAccessibilityStream(2)
+
+        assertNoNotice(imageScreen())
     }
 }
