@@ -363,4 +363,13 @@ class ProductLookupWordingTest {
         }
         assertEquals(PackageWarning.OTHER, PackageWarning.fromCode("from_a_later_version"))
     }
+
+    @Test
+    fun `saved warnings are read back in order and two from a later version are told once`() {
+        assertEquals(emptyList(), PackageWarning.fromCodes(emptyList()))
+        assertEquals(
+            listOf(PackageWarning.EXCESS_SODIUM, PackageWarning.OTHER, PackageWarning.SWEETENERS),
+            PackageWarning.fromCodes(listOf("excess_sodium", "later_one", "sweeteners", "later_two")),
+        )
+    }
 }
