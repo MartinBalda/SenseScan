@@ -135,6 +135,7 @@ class ScanWithoutCameraTest {
         assertEquals(View.GONE, activity.findViewById<View>(R.id.permissionRationaleText).visibility)
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.previewView).visibility)
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.soundsSwitch).visibility)
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.scanAgainButton).visibility)
         val result = shadowOf(activity)
         assertEquals(ScanOutcome.Cancelled, parseScanOutcomeIntent(result.resultCode, result.resultIntent))
     }
@@ -144,9 +145,11 @@ class ScanWithoutCameraTest {
         context.addCamera("0", CameraCharacteristics.LENS_FACING_BACK)
         val activity = open()
         activity.onCameraFailed()
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.scanAgainButton).visibility)
 
         activity.findViewById<View>(R.id.scanAgainButton).performClick()
 
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.scanAgainButton).visibility)
         assertEquals(View.GONE, activity.findViewById<View>(R.id.permissionRationaleText).visibility)
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.previewView).visibility)
     }

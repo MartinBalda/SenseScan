@@ -69,6 +69,7 @@ class ScanActivityResultStateTest {
 
     private fun torch(activity: ScanActivity) = activity.findViewById<Switch>(R.id.torchSwitch)
     private fun sounds(activity: ScanActivity) = activity.findViewById<Switch>(R.id.soundsSwitch)
+    private fun scanAgain(activity: ScanActivity) = activity.findViewById<Button>(R.id.scanAgainButton)
     private fun preview(activity: ScanActivity) = activity.findViewById<PreviewView>(R.id.previewView)
 
     @Test
@@ -80,6 +81,29 @@ class ScanActivityResultStateTest {
         assertEquals(View.VISIBLE, torch(activity).visibility)
         assertEquals("Live camera preview", preview(activity).contentDescription.toString())
         assertTrue(preview(activity).importantForAccessibility != View.IMPORTANT_FOR_ACCESSIBILITY_NO)
+    }
+
+    @Test
+    fun `Scan again is there only with a result`() {
+        val activity = started()
+        assertEquals(View.GONE, scanAgain(activity).visibility)
+
+        decode(activity)
+        assertEquals(View.VISIBLE, scanAgain(activity).visibility)
+
+        scanAgain(activity).performClick()
+        assertEquals(View.GONE, scanAgain(activity).visibility)
+    }
+
+    @Test
+    fun `Scan again is also there when it is the primary action, and goes away with it`() {
+        val activity = started()
+        activity.simulateDecodedForTest(ScannedContent.ProductNumber("7790895000997"), "7790895000997", BarcodeFormatName.EAN_13)
+        assertEquals(View.VISIBLE, scanAgain(activity).visibility)
+
+        scanAgain(activity).performClick()
+
+        assertEquals(View.GONE, scanAgain(activity).visibility)
     }
 
     @Test
@@ -123,6 +147,7 @@ class ScanActivityResultStateTest {
 
         assertEquals(View.GONE, sounds(recreated).visibility)
         assertEquals(View.GONE, torch(recreated).visibility)
+        assertEquals(View.VISIBLE, scanAgain(recreated).visibility)
         assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, preview(recreated).importantForAccessibility)
     }
 
