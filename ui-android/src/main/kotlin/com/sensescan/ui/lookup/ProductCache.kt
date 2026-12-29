@@ -26,7 +26,8 @@ internal fun productCacheFile(context: Context): File = File(context.noBackupFil
  * rewritten canonical the next time it is saved), which name preference the name was
  * chosen with (`local`: the Spanish `product_name_es` was preferred), the name, brand and
  * quantity, `type` (the family database's `product_type`; an entry saved before it existed reads as
- * food) and `day`, the epoch day of the lookup. A Spanish medicine from CIMA is kept in the same
+ * food), `warnings` (the [PackageWarning] codes, left out when there are none) and `day`,
+ * the epoch day of the lookup. A Spanish medicine from CIMA is kept in the same
  * file under the digits `cn:<code>` ([medicineCacheKey]), marked `"kind":"medicine"`, with its
  * name, laboratory (`brand`), `rx`, `leaflet` address and `leafletDate`. Never a time of day, a scan count or
  * a history. At most [maxEntries] entries are kept; the smallest `day` is evicted first.
@@ -106,12 +107,16 @@ internal class ProductCache(private val file: File, private val maxEntries: Int 
                 brand = json.optStringOrNull(BRAND),
                 quantity = json.optStringOrNull(QUANTITY),
                 productType = ProductType.fromApiValue(json.optStringOrNull(TYPE)),
+                packageWarnings = warningsOf(json.optJSONArray(WARNINGS)),
             )
         }
         Entry(json.getString(DIGITS), json.getBoolean(LOCAL), CachedProduct(resolved, json.getLong(DAY)))
     } catch (_: Exception) {
         null
     }
+
+    private fun warningsOf(codes: JSONArray?): List<PackageWarning> =
+        (0 until (codes?.length() ?: 0)).map { PackageWarning.fromCode(codes!!.optString(it)) }.distinct()
 
     /** Writes [product]'s own fields into this entry; a medicine is marked `"kind":"medicine"`. */
     private fun JSONObject.putProduct(product: ProductLookupResult.Resolved) {
@@ -121,6 +126,7 @@ internal class ProductCache(private val file: File, private val maxEntries: Int 
                 product.brand?.let { put(BRAND, it) }
                 product.quantity?.let { put(QUANTITY, it) }
                 put(TYPE, product.productType.apiValue)
+                if (product.packageWarnings.isNotEmpty()) put(WARNINGS, JSONArray(product.packageWarnings.map { it.code }))
             }
             is ProductLookupResult.MedicineFound -> {
                 put(KIND, KIND_MEDICINE)
@@ -169,6 +175,7 @@ internal class ProductCache(private val file: File, private val maxEntries: Int 
         private const val BRAND = "brand"
         private const val QUANTITY = "quantity"
         private const val TYPE = "type"
+        private const val WARNINGS = "warnings"
         private const val KIND = "kind"
         private const val KIND_MEDICINE = "medicine"
         private const val PRESCRIPTION = "rx"

@@ -25,11 +25,11 @@ import UIKit
                           wording: wording)
     }
 
-    /// The sentence with a product name from the lookup in place of the number, as Android's
-    /// showProductName through the core's contentDescriptionFor.
-    func sentence(productName: String) -> String {
-        ContentDescriptionKt.contentDescriptionFor(wording: wording, content: content, format: format,
-                                                   productName: productName, opensIn: nil)
+    /// The sentence with what the lookup named in place of the number, ended by the warnings of its
+    /// package, as Android's showProduct through the core's productDescriptionFor.
+    func sentence(product: ProductLookupResult) -> String {
+        ProductLookupWordingKt.productDescriptionFor(wording: wording, content: content, format: format,
+                                                     result: product, opensIn: nil)
     }
 
     /// The result line on screen, read by VoiceOver as one element: Android's «Escaneado: %1$s»

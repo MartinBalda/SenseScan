@@ -1,6 +1,9 @@
 package com.sensescan.guidance.result.lookup
 
+import com.sensescan.guidance.content.BarcodeFormat
+import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.content.formatLongDate
+import com.sensescan.guidance.result.contentDescriptionFor
 import com.sensescan.guidance.result.detailLine
 import com.sensescan.guidance.wording.LabelKeys
 import com.sensescan.guidance.wording.LookupKeys
@@ -52,6 +55,7 @@ fun productLookupDetailLines(wording: ResultWording, result: ProductLookupResult
             ?.let { add(detailLine(wording, LookupKeys.detailBrand, it)) }
         result.quantity?.takeIf { it.isNotBlank() }
             ?.let { add(detailLine(wording, LookupKeys.detailQuantity, it)) }
+        addAll(packageNotes(wording, result))
         add(sourceLine(wording, result.productType))
     }
     is ProductLookupResult.MedicineFound -> buildList {
@@ -81,12 +85,13 @@ fun productLookupDetailLines(wording: ResultWording, result: ProductLookupResult
 fun productLookupSpokenTextFor(wording: ResultWording, result: ProductLookupResult): String = when (result) {
     is ProductLookupResult.Found -> {
         val spoken = productLookupSpokenText(result.name, result.brand, result.quantity)
-        if (result.name.isNullOrBlank()) {
+        val product = if (result.name.isNullOrBlank()) {
             val notice = wording.text(LookupKeys.foundWithoutName)
             if (spoken.isEmpty()) notice else "$notice. $spoken"
         } else {
             spoken
         }
+        withPackageNotes(wording, product, result)
     }
     is ProductLookupResult.MedicineFound ->
         listOfNotNull(result.name, result.laboratory, prescriptionText(wording, result.requiresPrescription))
@@ -100,6 +105,23 @@ fun productLookupSpokenTextFor(wording: ResultWording, result: ProductLookupResu
     ProductLookupResult.NoConnection -> wording.text(LookupKeys.noConnection)
     ProductLookupResult.ServiceUnavailable -> wording.text(LookupKeys.serviceUnavailable)
 }
+
+/**
+ * What the front of the package warns about, one line each: "Package warnings: excess sodium, excess sugars",
+ * then why the labelling law asks for none. Empty when the database does not say: silence, never "no warnings".
+ */
+private fun packageNotes(wording: ResultWording, result: ProductLookupResult.Found): List<String> {
+    val (statuses, warnings) = result.packageWarnings.partition { it.isLawStatus }
+    return buildList {
+        if (warnings.isNotEmpty()) {
+            add(detailLine(wording, LookupKeys.packageWarnings, warnings.joinToString(", ") { wording.text(it.phrase) }))
+        }
+        statuses.forEach { add(wording.text(it.phrase)) }
+    }
+}
+
+private fun withPackageNotes(wording: ResultWording, sentence: String, result: ProductLookupResult.Found): String =
+    packageNotes(wording, result).fold(sentence) { text, note -> if (text.endsWith('.')) "$text $note" else "$text. $note" }
 
 /** The ODbL attribution naming the database that answered; food keeps the original string. */
 private fun sourceLine(wording: ResultWording, type: ProductType): String =
@@ -155,4 +177,21 @@ fun productNameFor(wording: ResultWording, result: ProductLookupResult): String?
     is ProductLookupResult.MedicineFound -> result.name.takeIf { it.isNotBlank() }
     is ProductLookupResult.PersonalLabel -> wording.text(LabelKeys.named, result.name)
     else -> null
+}
+
+/**
+ * The top sentence of a scan once the lookup answered [result], or null for none: [contentDescriptionFor] with
+ * the product's name in place of the number, ended by the warnings of its package. They go last, after the
+ * dates and the format, so nothing that follows reads as one more warning. Without a name the number stays alone.
+ */
+fun productDescriptionFor(
+    wording: ResultWording,
+    content: ScannedContent,
+    format: BarcodeFormat?,
+    result: ProductLookupResult?,
+    opensIn: String?,
+): String {
+    val name = result?.let { productNameFor(wording, it) }
+    val sentence = contentDescriptionFor(wording, content, format, name, opensIn)
+    return if (name != null && result is ProductLookupResult.Found) withPackageNotes(wording, sentence, result) else sentence
 }

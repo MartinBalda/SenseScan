@@ -132,6 +132,8 @@ final class ProductCache {
         var brand: String?
         var quantity: String?
         var type: String?
+        /// The core's PackageWarning codes; none in an entry saved before they existed.
+        var warnings: [String]?
         var rx: Bool?
         var leaflet: String?
         var leafletDate: Int64?
@@ -206,7 +208,8 @@ final class ProductCache {
     private static func entry(key: String, local: Bool, result: ProductLookupResult, day: Int) -> Entry? {
         if let found = result as? ProductLookupResultFound {
             return Entry(key: key, local: local, day: day, medicine: false, name: found.name, brand: found.brand,
-                         quantity: found.quantity, type: found.productType.apiValue)
+                         quantity: found.quantity, type: found.productType.apiValue,
+                         warnings: found.packageWarnings.isEmpty ? nil : found.packageWarnings.map { $0.code })
         }
         if let medicine = result as? ProductLookupResultMedicineFound {
             return Entry(key: key, local: local, day: day, medicine: true, name: medicine.name,
@@ -224,7 +227,8 @@ final class ProductCache {
                 leafletUrl: entry.leaflet, leafletDateMillis: entry.leafletDate.map { KotlinLong(value: $0) })
         }
         return ProductLookupResultFound(name: entry.name, brand: entry.brand, quantity: entry.quantity,
-                                        productType: ProductType.companion.fromApiValue(value: entry.type))
+                                        productType: ProductType.companion.fromApiValue(value: entry.type),
+                                        packageWarnings: (entry.warnings ?? []).map { PackageWarning.companion.fromCode(code: $0) })
     }
 
     private static func defaultFile() -> URL {

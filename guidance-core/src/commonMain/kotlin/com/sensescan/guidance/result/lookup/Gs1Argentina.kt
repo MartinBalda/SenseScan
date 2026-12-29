@@ -1,5 +1,6 @@
 package com.sensescan.guidance.result.lookup
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -15,7 +16,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * - **A licensee only**: `SOURCE` is `GRP`, the product fields are empty and `RazonSocial` names the
  *   company that owns the prefix, [ProductLookupResult.LicenseeOnly].
  * - **A product**: a record with a `Descripcion` (or, for a GTIN-14, a `DescripcionGTIN14`),
- *   [ProductLookupResult.Found] of type [ProductType.GS1_AR].
+ *   [ProductLookupResult.Found] of type [ProductType.GS1_AR], with the octagons of its package when the
+ *   company loaded them ([packageWarnings]).
  *
  * The registry writes everything in capitals, which a screen reader may spell out letter by
  * letter ("PET"), so text with no lowercase letter at all is turned into sentence case; text that
@@ -59,8 +61,22 @@ private fun recordFrom(json: JsonObject): ProductLookupResult {
         brand = brand?.let(::sentenceCaseIfShouted),
         quantity = quantity,
         productType = ProductType.GS1_AR,
+        packageWarnings = packageWarnings(json),
     )
 }
+
+/**
+ * The active entries of `Octogonos`, `{"Id":1,"Descripcion":"ExcesoSodio","Activo":true}`, each once and in
+ * the order of [PackageWarning]. An entry nobody here knows, or without a name, is [PackageWarning.OTHER].
+ * An empty list only means that the company loaded nothing: packages with octagons come that way too.
+ */
+private fun packageWarnings(json: JsonObject): List<PackageWarning> =
+    (json[OCTAGONS] as? JsonArray).orEmpty()
+        .mapNotNull { it as? JsonObject }
+        .filter { it[ACTIVE].booleanOrNull() != false }
+        .map { OCTAGON_NAMES[it.field(OCTAGON_NAME)?.lowercase()] ?: PackageWarning.OTHER }
+        .distinct()
+        .sorted()
 
 private fun licenseeFrom(json: JsonObject): ProductLookupResult {
     val company = json.field(COMPANY)
@@ -176,3 +192,19 @@ private const val NET_CONTENT = "ContenidoNeto"
 private const val UNIT = "UnidadMedida"
 private const val COMPANY = "RazonSocial"
 private const val SOURCE = "SOURCE"
+private const val OCTAGONS = "Octogonos"
+private const val OCTAGON_NAME = "Descripcion"
+private const val ACTIVE = "Activo"
+
+/** Seen in the test environment on 2026-12-29, except caffeine, whose name is assumed from the others. */
+private val OCTAGON_NAMES = mapOf(
+    "excesosodio" to PackageWarning.EXCESS_SODIUM,
+    "excesoazucar" to PackageWarning.EXCESS_SUGARS,
+    "excesograsassaturadas" to PackageWarning.EXCESS_SATURATED_FAT,
+    "excesograsastotales" to PackageWarning.EXCESS_TOTAL_FAT,
+    "excesocalorias" to PackageWarning.EXCESS_CALORIES,
+    "contieneedulcorante" to PackageWarning.SWEETENERS,
+    "contienecafeina" to PackageWarning.CAFFEINE,
+    "exceptuadoley" to PackageWarning.LAW_EXEMPT,
+    "noalcanzadoley" to PackageWarning.LAW_NOT_COVERED,
+)

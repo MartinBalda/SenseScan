@@ -27,7 +27,7 @@
  "sensescan_label_saved|única": "Nome guardado",
  "sensescan_label_error_save_failed|única": "Não foi possível guardar o nome. Tente novamente.",
  "sensescan_lookup_detail_source_cima_dated|única": "Fonte: CIMA (AEMPS), folheto informativo atualizado em %1$s",
- "sensescan_lookup_licensee_only|única": "Produto não registado. O código pertence a %1$s.",
+ "sensescan_lookup_licensee_only|única": "Produto não registado. O prefixo do código corresponde a %1$s.",
  "sensescan_lookup_clear_done|única": "Dados guardados apagados.",
  "sensescan_content_wifi_secured|única": "Rede Wi-Fi %1$s, com palavra-passe",
  "sensescan_content_contact_named|única": "Contacto %1$s",

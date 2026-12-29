@@ -62,6 +62,7 @@ import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.ProductLookupResult
 import com.sensescan.ui.lookup.isDeviceOnline
 import com.sensescan.ui.lookup.medicineLeafletLink
+import com.sensescan.ui.lookup.productDescriptionFor
 import com.sensescan.ui.lookup.productLookupDetailLines
 import com.sensescan.ui.lookup.personalLabelsFile
 import com.sensescan.ui.lookup.productCacheFile
@@ -1093,7 +1094,7 @@ class ImageScanActivity : AppCompatActivity() {
         // Naming the code settles a held announcement: it is said now, then the confirmation follows.
         releaseHeldAnnouncement()
         replaceLookupLines(emptyList())
-        showProductName(null)
+        showProduct(null)
         if (name == null) {
             maybeStartProductLookup(content)
             rebuildActions()
@@ -1106,14 +1107,12 @@ class ImageScanActivity : AppCompatActivity() {
     }
 
     /**
-     * Puts the product's [name] in the top sentence in place of the generic product word or the
-     * digits (null puts the generic sentence back). Silent: the lookup sentence is already
-     * announced and the view has no live region. The same sentence is what "Accept and go back" and
-     * Copy return.
+     * Puts what [result] names, and its package's warnings, in the top sentence (null puts the generic one back).
+     * Silent: the lookup sentence is announced apart. "Accept and go back" and Copy return the same sentence.
      */
-    private fun showProductName(name: String?) {
+    private fun showProduct(result: ProductLookupResult?) {
         val content = chosenContent ?: return
-        chosenDescription = contentDescriptionFor(resources, content, chosenFormatName, name, chosenLinkApp?.name)
+        chosenDescription = productDescriptionFor(resources, content, chosenFormatName, result, chosenLinkApp?.name)
         outcomeText.text = outcomeTextFor()
     }
 
@@ -1129,7 +1128,7 @@ class ImageScanActivity : AppCompatActivity() {
      */
     private fun handleLookupResult(result: ProductLookupResult, announceResult: Boolean = true) {
         replaceLookupLines(productLookupDetailLines(resources, result))
-        showProductName(productNameFor(resources, result))
+        showProduct(result)
         // A CIMA answer with a patient leaflet adds it as a link under the other actions.
         chosenLeafletLink = (result as? ProductLookupResult.MedicineFound)?.let(::medicineLeafletLink)
         // The label buttons follow the result, in their own container after the lookup lines.

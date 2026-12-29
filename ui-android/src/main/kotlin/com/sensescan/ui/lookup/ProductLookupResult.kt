@@ -21,12 +21,14 @@ sealed interface ProductLookupResult {
      * partial -- the name included. A record without a name is still [Found] (the details say
      * so, see [productLookupDetailLines]); only a code the database has never heard of is
      * [NotFound]. [productType] says which database of the Open Food Facts family answered.
+     * [packageWarnings] is what the front of the package warns about (GS1 Argentina only); empty means that nobody loaded it, never that the package has no warnings.
      */
     data class Found(
         val name: String?,
         val brand: String?,
         val quantity: String?,
         val productType: ProductType = ProductType.FOOD,
+        val packageWarnings: List<PackageWarning> = emptyList(),
     ) : Resolved
 
     /**
@@ -98,3 +100,6 @@ sealed interface ProductLookupResult {
  * where the source line that names it is worded.
  */
 typealias ProductType = com.sensescan.guidance.result.lookup.ProductType
+
+/** What the front of a package warns about; it lives in the shared core, where it is worded. */
+typealias PackageWarning = com.sensescan.guidance.result.lookup.PackageWarning
