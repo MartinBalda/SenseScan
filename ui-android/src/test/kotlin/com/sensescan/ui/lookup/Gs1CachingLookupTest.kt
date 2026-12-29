@@ -128,14 +128,15 @@ class Gs1CachingLookupTest {
     }
 
     @Test
-    fun `a failing GS1 falls back to Open Food Facts, and nothing failed is saved`() {
+    fun `a failing GS1 and nothing in Open Food Facts is a failure, not a missing product, and is not saved`() {
         transport.gs1Answers += SocketTimeoutException("timed out")
         transport.gs1Answers += SocketTimeoutException("timed out")
         transport.offAnswers += offNotFound
 
         run()
 
-        assertEquals(ProductLookupResult.NotFound, delivered.single().second)
+        assertEquals(ProductLookupResult.ServiceUnavailable, delivered.single().second)
+        assertEquals(1, transport.offCalls)
         assertNull(cache.get(digits, false))
     }
 
