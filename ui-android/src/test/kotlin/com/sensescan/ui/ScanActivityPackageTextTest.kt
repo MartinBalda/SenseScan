@@ -1,6 +1,8 @@
 package com.sensescan.ui
 
+import android.Manifest
 import android.app.Activity
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.os.Looper
@@ -9,6 +11,7 @@ import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.content.ScannedContent
@@ -178,6 +181,39 @@ class ScanActivityPackageTextTest {
         assertEquals("camera", started.intent.getStringExtra("com.sensescan.ui.PACKAGE_TEXT_MODE"))
         assertEquals("07790895000997", started.intent.getStringExtra("com.sensescan.ui.PACKAGE_TEXT_LABEL_KEY"))
         assertTrue(started.intent.getStringExtra("com.sensescan.ui.PACKAGE_TEXT_DESCRIPTION").orEmpty().isNotBlank())
+    }
+
+    private fun torch(activity: ScanActivity) = activity.findViewById<Switch>(R.id.torchSwitch)
+
+    private fun openedLit(activity: ScanActivity): Boolean {
+        button(activity, readText).performClick()
+        return shadowOf(activity).nextStartedActivityForResult.intent.getBooleanExtra("com.sensescan.ui.PACKAGE_TEXT_TORCH_LIT", false)
+    }
+
+    @Test
+    fun `it opens with the flashlight as the scan left it, also after leaving the result for a moment`() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>()).grantPermissions(Manifest.permission.CAMERA)
+        val controller = start().resume()
+        val activity = controller.get()
+        clearLabels(activity)
+        torch(activity).isChecked = true
+        scan(activity)
+        assertFalse(torch(activity).isChecked, "the camera is off at the result")
+        controller.pause().resume()
+
+        assertTrue(openedLit(activity))
+    }
+
+    @Test
+    fun `it opens unlit when the person put the flashlight out before the code was read`() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>()).grantPermissions(Manifest.permission.CAMERA)
+        val activity = start().resume().get()
+        clearLabels(activity)
+        torch(activity).isChecked = true
+        torch(activity).isChecked = false
+        scan(activity)
+
+        assertFalse(openedLit(activity))
     }
 
     // -- coming back -----------------------------------------------------------------------
