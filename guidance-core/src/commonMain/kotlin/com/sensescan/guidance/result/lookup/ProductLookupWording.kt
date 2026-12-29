@@ -127,12 +127,14 @@ private const val CIMA_TIME_ZONE = "Europe/Madrid"
 
 /**
  * Whether [result] leaves the code with no name to say, which is when "Save a name for this
- * product" is offered: not found, or found without a name (a brand or quantity alone does not name it). A connection error is not
- * "no name": the product may well have one once the lookup works.
+ * product" is offered: not found, found without a name (a brand or quantity alone does not name it), or no answer at all,
+ * because saving a name and reading the package text need no connection. A name saved then is said
+ * from there on instead of the database's, until the person deletes it.
  */
 fun lookupResultHasNoName(result: ProductLookupResult): Boolean = when (result) {
     ProductLookupResult.NotFound, ProductLookupResult.MedicineNotFound, ProductLookupResult.MedicineNotSearchable,
     ProductLookupResult.ProductNotSearchable, is ProductLookupResult.LicenseeOnly,
+    ProductLookupResult.NoConnection, ProductLookupResult.ServiceUnavailable,
     -> true
     is ProductLookupResult.Found -> result.name.isNullOrBlank()
     else -> false

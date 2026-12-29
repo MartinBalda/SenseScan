@@ -8,6 +8,7 @@ What changed for the people who use SenseScan. This repository starts from the c
 - The low volume notice is no longer shown or said when you read an image or a file, only on the screens that guide you with the camera. On Android and on the iPhone.
 - Android: "Scan the package text" has the "Flashlight" switch, as on the iPhone, and starts with the flashlight on if the scan had it on.
 - Android: "Scan again" is no longer on the screen while you scan, only with a result or when the camera did not start, as on the iPhone.
+- "Save a name for this product" and "Scan the package text" are also offered when a product could not be looked up, for example without internet. On Android and on the iPhone.
 - For apps that embed SenseScan: `returnAtOnce` gives them the code as soon as it is read, without the result screen, with every warning as data. With several codes the person still chooses one. The SenseScan app does not use it.
 - For iPhone apps that embed SenseScan: the button that leaves the scan or the settings is now "Back", with an arrow, instead of "Close".
 - "Sign in with this code" passes a passkey sign-in QR code to the phone's own passkey screen, only when you tap it. On Android and on the iPhone.
