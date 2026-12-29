@@ -14,6 +14,11 @@ import com.sensescan.scanner.PackageTextScanner
  * ([PackageTextSources.default]) needs the phone's camera and ML Kit.
  */
 internal interface PackageTextSource {
+    /** [listener] hears, each time the live camera starts to run, whether it has a flashlight. */
+    fun whenCameraRuns(listener: (hasTorch: Boolean) -> Unit) = Unit
+
+    /** Lights or puts out the running camera's flashlight; it goes out by itself when the camera stops. */
+    fun setTorch(on: Boolean) = Unit
     fun startCamera(owner: LifecycleOwner, previewView: PreviewView, onLines: (TextReading) -> Unit, onError: () -> Unit)
     fun stopCamera()
     fun readImage(uri: Uri, onLines: (TextReading) -> Unit, onError: () -> Unit)
@@ -23,6 +28,10 @@ internal interface PackageTextSource {
 internal object PackageTextSources {
     fun default(context: Context): PackageTextSource = object : PackageTextSource {
         private val scanner = PackageTextScanner(context.applicationContext)
+        override fun whenCameraRuns(listener: (hasTorch: Boolean) -> Unit) {
+            scanner.onCameraRuns = listener
+        }
+        override fun setTorch(on: Boolean) = scanner.setTorch(on)
         override fun startCamera(owner: LifecycleOwner, previewView: PreviewView, onLines: (TextReading) -> Unit, onError: () -> Unit) =
             scanner.startCamera(owner, previewView, onLines, onError)
         override fun stopCamera() = scanner.stopCamera()

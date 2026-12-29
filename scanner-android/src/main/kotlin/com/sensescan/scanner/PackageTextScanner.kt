@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.SystemClock
 import android.view.OrientationEventListener
+import androidx.camera.core.CameraControl
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
@@ -55,6 +56,11 @@ class PackageTextScanner internal constructor(
     private var closed = false
     private var recognizing = false
     private var provider: ProcessCameraProvider? = null
+    private var cameraControl: CameraControl? = null
+
+    /** Called on the main thread each time the camera starts to run, with whether it has a flashlight for [setTorch]. */
+    var onCameraRuns: (hasTorch: Boolean) -> Unit = {}
+
     private var analysisExecutor: ExecutorService? = null
     private var orientationListener: OrientationEventListener? = null
     private var decodeExecutor: ExecutorService? = null
@@ -110,12 +116,14 @@ class PackageTextScanner internal constructor(
                         }
                     }
                     cameraProvider.unbindAll()
-                    cameraProvider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+                    val camera = cameraProvider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
                     provider = cameraProvider
+                    cameraControl = camera.cameraControl
                     // The picture rotation, and so the orientation hints, follows how the phone is held and not the
                     // screen (which stays portrait with auto-rotate off). The preview keeps the display rotation.
                     orientationListener?.disable()
                     orientationListener = heldRotationListener(context) { analysis.targetRotation = it }.also { it.enable() }
+                    onCameraRuns(camera.cameraInfo.hasFlashUnit())
                 } catch (error: Exception) {
                     onError()
                 }
@@ -124,11 +132,18 @@ class PackageTextScanner internal constructor(
         )
     }
 
-    /** Unbinds the camera; frames still in recognition are dropped. */
+    /** Lights or puts out the flashlight of the running camera; nothing while it is stopped. */
+    fun setTorch(on: Boolean) {
+        cameraControl?.enableTorch(on)
+    }
+
+    /** Unbinds the camera, which also puts its flashlight out; frames still in recognition are dropped. */
     fun stopCamera() {
         generation.incrementAndGet()
         orientationListener?.disable()
         orientationListener = null
+        cameraControl?.enableTorch(false)
+        cameraControl = null
         provider?.unbindAll()
         provider = null
         analysisExecutor?.shutdown()

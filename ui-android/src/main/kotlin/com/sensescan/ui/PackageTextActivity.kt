@@ -3,13 +3,10 @@ package com.sensescan.ui
 import com.sensescan.guidance.text.packageTextHintKey
 import com.sensescan.guidance.text.packageTextName
 import android.Manifest
-import android.app.Activity
-import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
@@ -85,6 +82,7 @@ class PackageTextActivity : AppCompatActivity() {
 
     /** The line and one-time warning for a volume too low to hear the guidance. */
     private lateinit var volumeNotice: VolumeNotice
+    private lateinit var torch: PackageTextTorch
 
     /** Test seam: what vibrating means, after the vibration channel was checked. */
     internal var playHaptic: (HapticPlan) -> Unit = { hapticRenderer.play(it) }
@@ -190,6 +188,13 @@ class PackageTextActivity : AppCompatActivity() {
         )
         volumeNotice.warned = savedInstanceState?.getBoolean(STATE_VOLUME_WARNED) ?: false
         source = sourceFactory(applicationContext)
+        torch = PackageTextTorch(
+            findViewById(R.id.packageTextTorchSwitch),
+            litByScan = intent.getBooleanExtra(EXTRA_TORCH_LIT, false),
+            saved = savedInstanceState,
+            setLight = { source.setTorch(it) },
+        )
+        source.whenCameraRuns { torch.onCameraRuns(it) }
 
         personalLabels = PersonalLabelController(
             activity = this,
@@ -239,29 +244,6 @@ class PackageTextActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * The framework saves its own "a request is open" flag after [onSaveInstanceState] and restores it before
-     * [onCreate]. Restored, it answers the next request "denied" at once with no dialog and never clears it,
-     * which would send someone who never refused to the system settings. This screen tracks its open request
-     * itself ([permissionRequestInFlight]), so the flag is removed once the framework has stored it. The
-     * post-save callback exists from Android 10; before that the old behavior stays.
-     */
-    private fun dropFrameworkPermissionFlagFromSavedState() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
-        registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
-            override fun onActivityPostSaveInstanceState(activity: Activity, outState: Bundle) {
-                outState.remove(FRAMEWORK_PERMISSION_REQUEST_KEY)
-            }
-            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
-            override fun onActivityStarted(activity: Activity) = Unit
-            override fun onActivityResumed(activity: Activity) = Unit
-            override fun onActivityPaused(activity: Activity) = Unit
-            override fun onActivityStopped(activity: Activity) = Unit
-            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
-            override fun onActivityDestroyed(activity: Activity) = Unit
-        })
-    }
-
     override fun onResume() {
         super.onResume()
         speechRenderer.setChannel(audioChannelSettingsStore.load())
@@ -301,6 +283,7 @@ class PackageTextActivity : AppCompatActivity() {
         outState.putBoolean(STATE_PERMISSION_DENIED, cameraPermissionDenied)
         outState.putBoolean(STATE_PERMISSION_IN_FLIGHT, permissionRequestInFlight)
         outState.putBoolean(STATE_VOLUME_WARNED, volumeNotice.warned)
+        torch.save(outState)
         personalLabels.dialogState()?.let { outState.putBundle(STATE_DIALOG, it) }
     }
 
@@ -432,6 +415,7 @@ class PackageTextActivity : AppCompatActivity() {
     private fun showList(announce: Boolean) {
         phase = Phase.LIST
         preview.visibility = View.GONE
+        torch.hide()
         selectionError.visibility = View.GONE
         listContainer.removeAllViews()
         val density = resources.displayMetrics.density
@@ -475,6 +459,7 @@ class PackageTextActivity : AppCompatActivity() {
     private fun showNone(announce: Boolean) {
         phase = Phase.NONE
         preview.visibility = View.GONE
+        torch.hide()
         listContainer.removeAllViews()
         expiryText.visibility = View.GONE
         useButton.visibility = View.GONE
@@ -486,6 +471,7 @@ class PackageTextActivity : AppCompatActivity() {
         phase = Phase.ERROR
         errorMessage = message
         preview.visibility = View.GONE
+        torch.hide()
         listContainer.removeAllViews()
         expiryText.visibility = View.GONE
         useButton.visibility = View.GONE
@@ -576,6 +562,7 @@ class PackageTextActivity : AppCompatActivity() {
         private const val EXTRA_LABEL_KEY = "com.sensescan.ui.PACKAGE_TEXT_LABEL_KEY"
         private const val EXTRA_IMAGE_URI = "com.sensescan.ui.PACKAGE_TEXT_IMAGE_URI"
         private const val EXTRA_DESCRIPTION = "com.sensescan.ui.PACKAGE_TEXT_DESCRIPTION"
+        private const val EXTRA_TORCH_LIT = "com.sensescan.ui.PACKAGE_TEXT_TORCH_LIT"
 
         /** The extra of the `RESULT_OK` intent: the name the user saved. */
         const val EXTRA_SAVED_NAME = "com.sensescan.ui.PACKAGE_TEXT_SAVED_NAME"
@@ -591,7 +578,6 @@ class PackageTextActivity : AppCompatActivity() {
         private const val STATE_PERMISSION_DENIED = "packageTextPermissionDenied"
         private const val STATE_PERMISSION_IN_FLIGHT = "packageTextPermissionInFlight"
         private const val STATE_VOLUME_WARNED = "packageTextVolumeWarned"
-        private const val FRAMEWORK_PERMISSION_REQUEST_KEY = "android:hasCurrentPermissionsRequest"
         private const val STATE_DIALOG = "packageTextDialog"
 
         private const val MIN_TOUCH_TARGET_DP = 48
@@ -602,13 +588,15 @@ class PackageTextActivity : AppCompatActivity() {
 
         /**
          * Live camera mode. [codeKey] is the key the personal label is saved under (the one
-         * `PersonalLabelStore` uses, a canonical GTIN); [description] is shown for context.
+         * `PersonalLabelStore` uses, a canonical GTIN); [description] is shown for context, and
+         * [torchLit] starts with the flashlight on, as the scan had it.
          */
-        fun intentForCamera(context: Context, codeKey: String, description: String? = null): Intent =
+        fun intentForCamera(context: Context, codeKey: String, description: String? = null, torchLit: Boolean = false): Intent =
             Intent(context, PackageTextActivity::class.java)
                 .putExtra(EXTRA_MODE, MODE_CAMERA)
                 .putExtra(EXTRA_LABEL_KEY, codeKey)
                 .putExtra(EXTRA_DESCRIPTION, description)
+                .putExtra(EXTRA_TORCH_LIT, torchLit)
 
         /** Image mode: reads [imageUri] and goes straight to the list. Same extras as [intentForCamera]. */
         fun intentForImage(context: Context, codeKey: String, imageUri: Uri, description: String? = null): Intent =

@@ -39,6 +39,13 @@ internal class ScanTorch(
     /** Mirrors whether the torch is currently lit, for [switch]. */
     private var lit = false
 
+    /** True from [onScanStart] to the first [onCameraStopped]: a later stop, with the light already out, says nothing about the scan. */
+    private var scanning = false
+
+    /** Whether the torch was lit when the last scan ended, so the package text screen can start the same way. */
+    var litAtStop = false
+        private set
+
     /** Set once per scan after the switch's visibility has been decided; see [showSwitchIfAvailable]. */
     private var availabilityKnown = false
 
@@ -63,12 +70,14 @@ internal class ScanTorch(
 
     fun restore(saved: Bundle) {
         if (saved.getBoolean(STATE_CHOSEN)) userChoice = saved.getBoolean(STATE_CHOICE)
+        litAtStop = saved.getBoolean(STATE_LIT_AT_STOP)
         modeInUse = saved.getString(STATE_MODE_IN_USE)?.let { name -> runCatching { TorchMode.valueOf(name) }.getOrNull() }
     }
 
     fun save(out: Bundle) {
         out.putBoolean(STATE_CHOSEN, userChoice != null)
         out.putBoolean(STATE_CHOICE, userChoice == true)
+        out.putBoolean(STATE_LIT_AT_STOP, litAtStop)
         // The mode the choice was made under, so a mode changed in Settings while the screen
         // is recreated still drops the choice on the next resume.
         out.putString(STATE_MODE_IN_USE, modeInUse?.name)
@@ -87,6 +96,7 @@ internal class ScanTorch(
 
     /** What the person chose by hand wins, in every mode; without a choice, only "Always on" lights a new scan by itself. */
     fun onScanStart() {
+        scanning = true
         policy.reset()
         availabilityKnown = false
         val choice = userChoice
@@ -127,6 +137,8 @@ internal class ScanTorch(
 
     /** Stopping the camera already turned the torch off; mirrored here so the switch is not left saying it is lit. */
     fun onCameraStopped() {
+        if (scanning) litAtStop = lit
+        scanning = false
         lit = false
         Log.d(LOG_TAG, "requested=false reason=camera_stopped")
         updateSwitch()
@@ -213,6 +225,7 @@ internal class ScanTorch(
         const val BATTERY_LINE_REFRESH_MILLIS = 5_000L
         const val STATE_CHOSEN = "torchChosen"
         const val STATE_CHOICE = "torchChoice"
+        const val STATE_LIT_AT_STOP = "torchLitAtStop"
         const val STATE_MODE_IN_USE = "torchModeInUse"
         const val LOG_TAG = "SenseScanTorch"
     }

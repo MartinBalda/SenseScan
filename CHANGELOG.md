@@ -6,6 +6,7 @@ What changed for the people who use SenseScan. This repository starts from the c
 
 - On a device with no back camera, the camera screen says so and suggests reading from an image, instead of closing the app. It also says when the camera does not start, for example because another app is using it. Apps that embed SenseScan get the reasons `NO_CAMERA` and `CAMERA_FAILED`.
 - The low volume notice is no longer shown or said when you read an image or a file, only on the screens that guide you with the camera. On Android and on the iPhone.
+- Android: "Scan the package text" has the "Flashlight" switch, as on the iPhone, and starts with the flashlight on if the scan had it on.
 - For apps that embed SenseScan: `returnAtOnce` gives them the code as soon as it is read, without the result screen, with every warning as data. With several codes the person still chooses one. The SenseScan app does not use it.
 - For iPhone apps that embed SenseScan: the button that leaves the scan or the settings is now "Back", with an arrow, instead of "Close".
 - "Sign in with this code" passes a passkey sign-in QR code to the phone's own passkey screen, only when you tap it. On Android and on the iPhone.

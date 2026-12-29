@@ -317,7 +317,7 @@ class ScanActivity : AppCompatActivity() {
             onNameChanged = ::onPersonalLabelChanged,
             focusTarget = { decodedValueText },
             onReadPackageText = { key ->
-                packageTextLauncher.launch(readPackageTextIntent(this, key, lastDecodedDescription))
+                packageTextLauncher.launch(readPackageTextIntent(this, key, lastDecodedDescription, torchLit = torch.litAtStop))
             },
         )
         pdfLinkFlow = PdfLinkFlow(activity = this, openInBrowser = ::openLinkInBrowser)

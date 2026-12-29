@@ -2,12 +2,13 @@
 <!--
   The package-text screen, in the order TalkBack reads it: the heading, the code it is for, the
   camera permission message, the status (guidance, how many lines were found, or why there are
-  none), the expiry date read from the text, the camera preview (camera mode only), one real
-  CheckBox per recognized line, the "check at least one line" message, "Use as name" and "Read
+  none), the expiry date read from the text, the camera preview (camera mode only), the "Flashlight" switch
+  while the camera looks for text, one real CheckBox per recognized line, the "check at least one line" message, "Use as name" and "Read
   again". The preview is hidden from TalkBack: it only shows what the camera sees.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -81,6 +82,18 @@
                 android:layout_marginTop="16dp"
                 android:importantForAccessibility="no"
                 android:visibility="gone" />
+
+            <!-- Platform Switch, as on the scan screen: SwitchCompat announced inverted states there. -->
+            <Switch
+                android:id="@+id/packageTextTorchSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
+                android:text="@string/sensescan_torch_switch"
+                android:visibility="gone"
+                tools:ignore="UseSwitchCompatOrMaterialXml" />
 
             <LinearLayout
                 android:id="@+id/packageTextList"
