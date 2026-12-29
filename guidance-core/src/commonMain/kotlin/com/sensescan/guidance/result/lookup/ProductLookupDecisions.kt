@@ -55,11 +55,18 @@ fun answerAfterAsking(result: ProductLookupResult, saved: ProductLookupResult?):
 fun asksOpenFoodFactsAfterGs1(fromGs1: ProductLookupResult): Boolean = fromGs1 !is ProductLookupResult.Found
 
 /**
- * The one answer once GS1 Argentina had no product: Open Food Facts' answer, except that when it
- * has nothing and GS1 named the code's licensee, the licensee is the answer.
+ * The one answer once GS1 Argentina had no product: Open Food Facts' answer, except when it has
+ * nothing. Then the licensee GS1 named, if any, is the answer; and when GS1 never answered, nobody
+ * knows whether the product exists, so the answer is that the database did not respond, never "not found".
  */
-fun answerAfterGs1AndOpenFoodFacts(fromGs1: ProductLookupResult, fromOpenFoodFacts: ProductLookupResult): ProductLookupResult =
-    if (fromOpenFoodFacts == ProductLookupResult.NotFound && fromGs1 is ProductLookupResult.LicenseeOnly) fromGs1 else fromOpenFoodFacts
+fun answerAfterGs1AndOpenFoodFacts(fromGs1: ProductLookupResult, fromOpenFoodFacts: ProductLookupResult): ProductLookupResult {
+    if (fromOpenFoodFacts != ProductLookupResult.NotFound) return fromOpenFoodFacts
+    return when (fromGs1) {
+        is ProductLookupResult.LicenseeOnly -> fromGs1
+        ProductLookupResult.NoConnection, ProductLookupResult.ServiceUnavailable -> ProductLookupResult.ServiceUnavailable
+        else -> fromOpenFoodFacts
+    }
+}
 
 /**
  * The day an answer is saved under, given what GS1 Argentina said ([fromGs1], null when it was not
