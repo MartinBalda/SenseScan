@@ -12,8 +12,8 @@ import com.sensescan.guidance.result.primaryActionFor
 
 /**
  * The buttons under a result of the camera screen: which one is the primary action and the order of
- * all of them, which is what the eye, TalkBack and the focus follow. While scanning only "Scan
- * again" has a place of its own, after the details; the others wait in a hidden stash.
+ * all of them, which is what the eye, TalkBack and the focus follow. While scanning there are none:
+ * "Scan again" is hidden in its own place, after the details, and the others wait in a hidden stash.
  */
 internal class ScanResultActions(
     private val activity: Activity,
@@ -38,6 +38,11 @@ internal class ScanResultActions(
         useCode.setOnClickListener { onUseCode() }
         useCode.setActionIcon(R.drawable.sensescan_ic_check_22)
         scanAgain.setOnClickListener { onScanAgain() }
+    }
+
+    /** Only with something to leave behind: a result, a list of codes, or a camera that failed. */
+    fun offerScanAgain(offered: Boolean) {
+        scanAgain.visibility = if (offered) View.VISIBLE else View.GONE
     }
 
     fun offerUseCode(offered: Boolean) {
@@ -94,7 +99,7 @@ internal class ScanResultActions(
     /**
      * Empties the ordered actions and sends the views that take part in them back to their places:
      * the stash, and for Scan again, rebuilt at [level] when that is not its current one, where it
-     * sits while scanning, after the details.
+     * sits without a single result, after the details.
      */
     fun clear(level: ActionLevel = ActionLevel.SECONDARY) {
         container.removeAllViews()
@@ -119,6 +124,7 @@ internal class ScanResultActions(
         val icon = if (level == ActionLevel.PRIMARY) R.drawable.sensescan_ic_camera_28 else R.drawable.sensescan_ic_camera_22
         val fresh = activity.newActionButton(activity.getString(R.string.sensescan_scan_again_button), level, icon, onScanAgain)
         fresh.id = R.id.scanAgainButton
+        fresh.visibility = scanAgain.visibility
         (scanAgain.parent as? ViewGroup)?.let { parent ->
             val index = parent.indexOfChild(scanAgain)
             parent.removeView(scanAgain)

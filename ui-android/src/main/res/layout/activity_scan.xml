@@ -339,7 +339,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:minWidth="48dp"
-            android:text="@string/sensescan_scan_again_button" />
+            android:text="@string/sensescan_scan_again_button"
+            android:visibility="gone"
+            tools:visibility="visible" />
 
         <!--
           Torch switch. A switch rather than a button naming an action: the tester

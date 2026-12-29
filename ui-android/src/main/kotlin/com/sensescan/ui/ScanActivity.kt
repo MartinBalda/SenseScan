@@ -990,17 +990,19 @@ class ScanActivity : AppCompatActivity() {
     /**
      * The scan has finished and the camera is off, so "Torch" and "Sounds" mean nothing any more
      * and are hidden, and [frozenFrame] takes the live picture's place. [leaveResultState] undoes all
-     * of it on "Scan again". Neither touches the torch logic.
+     * of it on "Scan again", which is offered meanwhile. Neither touches the torch logic.
      */
     private fun enterResultState(frozenFrame: Bitmap? = null) {
         torch.hideForResult()
         soundsSwitch.visibility = View.GONE
+        resultActions.offerScanAgain(true)
         preview.freeze(frozenFrame)
     }
 
     /** Scanning again: the switches return with their real state, and the preview is live (and described) again. */
     private fun leaveResultState() {
         soundsSwitch.visibility = View.VISIBLE
+        resultActions.offerScanAgain(false)
         torch.showAfterResult()
         preview.showLive()
     }
@@ -1219,9 +1221,7 @@ class ScanActivity : AppCompatActivity() {
         // so a blind user could not tell the search had restarted. Do what opening the screen
         // does: the title takes focus and the camera hint is given again.
         openingAnnouncements.sayAgain()
-        if (isTouchExplorationOn()) {
-            scanTitle.post { scanTitle.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
-        }
+        if (isTouchExplorationOn()) focusTitle()
     }
 
     /** The buttons for [content]; see [ContentLauncher.actionsFor] for when [rawValue] is read. */
