@@ -85,6 +85,14 @@ class ProductLookupDecisionsTest {
     }
 
     @Test
+    fun `a product is not said to be missing when GS1 Argentina never answered`() {
+        listOf(ProductLookupResult.ServiceUnavailable, ProductLookupResult.NoConnection).forEach { failed ->
+            assertEquals(ProductLookupResult.ServiceUnavailable, answerAfterGs1AndOpenFoodFacts(failed, ProductLookupResult.NotFound), "$failed")
+            assertEquals(ProductLookupResult.NoConnection, answerAfterGs1AndOpenFoodFacts(failed, ProductLookupResult.NoConnection), "$failed")
+        }
+    }
+
+    @Test
     fun `an answer given because GS1 Argentina failed is saved as already old so it is asked again`() {
         listOf(ProductLookupResult.ServiceUnavailable, ProductLookupResult.NoConnection).forEach {
             val day = savedDayAfterGs1(it, todayEpochDay = 20_000)

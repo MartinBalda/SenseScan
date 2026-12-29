@@ -197,6 +197,13 @@ final class Gs1ProxyTests: XCTestCase {
         XCTAssertEqual(asked, ["gs1", "off", "gs1"])
     }
 
+    func testAProductIsNotSaidToBeMissingWhenGs1NeverAnswered() async {
+        let outcome = await lookup(gs1: ProductLookupResultServiceUnavailable.shared, off: ProductLookupResultNotFound.shared)
+            .lookUp(product, preferLocalizedName: false, enabled: true)
+        XCTAssertTrue(isSame(outcome, ProductLookupResultServiceUnavailable.shared))
+        XCTAssertEqual(asked, ["gs1", "off"])
+    }
+
     func testTheLicenseeIsTheAnswerWhenOpenFoodFactsHasNothingEither() async {
         let licensee = ProductLookupResultLicenseeOnly(company: "Caricia SA")
         let outcome = await lookup(gs1: licensee, off: ProductLookupResultNotFound.shared)
