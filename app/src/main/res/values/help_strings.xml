@@ -24,7 +24,7 @@
     <string name="help_s1_p11">If it keeps tracking something for a long time without being able to read it, you hear \"%1$s\". It may not be a code at all.</string>
     <string name="help_s1_p12">Each time you open the camera screen, you hear \"%1$s\". If a screen reader such as TalkBack is on, it is announced through TalkBack instead.</string>
     <string name="help_s1_p14">When the camera zooms in by itself to read a small code, you hear \"%1$s\"; keep the phone still. It also says when it zooms out or returns to the normal view.</string>
-    <string name="help_s1_p15">When you open a scan screen with the volume too low to hear the guidance, SenseScan shows \"%1$s\" or \"%2$s\" and, if the volume is at zero, vibrates once. With TalkBack off, or with \"%3$s\" chosen in \"%4$s\", the guidance follows the media volume.</string>
+    <string name="help_s1_p15">When you open a screen that uses the camera and the volume is too low to hear the guidance, SenseScan shows \"%1$s\" or \"%2$s\" and, if the volume is at zero, vibrates once. With TalkBack off, or with \"%3$s\" chosen in \"%4$s\", the guidance follows the media volume.</string>
     <string name="help_s1_p13">The camera screen also has a \"%1$s\" switch (when the phone has a flashlight), a \"%2$s\" switch that turns all the sounds on or off, and a \"%3$s\" button.</string>
 
     <!-- 2. More than one code -->

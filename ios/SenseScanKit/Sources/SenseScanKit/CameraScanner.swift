@@ -529,17 +529,6 @@ final class CameraScanner: NSObject, ObservableObject {
     /// nothing while the scan is over or the low-battery dialog is up, as Android's.
     private func giveVolumeWarning(_ warning: (action: VolumeWarning.Action, text: String)?) {
         guard let warning, availability == .scanning, !isStopped, lowBatteryMessage == nil else { return }
-        sayOrVibrate(warning)
-    }
-
-    /// The same line and warning on the image, clipboard and share screens, which never start the
-    /// camera. The volume is only right in an active audio session.
-    func checkVolumeWithoutCamera() {
-        AudioSessionSetup.activate()
-        if let warning = volumeNotice.check() { sayOrVibrate(warning) }
-    }
-
-    private func sayOrVibrate(_ warning: (action: VolumeWarning.Action, text: String)) {
         switch warning.action {
         case .speak:
             speaker.noticeUntilSaid(warning.text, language: language)

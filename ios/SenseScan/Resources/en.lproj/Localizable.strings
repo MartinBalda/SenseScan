@@ -88,7 +88,7 @@
 "help_s1_p12" = "Each time you open the camera screen, you hear \"%1$@\". With VoiceOver on, it is announced through VoiceOver.";
 "help_s1_p13" = "The camera screen also has a \"%1$@\" switch (when the iPhone has a flashlight), a \"%2$@\" switch that turns all the sounds on or off and, at the top, a \"%3$@\" button.";
 "help_s1_p14" = "When the camera zooms in by itself to read a small code, you hear \"%1$@\"; keep the iPhone still. It also says when it zooms out or returns to the normal view.";
-"help_s1_p15" = "When you open a scan screen with the volume too low to hear the guidance, SenseScan shows \"%1$@\" or \"%2$@\" and, if the volume is at zero, vibrates once.";
+"help_s1_p15" = "When you open a screen that uses the camera and the volume is too low to hear the guidance, SenseScan shows \"%1$@\" or \"%2$@\" and, if the volume is at zero, vibrates once.";
 "help_s2_p1" = "With the camera, SenseScan follows one code at a time and reads only that one.";
 "help_s2_p2" = "At first it picks the code nearest the center of the frame. After that it keeps following that same code: on each frame it keeps the code nearest to where the followed one was, as long as it is within 15 percent of the frame. Only when no code is that close does it pick again, choosing the one nearest the center.";
 "help_s2_p3" = "A moment with no code in view does not change the choice. After you read a code and choose \"%1$@\", it starts again from the center.";

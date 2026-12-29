@@ -19,7 +19,6 @@ import com.sensescan.feedback.speech.SpeechRenderer
 internal class ImageScanVoice(
     private val activity: Activity,
     private val outcomeText: TextView,
-    private val volumeLine: TextView,
     private val voice: SpeechRenderer,
     private val settings: SpeechSettingsStore,
 ) {
@@ -36,9 +35,6 @@ internal class ImageScanVoice(
      * Moto G9 Plus), even though the outcome already has it. 0 when nothing is guarded.
      */
     private var guardUntil = 0L
-
-    /** A low-volume text said as soon as the voice's engine is ready. */
-    private var volumeTextForVoice: String? = null
 
     init {
         guardOutcomeFocus()
@@ -76,29 +72,6 @@ internal class ImageScanVoice(
     /** Says a message that is not the outcome, such as a missing app for an action; the outcome stays on screen. */
     fun say(text: String) {
         if (activity.isTouchExplorationOn()) outcomeText.announceForAccessibility(text) else speak(text)
-    }
-
-    /** Says the low-volume warning: TalkBack announces it; otherwise the voice queues it, or holds it until its engine is ready. */
-    fun sayVolume(text: String) {
-        if (activity.isTouchExplorationOn()) {
-            // Posted: at the first resume the window is not attached yet.
-            volumeLine.postDelayed(
-                { if (!activity.isFinishing && !activity.isDestroyed) volumeLine.announceForAccessibility(text) },
-                VOLUME_ANNOUNCE_DELAY_MILLIS,
-            )
-        } else if (voice.isReady) {
-            voice.apply(settings.load())
-            voice.speakTextQueued(text)
-        } else {
-            volumeTextForVoice = text
-        }
-    }
-
-    fun onVoiceReady() {
-        volumeTextForVoice?.let { text ->
-            volumeTextForVoice = null
-            voice.speakTextQueued(text)
-        }
     }
 
     /** [hasOutcome] is false while an image is still being read: there is nothing to focus until its result is said. */
@@ -150,6 +123,5 @@ internal class ImageScanVoice(
     private companion object {
         /** How long the outcome takes focus back (TalkBack restored its own after up to ~550 ms). */
         const val FOCUS_GUARD_MILLIS = 1500L
-        const val VOLUME_ANNOUNCE_DELAY_MILLIS = 600L
     }
 }

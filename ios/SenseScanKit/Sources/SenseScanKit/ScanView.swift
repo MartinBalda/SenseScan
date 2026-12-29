@@ -386,10 +386,6 @@ import UniformTypeIdentifiers
                 sharedRead = true
                 readShared(shared)
             }
-            // After any read starts, since that cuts what is being said; as Android's onResume.
-            if source.checksVolumeOnArrival || (returning && source.readsImages) {
-                scanner.checkVolumeWithoutCamera()
-            }
         }
         .onChange(of: scanner.returned) { if $0 != nil { leave() } }
         .task(id: focusPlan.returnRequests) {
@@ -566,7 +562,6 @@ import UniformTypeIdentifiers
     /// cannot be loaded is said as an image that did not open.
     private func readShared(_ load: @escaping SharedInput.Loader) {
         Task {
-            defer { scanner.checkVolumeWithoutCamera() }
             guard let item = await load() else {
                 readImage(sharedImages: sharedImages) { nil }
                 return

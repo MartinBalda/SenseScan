@@ -26,16 +26,6 @@ final class VolumeNoticeTests: XCTestCase {
         XCTAssertNil(SystemVolume.line(SystemVolume.level(outputVolume: 1), language: .spanish))
     }
 
-    /// The camera checks once its audio runs; the image and clipboard screens on arrival, as
-    /// Android's ImageScanActivity on resume; the share screen once its item is being read, since
-    /// starting a read cuts what is being said.
-    func testWhenEachScreenChecksTheVolume() {
-        XCTAssertFalse(ScanSource.camera.checksVolumeOnArrival)
-        XCTAssertTrue(ScanSource.image.checksVolumeOnArrival)
-        XCTAssertTrue(ScanSource.clipboard.checksVolumeOnArrival)
-        XCTAssertFalse(ScanSource.shared.checksVolumeOnArrival)
-    }
-
     /// Android's `warned`: only the first check of a visit warns, low by voice and zero by
     /// vibration; a fine volume at that check uses it up too.
     func testOnlyTheFirstCheckWarns() {

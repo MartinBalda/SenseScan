@@ -16,7 +16,6 @@ import androidx.core.os.BundleCompat
 import androidx.core.view.ViewCompat
 import com.sensescan.feedback.haptics.HapticRenderer
 import com.sensescan.feedback.speech.SpeechRenderer
-import com.sensescan.feedback.speech.SpeechStatus
 import com.sensescan.guidance.channels.Channel
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.content.midSentence
@@ -133,9 +132,6 @@ class ImageScanActivity : AppCompatActivity() {
     private lateinit var speechRenderer: SpeechRenderer
     private lateinit var hapticRenderer: HapticRenderer
     private lateinit var lookupSettingsStore: LookupSettingsStore
-
-    /** The line and one-time warning for a volume too low to hear the guidance. */
-    private lateinit var volumeNotice: VolumeNotice
 
     /** Says outcomes and messages, with TalkBack or with the app's voice; see [ImageScanVoice]. */
     private lateinit var screenVoice: ImageScanVoice
@@ -322,9 +318,7 @@ class ImageScanActivity : AppCompatActivity() {
         // not the host app's own: attachBaseContext (above) wraps this activity through
         // SenseScanLanguage.wrap before onCreate runs. SpeechRenderer needs it passed in
         // explicitly since its own appContext, unlike this activity, is never wrapped.
-        speechRenderer = SpeechRenderer(applicationContext, SpeechLanguage.localeFor(this)) { status ->
-            if (status == SpeechStatus.READY && ::screenVoice.isInitialized) screenVoice.onVoiceReady()
-        }
+        speechRenderer = SpeechRenderer(applicationContext, SpeechLanguage.localeFor(this))
         detailsReader = DetailsReader(
             actions.readDetails,
             outcomeText,
@@ -332,23 +326,8 @@ class ImageScanActivity : AppCompatActivity() {
             details = { if (outcome == Outcome.ONE) chosenDetails else ResultDetailLines() },
             beforeSpeaking = { speechRenderer.apply(speechSettingsStore.load()) },
         )
-        screenVoice = ImageScanVoice(this, outcomeText, findViewById(R.id.volumeNoticeLine), speechRenderer, speechSettingsStore)
+        screenVoice = ImageScanVoice(this, outcomeText, speechRenderer, speechSettingsStore)
         hapticRenderer = HapticRenderer(applicationContext)
-        volumeNotice = VolumeNotice(
-            line = findViewById(R.id.volumeNoticeLine),
-            status = AndroidVolumeStatus(
-                applicationContext,
-                channel = { audioChannelSettingsStore.load() },
-                talkBack = { isTouchExplorationOn() },
-            ),
-            vibrate = {
-                if (channelSettingsStore.load().isEnabled(Channel.HAPTICS)) {
-                    hapticRenderer.play(planHaptics(GuidanceState.DECODED, DECODED_PROXIMITY))
-                }
-            },
-            speak = screenVoice::sayVolume,
-        )
-        volumeNotice.warned = savedInstanceState?.getBoolean(STATE_VOLUME_WARNED) ?: false
         lookupSettingsStore = LookupSettingsStore(applicationContext)
         personalLabels = PersonalLabelController(
             activity = this,
@@ -419,7 +398,6 @@ class ImageScanActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(STATE_VOLUME_WARNED, volumeNotice.warned)
         outState.putBoolean(STATE_CLIPBOARD_ARMED, clipboardGate.isArmed)
         outState.putBoolean(STATE_READING_DOCUMENT, readingDocument)
         outState.putString(STATE_DOCUMENT_MESSAGE, documentMessage)
@@ -562,7 +540,6 @@ class ImageScanActivity : AppCompatActivity() {
             return
         }
         detailsCard.refresh()
-        volumeNotice.check()
         val content = chosenContent
         if (lookupOffHintShown && outcome == Outcome.ONE && content != null && lookupSettingsStore.isEnabled()) {
             startProductLookup(content)
@@ -572,7 +549,6 @@ class ImageScanActivity : AppCompatActivity() {
 
     /** Leaving the screen must not leave the phone buzzing or talking. */
     override fun onPause() {
-        volumeNotice.stopWatching()
         speechRenderer.stop()
         hapticRenderer.stop()
         super.onPause()
@@ -1187,7 +1163,6 @@ class ImageScanActivity : AppCompatActivity() {
         private const val STATE_LOOKUP_LINE_COUNT = "lookupLineCount"
         private const val STATE_IDENTITY_LINE_COUNT = "identityLineCount"
         private const val STATE_LABEL_OFFERED = "labelOffered"
-        private const val STATE_VOLUME_WARNED = "volumeWarned"
         private const val STATE_LABEL_STATUS = "labelStatus"
         private const val STATE_LABEL_DIALOG = "labelDialog"
         private const val STATE_READ_VALUES = "readValues"

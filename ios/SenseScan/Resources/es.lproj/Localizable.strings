@@ -88,7 +88,7 @@
 "help_s1_p12" = "Cada vez que abres la pantalla de la cámara, escuchas «%1$@». Con VoiceOver activado, se anuncia a través de VoiceOver.";
 "help_s1_p13" = "La pantalla de la cámara también tiene un interruptor «%1$@» (cuando el iPhone tiene linterna), un interruptor «%2$@» que activa o desactiva todos los sonidos y, arriba, un botón «%3$@».";
 "help_s1_p14" = "Cuando la cámara se acerca sola para leer un código pequeño, escuchas «%1$@»; mantén el iPhone quieto. También avisa cuando se aleja o vuelve a la vista normal.";
-"help_s1_p15" = "Si abres una pantalla de lectura con el volumen demasiado bajo para escuchar la guía, SenseScan muestra «%1$@» o «%2$@» y, si el volumen está en cero, vibra una vez.";
+"help_s1_p15" = "Si abres una pantalla que usa la cámara con el volumen demasiado bajo para escuchar la guía, SenseScan muestra «%1$@» o «%2$@» y, si el volumen está en cero, vibra una vez.";
 "help_s2_p1" = "Con la cámara, SenseScan sigue un código a la vez y lee solo ese.";
 "help_s2_p2" = "Al principio elige el código más cercano al centro del cuadro. Después sigue ese mismo código: en cada cuadro se queda con el código más cercano a donde estaba el seguido, siempre que esté a menos de un 15 por ciento del cuadro. Solo cuando ningún código está tan cerca elige de nuevo, y toma el más cercano al centro.";
 "help_s2_p3" = "Un momento sin ningún código a la vista no cambia la elección. Después de leer un código y elegir «%1$@», empieza de nuevo desde el centro.";

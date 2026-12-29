@@ -53,15 +53,6 @@
             android:visibility="gone"
             tools:ignore="ContentDescription" />
 
-        <!-- Shown while the volume is too low to hear the guidance; GONE otherwise. -->
-        <TextView
-            android:id="@+id/volumeNoticeLine"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textSize="16sp"
-            android:visibility="gone" />
-
         <!--
           The single outcome ("Reading the image…", the result, or a failure/none
           message). ImageScanActivity.announceOutcome is the one place that decides

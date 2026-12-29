@@ -336,17 +336,6 @@ class VolumeWarningTest {
         assertEquals(View.GONE, line(activity).visibility)
     }
 
-    @Test
-    fun `the image screen hides the line when the volume is raised`() {
-        setMusic(0)
-        val activity = imageScreen()
-
-        setMusic(8)
-        volumeChanged()
-
-        assertEquals(View.GONE, line(activity).visibility)
-    }
-
     // -- The product text screen -----------------------------------------------------------------
 
     private class QuietSource : PackageTextSource {
@@ -431,5 +420,16 @@ class VolumeWarningTest {
         setAccessibilityStream(2)
 
         assertNoNotice(imageScreen())
+    }
+
+    @Test
+    fun `the image screen says nothing when the volume goes down while it is open`() {
+        val activity = imageScreen()
+
+        setMusic(0)
+        volumeChanged()
+
+        assertFalse(vibrating())
+        assertNoNotice(activity)
     }
 }

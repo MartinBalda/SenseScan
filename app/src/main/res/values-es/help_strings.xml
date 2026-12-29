@@ -24,7 +24,7 @@
     <string name="help_s1_p11">Si sigue algo durante mucho tiempo sin leerlo, escuchas \"%1$s\". Puede que no sea un código.</string>
     <string name="help_s1_p12">Cada vez que abres la pantalla de la cámara, escuchas \"%1$s\". Si hay un lector de pantalla como TalkBack activado, se anuncia a través de TalkBack.</string>
     <string name="help_s1_p14">Cuando la cámara se acerca sola para leer un código pequeño, escuchas \"%1$s\"; mantén el teléfono quieto. También avisa cuando se aleja o vuelve a la vista normal.</string>
-    <string name="help_s1_p15">Si abres una pantalla de lectura con el volumen demasiado bajo para escuchar la guía, SenseScan muestra \"%1$s\" o \"%2$s\" y, si el volumen está en cero, vibra una vez. Con TalkBack apagado, o con \"%3$s\" elegido en \"%4$s\", la guía sigue el volumen multimedia.</string>
+    <string name="help_s1_p15">Si abres una pantalla que usa la cámara con el volumen demasiado bajo para escuchar la guía, SenseScan muestra \"%1$s\" o \"%2$s\" y, si el volumen está en cero, vibra una vez. Con TalkBack apagado, o con \"%3$s\" elegido en \"%4$s\", la guía sigue el volumen multimedia.</string>
     <string name="help_s1_p13">La pantalla de la cámara también tiene un interruptor \"%1$s\" (cuando el teléfono tiene linterna), un interruptor \"%2$s\" que activa o desactiva todos los sonidos, y un botón \"%3$s\".</string>
 
     <!-- 2. Más de un código -->

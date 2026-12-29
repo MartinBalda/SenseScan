@@ -16,10 +16,6 @@
         }
     }
 
-    /// Whether the screen checks the volume as it appears. The camera checks
-    /// once its audio runs, and the share screen once its item is being read.
-    var checksVolumeOnArrival: Bool { self == .image || self == .clipboard }
-
     /// Whether the code comes from an image rather than the live camera.
     var readsImages: Bool { self != .camera }
 
