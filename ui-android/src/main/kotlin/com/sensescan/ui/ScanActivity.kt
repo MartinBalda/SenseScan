@@ -45,6 +45,7 @@ import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.ProductLookupResult
 import com.sensescan.ui.lookup.medicineLeafletLink
+import com.sensescan.ui.lookup.productDescriptionFor
 import com.sensescan.ui.lookup.productLookupDetailLines
 import com.sensescan.ui.lookup.personalLabelsFile
 import com.sensescan.ui.lookup.productLookupSpokenTextFor
@@ -1077,7 +1078,7 @@ class ScanActivity : AppCompatActivity() {
         // Naming the code settles a held announcement: it is said now, then the confirmation follows.
         heldAnnouncement.release()
         replaceLookupLines(emptyList())
-        showProductName(null)
+        showProduct(null)
         if (name == null) {
             startProductLookup(content)
             return
@@ -1089,13 +1090,12 @@ class ScanActivity : AppCompatActivity() {
     }
 
     /**
-     * Puts the product's [name] in the top sentence in place of the generic product word or the
-     * digits (null puts the generic sentence back). Silent: the lookup sentence is already spoken,
-     * and the view has no live region. The same sentence is what "Accept and go back" and Copy return.
+     * Puts what [result] names, and its package's warnings, in the top sentence (null puts the generic one back).
+     * Silent: the lookup sentence is spoken apart. "Accept and go back" and Copy return the same sentence.
      */
-    private fun showProductName(name: String?) {
+    private fun showProduct(result: ProductLookupResult?) {
         val content = lastDecodedContent ?: return
-        val description = contentDescriptionFor(resources, content, lastDecodedFormatName, name, lastLinkApp?.name)
+        val description = productDescriptionFor(resources, content, lastDecodedFormatName, result, lastLinkApp?.name)
         lastDecodedDescription = description
         decodedValueText.text = endSentence(resources.wordingText(OutcomeKeys.decodedValue, description))
     }
@@ -1117,7 +1117,7 @@ class ScanActivity : AppCompatActivity() {
      */
     private fun handleLookupResult(result: ProductLookupResult, speakResult: Boolean = true) {
         replaceLookupLines(productLookupDetailLines(resources, result))
-        showProductName(productNameFor(resources, result))
+        showProduct(result)
         // A CIMA answer with a patient leaflet adds it as a link (it opens a web page), through
         // the same confirmation dialog as "Open link".
         (result as? ProductLookupResult.MedicineFound)?.let(::medicineLeafletLink)?.let { leaflet ->

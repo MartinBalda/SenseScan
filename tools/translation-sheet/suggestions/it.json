@@ -102,7 +102,7 @@
  "sensescan_lookup_detail_source_cima_dated|única": "Fonte: CIMA (AEMPS), foglietto illustrativo aggiornato il %1$s",
  "sensescan_lookup_found_without_name|única": "Il database ha questo prodotto, ma senza nome",
  "sensescan_lookup_not_found|única": "Prodotto non trovato.",
- "sensescan_lookup_licensee_only|única": "Prodotto non registrato. Il codice appartiene a %1$s.",
+ "sensescan_lookup_licensee_only|única": "Prodotto non registrato. Il prefisso del codice corrisponde a %1$s.",
  "sensescan_lookup_no_connection|única": "Nessuna connessione a internet, non è stato possibile cercare il prodotto.",
  "sensescan_lookup_service_unavailable|única": "Il database dei prodotti non ha risposto. Riprova tra poco.",
  "sensescan_lookup_medicine_not_found|única": "Il medicinale non è stato trovato in CIMA.",

@@ -107,9 +107,11 @@ class ImageScanActivityProductCacheTest {
             listOf(PackageWarning.EXCESS_SODIUM, PackageWarning.EXCESS_SUGARS),
         )
         ProductCache(productCacheFile(activity)).put("7791854204067", false, juice, 1)
-        activity.lookupClient = clientWith(CountingTransport(), mutableListOf())
+        val work = mutableListOf<Runnable>()
+        activity.lookupClient = clientWith(CountingTransport(), work)
 
         activity.simulateDecodedForTest(ScannedContent.ProductNumber("7791854204067"), "7791854204067", BarcodeFormatName.EAN_13)
+        work.forEach { it.run() }
 
         val warnings = "Package warnings: excess sodium, excess sugars"
         val sentence = activity.findViewById<TextView>(R.id.imageScanOutcomeText).text.toString()

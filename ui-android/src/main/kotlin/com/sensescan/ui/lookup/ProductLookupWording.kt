@@ -1,13 +1,17 @@
 package com.sensescan.ui.lookup
 
 import android.content.res.Resources
+import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.result.lookup.ProductLookupResult as CoreProductLookupResult
 import com.sensescan.guidance.result.lookup.lookupResultHasNoName as coreLookupResultHasNoName
+import com.sensescan.guidance.result.lookup.productDescriptionFor as coreProductDescriptionFor
 import com.sensescan.guidance.result.lookup.productLookupDetailLines as coreProductLookupDetailLines
 import com.sensescan.guidance.result.lookup.productLookupSpokenText as coreProductLookupSpokenText
 import com.sensescan.guidance.result.lookup.productLookupSpokenTextFor as coreProductLookupSpokenTextFor
 import com.sensescan.guidance.result.lookup.productNameFor as coreProductNameFor
+import com.sensescan.scanner.BarcodeFormatName
 import com.sensescan.ui.resultWording
+import com.sensescan.ui.toCore
 
 // The product lookup wording lives in the shared core; these adapters keep the Android call sites,
 // reading the language and locale from [Resources] and mapping the client's result onto the core one.
@@ -31,9 +35,18 @@ internal fun lookupResultHasNoName(result: ProductLookupResult): Boolean = coreL
 internal fun productNameFor(resources: Resources, result: ProductLookupResult): String? =
     coreProductNameFor(resources.resultWording(), result.toCore())
 
+/** The top sentence of a scan once the lookup answered [result] (null for none); see the core function of the same name. */
+internal fun productDescriptionFor(
+    resources: Resources,
+    content: ScannedContent,
+    formatName: BarcodeFormatName?,
+    result: ProductLookupResult?,
+    opensIn: String?,
+): String = coreProductDescriptionFor(resources.resultWording(), content, formatName?.toCore(), result?.toCore(), opensIn)
+
 /** The core result with the same outcome and fields as this lookup client result. */
 internal fun ProductLookupResult.toCore(): CoreProductLookupResult = when (this) {
-    is ProductLookupResult.Found -> CoreProductLookupResult.Found(name, brand, quantity, productType)
+    is ProductLookupResult.Found -> CoreProductLookupResult.Found(name, brand, quantity, productType, packageWarnings)
     is ProductLookupResult.MedicineFound ->
         CoreProductLookupResult.MedicineFound(name, laboratory, requiresPrescription, leafletUrl, leafletDateMillis)
     is ProductLookupResult.PersonalLabel -> CoreProductLookupResult.PersonalLabel(name)
@@ -48,7 +61,7 @@ internal fun ProductLookupResult.toCore(): CoreProductLookupResult = when (this)
 
 /** The lookup client result with the same outcome and fields as this core result. */
 internal fun CoreProductLookupResult.toClient(): ProductLookupResult = when (this) {
-    is CoreProductLookupResult.Found -> ProductLookupResult.Found(name, brand, quantity, productType)
+    is CoreProductLookupResult.Found -> ProductLookupResult.Found(name, brand, quantity, productType, packageWarnings)
     is CoreProductLookupResult.MedicineFound ->
         ProductLookupResult.MedicineFound(name, laboratory, requiresPrescription, leafletUrl, leafletDateMillis)
     is CoreProductLookupResult.PersonalLabel -> ProductLookupResult.PersonalLabel(name)

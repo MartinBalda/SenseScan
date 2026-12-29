@@ -453,7 +453,7 @@ object LookupKeys {
     )
     val licenseeOnly = PhraseKey(
         "lookup.licensee_only",
-        note = "Se dice y se muestra cuando el producto no está registrado, pero se sabe a qué empresa pertenece el código. " +
+        note = "Se dice y se muestra cuando el producto no está registrado, pero se sabe a qué empresa corresponde el prefijo del código. " +
             "%1\$s es el nombre de esa empresa.",
     )
     val noConnection = PhraseKey(
@@ -477,6 +477,51 @@ object LookupKeys {
         note = "Se dice y se muestra cuando el código es de un tipo de producto que todavía no tiene base donde buscarlo.",
     )
 
+    val packageWarnings = PhraseKey(
+        "lookup.package.warnings",
+        note = detailNote("las advertencias de los octógonos negros del envase, separadas por comas; también se dice en voz alta"),
+    )
+    val warningSodium = PhraseKey(
+        "lookup.package.sodium",
+        note = warningNote("EXCESO EN SODIO"),
+    )
+    val warningSugars = PhraseKey(
+        "lookup.package.sugars",
+        note = warningNote("EXCESO EN AZÚCARES"),
+    )
+    val warningSaturatedFat = PhraseKey(
+        "lookup.package.saturated_fat",
+        note = warningNote("EXCESO EN GRASAS SATURADAS"),
+    )
+    val warningTotalFat = PhraseKey(
+        "lookup.package.total_fat",
+        note = warningNote("EXCESO EN GRASAS TOTALES"),
+    )
+    val warningCalories = PhraseKey(
+        "lookup.package.calories",
+        note = warningNote("EXCESO EN CALORÍAS"),
+    )
+    val warningSweeteners = PhraseKey(
+        "lookup.package.sweeteners",
+        note = warningNote("CONTIENE EDULCORANTES"),
+    )
+    val warningCaffeine = PhraseKey(
+        "lookup.package.caffeine",
+        note = warningNote("CONTIENE CAFEÍNA"),
+    )
+    val warningOther = PhraseKey(
+        "lookup.package.other",
+        note = "Va en la lista de advertencias del envase cuando la base informa una que esta versión de la app no conoce.",
+    )
+    val labelLawExempt = PhraseKey(
+        "lookup.package.law_exempt",
+        note = "Se dice y se muestra cuando la ley argentina de octógonos exceptúa al producto. No es un elogio: solo informa.",
+    )
+    val labelLawNotCovered = PhraseKey(
+        "lookup.package.law_not_covered",
+        note = "Se dice y se muestra cuando la ley argentina de octógonos no alcanza al producto. No es un elogio: solo informa.",
+    )
+
     val cleared = PhraseKey(
         "lookup.cleared",
         note = "Se dice después de que el usuario confirma borrar, desde Ajustes, los productos y nombres guardados en el teléfono.",
@@ -486,7 +531,12 @@ object LookupKeys {
         detailProduct, detailBrand, detailQuantity, detailLaboratory, prescriptionRequired, prescriptionNotRequired,
         sourceFood, sourceNamed, sourceCima, sourceCimaDated, foundWithoutName, notFound, licenseeOnly, noConnection,
         serviceUnavailable, medicineNotFound, medicineNotSearchable, productNotSearchable, cleared,
+        packageWarnings, warningSodium, warningSugars, warningSaturatedFat, warningTotalFat, warningCalories,
+        warningSweeteners, warningCaffeine, warningOther, labelLawExempt, labelLawNotCovered,
     )
+
+    private fun warningNote(octagon: String) =
+        "Una de las advertencias del envase, en una lista separada por comas. En el octógono dice: $octagon."
 }
 
 /**
@@ -1123,12 +1173,23 @@ object SenseScanWording {
                     LookupKeys.foundWithoutName to "The database has this product, but without a name",
                     LookupKeys.notFound to "Product not found.",
                     LookupKeys.cleared to "Saved data deleted.",
-                    LookupKeys.licenseeOnly to "Product not registered. The code belongs to %1\$s.",
+                    LookupKeys.licenseeOnly to "Product not registered. The prefix of the code corresponds to %1\$s.",
                     LookupKeys.noConnection to "No internet connection, the product could not be looked up.",
                     LookupKeys.serviceUnavailable to "The product database did not respond. Try again in a moment.",
                     LookupKeys.medicineNotFound to "The medicine was not found in CIMA.",
                     LookupKeys.medicineNotSearchable to "This medicine cannot be looked up for now: there is only a database of Spanish medicines.",
                     LookupKeys.productNotSearchable to "This product cannot be looked up for now.",
+                    LookupKeys.packageWarnings to "Package warnings",
+                    LookupKeys.warningSodium to "excess sodium",
+                    LookupKeys.warningSugars to "excess sugars",
+                    LookupKeys.warningSaturatedFat to "excess saturated fat",
+                    LookupKeys.warningTotalFat to "excess total fat",
+                    LookupKeys.warningCalories to "excess calories",
+                    LookupKeys.warningSweeteners to "contains sweeteners",
+                    LookupKeys.warningCaffeine to "contains caffeine",
+                    LookupKeys.warningOther to "a warning SenseScan does not know",
+                    LookupKeys.labelLawExempt to "Exempt from the front labeling law",
+                    LookupKeys.labelLawNotCovered to "Not covered by the front labeling law",
                     ResultKeys.paymentTo to "Payment to %1\$s",
                     ResultKeys.paymentPix to "Pix payment to %1\$s",
                     ResultKeys.paymentUpi to "UPI payment to %1\$s",
@@ -1495,12 +1556,23 @@ object SenseScanWording {
                     LookupKeys.foundWithoutName to "La base tiene este producto, pero sin nombre",
                     LookupKeys.notFound to "No se encontró el producto.",
                     LookupKeys.cleared to "Datos guardados borrados.",
-                    LookupKeys.licenseeOnly to "Producto no registrado. El código pertenece a %1\$s.",
+                    LookupKeys.licenseeOnly to "Producto no registrado. El prefijo del código corresponde a %1\$s.",
                     LookupKeys.noConnection to "Sin conexión a internet, no se pudo buscar el producto.",
                     LookupKeys.serviceUnavailable to "La base de productos no respondió. Intenta de nuevo en un momento.",
                     LookupKeys.medicineNotFound to "No se encontró el medicamento en CIMA.",
                     LookupKeys.medicineNotSearchable to "Por ahora no se puede buscar este medicamento: solo hay una base de medicamentos de España.",
                     LookupKeys.productNotSearchable to "Por ahora no se puede buscar este producto.",
+                    LookupKeys.packageWarnings to "Advertencias del envase",
+                    LookupKeys.warningSodium to "exceso en sodio",
+                    LookupKeys.warningSugars to "exceso en azúcares",
+                    LookupKeys.warningSaturatedFat to "exceso en grasas saturadas",
+                    LookupKeys.warningTotalFat to "exceso en grasas totales",
+                    LookupKeys.warningCalories to "exceso en calorías",
+                    LookupKeys.warningSweeteners to "contiene edulcorantes",
+                    LookupKeys.warningCaffeine to "contiene cafeína",
+                    LookupKeys.warningOther to "una advertencia que SenseScan no conoce",
+                    LookupKeys.labelLawExempt to "Exceptuado de la ley de etiquetado frontal",
+                    LookupKeys.labelLawNotCovered to "No alcanzado por la ley de etiquetado frontal",
                     ResultKeys.paymentTo to "Pago a %1\$s",
                     ResultKeys.paymentPix to "Pago Pix a %1\$s",
                     ResultKeys.paymentUpi to "Pago UPI a %1\$s",
@@ -1883,6 +1955,17 @@ object SenseScanWording {
         LookupKeys.medicineNotFound to "sensescan_lookup_medicine_not_found",
         LookupKeys.medicineNotSearchable to "sensescan_lookup_medicine_not_searchable",
         LookupKeys.productNotSearchable to "sensescan_lookup_product_not_searchable",
+        LookupKeys.packageWarnings to "sensescan_lookup_package_warnings",
+        LookupKeys.warningSodium to "sensescan_lookup_package_sodium",
+        LookupKeys.warningSugars to "sensescan_lookup_package_sugars",
+        LookupKeys.warningSaturatedFat to "sensescan_lookup_package_saturated_fat",
+        LookupKeys.warningTotalFat to "sensescan_lookup_package_total_fat",
+        LookupKeys.warningCalories to "sensescan_lookup_package_calories",
+        LookupKeys.warningSweeteners to "sensescan_lookup_package_sweeteners",
+        LookupKeys.warningCaffeine to "sensescan_lookup_package_caffeine",
+        LookupKeys.warningOther to "sensescan_lookup_package_other",
+        LookupKeys.labelLawExempt to "sensescan_lookup_package_law_exempt",
+        LookupKeys.labelLawNotCovered to "sensescan_lookup_package_law_not_covered",
         ResultKeys.paymentTo to "sensescan_content_payment",
         ResultKeys.paymentPix to "sensescan_content_payment_pix",
         ResultKeys.paymentUpi to "sensescan_content_payment_upi",

@@ -3,7 +3,8 @@ import SenseScanCore
 
 /// What the result says and shows once the lookup answers,
 /// as Android's handleLookupResult, all in the core's wording: a known name takes the number's
-/// place in the sentence; the lookup lines join the details; an answer without a name is said
+/// place in the sentence, which the warnings of the package end; the lookup lines join the
+/// details; an answer without a name is said
 /// after the sentence; with the switch off, «Activar en Configuración» is offered, not spoken.
 struct LookupPresentation {
     let sentence: String
@@ -28,8 +29,8 @@ struct LookupPresentation {
         case .result(let result):
             let lines = ProductLookupWordingKt.productLookupDetailLines(wording: read.wording, result: result)
             let spoken = ProductLookupWordingKt.productLookupSpokenTextFor(wording: read.wording, result: result)
-            if let name = ProductLookupWordingKt.productNameFor(wording: read.wording, result: result) {
-                return LookupPresentation(sentence: read.sentence(productName: name), details: read.details + lines,
+            if ProductLookupWordingKt.productNameFor(wording: read.wording, result: result) != nil {
+                return LookupPresentation(sentence: read.sentence(product: result), details: read.details + lines,
                                           spoken: spoken.isEmpty ? nil : spoken, hasName: true,
                                           offersLookupSettings: false, leaflet: leaflet(of: result))
             }

@@ -16,13 +16,15 @@ sealed interface ProductLookupResult {
     /**
      * A real Open Food Facts family (or GS1 Argentina) answer. Every field is individually
      * nullable, the name included: a record without a name is still [Found]. [productType] says
-     * which database answered.
+     * which database answered. [packageWarnings] is what the front of the package warns about; empty
+     * means that the database does not say, never that the package has no warnings.
      */
     data class Found(
         val name: String?,
         val brand: String?,
         val quantity: String?,
         val productType: ProductType = ProductType.FOOD,
+        val packageWarnings: List<PackageWarning> = emptyList(),
     ) : Resolved
 
     /**

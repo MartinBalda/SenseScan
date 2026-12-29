@@ -102,7 +102,7 @@
  "sensescan_lookup_detail_source_cima_dated|única": "Fonte: CIMA (AEMPS), bula atualizada em %1$s",
  "sensescan_lookup_found_without_name|única": "A base de dados tem este produto, mas sem nome",
  "sensescan_lookup_not_found|única": "Produto não encontrado.",
- "sensescan_lookup_licensee_only|única": "Produto não registrado. O código pertence a %1$s.",
+ "sensescan_lookup_licensee_only|única": "Produto não registrado. O prefixo do código corresponde a %1$s.",
  "sensescan_lookup_no_connection|única": "Sem internet, não foi possível pesquisar o produto.",
  "sensescan_lookup_service_unavailable|única": "A base de dados de produtos não respondeu. Tente novamente daqui a pouco.",
  "sensescan_lookup_medicine_not_found|única": "O medicamento não foi encontrado no CIMA.",
