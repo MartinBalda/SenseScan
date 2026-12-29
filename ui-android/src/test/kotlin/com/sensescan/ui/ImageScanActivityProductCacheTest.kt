@@ -9,9 +9,11 @@ import com.sensescan.scanner.BarcodeFormatName
 import com.sensescan.ui.lookup.CachingProductLookup
 import com.sensescan.ui.lookup.HttpResponse
 import com.sensescan.ui.lookup.HttpTransport
+import com.sensescan.ui.lookup.PackageWarning
 import com.sensescan.ui.lookup.ProductCache
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.ProductLookupResult
+import com.sensescan.ui.lookup.ProductType
 import com.sensescan.ui.lookup.productCacheFile
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -95,5 +97,24 @@ class ImageScanActivityProductCacheTest {
         assertEquals(0, transport.calls)
         assertEquals(0, work.size)
         assertFalse(details(activity).any { it.startsWith("Product:") || it.startsWith("Source:") })
+    }
+
+    @Test
+    fun `the warnings of a GS1 package end the result sentence and are a detail line`() {
+        val activity = activity()
+        val juice = ProductLookupResult.Found(
+            "Jugo de naranja", null, "750 mililitros", ProductType.GS1_AR,
+            listOf(PackageWarning.EXCESS_SODIUM, PackageWarning.EXCESS_SUGARS),
+        )
+        ProductCache(productCacheFile(activity)).put("7791854204067", false, juice, 1)
+        activity.lookupClient = clientWith(CountingTransport(), mutableListOf())
+
+        activity.simulateDecodedForTest(ScannedContent.ProductNumber("7791854204067"), "7791854204067", BarcodeFormatName.EAN_13)
+
+        val warnings = "Package warnings: excess sodium, excess sugars"
+        val sentence = activity.findViewById<TextView>(R.id.imageScanOutcomeText).text.toString()
+        assertTrue(sentence.contains("Jugo de naranja, 750 mililitros"), sentence)
+        assertTrue(sentence.trimEnd('.').endsWith(". $warnings"), sentence)
+        assertTrue(details(activity).contains(warnings), "details: ${details(activity)}")
     }
 }

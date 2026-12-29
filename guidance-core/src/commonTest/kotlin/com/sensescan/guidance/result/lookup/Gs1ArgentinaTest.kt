@@ -199,4 +199,53 @@ class Gs1ArgentinaTest {
         assertEquals(gs1Found("X", null, null), parseGs1Response(200, body))
         assertEquals(ProductLookupResult.NotFound, parseGs1Response(200, """{"Descripcion":5,"RazonSocial":"ACME","SOURCE":"GS1 Argentina"}"""))
     }
+
+    // -- the octagons of the package, in the shape the test environment sent on 2026-12-29 -------------
+
+    private fun warningsOf(octagons: String) = (parseGs1Response(
+        200,
+        """{"Descripcion":"JUGO","Marca":"GS1","SOURCE":"GS1 Argentina","Octogonos":$octagons}""",
+    ) as ProductLookupResult.Found).packageWarnings
+
+    private fun octagon(description: String, active: String = "true") = """{"Id":1,"Descripcion":"$description","Activo":$active}"""
+
+    @Test
+    fun `the octagons of a product are read in one fixed order and only once`() {
+        val all = listOf(
+            "ExcesoGrasasTotales", "ContieneEdulcorante", "ExcesoSodio", "ExcesoAzucar",
+            "ExcesoGrasasSaturadas", "ExcesoCalorias", "ExcesoSodio",
+        )
+        assertEquals(
+            listOf(
+                PackageWarning.EXCESS_SODIUM, PackageWarning.EXCESS_SUGARS, PackageWarning.EXCESS_SATURATED_FAT,
+                PackageWarning.EXCESS_TOTAL_FAT, PackageWarning.EXCESS_CALORIES, PackageWarning.SWEETENERS,
+            ),
+            warningsOf(all.joinToString(",", "[", "]") { octagon(it) }),
+        )
+    }
+
+    @Test
+    fun `a product outside the labelling law says which way`() {
+        assertEquals(listOf(PackageWarning.LAW_EXEMPT), warningsOf("[${octagon("ExceptuadoLey")}]"))
+        assertEquals(listOf(PackageWarning.LAW_NOT_COVERED), warningsOf("[${octagon("NoAlcanzadoLey")}]"))
+    }
+
+    @Test
+    fun `an octagon nobody here knows is still told as a warning`() {
+        assertEquals(
+            listOf(PackageWarning.EXCESS_SODIUM, PackageWarning.OTHER),
+            warningsOf("""[${octagon("AlgoNuevo")},${octagon("ExcesoSodio")},{"Id":10,"Activo":true}]"""),
+        )
+    }
+
+    @Test
+    fun `an octagon that is not active is left out`() {
+        assertEquals(listOf(PackageWarning.EXCESS_SUGARS), warningsOf("[${octagon("ExcesoSodio", "false")},${octagon("ExcesoAzucar")}]"))
+    }
+
+    @Test
+    fun `an empty missing or unreadable list says nothing about the package`() {
+        listOf("[]", "null", "\"ExcesoSodio\"", "{}", "[1,null,\"x\"]").forEach { assertEquals(emptyList(), warningsOf(it), it) }
+        assertEquals(emptyList(), (parseGs1Response(200, foundBody) as ProductLookupResult.Found).packageWarnings)
+    }
 }

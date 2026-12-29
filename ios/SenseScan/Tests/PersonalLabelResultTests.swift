@@ -37,7 +37,7 @@ final class PersonalLabelResultTests: XCTestCase {
         XCTAssertEqual(LabelState.of(.nothing, key: key), .offerSave)
         XCTAssertEqual(LabelState.of(.result(ProductLookupResultPersonalLabel(name: "Jabón")), key: key),
                        .saved("Jabón"))
-        let named = ProductLookupResultFound(name: "Galletitas", brand: nil, quantity: nil, productType: .food)
+        let named = ProductLookupResultFound(name: "Galletitas", brand: nil, quantity: nil, productType: .food, packageWarnings: [])
         XCTAssertEqual(LabelState.of(.result(named), key: key), .none)
         XCTAssertEqual(LabelState.of(.result(ProductLookupResultNoConnection.shared), key: key), .offerSave)
         XCTAssertEqual(LabelState.of(.result(ProductLookupResultServiceUnavailable.shared), key: key), .offerSave)

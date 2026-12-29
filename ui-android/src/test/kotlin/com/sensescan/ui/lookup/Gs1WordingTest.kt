@@ -51,11 +51,11 @@ class Gs1WordingTest {
 
     @Test
     fun `a licensee-only answer says the product is not registered and names the company, spoken and shown`() {
-        val english = "Product not registered. The code belongs to Editorial Albatros."
+        val english = "Product not registered. The prefix of the code corresponds to Editorial Albatros."
         assertEquals(english, productLookupSpokenTextFor(resources, licensee))
         assertEquals(listOf(english, "Source: GS1 Argentina"), productLookupDetailLines(resources, licensee))
 
-        val es = "Producto no registrado. El código pertenece a Editorial Albatros."
+        val es = "Producto no registrado. El prefijo del código corresponde a Editorial Albatros."
         assertEquals(es, productLookupSpokenTextFor(spanish, licensee))
         assertEquals(listOf(es, "Fuente: GS1 Argentina"), productLookupDetailLines(spanish, licensee))
     }

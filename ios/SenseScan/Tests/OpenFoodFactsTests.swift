@@ -17,7 +17,7 @@ final class OpenFoodFactsTests: XCTestCase {
 
     private func found(_ name: String?, _ brand: String?, _ quantity: String?,
                        _ type: ProductType = .food) -> ProductLookupResultFound {
-        ProductLookupResultFound(name: name, brand: brand, quantity: quantity, productType: type)
+        ProductLookupResultFound(name: name, brand: brand, quantity: quantity, productType: type, packageWarnings: [])
     }
 
     // MARK: request

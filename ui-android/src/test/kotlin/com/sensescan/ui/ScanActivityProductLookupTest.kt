@@ -11,9 +11,11 @@ import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.scanner.BarcodeFormatName
 import com.sensescan.ui.lookup.HttpResponse
 import com.sensescan.ui.lookup.HttpTransport
+import com.sensescan.ui.lookup.PackageWarning
 import com.sensescan.ui.lookup.ProductCache
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.ProductLookupResult
+import com.sensescan.ui.lookup.ProductType
 import com.sensescan.ui.lookup.productCacheFile
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -389,5 +391,29 @@ class ScanActivityProductLookupTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(0, transport.callCount)
+    }
+
+    @Test
+    fun `the warnings of a GS1 package are spoken, shown in the result sentence and listed in the details`() {
+        val activity = startedActivity()
+        ProductCache(productCacheFile(activity)).put(
+            "7791854204067",
+            false,
+            ProductLookupResult.Found(
+                "Jugo de naranja", null, "750 mililitros", ProductType.GS1_AR,
+                listOf(PackageWarning.EXCESS_SODIUM, PackageWarning.EXCESS_SUGARS),
+            ),
+            1,
+        )
+
+        activity.simulateDecodedForTest(ScannedContent.ProductNumber("7791854204067"), "7791854204067", BarcodeFormatName.EAN_13)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val warnings = "Package warnings: excess sodium, excess sugars"
+        val spoken = shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).spokenTextList
+        assertTrue(spoken.contains("Jugo de naranja, 750 mililitros. $warnings"), "spoken so far: $spoken")
+        val sentence = activity.findViewById<TextView>(R.id.decodedValueText).text.toString()
+        assertTrue(sentence.endsWith(". $warnings."), sentence)
+        assertTrue(detailTexts(activity).contains(warnings))
     }
 }
