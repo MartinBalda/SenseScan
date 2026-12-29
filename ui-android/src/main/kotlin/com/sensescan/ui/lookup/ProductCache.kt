@@ -116,7 +116,7 @@ internal class ProductCache(private val file: File, private val maxEntries: Int 
     }
 
     private fun warningsOf(codes: JSONArray?): List<PackageWarning> =
-        (0 until (codes?.length() ?: 0)).map { PackageWarning.fromCode(codes!!.optString(it)) }.distinct()
+        PackageWarning.fromCodes((0 until (codes?.length() ?: 0)).map { codes!!.optString(it) })
 
     /** Writes [product]'s own fields into this entry; a medicine is marked `"kind":"medicine"`. */
     private fun JSONObject.putProduct(product: ProductLookupResult.Resolved) {

@@ -32,6 +32,9 @@ enum class PackageWarning(val code: String) {
     companion object {
         /** The warning saved as [code]; one saved by a later version is [OTHER], never lost. */
         fun fromCode(code: String): PackageWarning = entries.firstOrNull { it.code == code } ?: OTHER
+
+        /** The warnings saved as [codes], in their order; several this version does not know are told once. */
+        fun fromCodes(codes: List<String>): List<PackageWarning> = codes.map(::fromCode).distinct()
     }
 }
 
