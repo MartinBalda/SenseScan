@@ -4,6 +4,8 @@
 name: SenseScan
 
 options:
+  # Older versions do not know Icon Composer files and would build the app without an icon.
+  minimumXcodeGenVersion: "2.45.1"
   bundleIdPrefix: io.github.martinbalda
   developmentLanguage: en
   deploymentTarget:
@@ -42,7 +44,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: SenseScan
-        # Resources/AppIcon.icon: Liquid Glass layers from Icon Composer (XcodeGen 2.45.1 or later).
+        # Resources/AppIcon.icon: Liquid Glass layers from Icon Composer. Its shapes and colours are
+        # those of Android's ic_launcher_foreground.xml, enlarged: change both together.
         # Xcode draws the flat icons for iOS before 26 from the same file.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # Only HTTPS, which is exempt, so App Store Connect does not ask about encryption per build.
@@ -68,6 +71,7 @@ targets:
         excludes:
           - SenseScanApp.swift
       - path: Resources
+        # The share sheet shows the app's icon, so the extension carries none.
         excludes:
           - AppIcon.icon
       - path: ShareExtension
