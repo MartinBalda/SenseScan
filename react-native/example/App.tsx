@@ -43,37 +43,41 @@ function Home() {
   const [waiting, setWaiting] = useState<string | null>(null);
   const inFront = useInFront();
   const answerView = useRef<React.ComponentRef<typeof Text>>(null);
-  const [justShown, setJustShown] = useState(false);
+  // Answers shown since the last read started.
+  const [shown, setShown] = useState(0);
 
   // TalkBack says the answer when it changes, but not while SenseScan's screen is still closing.
   useEffect(() => {
     if (inFront && waiting !== null) {
       setAnswer(waiting);
       setWaiting(null);
-      setJustShown(true);
+      setShown(count => count + 1);
     }
   }, [inFront, waiting]);
 
   // VoiceOver does not say a text because it changed: it goes to the answer, so the person hears
   // it, once the closed screen has let go.
   useEffect(() => {
-    if (Platform.OS !== 'ios' || !justShown) return;
+    if (Platform.OS !== 'ios' || shown === 0) return;
     const timer = setTimeout(() => {
       if (answerView.current) {
         AccessibilityInfo.sendAccessibilityEvent(answerView.current, 'focus');
       }
     }, 500);
     return () => clearTimeout(timer);
-  }, [justShown]);
+  }, [shown]);
 
   async function show(read: () => Promise<ScanOutcome>) {
     // The last answer goes when a new read starts, so the same code read twice is said twice.
     setAnswer('');
-    setJustShown(false);
+    setShown(0);
     try {
       setWaiting(answerFor(await read(), returnAtOnce));
-    } catch {
-      setWaiting(texts.failed);
+    } catch (error) {
+      // A second tap while SenseScan opens: the first one brings the answer.
+      if ((error as {code?: string}).code !== 'alreadyOpen') {
+        setWaiting(texts.failed);
+      }
     }
   }
 
@@ -105,10 +109,7 @@ function Home() {
       <Button
         label={texts.settings}
         colors={colors}
-        onPress={() => openSettings().catch(() => {
-            setJustShown(false);
-            setWaiting(texts.failed);
-          })}
+        onPress={() => openSettings().catch(() => setWaiting(texts.failed))}
       />
       {/* TalkBack says the answer when it changes. */}
       <Text
