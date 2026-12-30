@@ -31,6 +31,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -52,6 +53,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.sensescan.ui.ChannelSettingsActivity
 import com.sensescan.ui.ImageScanOutcomeContract
 import com.sensescan.ui.ScanOutcome
@@ -63,11 +65,20 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme(if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+            MaterialTheme(if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(), typography = sampleTypography) {
                 Surface(Modifier.fillMaxSize()) { SampleScreen() }
             }
         }
     }
+}
+
+/** Material's default text looks small next to SenseScan's screens. The size chosen on the phone still applies. */
+private val sampleTypography = Typography().run {
+    copy(
+        labelLarge = labelLarge.copy(fontSize = 16.sp, lineHeight = 24.sp),
+        bodyLarge = bodyLarge.copy(fontSize = 18.sp, lineHeight = 26.sp),
+        titleMedium = titleMedium.copy(fontSize = 18.sp, lineHeight = 26.sp),
+    )
 }
 
 // Everything here is saveable: turning the phone on the way back makes a new screen, which must not lose the answer.
