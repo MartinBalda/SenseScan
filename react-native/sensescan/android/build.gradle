@@ -1,0 +1,33 @@
+// Built inside the host app, whose root project has the versions, as React Native modules are.
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+android {
+    namespace "io.github.martinbalda.sensescan.reactnative"
+    compileSdk rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        // SenseScan's own minimum, higher than React Native's.
+        minSdk 26
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    implementation "com.facebook.react:react-android"
+    // The host's settings.gradle takes it from the SenseScan repository: it is not published.
+    implementation "com.sensescan:ui-android"
+
+    testImplementation "junit:junit:4.13.2"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "react-native-sensescan",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Opens SenseScan's accessible scanning screens from a React Native app.",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": ["src", "android"],
+  "peerDependencies": {
+    "react-native": ">=0.89"
+  },
+  "codegenConfig": {
+    "name": "SenseScanSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "io.github.martinbalda.sensescan.reactnative"
+    }
+  }
+}

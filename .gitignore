@@ -72,3 +72,7 @@ ios/**/xcuserdata/
 
 # Python caches of the tools.
 __pycache__/
+
+# React Native module and its example app
+node_modules/
+react-native/example/android/app/src/main/assets/
