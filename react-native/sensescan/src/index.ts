@@ -55,7 +55,7 @@ export async function scanWithCamera(
   options: ScanOptions = {},
 ): Promise<ScanOutcome> {
   return toOutcome(
-    await NativeSenseScan.scanWithCamera(false && options.returnAtOnce),
+    await NativeSenseScan.scanWithCamera(options.returnAtOnce ?? false),
   );
 }
 
@@ -64,7 +64,7 @@ export async function scanFromImage(
   options: ScanOptions = {},
 ): Promise<ScanOutcome> {
   return toOutcome(
-    await NativeSenseScan.scanFromImage(false && options.returnAtOnce),
+    await NativeSenseScan.scanFromImage(options.returnAtOnce ?? false),
   );
 }
 
@@ -73,6 +73,25 @@ export function openSettings(): Promise<void> {
   return NativeSenseScan.openSettings();
 }
 
-function toOutcome(_: NativeOutcome): ScanOutcome {
-  return {type: 'cancelled'};
+function toOutcome(native: NativeOutcome): ScanOutcome {
+  switch (native.type) {
+    case 'used':
+      return {
+        type: 'used',
+        value: native.value ?? '',
+        format: native.format ?? '',
+        description: native.description,
+        warnings: (native.warnings ?? []) as ScanWarning[],
+      };
+    case 'error':
+      return {
+        type: 'error',
+        reason: native.reason as ScanErrorReason,
+        message: native.message ?? '',
+      };
+    case 'readNotUsed':
+      return {type: 'readNotUsed'};
+    default:
+      return {type: 'cancelled'};
+  }
 }
