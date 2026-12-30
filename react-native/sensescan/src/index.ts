@@ -91,7 +91,10 @@ function toOutcome(native: NativeOutcome): ScanOutcome {
       };
     case 'readNotUsed':
       return {type: 'readNotUsed'};
-    default:
+    case 'cancelled':
       return {type: 'cancelled'};
+    default:
+      // The app's JavaScript and its native side are from different versions.
+      throw new Error(`Unknown answer from SenseScan: ${native.type}`);
   }
 }

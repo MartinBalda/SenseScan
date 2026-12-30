@@ -15,19 +15,12 @@ import com.sensescan.ui.ScanOutcomeContract
 /** Opens SenseScan's own screens and gives their answer back. It changes nothing in them. */
 class SenseScanModule(context: ReactApplicationContext) : NativeSenseScanSpec(context) {
 
-    /** The screen that is open, waiting to answer. */
-    private class Pending(val contract: ActivityResultContract<Unit, ScanOutcome>, val promise: Promise)
-
-    private var pending: Pending? = null
+    /** Used on the main thread only. */
+    private val requests = ScreenRequests { answer -> Arguments.makeNativeMap(answer) }
 
     private val listener = object : BaseActivityEventListener() {
-        override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
-            if (requestCode != REQUEST_CODE) return
-            val open = pending ?: return
-            pending = null
-            val outcome = open.contract.parseResult(resultCode, data)
-            open.promise.resolve(Arguments.makeNativeMap(outcome.toAnswer()))
-        }
+        override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) =
+            requests.answered(requestCode, resultCode, data)
     }
 
     init {
@@ -41,24 +34,25 @@ class SenseScanModule(context: ReactApplicationContext) : NativeSenseScanSpec(co
         open(ImageScanOutcomeContract(returnAtOnce), promise)
 
     override fun openSettings(promise: Promise) = onScreen(promise) { activity ->
-        activity.startActivity(Intent(activity, ChannelSettingsActivity::class.java))
-        promise.resolve(null)
+        try {
+            activity.startActivity(Intent(activity, ChannelSettingsActivity::class.java))
+            promise.resolve(null)
+        } catch (error: RuntimeException) {
+            promise.reject("couldNotOpen", "SenseScan's settings could not open.", error)
+        }
     }
 
     override fun invalidate() {
         reactApplicationContext.removeActivityEventListener(listener)
+        reactApplicationContext.runOnUiQueueThread { requests.abandon() }
         super.invalidate()
     }
 
     private fun open(contract: ActivityResultContract<Unit, ScanOutcome>, promise: Promise) =
         onScreen(promise) { activity ->
-            // A second tap before the screen covers the button must not take the first one's answer.
-            if (pending != null) {
-                promise.reject("alreadyOpen", "A SenseScan screen is already open.")
-                return@onScreen
+            requests.open(activity, promise, contract::parseResult) {
+                activity.startActivityForResult(contract.createIntent(activity, Unit), ScreenRequests.REQUEST_CODE)
             }
-            pending = Pending(contract, promise)
-            activity.startActivityForResult(contract.createIntent(activity, Unit), REQUEST_CODE)
         }
 
     /** Calls arrive on React Native's thread; screens open on the main one. */
@@ -67,9 +61,5 @@ class SenseScanModule(context: ReactApplicationContext) : NativeSenseScanSpec(co
             val activity = reactApplicationContext.currentActivity
             if (activity == null) promise.reject("noScreen", "The app has no screen open.") else action(activity)
         }
-    }
-
-    private companion object {
-        const val REQUEST_CODE = 0x5e5c
     }
 }
