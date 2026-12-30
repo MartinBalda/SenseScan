@@ -1,0 +1,13 @@
+pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
+plugins { id("com.facebook.react.settings") }
+extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+rootProject.name = 'SenseScanExample'
+include ':app'
+includeBuild('../node_modules/@react-native/gradle-plugin')
+
+// SenseScan is not published: it is built from this repository.
+includeBuild('../../..') {
+    dependencySubstitution {
+        substitute module('com.sensescan:ui-android') using project(':ui-android')
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    // The module has no packages of its own: it uses this app's.
+    "paths": {
+      "react-native-sensescan": ["../sensescan/src/index.ts"],
+      "react-native": ["./node_modules/react-native/types_generated/index.d.ts"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "../sensescan/src"],
+  "exclude": ["**/node_modules"]
+}
