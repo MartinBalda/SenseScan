@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -14,6 +15,8 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import com.sensescan.ui.ChannelSettingsActivity
 import com.sensescan.ui.ImageScanActivity
 import com.sensescan.ui.ScanActivity
@@ -175,6 +178,19 @@ class MainActivityTest {
         inFront(true)
         screen.activityRule.scenario.recreate()
         screen.onNodeWithText("Link to example.com").assertExists()
+    }
+
+    /** The sizes of SenseScan's own screens. Material's default ones look small. */
+    @Test
+    fun `the text is as large as SenseScan's`() {
+        fun size(text: String): Float {
+            val layouts = mutableListOf<TextLayoutResult>()
+            screen.onNodeWithText(text, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            return layouts.single().layoutInput.style.fontSize.value
+        }
+
+        assertEquals(listOf(16f, 16f, 16f), listOf(camera, image, "SenseScan settings").map(::size))
+        assertEquals(listOf(18f, 18f, 18f), listOf("Nothing read yet.", "Option for developers", atOnce).map(::size))
     }
 
     @Test
