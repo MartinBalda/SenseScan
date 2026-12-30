@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -108,13 +109,13 @@ private fun SampleScreen() {
             (if (atOnce) scanAtOnce else scan).launch(Unit)
         }, Modifier.fillMaxWidth()) { IconAndLabel(R.drawable.ic_camera, stringResource(R.string.scan_with_camera)) }
         // Always next to the camera: not everyone can move the phone over a code.
-        OutlinedButton({
+        SecondButton({
             answer = ""
             (if (atOnce) readImageAtOnce else readImage).launch(Unit)
-        }, Modifier.fillMaxWidth()) { IconAndLabel(R.drawable.ic_image, stringResource(R.string.read_from_image)) }
-        OutlinedButton({
+        }, R.drawable.ic_image, stringResource(R.string.read_from_image))
+        SecondButton({
             context.startActivity(Intent(context, ChannelSettingsActivity::class.java))
-        }, Modifier.fillMaxWidth()) { IconAndLabel(R.drawable.ic_settings, stringResource(R.string.sensescan_settings)) }
+        }, R.drawable.ic_settings, stringResource(R.string.sensescan_settings))
         Text(
             answer ?: stringResource(R.string.nothing_yet),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -127,6 +128,14 @@ private fun SampleScreen() {
             style = MaterialTheme.typography.titleMedium,
         )
         LabeledSwitch(stringResource(R.string.return_at_once), atOnce) { atOnce = it }
+    }
+}
+
+/** Its border is stronger than the default one, which is too faint for a person with low vision. */
+@Composable
+private fun SecondButton(onClick: () -> Unit, @DrawableRes icon: Int, label: String) {
+    OutlinedButton(onClick, Modifier.fillMaxWidth(), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+        IconAndLabel(icon, label)
     }
 }
 
