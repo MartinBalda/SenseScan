@@ -20,6 +20,7 @@ class ShrunkBuildTest(unittest.TestCase):
         self.manifest(READER, TEXT)
         self.kept(f"{READER}: ReaderRegistrar()", f"{TEXT}: TextRegistrar()")
         self.package(check_shrunk_build.DOMAIN_LIST)
+        self.settings(GS1AR_USER="", GS1AR_PROXY_KEY="")
 
     def write(self, path, text):
         file = self.root / path
@@ -39,6 +40,10 @@ class ShrunkBuildTest(unittest.TestCase):
         with zipfile.ZipFile(file, "w") as package:
             for entry in entries:
                 package.writestr(entry, "x")
+
+    def settings(self, **values):
+        fields = "".join(f'  public static final String {name} = "{value}";\n' for name, value in values.items())
+        self.write(check_shrunk_build.SETTINGS, f"public final class BuildConfig {{\n{fields}}}\n")
 
     def run_check(self):
         out = io.StringIO()
@@ -65,6 +70,18 @@ class ShrunkBuildTest(unittest.TestCase):
 
     def test_a_manifest_that_names_no_part_fails(self):
         self.manifest()
+        self.assertEqual(1, self.run_check()[0])
+
+    def test_a_gs1_setting_fails_by_name_without_its_value(self):
+        self.settings(GS1AR_USER="", GS1AR_PROXY_KEY="not-for-testers")
+        code, out = self.run_check()
+        self.assertEqual(1, code)
+        self.assertIn("GS1AR_PROXY_KEY", out)
+        self.assertNotIn("GS1AR_USER", out)
+        self.assertNotIn("not-for-testers", out)
+
+    def test_settings_that_name_no_gs1_field_fail(self):
+        self.settings(OTHER="")
         self.assertEqual(1, self.run_check()[0])
 
     def test_without_a_build_it_says_what_to_run(self):
