@@ -49,6 +49,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: SenseScan
         # Resources/AppIcon.icon: Liquid Glass layers from Icon Composer. Its shapes and colours are
         # those of Android's ic_launcher_foreground.xml, enlarged: change both together.
+        # The lines are filled outlines, not strokes: Xcode crops half of a stroke in the flat icon.
         # Xcode draws the flat icons for iOS before 26 from the same file.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # Only HTTPS, which is exempt, so App Store Connect does not ask about encryption per build.
