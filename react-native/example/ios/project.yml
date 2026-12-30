@@ -24,6 +24,9 @@ targets:
       - path: Sources
         excludes: [Info.plist]
       - path: Resources
+    dependencies:
+      # React Native adds its packages next to it, and does not where there is nothing linked.
+      - sdk: UIKit.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.martinbalda.rnexample
