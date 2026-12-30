@@ -1,0 +1,63 @@
+# Tests the iPhone side of the React Native module and builds its example, which Windows cannot do.
+name: React Native iOS
+
+on:
+  # Any branch: only a change of these files starts it.
+  push:
+    paths: &paths
+      - "react-native/**"
+      - "ios/SenseScanKit/**"
+      - "guidance-core/src/commonMain/**"
+      - "guidance-core/src/iosMain/**"
+      - "gradle/**"
+      - ".github/workflows/react-native-ios.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: react-native-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Use the JDK 21 of the runner image
+        run: |
+          test -x "$JAVA_HOME_21_arm64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_21_arm64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_arm64/bin" >> "$GITHUB_PATH"
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Build SenseScan's core
+        run: |
+          ./gradlew :guidance-core:assembleSenseScanCoreReleaseXCFramework --stacktrace
+          mkdir -p ios/SenseScanKit/Frameworks
+          cp -R guidance-core/build/XCFrameworks/release/SenseScanCore.xcframework ios/SenseScanKit/Frameworks/
+
+      - name: Test the answers that cross to JavaScript
+        working-directory: react-native/sensescan/ios/Screens
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9]+[^(]*' | sed 's/ *$//' || true)
+          [ -n "$device" ] || { echo "No iPhone simulator available"; exit 1; }
+          scheme=$(xcodebuild -list -json | python3 -c 'import json,sys; s=json.load(sys.stdin)["workspace"]["schemes"]; print(next(n for n in ("SenseScanScreens-Package", "SenseScanScreens") if n in s))')
+          echo "Simulator: $device. Scheme: $scheme"
+          xcodebuild test -scheme "$scheme" -destination "platform=iOS Simulator,name=$device" -derivedDataPath build -quiet || {
+            # -quiet names the failed tests and leaves out why.
+            xcrun xcresulttool get test-results summary --path build/Logs/Test/*.xcresult || true
+            exit 1
+          }

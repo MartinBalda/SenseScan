@@ -6,9 +6,12 @@
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "types": "src/index.ts",
-  "files": ["src", "android"],
+  "files": ["src", "android", "ios", "react-native-sensescan.podspec"],
   "peerDependencies": {
     "react-native": ">=0.89"
+  },
+  "swiftpmConfig": {
+    "name": "ReactNativeSenseScan"
   },
   "codegenConfig": {
     "name": "SenseScanSpec",
@@ -16,6 +19,11 @@
     "jsSrcsDir": "src",
     "android": {
       "javaPackageName": "io.github.martinbalda.sensescan.reactnative"
+    },
+    "ios": {
+      "modulesProvider": {
+        "SenseScan": "RNSenseScan"
+      }
     }
   }
 }

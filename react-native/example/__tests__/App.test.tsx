@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
-import {AppState, StyleSheet} from 'react-native';
+import {AccessibilityInfo, AppState, Platform, StyleSheet} from 'react-native';
 import App, {answerFor} from '../App';
 import {texts, textsFor} from '../texts';
 
@@ -20,7 +20,7 @@ jest.mock('react-native-safe-area-context', () => ({
 async function open() {
   let tree!: renderer.ReactTestRenderer;
   await act(async () => {
-    tree = renderer.create(<App />);
+    tree = renderer.create(<App />, {createNodeMock: element => element});
   });
   const find = (role: string, label: string) =>
     tree.root.find(
@@ -73,6 +73,29 @@ test('shows the answer once it is back in front, for TalkBack to say it', async 
 
   await tell('focus');
   expect(screen.answer()).toBe(texts.readNotUsed);
+});
+
+test('takes VoiceOver to the answer, once the closed screen has let go', async () => {
+  jest.useFakeTimers();
+  const platform = jest.replaceProperty(Platform, 'OS', 'ios');
+  const focused = jest
+    .spyOn(AccessibilityInfo, 'sendAccessibilityEvent')
+    .mockImplementation(() => {});
+  try {
+    mockScan.mockResolvedValue({type: 'cancelled'});
+    const screen = await open();
+    await screen.press('button', texts.scanWithCamera);
+    expect(screen.answer()).toBe(texts.nothingRead);
+    expect(focused).not.toHaveBeenCalled();
+
+    await act(async () => jest.advanceTimersByTime(500));
+
+    expect(focused).toHaveBeenCalledTimes(1);
+    expect(focused.mock.calls[0][1]).toBe('focus');
+  } finally {
+    platform.restore();
+    jest.useRealTimers();
+  }
 });
 
 test("the text is as large as SenseScan's", async () => {
