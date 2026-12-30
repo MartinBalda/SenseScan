@@ -69,3 +69,9 @@ test('a failure to open reaches the app', async () => {
   await expect(scanWithCamera()).rejects.toThrow('noScreen');
   await expect(openSettings()).rejects.toThrow('noScreen');
 });
+
+test('an answer it does not know is a failure, not the person leaving', async () => {
+  mockNative.scanWithCamera.mockResolvedValue({type: 'somethingNew'});
+
+  await expect(scanWithCamera()).rejects.toThrow('somethingNew');
+});
