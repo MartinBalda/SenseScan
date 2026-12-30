@@ -110,6 +110,16 @@ test('takes VoiceOver to the answer, once the closed screen has let go', async (
     await screen.press('button', texts.scanWithCamera);
     await act(async () => jest.advanceTimersByTime(500));
     expect(focused).toHaveBeenCalledTimes(1);
+
+    // Two answers with no new read between them: it goes to each one.
+    mockScan.mockResolvedValue({type: 'cancelled'});
+    await screen.press('button', texts.scanWithCamera);
+    await act(async () => jest.advanceTimersByTime(500));
+    expect(focused).toHaveBeenCalledTimes(2);
+    mockSettings.mockRejectedValue(new Error('noScreen'));
+    await screen.press('button', texts.settings);
+    await act(async () => jest.advanceTimersByTime(500));
+    expect(focused).toHaveBeenCalledTimes(3);
   } finally {
     platform.restore();
     jest.useRealTimers();
@@ -164,6 +174,21 @@ test('the switch asks for the code at once, and says whether it is on', async ()
 
   expect(mockImage).toHaveBeenCalledWith({returnAtOnce: true});
   expect(screen.answer()).toBe('123');
+});
+
+test('a second tap while SenseScan opens leaves the answer to the first', async () => {
+  let finish!: (outcome: object) => void;
+  mockScan.mockReturnValueOnce(new Promise(resolve => (finish = resolve)));
+  mockScan.mockRejectedValueOnce(
+    Object.assign(new Error('Already open.'), {code: 'alreadyOpen'}),
+  );
+  const screen = await open();
+  await screen.press('button', texts.scanWithCamera);
+  await screen.press('button', texts.scanWithCamera);
+  expect(screen.answer()).toBe('');
+
+  await act(async () => finish({type: 'cancelled'}));
+  expect(screen.answer()).toBe(texts.nothingRead);
 });
 
 test('says when SenseScan could not open', async () => {
