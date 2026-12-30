@@ -9,6 +9,7 @@ What changed for the people who use SenseScan. This repository starts from the c
 - iPhone: with VoiceOver, "Choose voice" opens on its heading instead of on "Cancel", and coming back from practice, the settings, the help or "About" returns to the button you used.
 - iPhone: "Scan the package text" says when a call or another app takes the camera, and when the camera fails.
 - iPhone app, in public beta on TestFlight as 0.1.0.
+- iPhone app icon made for Liquid Glass, with light, dark, clear and tinted looks.
 - Product lookup in GS1 Argentina's registry, directly or through the server in `proxy/`. Release builds have it off.
 - With that lookup, the warnings on the front of an Argentine package (excess sodium, excess sugars and the rest) are said after the product and shown in the details, when the company loaded them. A code that only GS1's company list knows is now said to have the prefix of that company, since it is not proof of who makes the product.
 
