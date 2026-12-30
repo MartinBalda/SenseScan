@@ -1,5 +1,6 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
+  AppState,
   Pressable,
   ScrollView,
   StatusBar,
@@ -36,14 +37,25 @@ function Home() {
   const insets = useSafeAreaInsets();
   const [returnAtOnce, setReturnAtOnce] = useState(false);
   const [answer, setAnswer] = useState(texts.nothingYet);
+  // The next answer, from the moment it arrives until this screen is back in front.
+  const [waiting, setWaiting] = useState<string | null>(null);
+  const inFront = useInFront();
+
+  // TalkBack says the answer when it changes, but not while SenseScan's screen is still closing.
+  useEffect(() => {
+    if (inFront && waiting !== null) {
+      setAnswer(waiting);
+      setWaiting(null);
+    }
+  }, [inFront, waiting]);
 
   async function show(read: () => Promise<ScanOutcome>) {
     // The last answer goes when a new read starts, so the same code read twice is said twice.
     setAnswer('');
     try {
-      setAnswer(answerFor(await read(), returnAtOnce));
+      setWaiting(answerFor(await read(), returnAtOnce));
     } catch {
-      setAnswer(texts.failed);
+      setWaiting(texts.failed);
     }
   }
 
@@ -108,6 +120,20 @@ function Home() {
       </Pressable>
     </ScrollView>
   );
+}
+
+/** Android tells when another screen covers this one, and when it is back in front. */
+function useInFront() {
+  const [inFront, setInFront] = useState(true);
+  useEffect(() => {
+    const blur = AppState.addEventListener('blur', () => setInFront(false));
+    const focus = AppState.addEventListener('focus', () => setInFront(true));
+    return () => {
+      blur.remove();
+      focus.remove();
+    };
+  }, []);
+  return inFront;
 }
 
 /** `value` is the code, what an app acts on; `description` is the sentence SenseScan says. */
@@ -187,8 +213,8 @@ const darkColors: Colors = {
 const styles = StyleSheet.create({
   page: {flexGrow: 1, paddingHorizontal: 16, gap: 12},
   title: {fontSize: 28},
-  heading: {fontSize: 16, fontWeight: '500', marginTop: 16},
-  body: {fontSize: 16},
+  heading: {fontSize: 18, fontWeight: '500', marginTop: 16},
+  body: {fontSize: 18},
   button: {
     minHeight: 48,
     borderRadius: 24,
