@@ -1,0 +1,103 @@
+import React from 'react';
+import renderer, {act} from 'react-test-renderer';
+import App, {answerFor} from '../App';
+import {texts, textsFor} from '../texts';
+
+const mockScan = jest.fn();
+const mockImage = jest.fn();
+const mockSettings = jest.fn();
+jest.mock('react-native-sensescan', () => ({
+  scanWithCamera: (options: unknown) => mockScan(options),
+  scanFromImage: (options: unknown) => mockImage(options),
+  openSettings: () => mockSettings(),
+}));
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaProvider: ({children}: {children: React.ReactNode}) => children,
+  useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
+}));
+
+async function open() {
+  let tree!: renderer.ReactTestRenderer;
+  await act(async () => {
+    tree = renderer.create(<App />);
+  });
+  const find = (role: string, label: string) =>
+    tree.root.find(
+      it =>
+        it.props.accessibilityRole === role &&
+        typeof it.props.onPress === 'function' &&
+        (it.props.accessibilityLabel === label ||
+          it.findAll(child => child.props.children === label).length > 0),
+    );
+  const press = (role: string, label: string) =>
+    act(async () => find(role, label).props.onPress());
+  const answer = () =>
+    tree.root.find(it => it.props.accessibilityLiveRegion === 'polite').props
+      .children;
+  return {find, press, answer};
+}
+
+beforeEach(() => jest.resetAllMocks());
+
+test('says the code that came back from the camera', async () => {
+  mockScan.mockResolvedValue({
+    type: 'used',
+    value: '123',
+    format: 'EAN_13',
+    description: 'Product 123',
+    warnings: [{kind: 'expiredProduct', message: 'It has expired.'}],
+  });
+  const screen = await open();
+  expect(screen.answer()).toBe(texts.nothingYet);
+
+  await screen.press('button', texts.scanWithCamera);
+
+  expect(mockScan).toHaveBeenCalledWith({returnAtOnce: false});
+  expect(screen.answer()).toBe('Product 123\nIt has expired.');
+});
+
+test('the switch asks for the code at once, and says whether it is on', async () => {
+  mockImage.mockResolvedValue({
+    type: 'used',
+    value: '123',
+    format: 'EAN_13',
+    description: 'Product 123',
+    warnings: [],
+  });
+  const screen = await open();
+  const checked = () =>
+    screen.find('switch', texts.returnAtOnce).props.accessibilityState.checked;
+  expect(checked()).toBe(false);
+
+  await screen.press('switch', texts.returnAtOnce);
+  expect(checked()).toBe(true);
+  await screen.press('button', texts.readFromImage);
+
+  expect(mockImage).toHaveBeenCalledWith({returnAtOnce: true});
+  expect(screen.answer()).toBe('123');
+});
+
+test('says when SenseScan could not open', async () => {
+  mockScan.mockRejectedValue(new Error('noScreen'));
+  mockSettings.mockRejectedValue(new Error('noScreen'));
+  const screen = await open();
+
+  await screen.press('button', texts.scanWithCamera);
+  expect(screen.answer()).toBe(texts.failed);
+
+  await screen.press('button', texts.settings);
+  expect(mockSettings).toHaveBeenCalled();
+});
+
+test('tells apart leaving, not accepting and an error', () => {
+  expect(answerFor({type: 'cancelled'}, false)).toBe(texts.nothingRead);
+  expect(answerFor({type: 'readNotUsed'}, false)).toBe(texts.readNotUsed);
+  expect(
+    answerFor({type: 'error', reason: 'noCamera', message: 'No camera.'}, false),
+  ).toBe('No camera.');
+});
+
+test('speaks Spanish on a phone in Spanish, and English on any other', () => {
+  expect(textsFor('es-AR').scanWithCamera).toBe('Escanear con la cámara');
+  expect(textsFor('de-DE').scanWithCamera).toBe('Scan with the camera');
+});
