@@ -25,7 +25,7 @@ const es: typeof en = {
 };
 
 export function textsFor(locale: string) {
-  return locale ? en : es;
+  return locale.toLowerCase().startsWith('es') ? es : en;
 }
 
 /** In the phone's language. */

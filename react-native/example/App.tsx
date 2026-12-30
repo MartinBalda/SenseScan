@@ -43,7 +43,7 @@ function Home() {
     try {
       setAnswer(answerFor(await read(), returnAtOnce));
     } catch {
-      setAnswer('');
+      setAnswer(texts.failed);
     }
   }
 
@@ -75,7 +75,7 @@ function Home() {
       <Button
         label={texts.settings}
         colors={colors}
-        onPress={() => openSettings().catch(() => setAnswer(''))}
+        onPress={() => openSettings().catch(() => setAnswer(texts.failed))}
       />
       {/* TalkBack says the answer when it changes. */}
       <Text accessibilityLiveRegion="polite" style={[styles.body, text]}>
@@ -90,7 +90,7 @@ function Home() {
         accessibilityRole="switch"
         accessibilityLabel={texts.returnAtOnce}
         accessibilityState={{checked: returnAtOnce}}
-        onPress={() => undefined}
+        onPress={() => setReturnAtOnce(!returnAtOnce)}
         style={styles.row}>
         <Text style={[styles.body, styles.rowLabel, text]}>
           {texts.returnAtOnce}
@@ -112,7 +112,21 @@ function Home() {
 
 /** `value` is the code, what an app acts on; `description` is the sentence SenseScan says. */
 export function answerFor(outcome: ScanOutcome, returnAtOnce: boolean): string {
-  return '';
+  switch (outcome.type) {
+    case 'used': {
+      // Returning at once this shows the code, as an app that goes on by itself would use it.
+      const read = returnAtOnce
+        ? outcome.value
+        : (outcome.description ?? outcome.value);
+      return [read, ...outcome.warnings.map(it => it.message)].join('\n');
+    }
+    case 'readNotUsed':
+      return texts.readNotUsed;
+    case 'cancelled':
+      return texts.nothingRead;
+    case 'error':
+      return outcome.message;
+  }
 }
 
 function Button({
