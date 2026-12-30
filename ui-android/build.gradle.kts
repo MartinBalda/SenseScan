@@ -25,30 +25,31 @@ android {
         if (file.exists()) file.inputStream().use { load(it) }
     }
     fun buildConfigString(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+    val gs1Settings = mapOf(
+        "GS1AR_BASE_URL" to "gs1ar.baseUrl",
+        "GS1AR_USER" to "gs1ar.user",
+        "GS1AR_PASSWORD" to "gs1ar.password",
+        "GS1AR_PROXY_URL" to "gs1ar.proxyUrl",
+        "GS1AR_PROXY_KEY" to "gs1ar.proxyKey",
+    )
     buildTypes {
         debug {
-            for ((field, key) in mapOf(
-                "GS1AR_BASE_URL" to "gs1ar.baseUrl",
-                "GS1AR_USER" to "gs1ar.user",
-                "GS1AR_PASSWORD" to "gs1ar.password",
-                "GS1AR_PROXY_URL" to "gs1ar.proxyUrl",
-                "GS1AR_PROXY_KEY" to "gs1ar.proxyKey",
-            )) {
+            for ((field, key) in gs1Settings) {
                 buildConfigField("String", field, buildConfigString(localProperties.getProperty(key, "").trim()))
             }
         }
         release {
-            for (field in listOf("GS1AR_BASE_URL", "GS1AR_USER", "GS1AR_PASSWORD", "GS1AR_PROXY_URL", "GS1AR_PROXY_KEY")) {
+            for (field in gs1Settings.keys) {
                 buildConfigField("String", field, "\"\"")
             }
         }
         // The app's preview build goes to testers outside the team. Without its own build type
-        // here it would fall back to debug and carry the GS1 login, so it gets release's empty
+        // here it would fall back to debug and carry the GS1 settings, so it gets release's empty
         // strings instead. Open Food Facts and the other open sources are unaffected.
         create("preview") {
             initWith(getByName("debug"))
             matchingFallbacks += listOf("debug")
-            for (field in listOf("GS1AR_BASE_URL", "GS1AR_USER", "GS1AR_PASSWORD")) {
+            for (field in gs1Settings.keys) {
                 buildConfigField("String", field, "\"\"")
             }
         }
