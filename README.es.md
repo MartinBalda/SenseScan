@@ -4,7 +4,7 @@
 
 SenseScan es un escáner accesible de códigos de barras y QR para personas ciegas o con baja visión. Sonido, vibración y voz guían la cámara hasta el código, sin necesidad de ver la pantalla, y una vez leído el código, su contenido se anuncia con palabras: un enlace con su dominio real y cualquier advertencia de phishing, una red Wi-Fi, una tarjeta de contacto, un evento de calendario, un código de pago, una solicitud de pago SEPA o QR-bill suizo, una factura electrónica argentina, una licencia de conducir de Estados Unidos o Canadá, un medicamento o producto con código Data Matrix (estándar GS1), con su fecha de vencimiento y su lote, una advertencia de marca imitada y, si el usuario lo activa, el nombre del producto.
 
-Es una aplicación para Android, en [Google Play](https://play.google.com/store/apps/details?id=io.github.martinbalda.sensescan), y para iPhone, como [beta pública en TestFlight](https://testflight.apple.com/join/qrXvZMg2) (iOS 16 o posterior). Las dos partes se pueden incorporar en otra aplicación: Android, como módulos de Gradle, y iPhone, como un paquete Swift, `SenseScanKit`. Cada una tiene una aplicación mínima de ejemplo.
+Es una aplicación para Android, en [Google Play](https://play.google.com/store/apps/details?id=io.github.martinbalda.sensescan), y para iPhone, como [beta pública en TestFlight](https://testflight.apple.com/join/qrXvZMg2) (iOS 16 o posterior). Las dos partes se pueden incorporar en otra aplicación: Android, como módulos de Gradle, y iPhone, como un paquete Swift, `SenseScanKit`. Cada una tiene una aplicación mínima de ejemplo. Un módulo abre las dos desde React Native.
 
 ## Características
 
@@ -49,9 +49,11 @@ Instale TestFlight, de Apple, y abra el [enlace de la beta pública](https://tes
 | `SenseScanScanner`, en el mismo paquete | La cámara guiada del iPhone y la lectura de imágenes, documentos y el texto de un envase sin las pantallas, como `:scanner-android` en Android. |
 | `SenseScanFeedback`, en el mismo paquete | El sonido, la vibración y la voz del iPhone sin las pantallas, para una aplicación que construye las suyas, como `:feedback-android` en Android. |
 | `ios/SampleHost` | La aplicación para iPhone más pequeña que incorpora SenseScan, para copiar de ella. No se publica. |
+| `react-native/sensescan` | El módulo de React Native: abre las pantallas de SenseScan en Android y iPhone y le da la respuesta a JavaScript. Todavía no está en npm. |
+| `react-native/example` | La aplicación en React Native más pequeña que usa el módulo, para copiar de ella. No se publica. |
 | `ios/SenseScan` | La aplicación para iPhone, en SwiftUI, con su extensión para compartir. No es un módulo de Gradle: XcodeGen genera su proyecto a partir de `project.yml`. |
 
-Consulte [`docs/INTEGRATION.es.md`](docs/INTEGRATION.es.md) para incorporar los módulos de Android en su propia aplicación, y [`docs/INTEGRATION-IOS.es.md`](docs/INTEGRATION-IOS.es.md) para iPhone.
+Consulte [`docs/INTEGRATION.es.md`](docs/INTEGRATION.es.md) para incorporar los módulos de Android en su propia aplicación, y [`docs/INTEGRATION-IOS.es.md`](docs/INTEGRATION-IOS.es.md) para iPhone. Para React Native, en los dos, consulte [`docs/INTEGRATION-REACT-NATIVE.es.md`](docs/INTEGRATION-REACT-NATIVE.es.md).
 
 ## Arquitectura
 

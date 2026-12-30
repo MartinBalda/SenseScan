@@ -4,7 +4,7 @@ English | [Español](README.es.md)
 
 SenseScan is an accessible barcode and QR scanner for blind and low-vision users. Sound, vibration and voice guide the camera to the code -- no need to see the screen -- and once a code is read, the content is announced in words: a link with its real domain and any phishing warning, a Wi-Fi network, a contact card, a calendar event, a payment code, a SEPA or Swiss QR-bill payment request, an Argentine electronic invoice, a US or Canadian driver's license, a medicine or product with a Data Matrix code (GS1 standard), with its expiration date and batch, a look-alike brand warning, and, if the user turns it on, the product's name.
 
-It is an app for Android, on [Google Play](https://play.google.com/store/apps/details?id=io.github.martinbalda.sensescan), and for iPhone, as a [public TestFlight beta](https://testflight.apple.com/join/qrXvZMg2) (iOS 16 or later). Another app can embed either part: Android as Gradle modules, and iPhone as a Swift package, `SenseScanKit`. Each one has a minimal sample app.
+It is an app for Android, on [Google Play](https://play.google.com/store/apps/details?id=io.github.martinbalda.sensescan), and for iPhone, as a [public TestFlight beta](https://testflight.apple.com/join/qrXvZMg2) (iOS 16 or later). Another app can embed either part: Android as Gradle modules, and iPhone as a Swift package, `SenseScanKit`. Each one has a minimal sample app. A module opens both from React Native.
 
 ## Features
 
@@ -49,9 +49,11 @@ Install Apple's TestFlight, then open the [public beta link](https://testflight.
 | `SenseScanScanner`, in the same package | The iPhone's guided camera and the reading of images, documents and a package's text without the screens, as `:scanner-android` on Android. |
 | `SenseScanFeedback`, in the same package | The iPhone's sound, vibration and voice without the screens, for an app that builds its own, as `:feedback-android` on Android. |
 | `ios/SampleHost` | The smallest iPhone app that embeds SenseScan, to copy from. It is not published. |
+| `react-native/sensescan` | The React Native module: it opens SenseScan's screens on Android and iPhone and gives the answer to JavaScript. It is not on npm yet. |
+| `react-native/example` | The smallest React Native app that uses the module, to copy from. It is not published. |
 | `ios/SenseScan` | The iPhone app, in SwiftUI, with its share extension. It is not a Gradle module: XcodeGen generates its project from `project.yml`. |
 
-See [`docs/INTEGRATION.md`](docs/INTEGRATION.md) for how to embed the Android modules in your own app, and [`docs/INTEGRATION-IOS.md`](docs/INTEGRATION-IOS.md) for iPhone.
+See [`docs/INTEGRATION.md`](docs/INTEGRATION.md) for how to embed the Android modules in your own app, and [`docs/INTEGRATION-IOS.md`](docs/INTEGRATION-IOS.md) for iPhone. For React Native, on both, see [`docs/INTEGRATION-REACT-NATIVE.md`](docs/INTEGRATION-REACT-NATIVE.md).
 
 ## Architecture
 

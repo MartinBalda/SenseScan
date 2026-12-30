@@ -31,6 +31,7 @@ python3 tools/source-size/check_source_size.py
 ./gradlew :app:assemblePreview && python3 tools/shrunk-build/check_shrunk_build.py
 ```
 
+- For a change in `react-native/`, in `react-native/example`: `npm ci --ignore-scripts`, `npx jest`, `npx tsc --noEmit`, and in its `android` folder `./gradlew :react-native-sensescan:testDebugUnitTest :app:assembleRelease`.
 - Lint is set up for `:ui-android` and `:app` only.
 - The last two checks need Python 3, and the first of them Git. On Windows, run them with `py -3` instead of `python3`. The last one confirms that R8, which shrinks the app, kept what the app only opens by name.
 - The core also compiles for iOS, which Windows and Linux cannot do. Its `jvmTest` therefore runs two guards: one rejects JVM-only APIs in `commonMain`, the other rejects names that Kotlin/Native does not allow.
