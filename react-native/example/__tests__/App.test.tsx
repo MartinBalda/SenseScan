@@ -1,5 +1,6 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
+import {AppState, StyleSheet} from 'react-native';
 import App, {answerFor} from '../App';
 import {texts, textsFor} from '../texts';
 
@@ -30,14 +31,61 @@ async function open() {
           it.findAll(child => child.props.children === label).length > 0),
     );
   const press = (role: string, label: string) =>
-    act(async () => find(role, label).props.onPress());
+    act(async () => {
+      find(role, label).props.onPress();
+    });
   const answer = () =>
     tree.root.find(it => it.props.accessibilityLiveRegion === 'polite').props
       .children;
-  return {find, press, answer};
+  const text = (label: string) =>
+    tree.root.findAll(it => it.props.children === label && it.props.style)[0]
+      .props.style;
+  return {find, press, answer, text};
 }
 
-beforeEach(() => jest.resetAllMocks());
+/** What Android tells the app: SenseScan covers it, or it is back in front. */
+let tell: (event: 'focus' | 'blur') => Promise<void>;
+
+beforeEach(() => {
+  jest.resetAllMocks();
+  const listeners: Array<[string, () => void]> = [];
+  jest
+    .spyOn(AppState, 'addEventListener')
+    .mockImplementation((event, listener) => {
+      listeners.push([event, listener as () => void]);
+      return {remove: () => {}} as ReturnType<typeof AppState.addEventListener>;
+    });
+  tell = event =>
+    act(async () =>
+      listeners.filter(([name]) => name === event).forEach(([, it]) => it()),
+    );
+});
+
+test('shows the answer once it is back in front, for TalkBack to say it', async () => {
+  let finish!: (outcome: object) => void;
+  mockScan.mockReturnValue(new Promise(resolve => (finish = resolve)));
+  const screen = await open();
+  await screen.press('button', texts.scanWithCamera);
+  await tell('blur');
+
+  await act(async () => finish({type: 'readNotUsed'}));
+  expect(screen.answer()).toBe('');
+
+  await tell('focus');
+  expect(screen.answer()).toBe(texts.readNotUsed);
+});
+
+test("the text is as large as SenseScan's", async () => {
+  const screen = await open();
+  const size = (text: string) => StyleSheet.flatten(screen.text(text)).fontSize;
+
+  expect(
+    [texts.scanWithCamera, texts.readFromImage, texts.settings].map(size),
+  ).toEqual([16, 16, 16]);
+  expect(
+    [texts.nothingYet, texts.forDevelopers, texts.returnAtOnce].map(size),
+  ).toEqual([18, 18, 18]);
+});
 
 test('says the code that came back from the camera', async () => {
   mockScan.mockResolvedValue({
