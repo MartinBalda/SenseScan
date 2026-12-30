@@ -76,3 +76,6 @@ __pycache__/
 # React Native module and its example app
 node_modules/
 react-native/example/android/app/src/main/assets/
+react-native/example/ios/SenseScanExample.xcodeproj/
+react-native/example/ios/.gitignore
+Package.resolved

@@ -1,0 +1,2 @@
+# Empty on purpose: this app uses Swift Package Manager. React Native's command line finds the iPhone
+# project by this file until `npx react-native spm add` has run once.

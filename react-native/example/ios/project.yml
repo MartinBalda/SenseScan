@@ -1,0 +1,44 @@
+# The iPhone side of the example. After `npm install`, and with SenseScan's core built as
+# docs/INTEGRATION-IOS.md says, in this folder: `xcodegen generate`, then `npx react-native spm add`.
+name: SenseScanExample
+
+options:
+  bundleIdPrefix: io.github.martinbalda
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "16.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    # React Native's scripts write inside the app.
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+    # SenseScan's core has no Intel simulator slice.
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+
+targets:
+  SenseScanExample:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+        excludes: [Info.plist]
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.martinbalda.rnexample
+        INFOPLIST_FILE: Sources/Info.plist
+        MARKETING_VERSION: "0.0.1"
+        CURRENT_PROJECT_VERSION: "1"
+    postBuildScripts:
+      - name: Bundle React Native code and images
+        script: |
+          set -e
+          /bin/sh -c "\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\" \"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\""
+        basedOnDependencyAnalysis: false
+
+schemes:
+  SenseScanExample:
+    build:
+      targets:
+        SenseScanExample: all

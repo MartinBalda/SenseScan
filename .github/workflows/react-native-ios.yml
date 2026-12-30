@@ -61,3 +61,39 @@ jobs:
             xcrun xcresulttool get test-results summary --path build/Logs/Test/*.xcresult || true
             exit 1
           }
+
+      - name: Install the example's packages
+        working-directory: react-native/example
+        run: |
+          node --version
+          npm ci --ignore-scripts --no-audit --no-fund
+
+      # The project is generated on each build, as SenseScan's, and React Native adds its packages.
+      - name: Generate the example's Xcode project
+        working-directory: react-native/example/ios
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          set -euo pipefail
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+          npx --no-install react-native spm add --yes
+
+      # Unsigned: it can be signed with a free Apple ID in Sideloadly.
+      - name: Build the example for the iPhone
+        working-directory: react-native/example/ios
+        run: |
+          set -euo pipefail
+          xcodebuild build -project SenseScanExample.xcodeproj -scheme SenseScanExample -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir -p build/ipa/Payload
+          cp -R build/device/Build/Products/Release-iphoneos/SenseScanExample.app build/ipa/Payload/
+          test -s build/ipa/Payload/SenseScanExample.app/main.jsbundle
+          (cd build/ipa && zip -qry ../SenseScanExample-unsigned.ipa Payload)
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SenseScanReactNative-unsigned-ipa
+          path: react-native/example/ios/build/SenseScanExample-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

@@ -1,6 +1,8 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
+  AccessibilityInfo,
   AppState,
+  Platform,
   Pressable,
   ScrollView,
   StatusBar,
@@ -40,14 +42,29 @@ function Home() {
   // The next answer, from the moment it arrives until this screen is back in front.
   const [waiting, setWaiting] = useState<string | null>(null);
   const inFront = useInFront();
+  const answerView = useRef<React.ComponentRef<typeof Text>>(null);
+  const [answersShown, setAnswersShown] = useState(0);
 
   // TalkBack says the answer when it changes, but not while SenseScan's screen is still closing.
   useEffect(() => {
     if (inFront && waiting !== null) {
       setAnswer(waiting);
       setWaiting(null);
+      setAnswersShown(shown => shown + 1);
     }
   }, [inFront, waiting]);
+
+  // VoiceOver does not say a text because it changed: it goes to the answer, so the person hears
+  // it, once the closed screen has let go.
+  useEffect(() => {
+    if (Platform.OS !== 'ios' || answersShown === 0) return;
+    const timer = setTimeout(() => {
+      if (answerView.current) {
+        AccessibilityInfo.sendAccessibilityEvent(answerView.current, 'focus');
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [answersShown]);
 
   async function show(read: () => Promise<ScanOutcome>) {
     // The last answer goes when a new read starts, so the same code read twice is said twice.
@@ -87,10 +104,13 @@ function Home() {
       <Button
         label={texts.settings}
         colors={colors}
-        onPress={() => openSettings().catch(() => setAnswer(texts.failed))}
+        onPress={() => openSettings().catch(() => setWaiting(texts.failed))}
       />
       {/* TalkBack says the answer when it changes. */}
-      <Text accessibilityLiveRegion="polite" style={[styles.body, text]}>
+      <Text
+        ref={answerView}
+        accessibilityLiveRegion="polite"
+        style={[styles.body, text]}>
         {answer}
       </Text>
       <Text accessibilityRole="header" style={[styles.heading, text]}>
@@ -122,7 +142,7 @@ function Home() {
   );
 }
 
-/** Android tells when another screen covers this one, and when it is back in front. */
+/** Android tells when another screen covers this one. On iPhone the answer comes once SenseScan's is gone. */
 function useInFront() {
   const [inFront, setInFront] = useState(true);
   useEffect(() => {
