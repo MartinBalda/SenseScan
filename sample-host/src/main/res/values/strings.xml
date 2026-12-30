@@ -3,7 +3,8 @@
     <string name="app_name">SenseScan sample</string>
     <string name="scan_with_camera">Scan with the camera</string>
     <string name="read_from_image">Read from an image or file</string>
-    <string name="return_at_once">Return at once, without the result screen</string>
+    <string name="option_for_developers">Option for developers</string>
+    <string name="return_at_once">Return the code without showing the result</string>
     <string name="sensescan_settings">SenseScan settings</string>
     <string name="nothing_yet">Nothing read yet.</string>
     <string name="read_not_used">A code was read but not accepted.</string>

@@ -7,20 +7,26 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -37,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -95,30 +102,40 @@ private fun SampleScreen() {
     ) {
         Text(stringResource(R.string.app_name), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
         // The last answer goes when a new read starts, so the same code read twice is said twice.
-        WideButton(stringResource(R.string.scan_with_camera)) {
+        // The camera is the main action, so its button is the only filled one.
+        Button({
             answer = ""
             (if (atOnce) scanAtOnce else scan).launch(Unit)
-        }
+        }, Modifier.fillMaxWidth()) { IconAndLabel(R.drawable.ic_camera, stringResource(R.string.scan_with_camera)) }
         // Always next to the camera: not everyone can move the phone over a code.
-        WideButton(stringResource(R.string.read_from_image)) {
+        OutlinedButton({
             answer = ""
             (if (atOnce) readImageAtOnce else readImage).launch(Unit)
-        }
-        LabeledSwitch(stringResource(R.string.return_at_once), atOnce) { atOnce = it }
-        WideButton(stringResource(R.string.sensescan_settings)) {
+        }, Modifier.fillMaxWidth()) { IconAndLabel(R.drawable.ic_image, stringResource(R.string.read_from_image)) }
+        OutlinedButton({
             context.startActivity(Intent(context, ChannelSettingsActivity::class.java))
-        }
+        }, Modifier.fillMaxWidth()) { IconAndLabel(R.drawable.ic_settings, stringResource(R.string.sensescan_settings)) }
         Text(
             answer ?: stringResource(R.string.nothing_yet),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyLarge,
         )
+        // Your app chooses this in its code; the switch is only here to try both ways.
+        Text(
+            stringResource(R.string.option_for_developers),
+            Modifier.padding(top = 16.dp).semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+        )
+        LabeledSwitch(stringResource(R.string.return_at_once), atOnce) { atOnce = it }
     }
 }
 
+/** What a button shows. The icon has no description: the label already says what the button does. */
 @Composable
-private fun WideButton(label: String, onClick: () -> Unit) {
-    Button(onClick, Modifier.fillMaxWidth()) { Text(label) }
+private fun IconAndLabel(@DrawableRes icon: Int, label: String) {
+    Icon(painterResource(icon), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+    Text(label)
 }
 
 /** The whole row is the switch: one stop for a screen reader, and a target as wide as the screen. */

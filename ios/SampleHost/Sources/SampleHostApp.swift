@@ -23,23 +23,34 @@ struct SampleView: View {
     @AccessibilityFocusState private var answerFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("SenseScan sample")
-                .font(.title)
-                .accessibilityAddTraits(.isHeader)
-            Button("Scan with the camera") { scan = .camera }
-                .buttonStyle(.borderedProminent)
-            // Always next to the camera: not everyone can move the phone over a code.
-            Button("Read from an image or file") { scan = .image }
-                .buttonStyle(.bordered)
-            // For an app that wants the code as soon as it is read, without SenseScan's result screen.
-            Toggle("Return at once, without the result screen", isOn: $returnAtOnce)
-            Button("SenseScan settings") { showingSettings = true }
-                .buttonStyle(.bordered)
-            Text(verbatim: answer)
-                .accessibilityFocused($answerFocused)
+        // It scrolls, so nothing is cut with a large text size.
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("SenseScan sample")
+                    .font(.title)
+                    .accessibilityAddTraits(.isHeader)
+                // The camera is the main action, so its button is the only filled one. VoiceOver says
+                // the labels, not the icons.
+                Button("Scan with the camera", systemImage: "camera") { scan = .camera }
+                    .buttonStyle(.borderedProminent)
+                // Always next to the camera: not everyone can move the phone over a code.
+                Button("Read from an image or file", systemImage: "photo") { scan = .image }
+                    .buttonStyle(.bordered)
+                Button("SenseScan settings", systemImage: "gearshape") { showingSettings = true }
+                    .buttonStyle(.bordered)
+                Text(verbatim: answer)
+                    .accessibilityFocused($answerFocused)
+                Text("Option for developers")
+                    .font(.headline)
+                    .padding(.top)
+                    .accessibilityAddTraits(.isHeader)
+                // Your app chooses this in its code, for when it wants the code as soon as it is read,
+                // without SenseScan's result screen. The switch is only here to try both ways.
+                Toggle("Return the code without showing the result", isOn: $returnAtOnce)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
         }
-        .padding()
         .fullScreenCover(item: $scan) { source in
             ScanScreen(source, returnAtOnce: returnAtOnce, onFinish: show)
         }
