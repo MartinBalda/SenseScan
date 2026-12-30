@@ -60,9 +60,9 @@ Necesita iOS 16 o posterior, y una aplicación que use Swift Package Manager, co
 ```tsx
 import {openSettings, scanFromImage, scanWithCamera, type ScanOutcome} from 'react-native-sensescan';
 
-<Button title="Escanear con la cámara" onPress={async () => handle(await scanWithCamera())} />
-<Button title="Leer desde una imagen o un archivo" onPress={async () => handle(await scanFromImage())} />
-<Button title="Configuración del escaneo" onPress={() => openSettings()} />
+<Button title="Escanear con la cámara" onPress={() => scanWithCamera().then(handle, notOpened)} />
+<Button title="Leer desde una imagen o un archivo" onPress={() => scanFromImage().then(handle, notOpened)} />
+<Button title="Configuración del escaneo" onPress={() => openSettings().catch(notOpened)} />
 ```
 
 Ofrezca siempre la imagen junto a la cámara: no todas las personas pueden mover el teléfono sobre un código (WCAG 2.5.4).
@@ -84,6 +84,11 @@ function handle(outcome: ScanOutcome) {
     case 'error':
       return show(outcome.message); // or decide by outcome.reason
   }
+}
+
+function notOpened(error: {code?: string}) {
+  // A second tap while SenseScan opens: the first one brings the answer.
+  if (error.code !== 'alreadyOpen') show('SenseScan could not open.');
 }
 ```
 
