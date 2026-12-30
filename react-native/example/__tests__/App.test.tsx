@@ -79,14 +79,26 @@ test('the switch asks for the code at once, and says whether it is on', async ()
 
 test('says when SenseScan could not open', async () => {
   mockScan.mockRejectedValue(new Error('noScreen'));
-  mockSettings.mockRejectedValue(new Error('noScreen'));
   const screen = await open();
 
   await screen.press('button', texts.scanWithCamera);
+
   expect(screen.answer()).toBe(texts.failed);
+});
+
+test("says when SenseScan's settings could not open", async () => {
+  mockSettings.mockRejectedValue(new Error('noScreen'));
+  const screen = await open();
 
   await screen.press('button', texts.settings);
-  expect(mockSettings).toHaveBeenCalled();
+
+  expect(screen.answer()).toBe(texts.failed);
+});
+
+test('says the code itself when it has no description', () => {
+  expect(
+    answerFor({type: 'used', value: '123', format: 'EAN_13', warnings: []}, false),
+  ).toBe('123');
 });
 
 test('tells apart leaving, not accepting and an error', () => {
