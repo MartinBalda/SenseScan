@@ -37,7 +37,7 @@ class MainActivityTest {
 
     private val camera = "Scan with the camera"
     private val image = "Read from an image or file"
-    private val atOnce = "Return at once, without the result screen"
+    private val atOnce = "Return the code without showing the result"
 
     private fun tap(label: String) = screen.onNodeWithText(label).performClick()
 
@@ -83,6 +83,20 @@ class MainActivityTest {
         // One stop for the label and its switch, not two.
         screen.onNodeWithText(atOnce).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)).assertIsOff()
         assertSaidByItself("Nothing read yet.")
+    }
+
+    @Test
+    fun `the answer follows the buttons, and the option for developers comes last under its own heading`() {
+        screen.onNodeWithText("Option for developers").assert(isHeading())
+        val shown = listOf(camera, image, "SenseScan settings", "Nothing read yet.", "Option for developers", atOnce)
+        assertEquals(shown, shown.sortedBy { screen.onNodeWithText(it).fetchSemanticsNode().boundsInRoot.top })
+    }
+
+    @Test
+    fun `the icons say nothing, since each button has its label`() {
+        for (label in listOf(camera, image, "SenseScan settings")) {
+            screen.onNodeWithText(label).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+        }
     }
 
     @Test
@@ -168,5 +182,7 @@ class MainActivityTest {
     fun `it is in Spanish on a phone in Spanish`() {
         screen.onNodeWithText("Escanear con la cámara").assertExists()
         screen.onNodeWithText("Todavía no se leyó nada.").assertExists()
+        screen.onNodeWithText("Opción para programadores").assertExists()
+        screen.onNodeWithText("Devolver el código sin mostrar el resultado").assertExists()
     }
 }
