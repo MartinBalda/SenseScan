@@ -1,5 +1,5 @@
-# Tests the iPhone side of the React Native module and builds its example, which Windows cannot do.
-name: React Native iOS
+# Tests the React Native module and builds its example app, for Android and iPhone.
+name: React Native
 
 on:
   # Any branch: only a change of these files starts it.
@@ -7,10 +7,14 @@ on:
     paths: &paths
       - "react-native/**"
       - "ios/SenseScanKit/**"
+      - "ui-android/**"
+      - "scanner-android/**"
+      - "feedback-android/**"
       - "guidance-core/src/commonMain/**"
       - "guidance-core/src/iosMain/**"
       - "gradle/**"
-      - ".github/workflows/react-native-ios.yml"
+      - ".github/workflows/react-native.yml"
+      - "!**.md"
   pull_request:
     paths: *paths
   workflow_dispatch:
@@ -19,10 +23,39 @@ permissions:
   contents: read
 
 concurrency:
-  group: react-native-ios-${{ github.ref }}
+  group: react-native-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Test the JavaScript
+        working-directory: react-native/example
+        run: |
+          set -euo pipefail
+          node --version
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install tsc --noEmit
+          npx --no-install jest
+
+      # One processor type, which nearly every phone has: each one more is compiled apart.
+      - name: Test the module and build the example
+        working-directory: react-native/example/android
+        run: >-
+          ./gradlew :react-native-sensescan:testDebugUnitTest :app:assembleRelease
+          -PreactNativeArchitectures=arm64-v8a --stacktrace
+
   ios:
     runs-on: macos-latest
     timeout-minutes: 40
