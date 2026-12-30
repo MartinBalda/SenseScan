@@ -17,13 +17,18 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
 }));
 
+let tree: renderer.ReactTestRenderer | undefined;
+
+// Its timers end with it.
+afterEach(() => act(async () => tree?.unmount()));
+
 async function open() {
-  let tree!: renderer.ReactTestRenderer;
   await act(async () => {
     tree = renderer.create(<App />, {createNodeMock: element => element});
   });
+  const root = tree!.root;
   const find = (role: string, label: string) =>
-    tree.root.find(
+    root.find(
       it =>
         it.props.accessibilityRole === role &&
         typeof it.props.onPress === 'function' &&
@@ -35,10 +40,10 @@ async function open() {
       find(role, label).props.onPress();
     });
   const answer = () =>
-    tree.root.find(it => it.props.accessibilityLiveRegion === 'polite').props
+    root.find(it => it.props.accessibilityLiveRegion === 'polite').props
       .children;
   const text = (label: string) =>
-    tree.root.findAll(it => it.props.children === label && it.props.style)[0]
+    root.findAll(it => it.props.children === label && it.props.style)[0]
       .props.style;
   return {find, press, answer, text};
 }
@@ -91,7 +96,20 @@ test('takes VoiceOver to the answer, once the closed screen has let go', async (
     await act(async () => jest.advanceTimersByTime(500));
 
     expect(focused).toHaveBeenCalledTimes(1);
-    expect(focused.mock.calls[0][1]).toBe('focus');
+    // The view stands for itself here, so its text tells which one it is.
+    const [view, event] = focused.mock.calls[0] as unknown as [
+      React.ReactElement<{children: string}>,
+      string,
+    ];
+    expect(view.props.children).toBe(texts.nothingRead);
+    expect(event).toBe('focus');
+
+    // A new read before VoiceOver moves: the answer is empty and SenseScan is opening.
+    await screen.press('button', texts.scanWithCamera);
+    mockScan.mockReturnValue(new Promise(() => {}));
+    await screen.press('button', texts.scanWithCamera);
+    await act(async () => jest.advanceTimersByTime(500));
+    expect(focused).toHaveBeenCalledTimes(1);
   } finally {
     platform.restore();
     jest.useRealTimers();
