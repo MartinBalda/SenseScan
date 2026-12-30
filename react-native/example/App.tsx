@@ -43,32 +43,33 @@ function Home() {
   const [waiting, setWaiting] = useState<string | null>(null);
   const inFront = useInFront();
   const answerView = useRef<React.ComponentRef<typeof Text>>(null);
-  const [answersShown, setAnswersShown] = useState(0);
+  const [justShown, setJustShown] = useState(false);
 
   // TalkBack says the answer when it changes, but not while SenseScan's screen is still closing.
   useEffect(() => {
     if (inFront && waiting !== null) {
       setAnswer(waiting);
       setWaiting(null);
-      setAnswersShown(shown => shown + 1);
+      setJustShown(true);
     }
   }, [inFront, waiting]);
 
   // VoiceOver does not say a text because it changed: it goes to the answer, so the person hears
   // it, once the closed screen has let go.
   useEffect(() => {
-    if (Platform.OS !== 'ios' || answersShown === 0) return;
+    if (Platform.OS !== 'ios' || !justShown) return;
     const timer = setTimeout(() => {
       if (answerView.current) {
         AccessibilityInfo.sendAccessibilityEvent(answerView.current, 'focus');
       }
     }, 500);
     return () => clearTimeout(timer);
-  }, [answersShown]);
+  }, [justShown]);
 
   async function show(read: () => Promise<ScanOutcome>) {
     // The last answer goes when a new read starts, so the same code read twice is said twice.
     setAnswer('');
+    setJustShown(false);
     try {
       setWaiting(answerFor(await read(), returnAtOnce));
     } catch {
@@ -104,7 +105,10 @@ function Home() {
       <Button
         label={texts.settings}
         colors={colors}
-        onPress={() => openSettings().catch(() => setWaiting(texts.failed))}
+        onPress={() => openSettings().catch(() => {
+            setJustShown(false);
+            setWaiting(texts.failed);
+          })}
       />
       {/* TalkBack says the answer when it changes. */}
       <Text
