@@ -16,6 +16,7 @@ What changed for the people who use SenseScan. This repository starts from the c
 - "Sign in with this code" passes a passkey sign-in QR code to the phone's own passkey screen, only when you tap it. On Android and on the iPhone.
 - iPhone: a voice you choose in the settings now guides the camera with VoiceOver on too. The default voice leaves everything to VoiceOver, and so to a braille display.
 - iPhone: with VoiceOver, "Choose voice" opens on its heading instead of on "Cancel", and coming back from practice, the settings, the help or "About" returns to the button you used.
+- iPhone: with VoiceOver, coming back to a scan from "Help" or "Settings" returns to the button of the top bar that opened it.
 - iPhone: VoiceOver's two-finger Z gesture closes "First steps", the screen in the share sheet, and SenseScan opened from another app.
 - iPhone: "Scan the package text" says when a call or another app takes the camera, and when the camera fails.
 - iPhone app, in public beta on TestFlight as 0.1.0.

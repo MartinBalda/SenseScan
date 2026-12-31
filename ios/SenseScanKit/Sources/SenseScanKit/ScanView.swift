@@ -80,9 +80,11 @@ import UniformTypeIdentifiers
     /// reappears, so without these a return to this screen would move focus again.
     @State private var handledTitleRequest = 0
     @State private var focusedResult = ""
-    /// VoiceOver focus on the button that opened «Ayuda» or «Configuración» once the screen it opened closes, with
+    /// VoiceOver focus on the button that opened «Ayuda» or «Configuración» once the screen it opened closes (one of
+    /// the bar through `barFocus`, the one under a result through SwiftUI), with
     /// the last return already handled, for the same reason as `handledTitleRequest`.
     @AccessibilityFocusState private var openerFocused: ScanOpener?
+    @State private var barFocus = BarFocus()
     @State private var handledReturnRequest = 0
     /// «Detalles» expanded or collapsed, the person's last choice (Android's DetailsExpandedStore).
     @State private var detailsExpanded = DetailsExpandedStore().isExpanded
@@ -243,7 +245,6 @@ import UniformTypeIdentifiers
                         focusPlan.onOpened(.help)
                         showingGuide = true
                     } label: { Label(ScreenText.of("help_button"), systemImage: "questionmark.circle") }
-                    .accessibilityFocused($openerFocused, equals: .help)
                 }
                 Button {
                     settingsStart = nil
@@ -251,7 +252,6 @@ import UniformTypeIdentifiers
                     focusPlan.onOpened(.settings)
                     showingSettings = true
                 } label: { Label(ScreenText.of("settings"), systemImage: "gearshape") }
-                .accessibilityFocused($openerFocused, equals: .settings)
             }
         }
         // Android's showOpenLinkDialog: nothing opens without the person confirming. CVS Alerts.md:
@@ -388,6 +388,7 @@ import UniformTypeIdentifiers
             }
         }
         .onChange(of: scanner.returned) { if $0 != nil { leave() } }
+        .background(BarMarker(focus: barFocus).accessibilityHidden(true))
         .task(id: focusPlan.returnRequests) {
             guard focusPlan.focusesOpener(handled: handledReturnRequest),
                   let target = focusPlan.returnTarget else { return }
@@ -397,6 +398,8 @@ import UniformTypeIdentifiers
             handledReturnRequest = focusPlan.returnRequests
             if ScanView.focusesResultOnReturn(from: target, offersLookupSettings: scanner.offersLookupSettings) {
                 resultFocused = true
+            } else if let label = target.barLabel {
+                barFocus.move(to: label)
             } else {
                 // Cleared first: the same button twice in a row is a change SwiftUI acts on.
                 openerFocused = nil
@@ -1066,12 +1069,6 @@ enum ResultButton: Hashable {
         case .deleteName: return "label_delete_button"
         }
     }
-}
-
-/// The buttons that open another screen over a scan screen: the two of the toolbar, and
-/// «Activar en Configuración» under a result.
-enum ScanOpener: Hashable {
-    case help, settings, lookup
 }
 
 /// When VoiceOver focus goes to the title: the first time the screen

@@ -6,7 +6,7 @@ any guidance-core/src/commonMain/kotlin/com/sensescan/guidance/wording/SenseScan
 1262 ui-android/src/main/kotlin/com/sensescan/ui/ScanActivity.kt
 1228 ui-android/src/main/kotlin/com/sensescan/ui/ImageScanActivity.kt
 1324 ios/SenseScanKit/Sources/SenseScanKit/CameraScanner.swift
-1115 ios/SenseScanKit/Sources/SenseScanKit/ScanView.swift
+1112 ios/SenseScanKit/Sources/SenseScanKit/ScanView.swift
 966 ui-android/src/main/kotlin/com/sensescan/ui/ChannelSettingsActivity.kt
 741 feedback-android/src/main/kotlin/com/sensescan/feedback/speech/SpeechRenderer.kt
 694 scanner-android/src/main/kotlin/com/sensescan/scanner/CodeScanner.kt
