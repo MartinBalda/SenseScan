@@ -2,7 +2,7 @@
 
 What changed for the people who use SenseScan. This repository starts from the code of Android 1.6.5 with some later work; earlier versions are listed for reference.
 
-## Unreleased
+## Android 1.6.6 (code 16) and a new iPhone beta build, 2026-12-31
 
 - On a device with no back camera, the camera screen says so and suggests reading from an image, instead of closing the app. It also says when the camera does not start, for example because another app is using it. Apps that embed SenseScan get the reasons `NO_CAMERA` and `CAMERA_FAILED`.
 - The low volume notice is no longer shown or said when you read an image or a file, only on the screens that guide you with the camera. On Android and on the iPhone.
