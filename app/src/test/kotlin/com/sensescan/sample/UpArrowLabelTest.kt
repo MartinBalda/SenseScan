@@ -33,9 +33,9 @@ class UpArrowLabelTest {
     }
 
     @Test
-    fun `the release build is version 1_6_5, code 15`() {
+    fun `the release build is version 1_6_6, code 16`() {
         // Code 9 was uploaded to Play Console with the icon colour bug and cannot be reused.
-        assertEquals("1.6.5", BuildConfig.VERSION_NAME)
-        assertEquals(15, BuildConfig.VERSION_CODE)
+        assertEquals("1.6.6", BuildConfig.VERSION_NAME)
+        assertEquals(16, BuildConfig.VERSION_CODE)
     }
 }
