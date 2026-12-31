@@ -23,7 +23,9 @@ final class BarFocusTests: ScreenTestCase {
 
     func testAButtonTheBarLacksMovesNothing() async throws {
         let view = try await present(CoverHost(shown: Shown()) { ScanScreen(.image) { _ in } })
-        _ = try await found(ScreenText.of("settings"), under: view)
+        // Not by the name of another button of the bar: the first screen opened after accessibility is
+        // turned on still gives those the name of their icon.
+        _ = try await found(ScreenText.of("back"), under: view)
         let marker = try XCTUnwrap(first(BarMarker.Mark.self, under: view), "the scan does not mark its bar")
         var asked: [NSObject] = []
         XCTAssertFalse(marker.focus.move(to: "No such button") { asked.append($0) })
