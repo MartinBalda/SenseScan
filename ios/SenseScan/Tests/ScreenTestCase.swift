@@ -88,7 +88,8 @@ class ScreenTestCase: XCTestCase {
         unsafeBitCast(symbol, to: Switch.self)(1)
     }
 
-    func waitUntil(_ done: () -> Bool, seconds: Double) async {
+    /// Kept from Objective-C, which every method of a test case is offered to: its async form would let `done` escape.
+    @nonobjc func waitUntil(_ done: () -> Bool, seconds: Double) async {
         let end = Date().addingTimeInterval(seconds)
         while !done(), Date() < end { try? await Task.sleep(nanoseconds: 50_000_000) }
     }
