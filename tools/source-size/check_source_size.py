@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-LIMIT = 500
+LIMIT = 400
 SUFFIXES = {".kt", ".swift", ".ts"}
 RECORD = "tools/source-size/large-files.txt"
 # test, Tests, commonTest, CoreCheckTests, testPreview.

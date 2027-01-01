@@ -13,3 +13,9 @@ any guidance-core/src/commonMain/kotlin/com/sensescan/guidance/wording/SenseScan
 612 ui-android/src/main/kotlin/com/sensescan/ui/PackageTextActivity.kt
 572 ios/SenseScanKit/Sources/SenseScanScanner/CodeScanner.swift
 504 ios/SenseScanKit/Sources/SenseScanKit/SettingsView.swift
+492 ios/SenseScanKit/Sources/SenseScanKit/PackageText.swift
+483 app/src/main/kotlin/com/sensescan/sample/HelpContent.kt
+463 app/src/main/kotlin/com/sensescan/sample/PracticeActivity.kt
+451 guidance-core/src/commonMain/kotlin/com/sensescan/guidance/content/ScannedContent.kt
+440 ios/SenseScan/Sources/PracticeView.swift
+420 ui-android/src/main/kotlin/com/sensescan/ui/ContentActions.kt
