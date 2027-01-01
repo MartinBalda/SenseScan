@@ -168,8 +168,8 @@
     <string name="sensescan_lookup_switch">Buscar productos en internet</string>
     <string name="sensescan_lookup_switch_description">Envía el número del código de barras a Open Food Facts y a sus bases hermanas (cosméticos, comida para mascotas y otros productos) para identificar el producto. Los medicamentos españoles se buscan en CIMA (AEMPS) por su código nacional.</string>
     <string name="sensescan_lookup_clear_button">Borrar datos guardados</string>
-    <string name="sensescan_lookup_saved_description">Los productos que buscas se guardan en este teléfono por 30 días, para poder leerlos de nuevo sin internet. Los nombres que les pones a los productos se guardan hasta que los borres. Los PDF que abres desde un enlace quedan en la memoria temporal de SenseScan. \"Borrar datos guardados\" borra todo esto, pero no los PDF que guardaste en Descargas.</string>
-    <string name="sensescan_lookup_clear_confirm_message">¿Borrar los datos de productos, los nombres y los PDF descargados que se guardaron en este teléfono?</string>
+    <string name="sensescan_lookup_saved_description">Los productos que buscas se guardan en este teléfono por 30 días, para poder leerlos de nuevo sin internet. Los nombres que les pones a los productos se guardan hasta que los borres, y \"Borrar datos guardados\" también los borra, junto con los PDF temporales de los enlaces que abriste.</string>
+    <string name="sensescan_lookup_clear_confirm_message">¿Borrar los datos de productos, los nombres y los PDF temporales guardados en este teléfono?</string>
     <string name="sensescan_lookup_clear_confirm_delete">Borrar</string>
 
     <string name="sensescan_label_save_button">Guardar un nombre para este producto</string>

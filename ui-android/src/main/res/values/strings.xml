@@ -188,8 +188,8 @@
 
     <!-- Saved products: an action button (it opens no page), its explanation, its confirmation and its result. -->
     <string name="sensescan_lookup_clear_button">Clear saved data</string>
-    <string name="sensescan_lookup_saved_description">Products looked up are saved on this phone for 30 days so they can be read again without internet. The names you give to products are saved until you delete them. PDFs you open from a link stay in SenseScan\'s temporary storage. \"Clear saved data\" deletes all of this, but not the PDFs you saved to Downloads.</string>
-    <string name="sensescan_lookup_clear_confirm_message">Delete the product data, the names and the downloaded PDFs saved on this phone?</string>
+    <string name="sensescan_lookup_saved_description">Products looked up are saved on this phone for 30 days so they can be read again without internet. The names you give to products are saved until you delete them, and \"Clear saved data\" deletes them too, along with the temporary PDFs of the links you opened.</string>
+    <string name="sensescan_lookup_clear_confirm_message">Delete the product data, the names and the temporary PDFs saved on this phone?</string>
     <string name="sensescan_lookup_clear_confirm_delete">Delete</string>
 
     <!-- Personal labels: the owner's own name for a barcode, kept only on the phone. All of these are actions (buttons), none opens a page. -->
