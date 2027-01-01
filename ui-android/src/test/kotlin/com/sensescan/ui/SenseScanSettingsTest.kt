@@ -212,4 +212,22 @@ class SenseScanSettingsTest {
         assertFalse(labels.exists())
         assertEquals(null, com.sensescan.ui.lookup.PersonalLabelStore(labels).get("7790895000997"))
     }
+
+    @Test
+    fun `clearSavedProducts also deletes the PDFs downloaded from links, and is harmless when there are none`() {
+        settings.clearSavedProducts()
+        val downloaded = downloadedPdf("7f1c", "leaflet.pdf")
+        val another = downloadedPdf("93ab", "menu.pdf")
+        val someoneElses = java.io.File(context.cacheDir, "host/keep.txt").apply { parentFile?.mkdirs(); writeText("host") }
+
+        settings.clearSavedProducts()
+
+        assertFalse(downloaded.exists())
+        assertFalse(another.exists())
+        assertTrue(someoneElses.exists(), "only SenseScan's own downloads are deleted")
+    }
+
+    /** A PDF where [PdfLinkFlow] leaves one: a folder of its own in the app's cache. */
+    private fun downloadedPdf(folder: String, name: String) =
+        java.io.File(context.cacheDir, "pdf/$folder/$name").apply { parentFile?.mkdirs(); writeText("%PDF-1.4") }
 }

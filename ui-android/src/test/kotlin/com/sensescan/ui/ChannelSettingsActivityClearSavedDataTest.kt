@@ -75,7 +75,9 @@ class ChannelSettingsActivityClearSavedDataTest {
 
         assertEquals(
             "Products looked up are saved on this phone for 30 days so they can be read again without internet. " +
-                "The names you give to products are saved until you delete them, and \"Clear saved data\" deletes them too.",
+                "The names you give to products are saved until you delete them. " +
+                "PDFs you open from a link stay in SenseScan's temporary storage. " +
+                "\"Clear saved data\" deletes all of this, but not the PDFs you saved to Downloads.",
             activity.findViewById<TextView>(R.id.clearSavedDataDescription).text.toString(),
         )
     }
@@ -90,7 +92,7 @@ class ChannelSettingsActivityClearSavedDataTest {
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
         assertTrue(dialog.isShowing)
         assertEquals(
-            "Delete the product data and the names saved on this phone?",
+            "Delete the product data, the names and the downloaded PDFs saved on this phone?",
             dialog.findViewById<TextView>(android.R.id.message)?.text.toString(),
         )
         assertEquals("Delete", dialog.getButton(AlertDialog.BUTTON_POSITIVE).text.toString())
@@ -128,6 +130,22 @@ class ChannelSettingsActivityClearSavedDataTest {
     }
 
     @Test
+    fun `confirming also deletes the downloaded PDFs, and cancelling keeps them`() {
+        val activity = activity()
+        val pdf = java.io.File(activity.cacheDir, "pdf/7f1c/leaflet.pdf").apply { parentFile?.mkdirs(); writeText("%PDF-1.4") }
+
+        activity.findViewById<Button>(R.id.clearSavedDataButton).performClick()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(pdf.exists())
+
+        activity.findViewById<Button>(R.id.clearSavedDataButton).performClick()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(pdf.exists())
+    }
+
+    @Test
     fun `cancelling keeps the personal labels`() {
         val activity = activity()
         val labels = PersonalLabelStore(personalLabelsFile(activity))
@@ -162,7 +180,9 @@ class ChannelSettingsActivityClearSavedDataTest {
         assertEquals("Borrar datos guardados", button.text.toString())
         assertEquals(
             "Los productos que buscas se guardan en este teléfono por 30 días, para poder leerlos de nuevo sin internet. " +
-                "Los nombres que les pones a los productos se guardan hasta que los borres, y \"Borrar datos guardados\" también los borra.",
+                "Los nombres que les pones a los productos se guardan hasta que los borres. " +
+                "Los PDF que abres desde un enlace quedan en la memoria temporal de SenseScan. " +
+                "\"Borrar datos guardados\" borra todo esto, pero no los PDF que guardaste en Descargas.",
             activity.findViewById<TextView>(R.id.clearSavedDataDescription).text.toString(),
         )
         talkBackOn(activity)
@@ -171,7 +191,7 @@ class ChannelSettingsActivityClearSavedDataTest {
         button.performClick()
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
         assertEquals(
-            "¿Borrar los datos de productos y los nombres guardados en este teléfono?",
+            "¿Borrar los datos de productos, los nombres y los PDF descargados que se guardaron en este teléfono?",
             dialog.findViewById<TextView>(android.R.id.message)?.text.toString(),
         )
         assertEquals("Borrar", dialog.getButton(AlertDialog.BUTTON_POSITIVE).text.toString())
