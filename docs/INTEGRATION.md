@@ -447,7 +447,7 @@ A product that was found is saved on the phone, so a repeated scan is answered w
 - With lookup on and a connection, an entry 30 days old or less answers with no request; otherwise the product is looked up again. Without a connection, an entry of any age answers. With lookup off, an entry of any age answers and nothing is ever requested or saved.
 - At most 500 entries are kept; the oldest day is dropped first.
 - The data is one small private JSON file in `Context.noBackupFilesDir`, which Android never backs up or transfers, so your backup rules need no change. Uninstalling the app or clearing its storage removes it.
-- `SenseScanSettings(context).clearSavedProducts()` deletes it, the same as "Clear saved data" on `ChannelSettingsActivity`. Call it, for example, from your own privacy screen. There is deliberately no API to read the saved products.
+- `SenseScanSettings(context).clearSavedProducts()` deletes it, the same as "Clear saved data" on `ChannelSettingsActivity`. It also deletes the names the user saved and the PDFs SenseScan downloaded to open a link, but not the ones saved to Downloads. Call it, for example, from your own privacy screen. There is deliberately no API to read the saved products.
 - If you ship a privacy policy, say that these products are saved on the phone; the SenseScan policy page is a model.
 
 ### Threading notes

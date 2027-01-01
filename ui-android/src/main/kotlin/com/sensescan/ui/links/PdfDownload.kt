@@ -27,6 +27,9 @@ sealed interface PdfDownloadResult {
 /** The most a downloaded PDF may weigh; the app cache is not a place for bigger files. */
 const val MAX_PDF_BYTES: Long = 25L * 1024 * 1024
 
+/** Where [downloadPdf] leaves the PDFs opened from links, inside the app's [cacheDir]. */
+internal fun pdfDownloadsIn(cacheDir: File): File = File(cacheDir, PDF_CACHE_FOLDER)
+
 /**
  * Downloads [url] from [source] into a folder of its own inside [directory], so a PDF that
  * a reader still has open from an earlier download is never touched; downloads older than a
@@ -117,6 +120,7 @@ internal fun pdfFileNameFor(url: String): String {
 
 private val PDF_SIGNATURE = "%PDF-".toByteArray(Charsets.US_ASCII)
 private val UNSAFE_NAME_CHARACTERS = Regex("[^A-Za-z0-9._-]")
+private const val PDF_CACHE_FOLDER = "pdf"
 private const val MAX_AGE_MILLIS = 24L * 60 * 60 * 1000
 private const val BUFFER_BYTES = 16 * 1024
 private const val MAX_NAME_LENGTH = 80

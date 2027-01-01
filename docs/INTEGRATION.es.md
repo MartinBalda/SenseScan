@@ -447,7 +447,7 @@ Un producto encontrado se guarda en el teléfono, de modo que un escaneo repetid
 - Con la búsqueda activada y conexión, una entrada de 30 días o menos responde sin solicitud; de lo contrario el producto se busca de nuevo. Sin conexión responde una entrada de cualquier antigüedad. Con la búsqueda desactivada responde una entrada de cualquier antigüedad y nunca se solicita ni se guarda nada.
 - Se conservan como máximo 500 entradas; se descarta primero el día más antiguo.
 - Los datos son un archivo JSON privado y pequeño en `Context.noBackupFilesDir`, que Android nunca respalda ni transfiere, por lo que sus reglas de copia de seguridad no necesitan cambios. Desinstalar la aplicación o borrar su almacenamiento lo elimina.
-- `SenseScanSettings(context).clearSavedProducts()` lo borra, igual que «Borrar datos guardados» en `ChannelSettingsActivity`. Llámelo, por ejemplo, desde su propia pantalla de privacidad. A propósito no hay ninguna API para leer los productos guardados.
+- `SenseScanSettings(context).clearSavedProducts()` lo borra, igual que «Borrar datos guardados» en `ChannelSettingsActivity`. También borra los nombres que guardó el usuario y los PDF que SenseScan descargó para abrir un enlace, pero no los guardados en Descargas. Llámelo, por ejemplo, desde su propia pantalla de privacidad. A propósito no hay ninguna API para leer los productos guardados.
 - Si publica una política de privacidad, indique que estos productos se guardan en el teléfono; la página de política de SenseScan sirve de modelo.
 
 ### Notas sobre hilos

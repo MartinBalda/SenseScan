@@ -26,6 +26,7 @@ import com.sensescan.ui.links.PdfSource
 import com.sensescan.ui.links.canSaveToDownloads
 import com.sensescan.ui.links.downloadPdf
 import com.sensescan.ui.links.pdfContentUri
+import com.sensescan.ui.links.pdfDownloadsIn
 import com.sensescan.ui.lookup.productLookupUserAgent
 import java.io.File
 import java.util.concurrent.Executor
@@ -69,7 +70,7 @@ internal class PdfLinkFlow(
     private val mainThreadPoster: (Runnable) -> Unit = { runnable -> Handler(Looper.getMainLooper()).post(runnable) },
 ) {
 
-    private val cacheDirectory = File(activity.cacheDir, PDF_CACHE_FOLDER)
+    private val cacheDirectory = pdfDownloadsIn(activity.cacheDir)
     private var dialog: AlertDialog? = null
     private var currentRun = 0
     private var cancelFlag = AtomicBoolean(false)
@@ -261,7 +262,6 @@ internal class PdfLinkFlow(
     private companion object {
         const val LOG_TAG = "PdfLinkFlow"
         const val BYTES_PER_MEGABYTE = 1024L * 1024
-        const val PDF_CACHE_FOLDER = "pdf"
         const val PDF_MIME_TYPE = "application/pdf"
     }
 }

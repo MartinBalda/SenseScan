@@ -6,6 +6,7 @@ import com.sensescan.guidance.audio.SearchSound
 import com.sensescan.guidance.channels.GuidanceChannels
 import com.sensescan.guidance.speech.SpeechSettings
 import com.sensescan.guidance.torch.TorchMode
+import com.sensescan.ui.links.pdfDownloadsIn
 import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.ProductCache
 import com.sensescan.ui.lookup.personalLabelsFile
@@ -103,11 +104,14 @@ class SenseScanSettings(context: Context) {
      * Deletes the products SenseScan saved on this phone. A product that was looked up is
      * kept for 30 days so it can be read again without internet, also when product lookup
      * is off; this is the same deletion as "Clear saved data" on SenseScan's settings
-     * screen. It also deletes the names the user saved for products (personal labels). The data
-     * lives in the app's no-backup storage, so it is never backed up. Harmless when nothing is saved.
+     * screen. It also deletes the names the user saved for products (personal labels), and
+     * the PDFs SenseScan downloaded to open a link, but not the ones the user saved to Downloads. The
+     * data lives in the app's no-backup storage and its cache, so it is never backed up. Harmless when
+     * nothing is saved.
      */
     fun clearSavedProducts() {
         ProductCache(productCacheFile(appContext)).clear()
         PersonalLabelStore(personalLabelsFile(appContext)).clear()
+        pdfDownloadsIn(appContext.cacheDir).deleteRecursively()
     }
 }

@@ -710,7 +710,7 @@ class ChannelSettingsActivity : AppCompatActivity() {
     }
 
     /**
-     * Asks before deleting the saved products ("Clear saved data"); only the confirming
+     * Asks before deleting the saved products, names and PDFs ("Clear saved data"); only the confirming
      * button deletes, Cancel and dismissing leave everything as it was. The result is
      * announced on [anchor] the same way this screen already explains a refused switch.
      */
