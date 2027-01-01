@@ -51,6 +51,7 @@ Install Apple's TestFlight, then open the [public beta link](https://testflight.
 | `ios/SampleHost` | The smallest iPhone app that embeds SenseScan, to copy from. It is not published. |
 | `react-native/sensescan` | The React Native module: it opens SenseScan's screens on Android and iPhone and gives the answer to JavaScript. It is not on npm yet. |
 | `react-native/example` | The smallest React Native app that uses the module, to copy from. It is not published. |
+| `proxy` | A small server that holds the GS1 Argentina login, so that no app carries it, and answers product lookups. Release builds do not use it. See its [README](proxy/README.md). |
 | `ios/SenseScan` | The iPhone app, in SwiftUI, with its share extension. It is not a Gradle module: XcodeGen generates its project from `project.yml`. |
 
 See [`docs/INTEGRATION.md`](docs/INTEGRATION.md) for how to embed the Android modules in your own app, and [`docs/INTEGRATION-IOS.md`](docs/INTEGRATION-IOS.md) for iPhone. For React Native, on both, see [`docs/INTEGRATION-REACT-NATIVE.md`](docs/INTEGRATION-REACT-NATIVE.md).
@@ -68,6 +69,8 @@ One shared core makes the decisions. Each app handles its own camera, sound, vib
 - **iPhone:** one Swift package is built on the core, and the app is built on it.
   - `ios/SenseScanKit` has its own camera, sound, vibration, voice and screens, written in Swift. It uses the core as the `SenseScanCore` framework. The camera is a library of its own, `SenseScanScanner`, and so are the sound, the vibration and the voice, `SenseScanFeedback`.
   - `ios/SenseScan` is the SenseScan app itself, with the extension that reads shared images and documents.
+- **React Native:** `react-native/sensescan` opens the ready-made screens of each system, `:ui-android` on Android and `ios/SenseScanKit` on the iPhone.
+- **Server (`proxy`):** optional. It asks GS1 Argentina about a product for an app built with its address. Product lookup works without it.
 
 From the camera to the announcement:
 
@@ -83,7 +86,7 @@ The diagram shows which part uses which, as described above.
 ```mermaid
 flowchart TB
     accTitle: SenseScan architecture
-    accDescr: The app uses the Android screens. The screens use the scanner and feedback modules, and both use the shared core. The iPhone app uses the SenseScanKit package, which uses the same core.
+    accDescr: The app uses the Android screens. The screens use the scanner and feedback modules, and both use the shared core. The iPhone app uses the SenseScanKit package, which uses the same core. The React Native module uses the Android screens and the SenseScanKit package. The Android screens and SenseScanKit can ask the optional proxy server about a product.
     app[":app<br>Android app"] --> ui[":ui-android<br>screens"]
     ui --> scanner[":scanner-android<br>camera and images"]
     ui --> feedback[":feedback-android<br>sound, vibration, voice"]
@@ -91,6 +94,10 @@ flowchart TB
     feedback --> core
     ios["ios/SenseScan<br>iPhone app"] --> kit["ios/SenseScanKit<br>camera, sound, voice, screens"]
     kit --> core
+    rn["react-native/sensescan<br>React Native module"] --> ui
+    rn --> kit
+    ui -. "optional" .-> proxy["proxy<br>GS1 Argentina server"]
+    kit -. "optional" .-> proxy
 ```
 
 ## Build and test
@@ -143,6 +150,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to report a problem or propose a change, 
 
 - Product lookup is **off by default**. Turning it on sends only the scanned barcode number to Open Food Facts, over HTTPS -- nothing else, and nothing while it stays off.
 - Products that were looked up are saved on the phone for 30 days (name, brand, quantity, barcode number and the day), in storage Android never backs up, so a repeated scan works offline and with lookup off. Delete them with **Clear saved data** in Settings or `SenseScanSettings.clearSavedProducts()`. There is no scan history.
+- On Android, after you confirm a link, SenseScan asks that site whether it leads to a PDF. If it does, the PDF is downloaded to the app's private cache and opened in your PDF reader. **Clear saved data** deletes those PDFs too.
 - Scanned values are never logged. Diagnostics log only outcome kinds, durations, and, where useful, a hash and length -- never the content itself.
 - No analytics or telemetry by SenseScan. Google ML Kit, which reads the codes on the device, sends Google its own diagnostics.
 - Read the full [privacy policy](https://martinbalda.github.io/sensescan-privacy/) ([source](docs/privacy/index.html)).

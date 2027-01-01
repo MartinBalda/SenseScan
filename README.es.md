@@ -51,6 +51,7 @@ Instale TestFlight, de Apple, y abra el [enlace de la beta pública](https://tes
 | `ios/SampleHost` | La aplicación para iPhone más pequeña que incorpora SenseScan, para copiar de ella. No se publica. |
 | `react-native/sensescan` | El módulo de React Native: abre las pantallas de SenseScan en Android y iPhone y le da la respuesta a JavaScript. Todavía no está en npm. |
 | `react-native/example` | La aplicación en React Native más pequeña que usa el módulo, para copiar de ella. No se publica. |
+| `proxy` | Un servidor pequeño que guarda el acceso a GS1 Argentina, para que ninguna aplicación lo lleve, y responde las búsquedas de productos. Las versiones publicadas no lo usan. Consulte su [README](proxy/README.md), en inglés. |
 | `ios/SenseScan` | La aplicación para iPhone, en SwiftUI, con su extensión para compartir. No es un módulo de Gradle: XcodeGen genera su proyecto a partir de `project.yml`. |
 
 Consulte [`docs/INTEGRATION.es.md`](docs/INTEGRATION.es.md) para incorporar los módulos de Android en su propia aplicación, y [`docs/INTEGRATION-IOS.es.md`](docs/INTEGRATION-IOS.es.md) para iPhone. Para React Native, en los dos, consulte [`docs/INTEGRATION-REACT-NATIVE.es.md`](docs/INTEGRATION-REACT-NATIVE.es.md).
@@ -68,6 +69,8 @@ Un núcleo compartido toma las decisiones. Cada aplicación se ocupa de su propi
 - **iPhone:** un paquete Swift está construido sobre el núcleo, y la aplicación sobre él.
   - `ios/SenseScanKit` tiene su propia cámara, sonido, vibración, voz y pantallas, escritos en Swift. Usa el núcleo como el framework `SenseScanCore`. La cámara es una biblioteca aparte, `SenseScanScanner`, y también el sonido, la vibración y la voz, `SenseScanFeedback`.
   - `ios/SenseScan` es la propia aplicación SenseScan, con la extensión que lee imágenes y documentos compartidos.
+- **React Native:** `react-native/sensescan` abre las pantallas listas de cada sistema, `:ui-android` en Android y `ios/SenseScanKit` en el iPhone.
+- **Servidor (`proxy`):** opcional. Consulta un producto en GS1 Argentina para una aplicación compilada con su dirección. La búsqueda de productos funciona sin él.
 
 Desde la cámara hasta el anuncio:
 
@@ -83,7 +86,7 @@ El diagrama muestra qué parte usa a cuál, según lo descrito arriba.
 ```mermaid
 flowchart TB
     accTitle: Arquitectura de SenseScan
-    accDescr: La aplicación usa las pantallas de Android. Las pantallas usan los módulos de cámara y de señales, y ambos usan el núcleo compartido. La aplicación para iPhone usa el paquete SenseScanKit, que usa el mismo núcleo.
+    accDescr: La aplicación usa las pantallas de Android. Las pantallas usan los módulos de cámara y de señales, y ambos usan el núcleo compartido. La aplicación para iPhone usa el paquete SenseScanKit, que usa el mismo núcleo. El módulo de React Native usa las pantallas de Android y el paquete SenseScanKit. Las pantallas de Android y SenseScanKit pueden consultar un producto en el servidor proxy, que es opcional.
     app[":app<br>aplicación Android"] --> ui[":ui-android<br>pantallas"]
     ui --> scanner[":scanner-android<br>cámara e imágenes"]
     ui --> feedback[":feedback-android<br>sonido, vibración, voz"]
@@ -91,6 +94,10 @@ flowchart TB
     feedback --> core
     ios["ios/SenseScan<br>aplicación para iPhone"] --> kit["ios/SenseScanKit<br>cámara, sonido, voz, pantallas"]
     kit --> core
+    rn["react-native/sensescan<br>módulo de React Native"] --> ui
+    rn --> kit
+    ui -. "opcional" .-> proxy["proxy<br>servidor para GS1 Argentina"]
+    kit -. "opcional" .-> proxy
 ```
 
 ## Compilar y probar
@@ -143,6 +150,7 @@ Consulte [CONTRIBUTING.md](CONTRIBUTING.md) para avisar de un problema o propone
 
 - La búsqueda de producto está **desactivada por defecto**. Al activarla, se envía únicamente el número del código de barras escaneado a Open Food Facts, mediante HTTPS; nada más, y nada mientras permanezca desactivada.
 - Los productos buscados se guardan en el teléfono durante 30 días (nombre, marca, cantidad, número del código de barras y el día), en un almacenamiento del que Android nunca hace copia de seguridad, para que un escaneo repetido funcione sin conexión y con la búsqueda desactivada. Se borran con **Borrar datos guardados** en Configuración o con `SenseScanSettings.clearSavedProducts()`. No hay historial de escaneos.
+- En Android, después de que usted confirma un enlace, SenseScan le pregunta a ese sitio si lleva a un PDF. Si es así, el PDF se descarga en la caché privada de la aplicación y se abre en su lector de PDF. **Borrar datos guardados** también borra esos PDF.
 - Los valores escaneados nunca se registran. Los diagnósticos registran solo tipos de resultado, duraciones y, cuando resulta útil, un hash y una longitud, nunca el contenido en sí.
 - Sin analítica ni telemetría por parte de SenseScan. Google ML Kit, que lee los códigos en el dispositivo, envía a Google sus propios diagnósticos.
 - Consulte la [política de privacidad](https://martinbalda.github.io/sensescan-privacy/es.html) completa ([fuente](docs/privacy/es.html)).
