@@ -49,25 +49,25 @@ class SourceSizeTest(unittest.TestCase):
             self.assertIn(part, out)
 
     def test_a_file_at_the_limit_passes(self):
-        self.source("app/src/main/A.kt", 500)
+        self.source("app/src/main/A.kt", 400)
         self.assert_passes()
 
     def test_a_new_file_over_the_limit_fails(self):
         for path in ("app/src/main/A.kt", "ios/Sources/A.swift", "proxy/src/a.ts"):
             with self.subTest(path):
-                self.source(path, 501)
-                self.assert_fails(f"{path}: 501 lines", "500")
+                self.source(path, 401)
+                self.assert_fails(f"{path}: 401 lines", "400")
                 (self.root / path).unlink()
 
     def test_a_last_line_without_an_end_counts(self):
-        self.source("app/src/main/A.kt", 500)
+        self.source("app/src/main/A.kt", 400)
         with (self.root / "app/src/main/A.kt").open("ab") as file:
             file.write(b"}")
-        self.assert_fails("app/src/main/A.kt: 501 lines")
+        self.assert_fails("app/src/main/A.kt: 401 lines")
 
     def test_a_path_with_an_accent_is_read(self):
-        self.source("app/src/main/Año.kt", 501)
-        self.assert_fails("app/src/main/Año.kt: 501 lines")
+        self.source("app/src/main/Año.kt", 401)
+        self.assert_fails("app/src/main/Año.kt: 401 lines")
 
     def test_tests_other_files_and_ignored_files_do_not_count(self):
         self.source("app/src/test/kotlin/ATest.kt", 900)
@@ -80,11 +80,11 @@ class SourceSizeTest(unittest.TestCase):
         self.assert_passes()
 
     def test_a_file_only_named_like_a_test_counts(self):
-        self.source("app/src/main/Latest.kt", 501)
+        self.source("app/src/main/Latest.kt", 401)
         self.assert_fails("app/src/main/Latest.kt")
 
     def test_a_deleted_file_still_known_to_git_is_skipped(self):
-        self.source("app/src/main/A.kt", 501)
+        self.source("app/src/main/A.kt", 401)
         subprocess.run(["git", "-C", str(self.root), "add", "."], check=True, capture_output=True)
         (self.root / "app/src/main/A.kt").unlink()
         self.assert_passes()
@@ -105,7 +105,7 @@ class SourceSizeTest(unittest.TestCase):
         self.assert_fails("app/src/main/A.kt: 650 lines", "--update")
 
     def test_a_listed_file_that_is_gone_or_small_asks_to_leave_the_list(self):
-        self.source("app/src/main/A.kt", 500)
+        self.source("app/src/main/A.kt", 400)
         self.record("700 app/src/main/A.kt\n600 app/src/main/Gone.kt\n")
         self.assert_fails("app/src/main/A.kt", "app/src/main/Gone.kt", "--update")
 
@@ -122,7 +122,7 @@ class SourceSizeTest(unittest.TestCase):
         self.source("app/src/main/Shrunk.kt", 650)
         self.source("app/src/main/Small.kt", 10)
         self.source("app/src/main/Grown.kt", 800)
-        self.source("app/src/main/New.kt", 501)
+        self.source("app/src/main/New.kt", 401)
         self.source("core/src/commonMain/Wording.kt", 2500)
         self.record(
             "# Large files\n700 app/src/main/Shrunk.kt\n600 app/src/main/Small.kt\n"
@@ -136,7 +136,7 @@ class SourceSizeTest(unittest.TestCase):
         )
         self.assertEqual(1, code)
         self.assertIn("Grown.kt: 800 lines", out)
-        self.assertIn("New.kt: 501 lines", out)
+        self.assertIn("New.kt: 401 lines", out)
         self.assertNotIn("Shrunk.kt", out)
 
 
