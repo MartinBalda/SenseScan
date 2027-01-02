@@ -1,8 +1,6 @@
 # Source files over the limit of check_source_size.py, with the lines each may have at most.
 # They are being divided: the sizes only go down, with --update. A new file does not belong here.
-# "any" is for a file that may grow: SenseScanWording.kt is the list of the app's phrases, with
-# almost no logic.
-any guidance-core/src/commonMain/kotlin/com/sensescan/guidance/wording/SenseScanWording.kt
+# "any" instead of a size is for a file that may grow. None does today.
 1266 ui-android/src/main/kotlin/com/sensescan/ui/ScanActivity.kt
 1255 ui-android/src/main/kotlin/com/sensescan/ui/ImageScanActivity.kt
 1324 ios/SenseScanKit/Sources/SenseScanKit/CameraScanner.swift

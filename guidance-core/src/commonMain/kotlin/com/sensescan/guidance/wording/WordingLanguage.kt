@@ -7,9 +7,10 @@ import com.sensescan.guidance.content.languageOf
 enum class PluralCategory { ONE, OTHER }
 
 /**
- * A language SenseScan announces its wording in. Adding a language is one more entry here and
- * one more [WordingTable] in each catalog; [WordingCatalog.problems] then lists every phrase the
- * new table still lacks.
+ * A language SenseScan announces its wording in. Adding a language is one more entry here, one
+ * more folder of texts beside `english` and `spanish`, and its [WordingTable] in
+ * [SenseScanWording.catalog]; [WordingCatalog.problems] then lists every phrase the new table
+ * still lacks.
  *
  * Resolution mirrors the Android resources today: `values-es` serves any Spanish locale and the
  * default `values` (English) serves every other one, which is also what
