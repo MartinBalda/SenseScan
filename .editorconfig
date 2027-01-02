@@ -1,0 +1,17 @@
+root = true
+
+[*.{kt,kts}]
+ktlint_code_style = android_studio
+# Long lines stay as they were written.
+max_line_length = off
+# Without a longest line, this rule would join a function and its result in one long line.
+ktlint_standard_function-signature = disabled
+# A final comma is the author's choice: the formatter neither adds nor removes it.
+ktlint_standard_trailing-comma-on-call-site = disabled
+ktlint_standard_trailing-comma-on-declaration-site = disabled
+# These only report: ktlint cannot correct them, and a name or a comment is for its author.
+ktlint_standard_filename = disabled
+ktlint_standard_function-naming = disabled
+ktlint_standard_kdoc = disabled
+ktlint_standard_mixed-condition-operators = disabled
+ktlint_standard_property-naming = disabled

@@ -1,0 +1,4 @@
+# Layout only: these rules move code, they never rewrite it. Long lines stay as they were written.
+--swift-version 5.9
+--linebreaks lf
+--rules indent,trailingSpace,linebreakAtEndOfFile,consecutiveBlankLines,consecutiveSpaces,spaceAroundBraces,spaceInsideBraces,spaceAroundBrackets,spaceInsideBrackets,spaceAroundParens,spaceInsideParens,spaceAroundOperators,spaceAroundComments,spaceInsideComments,braces,elseOnSameLine,sortImports

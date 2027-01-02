@@ -58,6 +58,7 @@ python3 tools/source-size/check_source_size.py
 - **Tests first:** add a test that fails, then the change that makes it pass.
 - **Shared code:** decisions and texts that both platforms need go in `:guidance-core`.
 - **File size:** a source file has 400 lines at most, tests aside. The older ones that pass it are in [large-files.txt](tools/source-size/large-files.txt) and may not grow: put new code in another file, divided by what each part does. After moving lines out of one, run the check with `--update` to lower its size in the list.
+- **Code format:** [ktlint](https://github.com/ktlint/ktlint) 2.0.0 arranges the Kotlin code, with `ktlint -F`, and [SwiftFormat](https://github.com/nicklockwood/SwiftFormat) 0.64.8 the Swift code, with `swiftformat .`. Run both from the root, where their rules are, in `.editorconfig` and `.swiftformat`. They do not cut long lines.
 - **Languages:** code, comments and commits are in English. Every text in the app exists in English and Spanish. Spanish is neutral Latin American, with "tú", and says "escuchar", not "oír".
 - **Commits:** use [Conventional Commits](https://www.conventionalcommits.org/), for example `fix(content): keep the amount of a payment code`. Keep each pull request about one thing.
 - **Secrets:** never commit keys, passwords or `keystore.properties`.
