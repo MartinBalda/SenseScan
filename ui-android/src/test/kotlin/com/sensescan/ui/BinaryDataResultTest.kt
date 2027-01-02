@@ -4,13 +4,13 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.scanner.BarcodeFormatName
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** The announcement, details and Copy of binary data. */
 @RunWith(RobolectricTestRunner::class)

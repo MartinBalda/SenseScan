@@ -11,6 +11,10 @@ import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.torch.TorchMode
 import com.sensescan.scanner.BarcodeFormatName
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -21,10 +25,6 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /**
  * The Torch switch always matches the real torch. The camera is unbound when a scan

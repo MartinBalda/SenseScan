@@ -1,8 +1,8 @@
 package com.sensescan.ui
 
 import android.content.Context
-import android.media.AudioManager
 import android.database.ContentObserver
+import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper

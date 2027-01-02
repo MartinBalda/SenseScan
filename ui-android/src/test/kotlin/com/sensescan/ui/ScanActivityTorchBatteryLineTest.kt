@@ -17,6 +17,11 @@ import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.state.DetectionFrame
 import com.sensescan.guidance.torch.TorchMode
 import com.sensescan.scanner.BarcodeFormatName
+import java.time.Duration
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -28,11 +33,6 @@ import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLog
 import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.shadows.ShadowTextToSpeech
-import java.time.Duration
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /**
  * Turning the Torch switch on by hand on a low battery always lights the torch, and a short

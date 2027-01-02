@@ -55,8 +55,14 @@ class PaymentAmountsJvmTest {
         val upi = ScannedContent.UpiPayment(payeeName = "Chai Point", amount = "120.50", currency = "INR", note = null)
         val pagoPa = ScannedContent.PagoPaNotice(noticeCode = "301000000000012345", creditorTaxCode = "80012345678", amount = "99.99")
         val btc = ScannedContent.CryptoPayment(
-            network = CryptoNetwork.BITCOIN, request = CryptoRequest.PAYMENT, address = null, addressValid = true,
-            amount = "0.001", label = null, message = null, requestHost = null,
+            network = CryptoNetwork.BITCOIN,
+            request = CryptoRequest.PAYMENT,
+            address = null,
+            addressValid = true,
+            amount = "0.001",
+            label = null,
+            message = null,
+            requestHost = null,
         )
         assertEquals("120.50 Indian rupees", upiAmountText(english, upi))
         assertEquals("120,50 rupias indias", upiAmountText(spanish, upi))

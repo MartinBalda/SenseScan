@@ -11,13 +11,6 @@ import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import androidx.appcompat.app.AlertDialog
 import androidx.test.core.app.ApplicationProvider
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowDialog
-import org.robolectric.shadows.ShadowTextToSpeech
 import java.time.Duration
 import java.util.Locale
 import kotlin.test.Test
@@ -25,6 +18,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowTextToSpeech
 
 /**
  * The voice list works like Android's ringtone picker. Tapping a voice marks it and

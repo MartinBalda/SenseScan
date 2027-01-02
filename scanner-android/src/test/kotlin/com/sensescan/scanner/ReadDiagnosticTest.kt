@@ -37,7 +37,14 @@ class ReadDiagnosticTest {
     fun `a DNI is logged as personal data, with no hash and no length`() {
         val raw = "00000000001@PEREZ GOMEZ@ANA LUCIA@F@10000001@A@01/02/1990@03/04/2020"
         val dni = ScannedContent.ArgentineDni(
-            "00000000001", "PEREZ GOMEZ", "ANA LUCIA", "F", "10000001", "A", Gs1Date(1990, 2, 1), Gs1Date(2020, 4, 3),
+            "00000000001",
+            "PEREZ GOMEZ",
+            "ANA LUCIA",
+            "F",
+            "10000001",
+            "A",
+            Gs1Date(1990, 2, 1),
+            Gs1Date(2020, 4, 3),
         )
 
         val line = readDiagnostic(DecodedBarcode(raw, Barcode.FORMAT_PDF417, dni))

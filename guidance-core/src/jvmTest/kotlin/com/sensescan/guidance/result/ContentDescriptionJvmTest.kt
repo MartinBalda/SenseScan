@@ -22,14 +22,28 @@ class ContentDescriptionJvmTest {
     private val spanish = ResultWording(WordingLanguage.SPANISH, platformLocaleOf("es", ""), today)
 
     private val arca = ScannedContent.ArcaInvoice(
-        date = Gs1Date(2020, 10, 13), issuerCuit = "30000000007", amount = "12100", currency = "DOL",
-        pointOfSale = "10", voucherType = "1", voucherNumber = "94", url = "https://www.arca.gob.ar/fe/qr/?p=abc",
+        date = Gs1Date(2020, 10, 13),
+        issuerCuit = "30000000007",
+        amount = "12100",
+        currency = "DOL",
+        pointOfSale = "10",
+        voucherType = "1",
+        voucherNumber = "94",
+        url = "https://www.arca.gob.ar/fe/qr/?p=abc",
     )
     private val receipt = ScannedContent.ChileTaxStamp(
-        issuerRut = "97975000-5", documentType = "39", folio = "27", date = Gs1Date(2024, 9, 8), amount = "502946", firstItem = "Cajon AFECTO",
+        issuerRut = "97975000-5",
+        documentType = "39",
+        folio = "27",
+        date = Gs1Date(2024, 9, 8),
+        amount = "502946",
+        firstItem = "Cajon AFECTO",
     )
     private val spain = ScannedContent.SpainInvoice(
-        issuerNif = "89890001K", invoiceNumber = "12345678-G33", date = Gs1Date(2024, 9, 1), amount = "241.40",
+        issuerNif = "89890001K",
+        invoiceNumber = "12345678-G33",
+        date = Gs1Date(2024, 9, 1),
+        amount = "241.40",
         url = "https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQR?nif=89890001K",
     )
 

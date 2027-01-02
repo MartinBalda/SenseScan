@@ -1,10 +1,10 @@
 package com.sensescan.guidance.text
 
 import com.sensescan.guidance.content.Gs1Date
+import com.sensescan.guidance.content.PlatformLocale
 import com.sensescan.guidance.content.formatGs1Date
 import com.sensescan.guidance.content.isExpired
 import com.sensescan.guidance.content.isRealCalendarDate
-import com.sensescan.guidance.content.PlatformLocale
 import com.sensescan.guidance.content.languageOf
 
 /**

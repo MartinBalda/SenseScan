@@ -24,6 +24,7 @@ private fun WordingLanguage.text(key: PhraseKey, vararg args: Any?): String = Se
 fun paymentNoticeFor(language: WordingLanguage, content: ScannedContent): String? = when (content) {
     is ScannedContent.Payment, is ScannedContent.EpcPayment, is ScannedContent.SwissQrBill, is ScannedContent.UpiPayment, is ScannedContent.PagoPaNotice, is ScannedContent.CryptoPayment, ScannedContent.UnreadablePayment ->
         language.text(OutcomeKeys.paymentNotice)
+
     else -> null
 }
 

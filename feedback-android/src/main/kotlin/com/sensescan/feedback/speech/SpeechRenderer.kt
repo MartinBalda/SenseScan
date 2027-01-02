@@ -391,6 +391,7 @@ class SpeechRenderer internal constructor(
         val found = mutableMapOf<String, List<EngineVoice>>()
         val probes = mutableMapOf<String, TextToSpeech>()
         var finished = false
+
         fun finish() {
             if (finished) return
             finished = true
@@ -658,7 +659,9 @@ class SpeechRenderer internal constructor(
 
     private val progressListener = object : UtteranceProgressListener() {
         override fun onStart(utteranceId: String?) = Unit
+
         override fun onDone(utteranceId: String?) = detailsEnded(utteranceId)
+
         override fun onStop(utteranceId: String?, interrupted: Boolean) {
             if (interrupted) sampleCut(utteranceId)
             detailsEnded(utteranceId)
@@ -666,6 +669,7 @@ class SpeechRenderer internal constructor(
 
         @Deprecated("Deprecated in Java")
         override fun onError(utteranceId: String?) = onError(utteranceId, TextToSpeech.ERROR)
+
         override fun onError(utteranceId: String?, errorCode: Int) {
             sampleCut(utteranceId)
             detailsEnded(utteranceId)

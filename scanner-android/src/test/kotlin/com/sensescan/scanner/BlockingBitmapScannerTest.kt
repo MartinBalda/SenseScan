@@ -1,10 +1,6 @@
 package com.sensescan.scanner
 
 import android.graphics.Bitmap
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -15,6 +11,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -22,6 +22,7 @@ import kotlin.test.assertTrue
 class BlockingBitmapScannerTest {
 
     private fun bitmap() = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
+
     private fun code(value: String) = DecodedBarcode(rawValue = value, format = 256)
 
     private class Pass {

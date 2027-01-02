@@ -6,13 +6,13 @@ import com.sensescan.guidance.content.Gs1Date
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.content.formatGs1Date
 import com.sensescan.scanner.BarcodeFormatName
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** The announcement, details and link of a Spanish invoice verification QR. Synthetic values. */
 @RunWith(RobolectricTestRunner::class)

@@ -7,15 +7,15 @@ import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.content.ScannedContent.HealthCardIssuer
 import com.sensescan.guidance.content.formatGs1Date
 import com.sensescan.scanner.BarcodeFormatName
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** The announcement, details and Copy of an Ontario or Quebec health card. All values are synthetic. */
 @RunWith(RobolectricTestRunner::class)

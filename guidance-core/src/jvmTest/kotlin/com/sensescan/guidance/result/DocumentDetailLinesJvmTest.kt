@@ -24,8 +24,14 @@ class DocumentDetailLinesJvmTest {
     private val argentina = ResultWording(WordingLanguage.SPANISH, platformLocaleOf("es", "AR"), today)
 
     private val arca = ScannedContent.ArcaInvoice(
-        date = Gs1Date(2020, 10, 13), issuerCuit = "30000000007", amount = "12100", currency = "DOL",
-        pointOfSale = "10", voucherType = "1", voucherNumber = "94", url = "https://www.arca.gob.ar/fe/qr/?p=abc",
+        date = Gs1Date(2020, 10, 13),
+        issuerCuit = "30000000007",
+        amount = "12100",
+        currency = "DOL",
+        pointOfSale = "10",
+        voucherType = "1",
+        voucherNumber = "94",
+        url = "https://www.arca.gob.ar/fe/qr/?p=abc",
     )
     private val product = ScannedContent.Gs1Product(gtin = "07790001000012", expiry = Gs1Date(2020, 4, 3), bestBefore = Gs1Date(2099, 12, 31), batch = "L1")
 
@@ -36,11 +42,20 @@ class DocumentDetailLinesJvmTest {
         assertTrue(arcaInvoiceDetailLines(spanish, pesos).contains("Monto: 1.234.567,50 pesos"))
         assertTrue(arcaInvoiceDetailLines(english, pesos).contains("Amount: 1,234,567.50 pesos"))
         val receipt = ScannedContent.ChileTaxStamp(
-            issuerRut = "97975000-5", documentType = "39", folio = "27", date = Gs1Date(2024, 9, 8), amount = "502946", firstItem = "Cajon AFECTO",
+            issuerRut = "97975000-5",
+            documentType = "39",
+            folio = "27",
+            date = Gs1Date(2024, 9, 8),
+            amount = "502946",
+            firstItem = "Cajon AFECTO",
         )
         assertEquals("Amount: 502,946 Chilean pesos", chileTaxStampDetailLines(english, receipt)[4])
         val spain = ScannedContent.SpainInvoice(
-            issuerNif = "89890001K", invoiceNumber = "12345678-G33", date = Gs1Date(2024, 9, 1), amount = "241.40", url = "https://example.es/",
+            issuerNif = "89890001K",
+            invoiceNumber = "12345678-G33",
+            date = Gs1Date(2024, 9, 1),
+            amount = "241.40",
+            url = "https://example.es/",
         )
         assertEquals("Amount: 241.40 euros", spainInvoiceDetailLines(english, spain)[3])
     }

@@ -38,6 +38,7 @@ internal fun brightnessTurns(values: IntArray, count: Int, minContrast: Int): Li
                     previous = high
                 }
             }
+
             1 -> {
                 if (value > values[high]) high = i
                 if (values[high] - value >= minContrast) {
@@ -47,6 +48,7 @@ internal fun brightnessTurns(values: IntArray, count: Int, minContrast: Int): Li
                     low = i
                 }
             }
+
             else -> {
                 if (value < values[low]) low = i
                 if (value - values[low] >= minContrast) {

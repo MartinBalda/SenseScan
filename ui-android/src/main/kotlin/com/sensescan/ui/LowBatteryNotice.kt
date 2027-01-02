@@ -40,8 +40,11 @@ internal class LowBatteryNotice(
             .setMessage(
                 activity.getString(
                     // In the dark the notice says so: poor light may be why a code is not read.
-                    if (torch.withheldInDark) R.string.sensescan_torch_withheld_low_battery_dark
-                    else R.string.sensescan_torch_withheld_low_battery,
+                    if (torch.withheldInDark) {
+                        R.string.sensescan_torch_withheld_low_battery_dark
+                    } else {
+                        R.string.sensescan_torch_withheld_low_battery
+                    },
                     torch.lastBatteryLevel ?: 0,
                 ),
             )

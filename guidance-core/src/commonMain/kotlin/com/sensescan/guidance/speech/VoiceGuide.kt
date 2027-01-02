@@ -141,8 +141,11 @@ class VoiceGuide(
         return when {
             horizontalOff && (!verticalOff || abs(horizontal) >= abs(vertical)) ->
                 if (horizontal > 0f) VoiceDirection.RIGHT else VoiceDirection.LEFT
+
             verticalOff -> if (vertical > 0f) VoiceDirection.UP else VoiceDirection.DOWN
+
             cue.proximity < closeEnough && !closerSuppressed -> VoiceDirection.CLOSER
+
             else -> null
         }
     }

@@ -1,6 +1,5 @@
 package com.sensescan.guidance.content
 
-
 private val LINE_BREAK_SWISS = Regex("""\r?\n""")
 private val SWISS_AMOUNT = Regex("""[0-9]{1,9}(\.[0-9]{1,2})?""")
 private val COUNTRY = Regex("""[A-Z]{2}""")
@@ -70,14 +69,17 @@ fun parseSwissQrBill(raw: String): ScannedContent.SwissQrBill? {
             if (!isQrIban || !isValidQrReference(referenceLine)) return null
             referenceLine
         }
+
         "SCOR" -> {
             if (isQrIban || !isValidCreditorReference(referenceLine)) return null
             referenceLine
         }
+
         "NON" -> {
             if (isQrIban || referenceLine.isNotEmpty()) return null
             null
         }
+
         else -> return null
     }
 

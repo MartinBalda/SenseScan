@@ -78,6 +78,7 @@ class MatrixCodeLocator(
 
     private class Gray(private val luma: ByteArray, val width: Int, val height: Int, private val stride: Int) {
         fun at(x: Int, y: Int) = luma[y * stride + x].toInt() and 0xFF
+
         fun inside(x: Int, y: Int) = x in 0 until width && y in 0 until height
     }
 
@@ -186,9 +187,13 @@ class MatrixCodeLocator(
     private fun codes(finders: List<Finder>, width: Int, height: Int): List<LocatedMatrixCode> {
         val candidates = finders.sortedByDescending { it.hits }.take(MAX_FINDERS)
         val triples = mutableListOf<Pair<Float, Triple<Int, Int, Int>>>()
-        for (i in candidates.indices) for (j in i + 1 until candidates.size) for (k in j + 1 until candidates.size) {
-            val error = triangleError(candidates[i], candidates[j], candidates[k]) ?: continue
-            triples += error to Triple(i, j, k)
+        for (i in candidates.indices) {
+            for (j in i + 1 until candidates.size) {
+                for (k in j + 1 until candidates.size) {
+                    val error = triangleError(candidates[i], candidates[j], candidates[k]) ?: continue
+                    triples += error to Triple(i, j, k)
+                }
+            }
         }
         val used = BooleanArray(candidates.size)
         val result = mutableListOf<LocatedMatrixCode>()
@@ -264,23 +269,30 @@ class MatrixCodeLocator(
 
     private companion object {
         const val SQRT2 = 1.4142135f
+
         /** The spans between a finder's turns, in modules. */
         val SHARES = floatArrayOf(1f, 2f, 2f, 1f)
         const val TOLERANCE = 0.5f
+
         /** The inner spans are 2 modules and the outer 1; an alignment pattern's are all 1. */
         const val MIN_INNER_RATIO = 1.25f
         const val MIN_MODULE_PX = 1.2f
+
         /** How far a check line reaches on each side, in modules: past the 3.5 of a finder. */
         const val REACH_MODULES = 6f
+
         /** Across and down may differ this much when the code is seen at an angle. */
         const val MAX_MODULE_CHANGE = 0.4f
+
         /** Rows that must find a finder; a real one spans at least its 3-module centre. */
         const val MIN_HITS = 2
         const val MIN_HITS_PER_MODULE = 1f
         const val MAX_FINDERS = 12
         const val MAX_MODULE_RATIO = 1.5f
+
         /** Legs may differ this much when the code is seen at an angle. */
         const val MIN_LEG_RATIO = 0.75f
+
         /** Version 1 has 14 modules between finder centres; the shortest estimate is generous. */
         const val MIN_LEG_MODULES = 11f
         const val MAX_LEG_MODULES = 180f

@@ -3,11 +3,11 @@ package com.sensescan.ui
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.scanner.BarcodeFormatName
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /** The names of the formats that only the ZXing fallback reads, in both languages. */
 @RunWith(RobolectricTestRunner::class)

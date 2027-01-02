@@ -61,14 +61,20 @@ fun contentActionKindsFor(
         ResultActionKind.CONNECT_WIFI,
         ResultActionKind.SHOW_WIFI_PASSWORD.takeIf { wifiPasswordAvailable },
     )
+
     is ScannedContent.Contact -> listOfNotNull(
         ResultActionKind.ADD_CONTACT,
         ResultActionKind.MESSAGE_WHATSAPP.takeIf { whatsAppAvailable },
     )
+
     is ScannedContent.TwoFactorSetup -> listOfNotNull(ResultActionKind.SHOW_TWO_FACTOR_SECRET.takeIf { twoFactorSecretAvailable })
+
     is ScannedContent.CalendarEvent -> listOf(ResultActionKind.ADD_CALENDAR)
+
     is ScannedContent.Phone -> listOf(ResultActionKind.CALL)
+
     ScannedContent.PasskeySignIn -> listOf(ResultActionKind.SIGN_IN_WITH_PASSKEY)
+
     else -> if (resultLinkOf(content) != null) listOf(ResultActionKind.OPEN_LINK) else emptyList()
 }
 
@@ -80,11 +86,17 @@ fun contentActionKindsFor(
 fun primaryActionFor(content: ScannedContent): PrimaryResultAction =
     when (contentActionKindsFor(content).firstOrNull()) {
         ResultActionKind.OPEN_LINK -> PrimaryResultAction.OPEN_LINK
+
         ResultActionKind.CONNECT_WIFI -> PrimaryResultAction.CONNECT_WIFI
+
         ResultActionKind.ADD_CONTACT -> PrimaryResultAction.ADD_CONTACT
+
         ResultActionKind.ADD_CALENDAR -> PrimaryResultAction.ADD_CALENDAR
+
         ResultActionKind.CALL -> PrimaryResultAction.CALL
+
         ResultActionKind.SIGN_IN_WITH_PASSKEY -> PrimaryResultAction.SIGN_IN_WITH_PASSKEY
+
         // Never first: Show password and Message on WhatsApp follow Connect / Add contact, and
         // Show secret key is kept behind Scan again on purpose.
         ResultActionKind.SHOW_WIFI_PASSWORD, ResultActionKind.SHOW_TWO_FACTOR_SECRET, ResultActionKind.MESSAGE_WHATSAPP, null ->

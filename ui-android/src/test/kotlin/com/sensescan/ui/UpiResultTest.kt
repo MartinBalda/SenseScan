@@ -6,13 +6,13 @@ import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.content.formatAmount
 import com.sensescan.guidance.wording.OutcomeKeys
 import com.sensescan.scanner.BarcodeFormatName
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * A UPI payment (India): announced with the payee name and the amount in Indian

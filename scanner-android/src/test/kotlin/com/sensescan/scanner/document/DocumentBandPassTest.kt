@@ -9,14 +9,14 @@ import com.sensescan.scanner.LinearCodeFixtures
 import com.sensescan.scanner.LocatedRead
 import com.sensescan.scanner.PixelBox
 import com.sensescan.scanner.findLinearCodes
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** The detail pass: bands of a PDF page scanned after the full page, results merged and attributed to the page. */
 @RunWith(RobolectricTestRunner::class)
@@ -41,10 +41,12 @@ class DocumentBandPassTest {
         /** Like PdfRenderer: one open page at a time. [openAtRegion] is how many were open when a region was drawn. */
         private var open = 0
         val openAtRegion = mutableListOf<Int>()
+
         private fun openPage() {
             check(open == 0) { "Current page not closed" }
             open++
         }
+
         override fun render(index: Int): Bitmap {
             openPage()
             try {
@@ -53,6 +55,7 @@ class DocumentBandPassTest {
                 open--
             }
         }
+
         override fun renderBands(index: Int, isCancelled: () -> Boolean, onBand: (Bitmap, BandPlacement, RegionRenderer) -> Unit) {
             bandCalls += index
             openPage()
@@ -70,6 +73,7 @@ class DocumentBandPassTest {
                 open--
             }
         }
+
         override fun close() = Unit
     }
 
@@ -78,6 +82,7 @@ class DocumentBandPassTest {
             bitmapOf(LinearCodeFixtures.sideBySide(listOf(LinearCodeFixtures.code(BarcodeFormat.ITF, LinearCodeFixtures.ITF_14)))),
         )
     }
+
     /** Stands in for ML Kit on the tight crop: it reads the ITF-14 every time. */
     private val confirmingItf14 = CropReader { listOf(DecodedBarcode(rawValue = LinearCodeFixtures.ITF_14, format = Barcode.FORMAT_ITF)) }
     private val qr = DecodedBarcode(rawValue = "https://example.com/qr", format = Barcode.FORMAT_QR_CODE)
@@ -152,7 +157,6 @@ class DocumentBandPassTest {
 
         assertTrue(done.codes.any { it.code.rawValue == qr.rawValue })
     }
-
 
     // The band pass may only add ITF / Code 128 / Code 39 of a useful length, and only after a tight crop read agrees.
 
@@ -327,6 +331,7 @@ class DocumentBandPassTest {
     /** The page scanner as ML Kit: on a band it reads [onBand] with a box; the 2x2 full pages show nothing. */
     private fun mlKitOnBands(vararg onBand: LocatedRead) = object : BitmapCodeScanner {
         override fun scan(bitmap: Bitmap): List<DecodedBarcode> = scanLocated(bitmap).map { it.code }
+
         override fun scanLocated(bitmap: Bitmap): List<LocatedRead> = if (bitmap.width == 2) emptyList() else onBand.toList()
     }
 

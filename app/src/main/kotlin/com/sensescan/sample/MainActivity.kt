@@ -7,7 +7,6 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
-import com.sensescan.ui.applySystemBarInsets
 import androidx.core.view.ViewCompat
 import com.sensescan.ui.ChannelSettingsActivity
 import com.sensescan.ui.ClipboardImageScanContract
@@ -16,6 +15,7 @@ import com.sensescan.ui.ScanOutcome
 import com.sensescan.ui.ScanOutcomeContract
 import com.sensescan.ui.SenseScanLanguage
 import com.sensescan.ui.SenseScanTheme
+import com.sensescan.ui.applySystemBarInsets
 
 /**
  * The home screen: only what a user needs (H2). Scan with the camera, read a code from

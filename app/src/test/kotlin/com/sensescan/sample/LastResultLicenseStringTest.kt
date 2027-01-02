@@ -3,12 +3,12 @@ package com.sensescan.sample
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.ui.ScanResult
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The home screen's line for a driver's license (type and name only, never a number or a

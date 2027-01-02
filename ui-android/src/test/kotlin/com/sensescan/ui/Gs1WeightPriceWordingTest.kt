@@ -7,12 +7,12 @@ import com.sensescan.guidance.content.Gs1Decimal
 import com.sensescan.guidance.content.Gs1Price
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.scanner.BarcodeFormatName
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The net weight (AI 310n) and price (AI 392n/393n) of a GS1 DataBar Expanded on weighed

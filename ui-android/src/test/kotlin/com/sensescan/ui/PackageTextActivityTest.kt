@@ -12,6 +12,7 @@ import android.speech.tts.TextToSpeech
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -29,6 +30,12 @@ import com.sensescan.guidance.text.TextReading
 import com.sensescan.guidance.wording.PackageTextKeys
 import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.personalLabelsFile
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -39,13 +46,6 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import android.view.accessibility.AccessibilityNodeInfo
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /**
  * The package-text screen with a fake text source: the list, the announcement, the expiry line,
@@ -88,8 +88,11 @@ class PackageTextActivityTest {
         }
 
         fun cameraSees(lines: List<RecognizedLine>, orientation: TextOrientation = TextOrientation.UPRIGHT) = cameraLines?.invoke(TextReading(lines, orientation))
+
         fun cameraFails() = cameraError?.invoke()
+
         fun imageSees(lines: List<RecognizedLine>, orientation: TextOrientation = TextOrientation.UPRIGHT) = imageLines?.invoke(TextReading(lines, orientation))
+
         fun imageFails() = imageError?.invoke()
     }
 
@@ -135,6 +138,7 @@ class PackageTextActivityTest {
     }
 
     private fun dialog() = ShadowDialog.getLatestDialog() as AlertDialog
+
     private fun spoken() = shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).spokenTextList
 
     private fun announcements(): List<String> {

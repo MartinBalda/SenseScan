@@ -1,11 +1,11 @@
 package com.sensescan.ui.lookup
 
-import com.sensescan.guidance.result.lookup.PRODUCT_LOOKUP_RETRY_DELAY_MILLIS
-import com.sensescan.guidance.result.lookup.isLookupableBarcode
-import com.sensescan.guidance.result.lookup.retriesAfterStatus
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.sensescan.guidance.result.lookup.PRODUCT_LOOKUP_RETRY_DELAY_MILLIS
+import com.sensescan.guidance.result.lookup.isLookupableBarcode
+import com.sensescan.guidance.result.lookup.retriesAfterStatus
 import java.io.IOException
 import java.util.concurrent.Executor
 import java.util.concurrent.ExecutorService

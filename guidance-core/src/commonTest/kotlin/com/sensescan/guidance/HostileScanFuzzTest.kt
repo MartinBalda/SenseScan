@@ -120,8 +120,10 @@ class HostileScanFuzzTest {
     fun `oversized payloads never break or stall a result`() {
         val random = Random(5)
         val units = listOf("a", "0", "9", " ", "%", "%41", "\n", "\\", ";", ":", "@", ".", "-", "/", "=", "&a=", "<", "\u001d", "\u0000", "\u202e", "\uD83D", "ñ", "{\"a\":", "[")
-        for (prefix in PREFIXES + SAMPLES) for (unit in units) {
-            check(prefix + unit.repeat(MAX_PAYLOAD / unit.length), BarcodeFormat.QR_CODE)
+        for (prefix in PREFIXES + SAMPLES) {
+            for (unit in units) {
+                check(prefix + unit.repeat(MAX_PAYLOAD / unit.length), BarcodeFormat.QR_CODE)
+            }
         }
         repeat(100) { check(randomText(random, MAX_PAYLOAD), formatFor(random)) }
     }
@@ -132,11 +134,13 @@ class HostileScanFuzzTest {
         val asked = mutableSetOf<String>()
         val hostile = listOf("7790040719804", "77900407198O4", "7790040719804&x=1", "../../token", "7790040719804\n", "٧٧٩٠٠٤٠٧١٩٨٠٤", "7790040'--")
         val payloads = hostile + List(4_000) { damaged(hostile.random(random), random) }
-        for (payload in payloads) for (format in listOf(BarcodeFormat.EAN_13, BarcodeFormat.UPC_E, BarcodeFormat.QR_CODE)) {
-            val digits = productLookupDigitsFor(contentForRead(payload, format, today.year)) ?: continue
-            if (!isLookupableBarcode(digits)) continue
-            assertTrue(digits.length <= 14 && digits.all { it in '0'..'9' }, "asked for ${escaped(digits)} from ${escaped(payload)}")
-            asked += digits
+        for (payload in payloads) {
+            for (format in listOf(BarcodeFormat.EAN_13, BarcodeFormat.UPC_E, BarcodeFormat.QR_CODE)) {
+                val digits = productLookupDigitsFor(contentForRead(payload, format, today.year)) ?: continue
+                if (!isLookupableBarcode(digits)) continue
+                assertTrue(digits.length <= 14 && digits.all { it in '0'..'9' }, "asked for ${escaped(digits)} from ${escaped(payload)}")
+                asked += digits
+            }
         }
         assertTrue("7790040719804" in asked, "the intact number was not asked for")
     }
@@ -144,18 +148,22 @@ class HostileScanFuzzTest {
     @Test
     fun `damaged service answers never break a lookup`() {
         val random = Random(7)
-        for (body in ANSWERS) repeat(1_500) {
-            val answer = if (it == 0) body else damaged(body, random)
-            guarded(answer) {
-                val status = listOf(200, 200, 200, 400, 404, 500).random(random)
-                val results = listOf(
-                    parseGs1Response(status, answer),
-                    parseProductLookupResponse(status, answer, preferLocalizedName = it % 2 == 0),
-                    parseMedicineResponse(status, answer, "654321"),
-                )
-                for (result in results) for (wording in wordings) {
-                    productLookupDetailLines(wording, result)
-                    productLookupSpokenTextFor(wording, result)
+        for (body in ANSWERS) {
+            repeat(1_500) {
+                val answer = if (it == 0) body else damaged(body, random)
+                guarded(answer) {
+                    val status = listOf(200, 200, 200, 400, 404, 500).random(random)
+                    val results = listOf(
+                        parseGs1Response(status, answer),
+                        parseProductLookupResponse(status, answer, preferLocalizedName = it % 2 == 0),
+                        parseMedicineResponse(status, answer, "654321"),
+                    )
+                    for (result in results) {
+                        for (wording in wordings) {
+                            productLookupDetailLines(wording, result)
+                            productLookupSpokenTextFor(wording, result)
+                        }
+                    }
                 }
             }
         }

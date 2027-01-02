@@ -4,14 +4,14 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.widget.Button
 import android.widget.Switch
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * Pixels of the real button and switch drawables, drawn by Robolectric's native graphics:

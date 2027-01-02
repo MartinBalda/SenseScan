@@ -16,6 +16,11 @@ import com.sensescan.feedback.audio.ToneRenderer
 import com.sensescan.guidance.audio.SearchSound
 import com.sensescan.guidance.channels.GuidanceChannels
 import com.sensescan.guidance.state.DetectionFrame
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -24,11 +29,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 /**
  * «Sonido de búsqueda»: one choice in Configuración
@@ -41,6 +41,7 @@ class SearchSoundSettingTest {
 
     private val context get() = ApplicationProvider.getApplicationContext<Application>()
     private val store get() = SearchSoundSettingsStore(context)
+
     private fun channels() = ChannelSettingsStore(context).load()
 
     @Before
@@ -122,6 +123,7 @@ class SearchSoundSettingTest {
         // Inside «Guía» the switches sounded like part of the search sound.
         val activity = settingsScreen()
         val parent = activity.findViewById<TextView>(R.id.guidanceSectionHeading).parent as ViewGroup
+
         fun at(id: Int) = parent.indexOfChild(activity.findViewById(id))
 
         assertEquals(0, at(R.id.searchSoundHeading), "the search sound opens the screen")

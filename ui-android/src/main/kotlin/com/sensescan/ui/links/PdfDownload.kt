@@ -19,8 +19,11 @@ fun interface PdfSource {
 /** How [downloadPdf] ended. Only [Done] leaves a file behind. */
 sealed interface PdfDownloadResult {
     data class Done(val file: File) : PdfDownloadResult
+
     data object TooLarge : PdfDownloadResult
+
     data object Failed : PdfDownloadResult
+
     data object Cancelled : PdfDownloadResult
 }
 

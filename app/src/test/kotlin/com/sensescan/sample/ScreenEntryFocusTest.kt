@@ -7,14 +7,14 @@ import android.os.Looper
 import android.view.accessibility.AccessibilityManager
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /**
  * F2: with TalkBack on, the first heading of Practice, Help and About holds accessibility

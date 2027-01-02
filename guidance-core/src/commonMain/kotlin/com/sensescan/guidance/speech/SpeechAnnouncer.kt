@@ -130,8 +130,11 @@ class SpeechAnnouncer(
         }
 
         if (state == GuidanceState.SEARCHING) return onSearching(from, nowMillis)
-        if (state == GuidanceState.DECODED) stopFollowing()
-        else if (followingSinceMillis == null) followingSinceMillis = nowMillis
+        if (state == GuidanceState.DECODED) {
+            stopFollowing()
+        } else if (followingSinceMillis == null) {
+            followingSinceMillis = nowMillis
+        }
 
         if (missingSinceMillis != null) {
             missingSinceMillis = null

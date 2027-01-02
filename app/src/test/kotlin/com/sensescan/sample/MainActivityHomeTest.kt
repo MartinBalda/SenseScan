@@ -3,15 +3,15 @@ package com.sensescan.sample
 import android.app.Activity
 import android.view.View
 import android.widget.Button
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 
 /**
  * H2: the home screen shows only what a user needs; the tuning bench lives on its own
@@ -49,8 +49,14 @@ class MainActivityHomeTest {
         val activity = home()
 
         listOf(
-            "playStopButton", "moveLeftButton", "moveUpButton", "moveCloserButton", "stateSearchingButton",
-            "speakSightedButton", "capabilityReportText", "speechStatusText",
+            "playStopButton",
+            "moveLeftButton",
+            "moveUpButton",
+            "moveCloserButton",
+            "stateSearchingButton",
+            "speakSightedButton",
+            "capabilityReportText",
+            "speechStatusText",
         ).forEach { name ->
             assertNull(viewOf(activity, name), "$name moved to the practice screen")
         }

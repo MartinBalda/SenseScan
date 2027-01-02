@@ -10,16 +10,16 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.test.core.app.ApplicationProvider
 import com.google.mlkit.common.sdkinternal.MlKitContext
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 /**
  * Body text and button labels are 16sp through Theme.SenseScan (the platform
@@ -118,8 +118,12 @@ class LargerTextTest {
     fun `settings section headings are bold so they stand out from 16sp body text`() {
         val activity = settings()
         val headings = listOf(
-            R.id.guidanceSectionHeading, R.id.lookupSectionHeading, R.id.torchSectionHeading,
-            R.id.voiceSectionHeading, R.id.languageSectionHeading, R.id.themeSectionHeading,
+            R.id.guidanceSectionHeading,
+            R.id.lookupSectionHeading,
+            R.id.torchSectionHeading,
+            R.id.voiceSectionHeading,
+            R.id.languageSectionHeading,
+            R.id.themeSectionHeading,
         )
 
         for (id in headings) {

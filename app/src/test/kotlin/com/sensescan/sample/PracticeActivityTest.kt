@@ -3,14 +3,14 @@ package com.sensescan.sample
 import android.view.View
 import android.widget.TextView
 import androidx.core.view.ViewCompat
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
 
 /** H2: the practice screen carries the whole bench, unchanged in behaviour. */
 @RunWith(RobolectricTestRunner::class)

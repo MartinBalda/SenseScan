@@ -4,12 +4,12 @@ import android.app.Application
 import android.view.View
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
  * The last result and the status line on home take no room while they are empty, so the scan
@@ -25,6 +25,7 @@ class HomeEmptyLinesTest {
     /** Records whether the line was visible at the moment it was announced. */
     private class RecordingLine : TextView(ApplicationProvider.getApplicationContext()) {
         val visibleWhenAnnounced = mutableListOf<Boolean>()
+
         override fun announceForAccessibility(text: CharSequence?) {
             visibleWhenAnnounced += visibility == View.VISIBLE
         }

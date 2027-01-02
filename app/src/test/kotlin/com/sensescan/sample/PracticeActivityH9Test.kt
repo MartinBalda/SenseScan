@@ -4,16 +4,16 @@ import android.speech.tts.TextToSpeech
 import android.widget.Button
 import android.widget.TextView
 import androidx.core.view.ViewCompat
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 /**
  * H9: a tone stepper starts the tone, the distance stepper starts the searching pattern,

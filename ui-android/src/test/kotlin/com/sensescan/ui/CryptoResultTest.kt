@@ -7,13 +7,13 @@ import com.sensescan.guidance.content.CryptoRequest
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.wording.OutcomeKeys
 import com.sensescan.scanner.BarcodeFormatName
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Crypto payment links: the sentence names the network and the address only by its
@@ -27,9 +27,14 @@ class CryptoResultTest {
     private val resources get() = ApplicationProvider.getApplicationContext<Application>().resources
 
     private val btc = ScannedContent.CryptoPayment(
-        network = CryptoNetwork.BITCOIN, request = CryptoRequest.PAYMENT,
-        address = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", addressValid = true,
-        amount = "0.001", label = "Cafe Luna", message = "Order 12", requestHost = null,
+        network = CryptoNetwork.BITCOIN,
+        request = CryptoRequest.PAYMENT,
+        address = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+        addressValid = true,
+        amount = "0.001",
+        label = "Cafe Luna",
+        message = "Order 12",
+        requestHost = null,
     )
 
     private fun sentence(content: ScannedContent) = contentDescriptionFor(resources, content, BarcodeFormatName.QR_CODE)

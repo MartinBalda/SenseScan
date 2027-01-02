@@ -22,6 +22,13 @@ import com.sensescan.ui.lookup.HttpResponse
 import com.sensescan.ui.lookup.HttpTransport
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.productCacheFile
+import java.util.concurrent.Executor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -31,13 +38,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 import org.robolectric.shadows.ShadowTextToSpeech
-import java.util.concurrent.Executor
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /**
  * M1: the result text is selectable and both result screens offer "Copy", which puts

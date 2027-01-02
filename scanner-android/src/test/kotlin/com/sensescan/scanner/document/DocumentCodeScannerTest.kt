@@ -5,10 +5,6 @@ import com.sensescan.scanner.BitmapCodeScanner
 import com.sensescan.scanner.BitmapUnavailableException
 import com.sensescan.scanner.DecodedBarcode
 import com.sensescan.scanner.decodeWithZxing
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -18,6 +14,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -26,10 +26,12 @@ class DocumentCodeScannerTest {
 
     private class FakePdf(override val pageCount: Int) : PdfPages {
         override fun render(index: Int): Bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+
         override fun close() = Unit
     }
 
     private val pdfSource = DocumentFixtures.source(DocumentFixtures.text("%PDF"), "application/pdf")
+
     private fun code(value: String, format: Int = 256) = DecodedBarcode(rawValue = value, format = format)
 
     private fun scannerOf(pdfPages: Int, reads: (Int) -> List<DecodedBarcode>): Pair<DocumentCodeScanner, MutableList<Int>> {

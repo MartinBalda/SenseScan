@@ -1,6 +1,5 @@
 package com.sensescan.guidance.content
 
-
 private val EPC_AMOUNT = Regex("""EUR([0-9]{1,9}(\.[0-9]{1,2})?)""")
 private val BIC = Regex("""[A-Z0-9]{8}([A-Z0-9]{3})?""")
 private val PURPOSE = Regex("""[A-Z]{1,4}""")
@@ -109,7 +108,9 @@ private fun epcTextOf(text: String, charset: Int): String? {
     val bytesAreLatin1 = text.all { it.code <= 0xFF }
     return when (charset) {
         1 -> if (bytesAreLatin1) utf8OrNull(latin1BytesOf(text)) ?: text else text
+
         2 -> text
+
         3, 4, 5, 6, 8 -> {
             val part = when (charset) {
                 3 -> 2
@@ -120,6 +121,7 @@ private fun epcTextOf(text: String, charset: Int): String? {
             }
             if (bytesAreLatin1) iso8859OrNull(latin1BytesOf(text), part) else text
         }
+
         else -> null
     }
 }

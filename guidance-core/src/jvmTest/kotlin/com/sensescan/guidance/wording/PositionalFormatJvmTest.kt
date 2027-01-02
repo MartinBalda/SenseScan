@@ -55,7 +55,9 @@ class PositionalFormatJvmTest {
         repeat(random.nextInt(1, 7)) {
             when (random.nextInt(4)) {
                 0 -> append(samples[random.nextInt(samples.size)].replace("%", "%%"))
+
                 1 -> append("%%")
+
                 else -> {
                     val index = random.nextInt(args.size)
                     val integer = args[index] == null || args[index] is Int || args[index] is Long

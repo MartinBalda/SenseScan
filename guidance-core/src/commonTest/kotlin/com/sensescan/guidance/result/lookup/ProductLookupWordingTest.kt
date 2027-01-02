@@ -311,8 +311,10 @@ class ProductLookupWordingTest {
     fun `the warnings of the package are a detail line before the source`() {
         assertEquals(
             listOf(
-                "Producto: Jugo de naranja", "Cantidad: 750 mililitros",
-                "Advertencias del envase: exceso en sodio, exceso en azúcares", "Fuente: GS1 Argentina",
+                "Producto: Jugo de naranja",
+                "Cantidad: 750 mililitros",
+                "Advertencias del envase: exceso en sodio, exceso en azúcares",
+                "Fuente: GS1 Argentina",
             ),
             productLookupDetailLines(spanish, juice),
         )

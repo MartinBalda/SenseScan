@@ -22,13 +22,6 @@ import com.sensescan.ui.lookup.HttpTransport
 import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.personalLabelsFile
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowDialog
-import org.robolectric.shadows.ShadowTextToSpeech
 import java.net.UnknownHostException
 import java.util.concurrent.Executor
 import kotlin.test.Test
@@ -37,6 +30,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowTextToSpeech
 
 /**
  * Personal labels on [ScanActivity]: when "Save a name" is offered, the accessible dialog, the
@@ -50,6 +50,7 @@ class ScanActivityPersonalLabelTest {
     /** With no [response] it fails as a phone with no internet does. */
     private class FakeTransport(private val response: HttpResponse?) : HttpTransport {
         var calls = 0
+
         override fun fetch(url: String): HttpResponse {
             calls++
             return response ?: throw UnknownHostException()
@@ -104,9 +105,8 @@ class ScanActivityPersonalLabelTest {
 
     private fun dialog() = ShadowDialog.getLatestDialog() as AlertDialog
 
-    private fun details(activity: ScanActivity): List<String> {
-        return activity.shownDetailLines()
-    }
+    private fun details(activity: ScanActivity): List<String> =
+        activity.shownDetailLines()
 
     private fun status(activity: ScanActivity) = activity.findViewById<TextView>(R.id.personalLabelStatus)
 

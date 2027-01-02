@@ -19,18 +19,18 @@ import com.sensescan.ui.lookup.HttpTransport
 import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.personalLabelsFile
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.android.controller.ActivityController
-import org.robolectric.annotation.Config
 import java.util.concurrent.Executor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
 
 /**
  * "Scan the package text" on the image result screen: only for an image with a readable Uri (not a

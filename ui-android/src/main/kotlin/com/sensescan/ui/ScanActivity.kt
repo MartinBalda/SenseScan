@@ -45,9 +45,9 @@ import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.ProductLookupResult
 import com.sensescan.ui.lookup.medicineLeafletLink
+import com.sensescan.ui.lookup.personalLabelsFile
 import com.sensescan.ui.lookup.productDescriptionFor
 import com.sensescan.ui.lookup.productLookupDetailLines
-import com.sensescan.ui.lookup.personalLabelsFile
 import com.sensescan.ui.lookup.productLookupSpokenTextFor
 import com.sensescan.ui.lookup.productNameFor
 
@@ -123,7 +123,9 @@ class ScanActivity : AppCompatActivity() {
     /** Internal (rather than private) only so a Robolectric test can substitute a fake client. */
     internal var lookupClient: ProductLookupClient
         get() = productLookup.client
-        set(client) { productLookup.client = client }
+        set(client) {
+            productLookup.client = client
+        }
 
     /** What "Open" in the open-link dialog runs: PDF links are downloaded and read in-app, the rest go to the browser. */
     internal lateinit var pdfLinkFlow: PdfLinkFlow
@@ -131,7 +133,9 @@ class ScanActivity : AppCompatActivity() {
     /** M4 seam: the frame to freeze when a read is accepted. A test supplies a bitmap, since Robolectric draws no camera frame. */
     internal var capturePreviewFrame: () -> Bitmap?
         get() = preview.captureFrame
-        set(capture) { preview.captureFrame = capture }
+        set(capture) {
+            preview.captureFrame = capture
+        }
 
     /** The tone, the vibration and which feedback channels are on; internal only so a test can ask. */
     internal lateinit var signals: ScanSignals

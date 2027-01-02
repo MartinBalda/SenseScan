@@ -26,12 +26,14 @@ internal fun documentProgressText(resources: Resources, progress: DocumentProgre
             } else {
                 resources.wordingText(DocumentKeys.progressPageNoTotal, position)
             }
+
         is DocumentLocation.Slide ->
             if (total != null) {
                 resources.wordingText(DocumentKeys.progressSlide, position, total)
             } else {
                 resources.wordingText(DocumentKeys.progressSlideNoTotal, position)
             }
+
         is DocumentLocation.EmbeddedImage ->
             if (total != null) {
                 resources.wordingText(DocumentKeys.progressImage, position, total)
@@ -71,7 +73,9 @@ internal fun documentNoCodeMessage(resources: Resources, itemsScanned: Int, hasF
  */
 internal fun documentLimitNote(resources: Resources, limit: DocumentLimit?, itemsCovered: Int): String? = when (limit) {
     null -> null
+
     DocumentLimit.Pages -> resources.wordingQuantityText(DocumentKeys.limitPages, itemsCovered, itemsCovered)
+
     DocumentLimit.Images, DocumentLimit.TotalSize ->
         resources.wordingQuantityText(DocumentKeys.limitImages, itemsCovered, itemsCovered)
 }

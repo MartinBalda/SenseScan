@@ -1,6 +1,5 @@
 package com.sensescan.guidance.content
 
-
 private val BIP21_NETWORKS = mapOf(
     "bitcoin" to CryptoNetwork.BITCOIN,
     "litecoin" to CryptoNetwork.LITECOIN,
@@ -41,6 +40,7 @@ private fun queryOf(rest: String): Map<String, String> {
 
 private const val MAX_AMOUNT_INTEGER_DIGITS = 15
 private const val MAX_AMOUNT_DECIMALS = 18
+
 /** Wei to ether is a scale change of 18 on the same unscaled digits, never a multiplication. */
 private const val WEI_PER_ETHER_DECIMALS = 18
 

@@ -61,8 +61,14 @@ class PdfDownloadTest {
 
     @Test
     fun `only downloads older than a day are pruned, never the one just made`() {
-        val old = File(dir, "old").apply { mkdirs(); File(this, "a.pdf").writeBytes(pdfBytes) }
-        val recent = File(dir, "recent").apply { mkdirs(); File(this, "b.pdf").writeBytes(pdfBytes) }
+        val old = File(dir, "old").apply {
+            mkdirs()
+            File(this, "a.pdf").writeBytes(pdfBytes)
+        }
+        val recent = File(dir, "recent").apply {
+            mkdirs()
+            File(this, "b.pdf").writeBytes(pdfBytes)
+        }
         val now = System.currentTimeMillis()
         old.setLastModified(now - 2 * 24 * 60 * 60 * 1000L)
         File(old, "a.pdf").setLastModified(now - 2 * 24 * 60 * 60 * 1000L)
@@ -79,7 +85,13 @@ class PdfDownloadTest {
     fun `a download cancelled before it starts never opens the connection`() {
         var opened = false
 
-        val result = download(PdfSource { opened = true; PdfStream(null, ByteArrayInputStream(pdfBytes)) }, cancelled = { true })
+        val result = download(
+            PdfSource {
+                opened = true
+                PdfStream(null, ByteArrayInputStream(pdfBytes))
+            },
+            cancelled = { true }
+        )
 
         assertEquals(PdfDownloadResult.Cancelled, result)
         assertFalse(opened)
@@ -90,10 +102,18 @@ class PdfDownloadTest {
         var cancelNow = false
         var closed = false
         val stream = object : ByteArrayInputStream(pdfBytes) {
-            override fun close() { closed = true }
+            override fun close() {
+                closed = true
+            }
         }
 
-        val result = download(PdfSource { cancelNow = true; PdfStream(null, stream) }, cancelled = { cancelNow })
+        val result = download(
+            PdfSource {
+                cancelNow = true
+                PdfStream(null, stream)
+            },
+            cancelled = { cancelNow }
+        )
 
         assertEquals(PdfDownloadResult.Cancelled, result)
         assertTrue(closed)
@@ -133,10 +153,19 @@ class PdfDownloadTest {
         val opening = download(PdfSource { throw IOException("down") })
         val reading = download(
             PdfSource {
-                PdfStream(null, object : InputStream() {
-                    private var sent = false
-                    override fun read(): Int = if (!sent) { sent = true; '%'.code } else throw IOException("reset")
-                })
+                PdfStream(
+                    null,
+                    object : InputStream() {
+                        private var sent = false
+
+                        override fun read(): Int = if (!sent) {
+                            sent = true
+                            '%'.code
+                        } else {
+                            throw IOException("reset")
+                        }
+                    }
+                )
             },
         )
 

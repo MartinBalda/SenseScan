@@ -4,6 +4,7 @@ import com.sensescan.guidance.content.ScannedContent.HealthCard
 import com.sensescan.guidance.content.ScannedContent.HealthCardIssuer
 
 private const val ONTARIO_HEADER = "@ON HC"
+
 /** The only layout observed; another version may move the fields, so it is never read with these offsets. */
 private const val ONTARIO_VERSION = "@ON HC01.1"
 
@@ -60,6 +61,7 @@ fun parseCanadianHealthCard(raw: String): HealthCard? = parseOntario(raw) ?: par
 
 private fun parseOntario(raw: String): HealthCard? {
     if (!raw.startsWith(ONTARIO_VERSION) || raw.length < ONTARIO_BLOCK_LENGTH) return null
+
     fun field(range: IntRange) = raw.substring(range.first, range.last + 1)
 
     val cardNumber = field(ONTARIO_CARD_NUMBER).takeIf { CARD_NUMBER.matches(it) } ?: return null

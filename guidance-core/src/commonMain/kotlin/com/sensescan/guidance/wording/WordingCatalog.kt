@@ -115,8 +115,10 @@ class WordingCatalog(
 
         for (language in languages) {
             val table = tables[language] ?: continue
-            (table.phrases.keys.filter { it !in phraseKeys }.map { it.id } +
-                table.plurals.keys.filter { it !in pluralKeys }.map { it.id })
+            (
+                table.phrases.keys.filter { it !in phraseKeys }.map { it.id } +
+                    table.plurals.keys.filter { it !in pluralKeys }.map { it.id }
+                )
                 .forEach { add("$it in ${language.tag} is not a listed key") }
         }
     }

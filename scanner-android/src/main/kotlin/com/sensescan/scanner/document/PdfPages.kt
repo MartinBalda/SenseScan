@@ -210,4 +210,3 @@ internal class AndroidPdfOpener(private val targetSide: Int = DocumentLimits.PDF
         }
     }
 }
-

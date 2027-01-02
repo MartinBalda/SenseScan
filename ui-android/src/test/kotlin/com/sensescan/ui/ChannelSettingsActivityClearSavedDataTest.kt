@@ -8,16 +8,10 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.test.core.app.ApplicationProvider
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowDialog
 import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.ProductCache
-import com.sensescan.ui.lookup.personalLabelsFile
 import com.sensescan.ui.lookup.ProductLookupResult
+import com.sensescan.ui.lookup.personalLabelsFile
 import com.sensescan.ui.lookup.productCacheFile
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,6 +19,12 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * "Clear saved data" on [ChannelSettingsActivity]: a button (an action, not a link), a
@@ -131,7 +131,10 @@ class ChannelSettingsActivityClearSavedDataTest {
     @Test
     fun `confirming also deletes the downloaded PDFs, and cancelling keeps them`() {
         val activity = activity()
-        val pdf = java.io.File(activity.cacheDir, "pdf/7f1c/leaflet.pdf").apply { parentFile?.mkdirs(); writeText("%PDF-1.4") }
+        val pdf = java.io.File(activity.cacheDir, "pdf/7f1c/leaflet.pdf").apply {
+            parentFile?.mkdirs()
+            writeText("%PDF-1.4")
+        }
 
         activity.findViewById<Button>(R.id.clearSavedDataButton).performClick()
         (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()

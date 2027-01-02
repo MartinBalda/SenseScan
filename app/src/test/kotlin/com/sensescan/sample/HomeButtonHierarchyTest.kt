@@ -7,16 +7,16 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The button hierarchy on the home screen: one primary,
@@ -48,6 +48,7 @@ abstract class HomeButtonHierarchyContract internal constructor(private val p: P
     @Test
     fun `the home children read in the agreed order, which is also the visual order`() {
         val order = ArrayList<Int>()
+
         fun walk(view: View) {
             if (view.id != View.NO_ID) order += view.id
             if (view is ViewGroup) (0 until view.childCount).forEach { walk(view.getChildAt(it)) }

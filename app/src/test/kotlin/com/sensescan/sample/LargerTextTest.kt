@@ -5,12 +5,12 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * L1 and L2 in the sample app: body and button text are 16sp and every toolbar grows with
@@ -37,8 +37,12 @@ class LargerTextTest {
 
         assertEquals(20f, activity.findViewById<Button>(R.id.liveGuidanceButton).sizeInSp())
         listOf(
-            R.id.imageScanButton, R.id.clipboardImageButton, R.id.practiceButton,
-            R.id.channelSettingsButton, R.id.helpButton, R.id.aboutButton,
+            R.id.imageScanButton,
+            R.id.clipboardImageButton,
+            R.id.practiceButton,
+            R.id.channelSettingsButton,
+            R.id.helpButton,
+            R.id.aboutButton,
         ).forEach { id ->
             assertEquals(16f, activity.findViewById<Button>(id).sizeInSp(), activity.resources.getResourceEntryName(id))
         }
@@ -70,8 +74,12 @@ class LargerTextTest {
     @Test
     fun `every app toolbar grows with its title`() {
         listOf(
-            MainActivity::class.java, PracticeActivity::class.java, HelpActivity::class.java, GuideTopicActivity::class.java,
-            FirstStepsActivity::class.java, AboutActivity::class.java,
+            MainActivity::class.java,
+            PracticeActivity::class.java,
+            HelpActivity::class.java,
+            GuideTopicActivity::class.java,
+            FirstStepsActivity::class.java,
+            AboutActivity::class.java,
         ).forEach { type ->
             val toolbar = open(type).findViewById<Toolbar>(R.id.toolbar)
 
@@ -87,6 +95,7 @@ class LargerTextTest {
             )
         }
     }
+
     @Test
     fun `first steps text is in sp, the title 24sp, each step heading 18sp and the buttons 16sp and 20sp`() {
         val activity = firstSteps(firstLaunch = true)

@@ -2,11 +2,11 @@ package com.sensescan.ui
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /** The wording shared by the ARCA, EPC, Swiss QR-bill and Chilean results is pinned per currency code. */
 @RunWith(RobolectricTestRunner::class)

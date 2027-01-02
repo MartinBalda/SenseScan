@@ -8,12 +8,12 @@ import com.sensescan.guidance.content.holdsFreeText
 import com.sensescan.guidance.wording.WordingLanguage
 import com.sensescan.scanner.BarcodeFormatName
 import com.sensescan.scanner.holdsFreeText
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** The Android edge of the core result wording. */
 @RunWith(RobolectricTestRunner::class)

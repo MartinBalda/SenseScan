@@ -1,10 +1,10 @@
 package com.sensescan.sample
 
+import kotlin.test.Test
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertTrue
 
 /**
  * "The result" topic of the in-app guide lists the kinds of code SenseScan reads, in both

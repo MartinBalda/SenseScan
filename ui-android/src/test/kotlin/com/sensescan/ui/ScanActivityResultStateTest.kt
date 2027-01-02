@@ -8,11 +8,15 @@ import android.speech.tts.TextToSpeech
 import android.view.View
 import android.widget.Button
 import android.widget.Switch
-import androidx.test.core.app.ApplicationProvider
 import androidx.camera.view.PreviewView
+import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.channels.GuidanceChannels
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.scanner.BarcodeFormatName
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -21,10 +25,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /**
  * Once a scan has finished the camera is off, so "Torch" and "Sounds" mean nothing and
@@ -68,8 +68,11 @@ class ScanActivityResultStateTest {
     )
 
     private fun torch(activity: ScanActivity) = activity.findViewById<Switch>(R.id.torchSwitch)
+
     private fun sounds(activity: ScanActivity) = activity.findViewById<Switch>(R.id.soundsSwitch)
+
     private fun scanAgain(activity: ScanActivity) = activity.findViewById<Button>(R.id.scanAgainButton)
+
     private fun preview(activity: ScanActivity) = activity.findViewById<PreviewView>(R.id.previewView)
 
     @Test

@@ -1,8 +1,5 @@
 package com.sensescan.ui.lookup
 
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.URL
@@ -13,6 +10,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** One POST a [Gs1FakeTransport] saw. */
 private class Post(val url: String, val headers: Map<String, String>, val body: String)
@@ -45,7 +45,10 @@ class Gs1ArgentinaApiTest {
     private var now = 1_000_000L
     private val pauses = mutableListOf<Long>()
     private val credentials = Gs1Credentials(BASE, "the-user", "p&ss word")
-    private val api = Gs1ArgentinaApi(transport, credentials, nowMillis = { now }, pause = { pauses.add(it); now += it })
+    private val api = Gs1ArgentinaApi(transport, credentials, nowMillis = { now }, pause = {
+        pauses.add(it)
+        now += it
+    })
 
     private fun token(access: String = "tok-1", expiresIn: Long = 86399) =
         HttpResponse(200, """{"access_token":"$access","token_type":"bearer","expires_in":$expiresIn}""")

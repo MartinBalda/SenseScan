@@ -1,12 +1,12 @@
 package com.sensescan.ui.lookup
 
-import com.sensescan.guidance.result.lookup.canonicalLabelKey
 import android.content.Context
-import org.json.JSONArray
-import org.json.JSONObject
+import com.sensescan.guidance.result.lookup.canonicalLabelKey
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** One saved product and the epoch day it was looked up on. Never a time of day. */
 internal data class CachedProduct(val product: ProductLookupResult.Resolved, val epochDay: Long)
@@ -128,6 +128,7 @@ internal class ProductCache(private val file: File, private val maxEntries: Int 
                 put(TYPE, product.productType.apiValue)
                 if (product.packageWarnings.isNotEmpty()) put(WARNINGS, JSONArray(product.packageWarnings.map { it.code }))
             }
+
             is ProductLookupResult.MedicineFound -> {
                 put(KIND, KIND_MEDICINE)
                 put(NAME, product.name)

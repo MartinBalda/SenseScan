@@ -22,8 +22,11 @@ internal enum class ImageScanOutcome { READING, NONE, FAILURE, ONE, SEVERAL, NO_
  */
 internal fun imageScanBackOutIntentFor(resources: Resources, outcome: ImageScanOutcome): Intent? = when (outcome) {
     ImageScanOutcome.ONE -> readNotUsedIntent()
+
     ImageScanOutcome.FAILURE -> scanErrorFor(resources, ScanErrorReason.IMAGE_UNREADABLE).let { ScanContract.errorIntent(it.reason, it.message) }
+
     ImageScanOutcome.NONE -> scanErrorFor(resources, ScanErrorReason.NO_CODE_FOUND).let { ScanContract.errorIntent(it.reason, it.message) }
+
     // A user-state condition, not a failure: backing out is a plain cancellation.
     ImageScanOutcome.NO_CLIPBOARD_IMAGE,
     ImageScanOutcome.READING, ImageScanOutcome.SEVERAL, ImageScanOutcome.CHOOSING, ImageScanOutcome.CANCELLED -> null
@@ -76,6 +79,7 @@ internal fun imageScanUsedResult(
  */
 internal fun outcomeAfterEmptyPaste(current: ImageScanOutcome?): ImageScanOutcome? = when (current) {
     null, ImageScanOutcome.READING, ImageScanOutcome.NO_CLIPBOARD_IMAGE -> ImageScanOutcome.NO_CLIPBOARD_IMAGE
+
     ImageScanOutcome.NONE, ImageScanOutcome.FAILURE, ImageScanOutcome.ONE, ImageScanOutcome.SEVERAL,
     ImageScanOutcome.CHOOSING, ImageScanOutcome.CANCELLED -> null
 }

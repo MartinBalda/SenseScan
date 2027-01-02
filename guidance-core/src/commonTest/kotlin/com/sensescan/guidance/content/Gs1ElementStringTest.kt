@@ -280,7 +280,6 @@ class Gs1ElementStringTest {
         assertNull(product?.nationalMedicineCode)
     }
 
-
     // -- Weight and price (GS1 DataBar Expanded on weighed food) ----------------------------
 
     private val freshGtin = "09521234543213" // valid check digit; the tester's DataBar Expanded image

@@ -4,12 +4,12 @@ import android.content.Context
 import com.sensescan.guidance.result.lookup.PersonalLabelRules
 import com.sensescan.guidance.result.lookup.PersonalLabelSave
 import com.sensescan.guidance.result.lookup.canonicalLabelKey
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * The private file the user's own product names live in, next to the product cache in
@@ -61,8 +61,11 @@ internal class PersonalLabelStore(private val file: File, private val maxEntries
      * the file exists but cannot be read (nothing is rewritten then). */
     fun delete(digits: String): Boolean = synchronized(LOCK) {
         val entries = read() ?: return@synchronized false
-        if (!PersonalLabelRules.holds(entries, digits)) true
-        else write(PersonalLabelRules.deleted(entries, digits))
+        if (!PersonalLabelRules.holds(entries, digits)) {
+            true
+        } else {
+            write(PersonalLabelRules.deleted(entries, digits))
+        }
     }
 
     /** Deletes every label, by deleting the file. */
@@ -77,22 +80,26 @@ internal class PersonalLabelStore(private val file: File, private val maxEntries
      * The saved labels: empty for a missing or corrupt file, null when the file is there but could
      * not be read (an I/O error), so a write never rebuilds the file from names it did not see.
      */
-    private fun read(): List<Pair<String, String>>? = if (!file.exists()) emptyList() else try {
-        val array = JSONObject(file.readText(Charsets.UTF_8)).getJSONArray(LABELS)
-        (0 until array.length()).mapNotNull { index ->
-            array.optJSONObject(index)?.let { json ->
-                runCatching { json.getString(DIGITS) to json.getString(NAME) }.getOrNull()
-            }
-        }
-    } catch (_: IOException) {
-        null
-    } catch (_: Exception) {
+    private fun read(): List<Pair<String, String>>? = if (!file.exists()) {
         emptyList()
+    } else {
+        try {
+            val array = JSONObject(file.readText(Charsets.UTF_8)).getJSONArray(LABELS)
+            (0 until array.length()).mapNotNull { index ->
+                array.optJSONObject(index)?.let { json ->
+                    runCatching { json.getString(DIGITS) to json.getString(NAME) }.getOrNull()
+                }
+            }
+        } catch (_: IOException) {
+            null
+        } catch (_: Exception) {
+            emptyList()
+        }
     }
 
     /** Whether the file now holds [entries]; false when the write failed and the file is unchanged. */
-    private fun write(entries: List<Pair<String, String>>): Boolean {
-        return try {
+    private fun write(entries: List<Pair<String, String>>): Boolean =
+        try {
             val array = JSONArray()
             entries.forEach { (digits, name) -> array.put(JSONObject().put(DIGITS, digits).put(NAME, name)) }
             val temporary = temporaryFile()
@@ -103,7 +110,6 @@ internal class PersonalLabelStore(private val file: File, private val maxEntries
             // The caller reports it: a name that was not written must never be shown as saved.
             false
         }
-    }
 
     private fun temporaryFile() = File(file.parentFile, file.name + ".tmp")
 

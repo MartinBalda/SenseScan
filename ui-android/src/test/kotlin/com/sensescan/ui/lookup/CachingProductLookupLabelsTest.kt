@@ -3,14 +3,14 @@ package com.sensescan.ui.lookup
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.content.ScannedContent
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.concurrent.Executor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** A personal label wins over every lookup and makes no network request. */
 @RunWith(RobolectricTestRunner::class)
@@ -19,6 +19,7 @@ class CachingProductLookupLabelsTest {
 
     private class CountingTransport : HttpTransport {
         var calls = 0
+
         override fun fetch(url: String): HttpResponse {
             calls++
             return HttpResponse(200, """{"product":{"product_name":"Fanta"},"status":1}""")

@@ -1,12 +1,12 @@
 package com.sensescan.ui
 
 import androidx.appcompat.widget.Toolbar
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /** Settings names its up arrow with the library's own words, not AppCompat's ("Desplazarse hacia arriba"). */
 @RunWith(RobolectricTestRunner::class)

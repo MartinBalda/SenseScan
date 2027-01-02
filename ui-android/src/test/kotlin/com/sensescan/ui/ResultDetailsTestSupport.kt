@@ -31,6 +31,7 @@ private fun Activity.viewsIn(vararg containerIds: Int): List<TextView> = contain
  */
 internal fun Activity.readingOrder(): List<String> {
     val texts = mutableListOf<String>()
+
     fun walk(view: View) {
         if (view.visibility != View.VISIBLE) return
         when (view) {

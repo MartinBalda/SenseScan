@@ -13,11 +13,6 @@ import com.google.mlkit.common.sdkinternal.MlKitContext
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.scanner.BarcodeFormatName
 import com.sensescan.scanner.UprightImageDecoder
-import org.junit.Before
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.File
 import java.util.concurrent.Executor
 import kotlin.test.Test
@@ -27,6 +22,11 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import org.junit.Before
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The image screen shows a small thumbnail of the chosen image between its title and the
@@ -58,7 +58,12 @@ class ImageScanThumbnailTest {
         )
     }
 
-    private fun screen(decode: (Uri, Int) -> Bitmap? = { _, side -> requestedSides += side; bitmap }): ImageScanActivity {
+    private fun screen(
+        decode: (Uri, Int) -> Bitmap? = { _, side ->
+            requestedSides += side
+            bitmap
+        }
+    ): ImageScanActivity {
         val activity = Robolectric.buildActivity(ImageScanActivity::class.java).create().get()
         injectLoader(activity, decode)
         return activity
@@ -156,7 +161,10 @@ class ImageScanThumbnailTest {
         val decoded = mutableListOf<Uri>()
         val first = Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888)
         val second = Bitmap.createBitmap(12, 12, Bitmap.Config.ARGB_8888)
-        val activity = screen(decode = { source, _ -> decoded += source; if (source == uri) first else second })
+        val activity = screen(decode = { source, _ ->
+            decoded += source
+            if (source == uri) first else second
+        })
         activity.onImagePicked(uri)
         activity.onImagePicked(otherUri)
         finishDecode()

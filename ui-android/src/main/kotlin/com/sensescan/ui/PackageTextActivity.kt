@@ -1,7 +1,5 @@
 package com.sensescan.ui
 
-import com.sensescan.guidance.text.packageTextHintKey
-import com.sensescan.guidance.text.packageTextName
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -32,6 +30,8 @@ import com.sensescan.guidance.text.PackageTextStability
 import com.sensescan.guidance.text.TextOrientation
 import com.sensescan.guidance.text.TextReading
 import com.sensescan.guidance.text.findPackageExpiry
+import com.sensescan.guidance.text.packageTextHintKey
+import com.sensescan.guidance.text.packageTextName
 import com.sensescan.guidance.wording.PackageTextKeys
 import com.sensescan.guidance.wording.PhraseKey
 import com.sensescan.ui.lookup.PersonalLabelStore

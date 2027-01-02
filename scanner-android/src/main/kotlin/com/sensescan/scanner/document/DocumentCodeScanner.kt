@@ -153,7 +153,9 @@ class DocumentCodeScanner(
                         result.hasFormFields,
                     )
                 }
+
             is DocumentReadResult.Failed -> DocumentScanOutcome.Failed(result.failure)
+
             DocumentReadResult.Cancelled -> DocumentScanOutcome.Cancelled
         }
     }
@@ -189,6 +191,7 @@ class DocumentScanRunner(
         val flag = AtomicBoolean(false)
         cancelFlag = flag
         val run = ++currentRun
+
         fun current() = !closed && run == currentRun && !flag.get()
 
         try {

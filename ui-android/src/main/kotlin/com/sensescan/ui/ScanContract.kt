@@ -259,6 +259,7 @@ internal fun parseScanResultIntent(resultCode: Int, intent: Intent?): ScanResult
 /** [ScanResult.dni] from its extras, or null unless every required one is present and the dates are real. */
 private fun parseDni(intent: Intent): ScanDni? {
     fun text(key: String) = intent.getStringExtra(key)
+
     fun date(key: String) = text(key)?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
     return ScanDni(
         procedureNumber = text(ScanContract.EXTRA_DNI_PROCEDURE_NUMBER) ?: return null,

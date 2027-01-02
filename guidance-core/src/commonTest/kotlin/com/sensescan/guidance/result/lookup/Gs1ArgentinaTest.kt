@@ -51,10 +51,12 @@ class Gs1ArgentinaTest {
 
     @Test
     fun `the net content drops trailing zeros and keeps a real decimal`() {
-        fun quantityOf(content: String, unit: String) = (parseGs1Response(
-            200,
-            """{"Descripcion":"X","ContenidoNeto":$content,"UnidadMedida":"$unit","SOURCE":"S"}""",
-        ) as ProductLookupResult.Found).quantity
+        fun quantityOf(content: String, unit: String) = (
+            parseGs1Response(
+                200,
+                """{"Descripcion":"X","ContenidoNeto":$content,"UnidadMedida":"$unit","SOURCE":"S"}""",
+            ) as ProductLookupResult.Found
+            ).quantity
 
         assertEquals("1.5 litros", quantityOf("1.5000000", "(LT) LITROS"))
         assertEquals("200 gramos", quantityOf("200.0", "(GR) GRAMOS"))
@@ -178,10 +180,12 @@ class Gs1ArgentinaTest {
 
     @Test
     fun `the net content is read exactly whether sent as a number or as text`() {
-        fun quantityOf(content: String) = (parseGs1Response(
-            200,
-            """{"Descripcion":"X","ContenidoNeto":$content,"UnidadMedida":"(GR) GRAMOS","SOURCE":"S"}""",
-        ) as ProductLookupResult.Found).quantity
+        fun quantityOf(content: String) = (
+            parseGs1Response(
+                200,
+                """{"Descripcion":"X","ContenidoNeto":$content,"UnidadMedida":"(GR) GRAMOS","SOURCE":"S"}""",
+            ) as ProductLookupResult.Found
+            ).quantity
 
         assertEquals("250 gramos", quantityOf("\"250.00\""))
         assertEquals("0.25 gramos", quantityOf("2.5E-1"))
@@ -202,23 +206,34 @@ class Gs1ArgentinaTest {
 
     // -- the octagons of the package, in the shape the test environment sent on 2026-12-29 -------------
 
-    private fun warningsOf(octagons: String) = (parseGs1Response(
-        200,
-        """{"Descripcion":"JUGO","Marca":"GS1","SOURCE":"GS1 Argentina","Octogonos":$octagons}""",
-    ) as ProductLookupResult.Found).packageWarnings
+    private fun warningsOf(octagons: String) = (
+        parseGs1Response(
+            200,
+            """{"Descripcion":"JUGO","Marca":"GS1","SOURCE":"GS1 Argentina","Octogonos":$octagons}""",
+        ) as ProductLookupResult.Found
+        ).packageWarnings
 
     private fun octagon(description: String, active: String = "true") = """{"Id":1,"Descripcion":"$description","Activo":$active}"""
 
     @Test
     fun `the octagons of a product are read in one fixed order and only once`() {
         val all = listOf(
-            "ExcesoGrasasTotales", "ContieneEdulcorante", "ExcesoSodio", "ExcesoAzucar",
-            "ExcesoGrasasSaturadas", "ExcesoCalorias", "ExcesoSodio",
+            "ExcesoGrasasTotales",
+            "ContieneEdulcorante",
+            "ExcesoSodio",
+            "ExcesoAzucar",
+            "ExcesoGrasasSaturadas",
+            "ExcesoCalorias",
+            "ExcesoSodio",
         )
         assertEquals(
             listOf(
-                PackageWarning.EXCESS_SODIUM, PackageWarning.EXCESS_SUGARS, PackageWarning.EXCESS_SATURATED_FAT,
-                PackageWarning.EXCESS_TOTAL_FAT, PackageWarning.EXCESS_CALORIES, PackageWarning.SWEETENERS,
+                PackageWarning.EXCESS_SODIUM,
+                PackageWarning.EXCESS_SUGARS,
+                PackageWarning.EXCESS_SATURATED_FAT,
+                PackageWarning.EXCESS_TOTAL_FAT,
+                PackageWarning.EXCESS_CALORIES,
+                PackageWarning.SWEETENERS,
             ),
             warningsOf(all.joinToString(",", "[", "]") { octagon(it) }),
         )

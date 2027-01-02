@@ -7,15 +7,15 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.speech.SpeechSettings
+import java.util.Locale
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import java.util.Locale
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * A voice's engine travels with it. The renderer
@@ -57,8 +57,7 @@ class SpeechRendererEngineTest {
     }
 
     /** A bound engine whose process can die, as Phonon's did on the A21s. */
-    private class LosableTts(context: Context, listener: TextToSpeech.OnInitListener, engine: String?) :
-        TextToSpeech(context, listener, engine) {
+    private class LosableTts(context: Context, listener: TextToSpeech.OnInitListener, engine: String?) : TextToSpeech(context, listener, engine) {
         var lost = false
 
         /** A live engine that turns down a request, as one does for text over its input limit. */

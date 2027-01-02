@@ -12,9 +12,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
+import com.sensescan.ui.R as UiR
 import com.sensescan.ui.applySystemBarInsets
 import com.sensescan.ui.focusHeadingOnFirstEntry
-import com.sensescan.ui.R as UiR
 import kotlin.math.roundToInt
 
 /**
@@ -66,6 +66,7 @@ class FirstStepsActivity : GuideScreenActivity() {
     /** Puts each step before the container's last child, the "Get started" button, so it stays last. */
     private fun buildSteps(container: LinearLayout) {
         var position = 0
+
         fun add(view: View) = container.addView(view, position++)
         firstStepsContent().forEachIndexed { index, step ->
             add(stepHeading(index + 1, step))

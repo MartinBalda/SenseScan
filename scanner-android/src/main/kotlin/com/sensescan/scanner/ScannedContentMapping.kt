@@ -3,17 +3,17 @@ package com.sensescan.scanner
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.content.capped
-import com.sensescan.guidance.content.contentFromUntypedText
 import com.sensescan.guidance.content.cappedList
+import com.sensescan.guidance.content.contentFromUntypedText
 import com.sensescan.guidance.content.driverLicenseOf
 import com.sensescan.guidance.content.parseAamvaDriverLicense
+import com.sensescan.guidance.content.parseArcaInvoice
+import com.sensescan.guidance.content.parseCryptoPayment
+import com.sensescan.guidance.content.parseGs1DigitalLink
 import com.sensescan.guidance.content.parsePasskeySignIn
+import com.sensescan.guidance.content.parseSpainInvoice
 import com.sensescan.guidance.content.parseTwoFactorContent
 import com.sensescan.guidance.content.parseUpiContent
-import com.sensescan.guidance.content.parseCryptoPayment
-import com.sensescan.guidance.content.parseArcaInvoice
-import com.sensescan.guidance.content.parseSpainInvoice
-import com.sensescan.guidance.content.parseGs1DigitalLink
 import com.sensescan.guidance.content.webLinkOf
 import com.sensescan.guidance.content.withUpcEMark as coreWithUpcEMark
 import java.util.Calendar
@@ -224,9 +224,11 @@ fun scannedContentOf(
 
     Barcode.TYPE_PHONE ->
         fields.phoneNumber.nonBlank()?.let { ScannedContent.Phone(it) } ?: plainTextOrPayment(rawValue, currentYear)
+
     Barcode.TYPE_EMAIL ->
         fields.emailAddress.nonBlank()?.let { ScannedContent.Email(it, capped(fields.emailSubject), capped(fields.emailBody)) }
             ?: plainTextOrPayment(rawValue, currentYear)
+
     Barcode.TYPE_SMS ->
         fields.smsPhoneNumber.nonBlank()?.let { ScannedContent.Sms(it, capped(fields.smsMessage)) }
             ?: plainTextOrPayment(rawValue, currentYear)

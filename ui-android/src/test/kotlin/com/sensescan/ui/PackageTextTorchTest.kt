@@ -15,6 +15,10 @@ import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.text.RecognizedLine
 import com.sensescan.guidance.text.TextOrientation
 import com.sensescan.guidance.text.TextReading
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -23,10 +27,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /** The "Flashlight" switch of the package text screen: there while the camera looks for text, lit as the scan left it. */
 @RunWith(RobolectricTestRunner::class)
@@ -43,18 +43,24 @@ class PackageTextTorchTest {
         override fun whenCameraRuns(listener: (hasTorch: Boolean) -> Unit) {
             started = listener
         }
+
         override fun setTorch(on: Boolean) {
             lights.add(on)
         }
+
         override fun startCamera(owner: LifecycleOwner, previewView: PreviewView, onLines: (TextReading) -> Unit, onError: () -> Unit) {
             cameraLines = onLines
             cameraError = onError
         }
+
         override fun stopCamera() = Unit
+
         override fun readImage(uri: Uri, onLines: (TextReading) -> Unit, onError: () -> Unit) = Unit
+
         override fun close() = Unit
 
         fun cameraRuns(hasTorch: Boolean = true) = started(hasTorch)
+
         fun cameraFails() = cameraError()
 
         /** The same text enough times for it to settle. */

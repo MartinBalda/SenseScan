@@ -13,8 +13,10 @@ fun productLookupDigitsFor(content: ScannedContent): String? = if (isMedicineIde
     // Never a lookup, hence never a cached result or a "not found" line, for a medicine: food
     // data about it would be wrong and dangerous. See isMedicineIdentifier.
     null
-} else when (content) {
-    is ScannedContent.ProductNumber -> content.gtinDigits()
-    is ScannedContent.Gs1Product -> content.gtin
-    else -> null
+} else {
+    when (content) {
+        is ScannedContent.ProductNumber -> content.gtinDigits()
+        is ScannedContent.Gs1Product -> content.gtin
+        else -> null
+    }
 }

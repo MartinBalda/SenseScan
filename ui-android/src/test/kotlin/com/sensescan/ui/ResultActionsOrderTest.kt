@@ -19,17 +19,17 @@ import com.sensescan.ui.lookup.HttpTransport
 import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.personalLabelsFile
+import java.util.concurrent.Executor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import java.util.concurrent.Executor
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 /**
  * A single result puts its primary action right after the sentence (Primary style), then
@@ -165,9 +165,12 @@ class ResultActionsOrderTest {
 
         assertEquals(
             listOf(
-                "Scan again", "Read details",
-                "Save a name for this product", "Scan the package text",
-                "Accept and go back", "Copy",
+                "Scan again",
+                "Read details",
+                "Save a name for this product",
+                "Scan the package text",
+                "Accept and go back",
+                "Copy",
             ),
             activity.actions(),
         )
@@ -250,6 +253,7 @@ class ResultActionsOrderTest {
 
     private fun Activity.buttonsLabelled(label: String): List<Button> {
         val found = mutableListOf<Button>()
+
         fun walk(view: View) {
             if (view is Button && view.visibility == View.VISIBLE && view.text.toString() == label) found.add(view)
             if (view is ViewGroup && view.visibility == View.VISIBLE) (0 until view.childCount).forEach { walk(view.getChildAt(it)) }

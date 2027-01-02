@@ -14,12 +14,6 @@ import com.sensescan.ui.links.MAX_PDF_BYTES
 import com.sensescan.ui.links.PdfSource
 import com.sensescan.ui.links.PdfStream
 import com.sensescan.ui.links.authorityOf
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowDialog
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -30,6 +24,12 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * The PDF flow behind "Open" in the open-link dialog: a modal dialog with a heading title and a
@@ -61,13 +61,18 @@ class PdfLinkFlowTest {
     ) {
         val browserOpened = mutableListOf<String>()
         val probed = mutableListOf<String>()
+
         /** Runs inside the probe, i.e. while the background work is in flight. */
         var duringProbe: () -> Unit = {}
         val work = mutableListOf<Runnable>()
         val flow = PdfLinkFlow(
             activity = activity,
             openInBrowser = { browserOpened.add(it) },
-            probe = { probed.add(it); duringProbe(); target },
+            probe = {
+                probed.add(it)
+                duringProbe()
+                target
+            },
             source = source,
             // Robolectric cannot map this machine's cache path (non-ASCII user folder) through FileProvider.
             contentUriFor = { file -> Uri.parse("content://${authorityOf(activity)}/sensescan_pdf/${file.name}") },
@@ -97,7 +102,9 @@ class PdfLinkFlowTest {
     private fun dialog(): AlertDialog = ShadowDialog.getLatestDialog() as AlertDialog
 
     private fun AlertDialog.message() = findViewById<TextView>(android.R.id.message)!!.text.toString()
+
     private fun AlertDialog.title() = findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString()
+
     private fun AlertDialog.visibleButtons() =
         listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEUTRAL, AlertDialog.BUTTON_NEGATIVE)
             .map { getButton(it) }
@@ -262,7 +269,10 @@ class PdfLinkFlowTest {
     @Test
     fun `saving to Downloads shows and announces the result`() {
         val saved = mutableListOf<String>()
-        val h = noReaderHarness { file -> saved.add(file.name); true }
+        val h = noReaderHarness { file ->
+            saved.add(file.name)
+            true
+        }
 
         h.flow.open(url)
         h.settle()
@@ -320,7 +330,14 @@ class PdfLinkFlowTest {
     fun `cancel while the link is checked means no download is ever started`() {
         val activity = host()
         var opens = 0
-        val h = Harness(activity, LinkTarget.Pdf(pdfUrl, null), PdfSource { opens++; PdfStream(null, ByteArrayInputStream(pdfBytes)) })
+        val h = Harness(
+            activity,
+            LinkTarget.Pdf(pdfUrl, null),
+            PdfSource {
+                opens++
+                PdfStream(null, ByteArrayInputStream(pdfBytes))
+            }
+        )
         h.duringProbe = { h.flow.cancel() }
 
         h.flow.open(url)
@@ -336,9 +353,21 @@ class PdfLinkFlowTest {
     fun `a newer open while the first link is checked stops the first download`() {
         val activity = host()
         val opened = mutableListOf<String>()
-        val h = Harness(activity, LinkTarget.Pdf(pdfUrl, null), PdfSource { opened.add(it); PdfStream(null, ByteArrayInputStream(pdfBytes)) })
+        val h = Harness(
+            activity,
+            LinkTarget.Pdf(pdfUrl, null),
+            PdfSource {
+                opened.add(it)
+                PdfStream(null, ByteArrayInputStream(pdfBytes))
+            }
+        )
         var first = true
-        h.duringProbe = { if (first) { first = false; h.flow.open("https://two.example/") } }
+        h.duringProbe = {
+            if (first) {
+                first = false
+                h.flow.open("https://two.example/")
+            }
+        }
 
         h.flow.open(url)
         h.settle()

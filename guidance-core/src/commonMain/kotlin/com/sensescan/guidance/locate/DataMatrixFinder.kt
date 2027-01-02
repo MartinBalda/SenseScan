@@ -61,15 +61,19 @@ internal class DataMatrixFinder(private val minContrast: Int) {
     private fun busyCells(image: Gray, columns: Int, rows: Int): BooleanArray {
         val busy = BooleanArray(columns * rows)
         val area = (CELL * CELL).toFloat()
-        for (row in 0 until rows) for (column in 0 until columns) {
-            var energy = 0L
-            for (y in row * CELL until (row + 1) * CELL) for (x in column * CELL until (column + 1) * CELL) {
-                val here = image.at(x, y)
-                val gx = image.at(x + 1, y) - here
-                val gy = image.at(x, y + 1) - here
-                energy += gx * gx + gy * gy
+        for (row in 0 until rows) {
+            for (column in 0 until columns) {
+                var energy = 0L
+                for (y in row * CELL until (row + 1) * CELL) {
+                    for (x in column * CELL until (column + 1) * CELL) {
+                        val here = image.at(x, y)
+                        val gx = image.at(x + 1, y) - here
+                        val gy = image.at(x, y + 1) - here
+                        energy += gx * gx + gy * gy
+                    }
+                }
+                busy[row * columns + column] = energy / area >= MIN_ENERGY
             }
-            busy[row * columns + column] = energy / area >= MIN_ENERGY
         }
         return busy
     }
@@ -89,11 +93,13 @@ internal class DataMatrixFinder(private val minContrast: Int) {
                 members += cell
                 val cx = cell % columns
                 val cy = cell / columns
-                for (ny in max(cy - REACH, 0)..min(cy + REACH, rows - 1)) for (nx in max(cx - REACH, 0)..min(cx + REACH, columns - 1)) {
-                    val next = ny * columns + nx
-                    if (!busy[next] || seen[next]) continue
-                    seen[next] = true
-                    queue.addLast(next)
+                for (ny in max(cy - REACH, 0)..min(cy + REACH, rows - 1)) {
+                    for (nx in max(cx - REACH, 0)..min(cx + REACH, columns - 1)) {
+                        val next = ny * columns + nx
+                        if (!busy[next] || seen[next]) continue
+                        seen[next] = true
+                        queue.addLast(next)
+                    }
                 }
             }
             if (members.size >= MIN_REGION_CELLS) result += members.toIntArray()
@@ -114,26 +120,28 @@ internal class DataMatrixFinder(private val minContrast: Int) {
             centerX += left + CELL / 2f
             centerY += top + CELL / 2f
             // Every second pixel each way: enough for the levels and the axes, at a quarter of the cost.
-            for (y in top until top + CELL step 2) for (x in left until left + CELL step 2) {
-                levels[image.at(x, y)]++
-                // Differences 4 px apart summed over 5 lines, so a turned edge's pixel steps,
-                // each only across or down, average out to the edge's own direction.
-                var gxSum = 0
-                var gySum = 0
-                for (k in -2..2) {
-                    gxSum += image.at((x + 2).coerceAtMost(image.width - 1), (y + k).coerceIn(0, image.height - 1)) -
-                        image.at((x - 2).coerceAtLeast(0), (y + k).coerceIn(0, image.height - 1))
-                    gySum += image.at((x + k).coerceIn(0, image.width - 1), (y + 2).coerceAtMost(image.height - 1)) -
-                        image.at((x + k).coerceIn(0, image.width - 1), (y - 2).coerceAtLeast(0))
+            for (y in top until top + CELL step 2) {
+                for (x in left until left + CELL step 2) {
+                    levels[image.at(x, y)]++
+                    // Differences 4 px apart summed over 5 lines, so a turned edge's pixel steps,
+                    // each only across or down, average out to the edge's own direction.
+                    var gxSum = 0
+                    var gySum = 0
+                    for (k in -2..2) {
+                        gxSum += image.at((x + 2).coerceAtMost(image.width - 1), (y + k).coerceIn(0, image.height - 1)) -
+                            image.at((x - 2).coerceAtLeast(0), (y + k).coerceIn(0, image.height - 1))
+                        gySum += image.at((x + k).coerceIn(0, image.width - 1), (y + 2).coerceAtMost(image.height - 1)) -
+                            image.at((x + k).coerceIn(0, image.width - 1), (y - 2).coerceAtLeast(0))
+                    }
+                    val gx = gxSum.toDouble()
+                    val gy = gySum.toDouble()
+                    val magnitude = gx * gx + gy * gy
+                    if (magnitude == 0.0) continue
+                    val a = gx * gx - gy * gy
+                    val b = 2.0 * gx * gy
+                    sumCos += (a * a - b * b) / magnitude
+                    sumSin += 2.0 * a * b / magnitude
                 }
-                val gx = gxSum.toDouble()
-                val gy = gySum.toDouble()
-                val magnitude = gx * gx + gy * gy
-                if (magnitude == 0.0) continue
-                val a = gx * gx - gy * gy
-                val b = 2.0 * gx * gy
-                sumCos += (a * a - b * b) / magnitude
-                sumSin += 2.0 * a * b / magnitude
             }
         }
         centerX /= region.size
@@ -154,13 +162,17 @@ internal class DataMatrixFinder(private val minContrast: Int) {
         for (cell in region) {
             val left = (cell % columns) * CELL - centerX
             val top = (cell / columns) * CELL - centerY
-            for (dy in 0..1) for (dx in 0..1) {
-                val x = left + dx * CELL
-                val y = top + dy * CELL
-                val u = x * ux + y * uy
-                val v = -x * uy + y * ux
-                u0 = min(u0, u); u1 = max(u1, u)
-                v0 = min(v0, v); v1 = max(v1, v)
+            for (dy in 0..1) {
+                for (dx in 0..1) {
+                    val x = left + dx * CELL
+                    val y = top + dy * CELL
+                    val u = x * ux + y * uy
+                    val v = -x * uy + y * ux
+                    u0 = min(u0, u)
+                    u1 = max(u1, u)
+                    v0 = min(v0, v)
+                    v1 = max(v1, v)
+                }
             }
         }
         if (u1 - u0 > MAX_ASPECT * (v1 - v0) || v1 - v0 > MAX_ASPECT * (u1 - u0)) return null
@@ -188,12 +200,17 @@ internal class DataMatrixFinder(private val minContrast: Int) {
                     val along = from + i
                     val p = if (alongU) point(along, offset) else point(offset, along)
                     val value = image.sample(p[0], p[1])
-                    if (value < 0) { outside = true; break }
+                    if (value < 0) {
+                        outside = true
+                        break
+                    }
                     bits[i] = value < threshold
                 }
                 if (!outside) {
                     val darkShare = bits.count { it }.toFloat() / count
-                    if (darkShare >= MIN_SOLID) solidRun.add(offset) else {
+                    if (darkShare >= MIN_SOLID) {
+                        solidRun.add(offset)
+                    } else {
                         if (solidRun.size > bestSolid.size) bestSolid = solidRun
                         solidRun = mutableListOf()
                     }
@@ -243,7 +260,9 @@ internal class DataMatrixFinder(private val minContrast: Int) {
         val runs = mutableListOf<Int>()
         var length = 1
         for (i in 1 until bits.size) {
-            if (bits[i] == bits[i - 1]) length++ else {
+            if (bits[i] == bits[i - 1]) {
+                length++
+            } else {
                 runs += length
                 length = 1
             }
@@ -268,20 +287,25 @@ internal class DataMatrixFinder(private val minContrast: Int) {
 
     private companion object {
         const val CELL = 8
+
         /**
          * Busy cells join only their direct neighbours: a gap of one cell let a code merge with
          * the printed text beside it in a real photo.
          */
         const val REACH = 1
         const val MIN_ENERGY = 100
+
         /** 3x3 cells: a 10-module code at 2.4 px a module. */
         const val MIN_REGION_CELLS = 9
         const val MAX_REGIONS = 8
+
         /** ECC200's widest symbol, 8x32, is 4 times as long as tall. */
         const val MAX_ASPECT = 4.5f
+
         /** The share of each side left out at both ends, past the corners and the cells' overshoot. */
         const val END_TRIM = 0.15f
         const val MIN_LINE_PX = 12
+
         /** How far in the lines go beyond the cells' overshoot: one module of a 10-module code. */
         const val SIDE_DEPTH = 0.12f
         const val MIN_SOLID = 0.85f

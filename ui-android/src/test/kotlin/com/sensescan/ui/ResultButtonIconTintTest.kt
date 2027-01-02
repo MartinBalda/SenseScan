@@ -3,16 +3,16 @@ package com.sensescan.ui
 import android.app.Activity
 import android.graphics.Color
 import android.graphics.ColorFilter
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.LayerDrawable
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.LayerDrawable
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
  * A result button's icon is painted in its label's enabled colour: white on the filled Primary,

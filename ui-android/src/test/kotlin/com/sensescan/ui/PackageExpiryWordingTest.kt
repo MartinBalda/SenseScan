@@ -4,11 +4,11 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.content.Gs1Date
 import com.sensescan.guidance.text.PackageExpiry
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /** The line above the package-text list that says the expiry date read from the package. */
 @RunWith(RobolectricTestRunner::class)

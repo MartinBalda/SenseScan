@@ -48,6 +48,7 @@ class TorchPolicy(
     private var darkSinceMillis: Long? = null
     private var lit = false
     private var userOverride = false
+
     /** When the light was withheld for a low battery in this session, if it was. */
     private enum class Withheld { NO, AT_START, IN_DARK }
 

@@ -191,6 +191,7 @@ fun driverLicenseDetailLines(
     datePattern: String? = null,
 ): List<String> {
     fun text(label: PhraseKey, value: String?) = value?.let { detailLine(wording, label, it) }
+
     fun date(label: PhraseKey, value: Gs1Date?) = value?.let { detailLine(wording, label, formatGs1Date(it, wording.locale, datePattern)) }
     return listOfNotNull(
         text(DetailKeys.licenseLastName, license.lastName?.let(::personDisplayName)),
@@ -214,6 +215,7 @@ fun healthCardDetailLines(
     datePattern: String? = null,
 ): List<String> {
     fun text(label: PhraseKey, value: String?) = value?.let { detailLine(wording, label, it) }
+
     fun date(label: PhraseKey, value: Gs1Date?) = value?.let { detailLine(wording, label, formatGs1Date(it, wording.locale, datePattern)) }
     val province = when (card.issuer) {
         ScannedContent.HealthCardIssuer.ONTARIO -> ResultKeys.provinceOntario

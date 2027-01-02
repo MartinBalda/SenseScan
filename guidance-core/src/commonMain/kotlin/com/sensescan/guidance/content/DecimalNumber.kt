@@ -13,7 +13,13 @@ internal class DecimalNumber private constructor(
     val scale: Int,
 ) {
     /** -1, 0 or 1, as `BigDecimal.signum()`. */
-    val signum: Int get() = if (isZero) 0 else if (negative) -1 else 1
+    val signum: Int get() = if (isZero) {
+        0
+    } else if (negative) {
+        -1
+    } else {
+        1
+    }
 
     /** The number of digits in the unscaled value, 1 for zero, as `BigDecimal.precision()`. */
     val precision: Int get() = digits.length
@@ -48,7 +54,9 @@ internal class DecimalNumber private constructor(
         val change = newScale.toLong() - scale
         return when {
             change == 0L -> this
+
             change > 0 -> if (isZero) DecimalNumber(false, "0", newScale) else DecimalNumber(negative, digits + zeros(change), newScale)
+
             else -> {
                 val kept = digits.dropLast(minOf(-change, digits.length.toLong()).toInt()).trimStart('0').ifEmpty { "0" }
                 DecimalNumber(negative && kept != "0", kept, newScale)
@@ -61,7 +69,9 @@ internal class DecimalNumber private constructor(
         val sign = if (negative && !isZero) "-" else ""
         return when {
             scale == 0 -> sign + digits
+
             scale < 0 -> if (isZero) "0" else sign + digits + zeros(-scale.toLong())
+
             else -> {
                 val point = digits.length - scale
                 if (point > 0) sign + digits.substring(0, point) + "." + digits.substring(point) else sign + "0." + zeros(-point.toLong()) + digits
@@ -95,11 +105,14 @@ internal class DecimalNumber private constructor(
                         unscaled.append('0' + digit)
                         if (seenPoint) fractionDigits++
                     }
+
                     char == '.' -> if (seenPoint) return null else seenPoint = true
+
                     char == 'e' || char == 'E' -> {
                         exponent = exponentOrNull(text, index + 1) ?: return null
                         break
                     }
+
                     else -> return null
                 }
                 index++

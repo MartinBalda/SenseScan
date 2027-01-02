@@ -14,6 +14,11 @@ import com.sensescan.ui.lookup.HttpResponse
 import com.sensescan.ui.lookup.HttpTransport
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.productCacheFile
+import java.util.concurrent.Executor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -21,11 +26,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import java.util.concurrent.Executor
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /**
  * M2: the "Product lookup is off" hint was stale. After "Turn on in Settings" turns the

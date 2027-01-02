@@ -2,14 +2,14 @@ package com.sensescan.ui
 
 import android.util.TypedValue
 import android.widget.Button
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 
 /**
  * "Clear saved data" is an outlined secondary button with a trash icon, in light and in dark. The text, id and behaviour are

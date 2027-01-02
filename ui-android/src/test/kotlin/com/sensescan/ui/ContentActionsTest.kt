@@ -15,9 +15,6 @@ import com.sensescan.guidance.content.epochMillisOf
 import com.sensescan.guidance.content.webLinkOf
 import com.sensescan.guidance.wording.LinkWarningKeys
 import com.sensescan.guidance.wording.OutcomeKeys
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -25,6 +22,9 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * JVM tests for [ContentActions], the T11 Android glue that shipped with device
@@ -394,7 +394,9 @@ class ContentActionsTest {
     @Test
     fun `an already-saved network gets the already-saved message`() {
         val message = ContentActions.wifiAddResultMessage(
-            resources, Activity.RESULT_OK, wifiResult(Settings.ADD_WIFI_RESULT_ALREADY_EXISTS),
+            resources,
+            Activity.RESULT_OK,
+            wifiResult(Settings.ADD_WIFI_RESULT_ALREADY_EXISTS),
         )
 
         assertEquals(resources.wordingText(OutcomeKeys.wifiAlreadySaved), message)
@@ -404,7 +406,9 @@ class ContentActionsTest {
     @Test
     fun `a failed add gets the failure message`() {
         val message = ContentActions.wifiAddResultMessage(
-            resources, Activity.RESULT_OK, wifiResult(Settings.ADD_WIFI_RESULT_ADD_OR_UPDATE_FAILED),
+            resources,
+            Activity.RESULT_OK,
+            wifiResult(Settings.ADD_WIFI_RESULT_ADD_OR_UPDATE_FAILED),
         )
 
         assertEquals(resources.wordingText(OutcomeKeys.wifiAddFailed), message)
@@ -414,7 +418,9 @@ class ContentActionsTest {
     @Test
     fun `an added network says nothing, since Android's own dialog already did`() {
         val message = ContentActions.wifiAddResultMessage(
-            resources, Activity.RESULT_OK, wifiResult(Settings.ADD_WIFI_RESULT_SUCCESS),
+            resources,
+            Activity.RESULT_OK,
+            wifiResult(Settings.ADD_WIFI_RESULT_SUCCESS),
         )
 
         assertNull(message)

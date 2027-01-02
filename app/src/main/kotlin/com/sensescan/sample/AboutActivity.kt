@@ -8,29 +8,29 @@ import android.content.Intent
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
-import androidx.annotation.DrawableRes
-import androidx.appcompat.content.res.AppCompatResources
-import com.sensescan.ui.R as UiR
 import android.net.Uri
+import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.annotation.DrawableRes
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.sensescan.feedback.capability.DeviceCapabilitiesReporter
 import com.sensescan.feedback.haptics.VibrationSettingsProbe
-import kotlin.math.roundToInt
-import androidx.core.view.AccessibilityDelegateCompat
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import android.os.Bundle
-import android.widget.Button
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
+import com.sensescan.ui.R as UiR
+import com.sensescan.ui.SenseScanLanguage
+import com.sensescan.ui.SenseScanTheme
 import com.sensescan.ui.applySystemBarInsets
 import com.sensescan.ui.focusHeadingOnFirstEntry
 import com.sensescan.ui.openWebLink
-import androidx.core.view.ViewCompat
-import com.sensescan.ui.SenseScanLanguage
-import com.sensescan.ui.SenseScanTheme
+import kotlin.math.roundToInt
 
 /**
  * "About": the app name and version, a one-line description, the copyright and licence, the
@@ -112,12 +112,15 @@ class AboutActivity : AppCompatActivity() {
      */
     private fun asLink(button: Button) {
         button.paintFlags = button.paintFlags or Paint.UNDERLINE_TEXT_FLAG
-        ViewCompat.setAccessibilityDelegate(button, object : AccessibilityDelegateCompat() {
-            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
-                super.onInitializeAccessibilityNodeInfo(host, info)
-                info.roleDescription = getString(R.string.about_link_role)
+        ViewCompat.setAccessibilityDelegate(
+            button,
+            object : AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.roleDescription = getString(R.string.about_link_role)
+                }
             }
-        })
+        )
     }
 
     /** Opens the licence text in a Custom Tab; only ever called from the button's tap. */

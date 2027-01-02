@@ -3,11 +3,11 @@ package com.sensescan.sample
 import android.app.Application
 import androidx.appcompat.app.AppCompatActivity
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
  * TalkBack announces a screen's window title when the screen opens. Entering Practice

@@ -13,6 +13,10 @@ import com.google.mlkit.common.sdkinternal.MlKitContext
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.content.webLinkOf
 import com.sensescan.scanner.BarcodeFormatName
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -21,10 +25,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 
 /**
  * 1.5.2 phone-check follow-up (Samsung A21s): the system reports its chooser as the handler

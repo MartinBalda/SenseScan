@@ -1,8 +1,5 @@
 package com.sensescan.ui.lookup
 
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.URL
@@ -13,6 +10,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** One GET a [ProxyFakeTransport] saw. */
 private class Get(val url: String, val headers: Map<String, String>)

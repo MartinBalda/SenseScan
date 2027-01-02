@@ -11,8 +11,11 @@ internal fun ScanOutcome.toAnswer(): Map<String, Any> = when (this) {
         result.description?.let { put("description", it) }
         put("warnings", result.warnings.map { mapOf("kind" to camelCase(it.kind.name), "message" to it.message) })
     }
+
     ScanOutcome.ReadNotUsed -> mapOf("type" to "readNotUsed")
+
     ScanOutcome.Cancelled -> mapOf("type" to "cancelled")
+
     is ScanOutcome.Error -> mapOf("type" to "error", "reason" to camelCase(reason.name), "message" to message)
 }
 

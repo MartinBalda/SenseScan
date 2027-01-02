@@ -77,10 +77,13 @@ internal fun wifiSecurityOf(rawType: String?): ScannedContent.WifiSecurity {
     val type = rawType?.let(::unescapeToken)?.trim().orEmpty()
     return when {
         type.isEmpty() || type.equals("nopass", ignoreCase = true) -> ScannedContent.WifiSecurity.OPEN
+
         type.equals("WEP", ignoreCase = true) -> ScannedContent.WifiSecurity.WEP
+
         type.equals("WPA", ignoreCase = true) ||
             type.equals("WPA2", ignoreCase = true) ||
             type.equals("WPA3", ignoreCase = true) -> ScannedContent.WifiSecurity.WPA
+
         else -> ScannedContent.WifiSecurity.UNKNOWN
     }
 }

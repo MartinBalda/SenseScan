@@ -4,10 +4,10 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.content.looksLikeAamvaLicense
 import com.sensescan.guidance.content.looksLikeCanadianHealthCard
+import com.sensescan.guidance.content.looksLikeChileTaxStamp
 import com.sensescan.guidance.content.looksLikeItalianTaxCode
 import com.sensescan.guidance.content.looksLikeTwoFactorCode
 import com.sensescan.guidance.content.looksLikeUpiCode
-import com.sensescan.guidance.content.looksLikeChileTaxStamp
 import com.sensescan.guidance.content.parseAamvaDriverLicense
 import com.sensescan.guidance.content.parseArgentineDni
 import com.sensescan.guidance.content.parseBinaryData

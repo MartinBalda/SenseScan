@@ -58,25 +58,34 @@ fun productLookupDetailLines(wording: ResultWording, result: ProductLookupResult
         addAll(packageNotes(wording, result))
         add(sourceLine(wording, result.productType))
     }
+
     is ProductLookupResult.MedicineFound -> buildList {
         add(detailLine(wording, LookupKeys.detailProduct, result.name))
         result.laboratory?.let { add(detailLine(wording, LookupKeys.detailLaboratory, it)) }
         prescriptionText(wording, result.requiresPrescription)?.let { add(it) }
         add(medicineSourceLine(wording, result.leafletDateMillis))
     }
+
     is ProductLookupResult.PersonalLabel -> listOf(
         detailLine(wording, LookupKeys.detailProduct, result.name),
         wording.text(LabelKeys.source),
     )
+
     ProductLookupResult.MedicineNotFound -> listOf(wording.text(LookupKeys.medicineNotFound))
+
     ProductLookupResult.MedicineNotSearchable -> listOf(wording.text(LookupKeys.medicineNotSearchable))
+
     ProductLookupResult.ProductNotSearchable -> listOf(wording.text(LookupKeys.productNotSearchable))
+
     is ProductLookupResult.LicenseeOnly -> listOf(
         wording.text(LookupKeys.licenseeOnly, result.company),
         sourceLine(wording, ProductType.GS1_AR),
     )
+
     ProductLookupResult.NotFound -> listOf(wording.text(LookupKeys.notFound))
+
     ProductLookupResult.NoConnection -> listOf(wording.text(LookupKeys.noConnection))
+
     ProductLookupResult.ServiceUnavailable -> listOf(wording.text(LookupKeys.serviceUnavailable))
 }
 
@@ -93,16 +102,25 @@ fun productLookupSpokenTextFor(wording: ResultWording, result: ProductLookupResu
         }
         withPackageNotes(wording, product, result)
     }
+
     is ProductLookupResult.MedicineFound ->
         listOfNotNull(result.name, result.laboratory, prescriptionText(wording, result.requiresPrescription))
             .joinToString(", ")
+
     is ProductLookupResult.PersonalLabel -> wording.text(LabelKeys.spoken, result.name)
+
     ProductLookupResult.MedicineNotFound -> wording.text(LookupKeys.medicineNotFound)
+
     ProductLookupResult.MedicineNotSearchable -> wording.text(LookupKeys.medicineNotSearchable)
+
     ProductLookupResult.ProductNotSearchable -> wording.text(LookupKeys.productNotSearchable)
+
     is ProductLookupResult.LicenseeOnly -> wording.text(LookupKeys.licenseeOnly, result.company)
+
     ProductLookupResult.NotFound -> wording.text(LookupKeys.notFound)
+
     ProductLookupResult.NoConnection -> wording.text(LookupKeys.noConnection)
+
     ProductLookupResult.ServiceUnavailable -> wording.text(LookupKeys.serviceUnavailable)
 }
 
@@ -125,8 +143,11 @@ private fun withPackageNotes(wording: ResultWording, sentence: String, result: P
 
 /** The ODbL attribution naming the database that answered; food keeps the original string. */
 private fun sourceLine(wording: ResultWording, type: ProductType): String =
-    if (type == ProductType.FOOD) wording.text(LookupKeys.sourceFood)
-    else wording.text(LookupKeys.sourceNamed, type.databaseName)
+    if (type == ProductType.FOOD) {
+        wording.text(LookupKeys.sourceFood)
+    } else {
+        wording.text(LookupKeys.sourceNamed, type.databaseName)
+    }
 
 /** "With prescription" / "Without prescription", or null when CIMA did not say. */
 private fun prescriptionText(wording: ResultWording, requiresPrescription: Boolean?): String? = when (requiresPrescription) {
@@ -158,7 +179,9 @@ fun lookupResultHasNoName(result: ProductLookupResult): Boolean = when (result) 
     ProductLookupResult.ProductNotSearchable, is ProductLookupResult.LicenseeOnly,
     ProductLookupResult.NoConnection, ProductLookupResult.ServiceUnavailable,
     -> true
+
     is ProductLookupResult.Found -> result.name.isNullOrBlank()
+
     else -> false
 }
 
@@ -176,8 +199,11 @@ fun productNameFor(wording: ResultWording, result: ProductLookupResult): String?
         val quantity = result.quantity?.trim()?.takeIf { it.isNotEmpty() && !name.contains(it, ignoreCase = true) }
         if (quantity == null) name else "$name, $quantity"
     }
+
     is ProductLookupResult.MedicineFound -> result.name.takeIf { it.isNotBlank() }
+
     is ProductLookupResult.PersonalLabel -> wording.text(LabelKeys.named, result.name)
+
     else -> null
 }
 

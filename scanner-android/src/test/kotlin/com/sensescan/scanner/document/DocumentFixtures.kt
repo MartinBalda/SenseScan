@@ -1,9 +1,9 @@
 package com.sensescan.scanner.document
 
+import android.graphics.Bitmap
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatWriter
-import android.graphics.Bitmap
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -27,7 +27,13 @@ internal object DocumentFixtures {
         val height = matrix.height * scale
         val pixels = IntArray(width * height) { index ->
             val dark = matrix.get((index % width) / scale, (index / width) / scale)
-            if (dark) BLACK else if (transparentBackground) TRANSPARENT else WHITE
+            if (dark) {
+                BLACK
+            } else if (transparentBackground) {
+                TRANSPARENT
+            } else {
+                WHITE
+            }
         }
         val bitmap = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
         return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()

@@ -3,9 +3,6 @@ package com.sensescan.ui.lookup
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.content.ScannedContent
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.IOException
 import java.net.URL
 import java.util.concurrent.Executor
@@ -15,6 +12,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Spanish medicines through [CachingProductLookup.lookupFor]: which codes go to CIMA, the
@@ -26,6 +26,7 @@ class CachingMedicineLookupTest {
 
     private class FakeTransport(var response: HttpResponse? = null, var error: IOException? = null) : HttpTransport {
         val urls = mutableListOf<String>()
+
         override fun fetch(url: String): HttpResponse {
             urls.add(url)
             error?.let { throw it }
@@ -44,7 +45,11 @@ class CachingMedicineLookupTest {
     private val enalaprilNtin = ScannedContent.ProductNumber("08470006773819")
     private val body = """{"nombre":"ENALAPRIL CINFA 10 mg COMPRIMIDOS","labtitular":"Laboratorios Cinfa S.A.","receta":true}"""
     private val enalapril = ProductLookupResult.MedicineFound(
-        "Enalapril Cinfa 10 mg comprimidos", "Laboratorios Cinfa S.A.", true, null, null,
+        "Enalapril Cinfa 10 mg comprimidos",
+        "Laboratorios Cinfa S.A.",
+        true,
+        null,
+        null,
     )
 
     private var delivered: ProductLookupResult? = null

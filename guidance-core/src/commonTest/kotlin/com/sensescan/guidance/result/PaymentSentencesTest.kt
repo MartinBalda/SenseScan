@@ -26,16 +26,25 @@ class PaymentSentencesTest {
     private val spanish = ResultWording(WordingLanguage.SPANISH, platformLocaleOf("es", "US"), today)
 
     private fun plain(wording: ResultWording, amount: String) = formatAmount(amount, wording.locale)!!
+
     private fun invoice(wording: ResultWording, amount: String) = formatInvoiceAmount(amount, wording.locale)!!
 
     private val btc = ScannedContent.CryptoPayment(
-        network = CryptoNetwork.BITCOIN, request = CryptoRequest.PAYMENT,
-        address = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", addressValid = true,
-        amount = "0.001", label = "Cafe Luna", message = "Order 12", requestHost = null,
+        network = CryptoNetwork.BITCOIN,
+        request = CryptoRequest.PAYMENT,
+        address = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+        addressValid = true,
+        amount = "0.001",
+        label = "Cafe Luna",
+        message = "Order 12",
+        requestHost = null,
     )
     private val eth = btc.copy(
-        network = CryptoNetwork.ETHEREUM, address = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
-        label = null, amount = null, message = null,
+        network = CryptoNetwork.ETHEREUM,
+        address = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+        label = null,
+        amount = null,
+        message = null,
     )
 
     @Test
@@ -129,8 +138,14 @@ class PaymentSentencesTest {
     @Test
     fun `a website transaction request names the website`() {
         val website = btc.copy(
-            network = CryptoNetwork.SOLANA, request = CryptoRequest.TRANSACTION_REQUEST, address = null, addressValid = false,
-            amount = null, label = null, message = null, requestHost = "pay.example.com",
+            network = CryptoNetwork.SOLANA,
+            request = CryptoRequest.TRANSACTION_REQUEST,
+            address = null,
+            addressValid = false,
+            amount = null,
+            label = null,
+            message = null,
+            requestHost = "pay.example.com",
         )
         assertEquals("Solana payment built by the website pay.example.com", cryptoSentence(english, website))
     }

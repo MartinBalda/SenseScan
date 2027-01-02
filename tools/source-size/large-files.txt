@@ -3,19 +3,19 @@
 # "any" is for a file that may grow: SenseScanWording.kt is the list of the app's phrases, with
 # almost no logic.
 any guidance-core/src/commonMain/kotlin/com/sensescan/guidance/wording/SenseScanWording.kt
-1262 ui-android/src/main/kotlin/com/sensescan/ui/ScanActivity.kt
-1228 ui-android/src/main/kotlin/com/sensescan/ui/ImageScanActivity.kt
+1266 ui-android/src/main/kotlin/com/sensescan/ui/ScanActivity.kt
+1255 ui-android/src/main/kotlin/com/sensescan/ui/ImageScanActivity.kt
 1324 ios/SenseScanKit/Sources/SenseScanKit/CameraScanner.swift
 1112 ios/SenseScanKit/Sources/SenseScanKit/ScanView.swift
-966 ui-android/src/main/kotlin/com/sensescan/ui/ChannelSettingsActivity.kt
-741 feedback-android/src/main/kotlin/com/sensescan/feedback/speech/SpeechRenderer.kt
+974 ui-android/src/main/kotlin/com/sensescan/ui/ChannelSettingsActivity.kt
+745 feedback-android/src/main/kotlin/com/sensescan/feedback/speech/SpeechRenderer.kt
 694 scanner-android/src/main/kotlin/com/sensescan/scanner/CodeScanner.kt
 612 ui-android/src/main/kotlin/com/sensescan/ui/PackageTextActivity.kt
 572 ios/SenseScanKit/Sources/SenseScanScanner/CodeScanner.swift
 504 ios/SenseScanKit/Sources/SenseScanKit/SettingsView.swift
 492 ios/SenseScanKit/Sources/SenseScanKit/PackageText.swift
-483 app/src/main/kotlin/com/sensescan/sample/HelpContent.kt
-463 app/src/main/kotlin/com/sensescan/sample/PracticeActivity.kt
+485 app/src/main/kotlin/com/sensescan/sample/HelpContent.kt
+471 app/src/main/kotlin/com/sensescan/sample/PracticeActivity.kt
 451 guidance-core/src/commonMain/kotlin/com/sensescan/guidance/content/ScannedContent.kt
 440 ios/SenseScan/Sources/PracticeView.swift
 420 ui-android/src/main/kotlin/com/sensescan/ui/ContentActions.kt

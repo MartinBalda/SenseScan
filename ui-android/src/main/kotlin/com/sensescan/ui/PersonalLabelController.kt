@@ -1,7 +1,5 @@
 package com.sensescan.ui
 
-import com.sensescan.guidance.result.lookup.personalLabelKeyFor
-import com.sensescan.guidance.result.lookup.PersonalLabelSave
 import android.content.Context
 import android.os.Bundle
 import android.text.Editable
@@ -22,6 +20,8 @@ import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.sensescan.guidance.content.ScannedContent
+import com.sensescan.guidance.result.lookup.PersonalLabelSave
+import com.sensescan.guidance.result.lookup.personalLabelKeyFor
 import com.sensescan.guidance.wording.LabelKeys
 import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.ProductLookupResult
@@ -240,7 +240,9 @@ internal class PersonalLabelController(
         field.addTextChangedListener(
             object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+
                 override fun afterTextChanged(s: Editable?) {
                     if (shownError != null) {
                         shownError = null
@@ -273,6 +275,7 @@ internal class PersonalLabelController(
                     showStatusText(activity.resources.wordingText(LabelKeys.saved), announce = true)
                     onNameChanged(name)
                 }
+
                 PersonalLabelSave.EMPTY, PersonalLabelSave.TOO_LONG, PersonalLabelSave.FAILED -> {
                     // A failed write is shown like a refused name: nothing was saved, so the dialog
                     // stays open to try again and "Name saved" is never said.

@@ -14,18 +14,18 @@ import com.google.mlkit.common.sdkinternal.MlKitContext
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.wording.OutcomeKeys
 import com.sensescan.scanner.BarcodeFormatName
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowTextToSpeech
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowTextToSpeech
 
 /**
  * The announcement, details and Copy of a passkey sign-in QR (`FIDO:/` and digits), and «Sign in

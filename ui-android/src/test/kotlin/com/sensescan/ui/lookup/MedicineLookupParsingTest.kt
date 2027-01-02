@@ -1,11 +1,11 @@
 package com.sensescan.ui.lookup
 
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** The CIMA (AEMPS) request and how its answers become a [ProductLookupResult]. */
 @RunWith(RobolectricTestRunner::class)

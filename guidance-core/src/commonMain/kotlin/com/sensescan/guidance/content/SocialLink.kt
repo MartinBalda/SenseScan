@@ -56,35 +56,49 @@ fun socialLinkOf(link: ScannedContent.WebLink): SocialLink? {
     val (segments, query) = pathAndQuery(link.url) ?: return null
     return when (domain) {
         "wa.me" -> whatsAppShortLink(segments, query)
+
         "whatsapp.com" -> whatsAppLink(link.host, segments, query)
+
         "t.me", "telegram.me" -> telegramLink(segments)
+
         "instagram.com" -> single(segments)?.takeIf { it.lowercase() !in INSTAGRAM_RESERVED && INSTAGRAM_USER.matches(it) }
             ?.let { SocialLink(SocialNetwork.INSTAGRAM, SocialLinkKind.PROFILE, "@$it") }
+
         "facebook.com", "fb.com" -> single(segments)?.takeIf { it.lowercase() !in FACEBOOK_RESERVED && FACEBOOK_NAME.matches(it) }
             ?.let { SocialLink(SocialNetwork.FACEBOOK, SocialLinkKind.PAGE, it) }
+
         "tiktok.com" -> tikTokLink(segments)
+
         "x.com", "twitter.com" -> single(segments)?.takeIf { it.lowercase() !in X_RESERVED && X_USER.matches(it) }
             ?.let { SocialLink(SocialNetwork.X, SocialLinkKind.PROFILE, "@$it") }
+
         "linkedin.com" -> linkedInLink(segments)
+
         "youtube.com" -> youTubeLink(segments, query)
+
         "youtu.be" -> single(segments)?.takeIf { LINK_TOKEN.matches(it) }?.let { SocialLink(SocialNetwork.YOUTUBE, SocialLinkKind.VIDEO) }
+
         else -> null
     }
 }
 
 private fun whatsAppShortLink(segments: List<String>, query: Map<String, String>): SocialLink? = when {
     segments.isEmpty() -> SocialLink(SocialNetwork.WHATSAPP, SocialLinkKind.CHAT)
+
     // A business message link and WhatsApp's own contact QR name nobody in the link itself.
     segments.size == 2 && segments[0] in setOf("message", "qr") && LINK_TOKEN.matches(segments[1]) ->
         SocialLink(SocialNetwork.WHATSAPP, SocialLinkKind.CHAT)
+
     else -> single(segments)?.let { whatsAppChat(it, query["text"]) }
 }
 
 private fun whatsAppLink(host: String, segments: List<String>, query: Map<String, String>): SocialLink? = when {
     host == "chat.whatsapp.com" -> single(segments)?.takeIf { LINK_TOKEN.matches(it) }
         ?.let { SocialLink(SocialNetwork.WHATSAPP, SocialLinkKind.GROUP_INVITE) }
+
     segments == listOf("send") -> query["phone"]?.let { whatsAppChat(it, query["text"]) }
         ?: SocialLink(SocialNetwork.WHATSAPP, SocialLinkKind.CHAT, message = capped(query["text"]))
+
     else -> null
 }
 
@@ -96,6 +110,7 @@ private fun whatsAppChat(phone: String, text: String?): SocialLink? =
 private fun telegramLink(segments: List<String>): SocialLink? = when {
     segments.size == 2 && segments[0] == "joinchat" && LINK_TOKEN.matches(segments[1]) ->
         SocialLink(SocialNetwork.TELEGRAM, SocialLinkKind.GROUP_INVITE)
+
     else -> single(segments)?.let { segment ->
         when {
             segment.startsWith("+") && LINK_TOKEN.matches(segment.substring(1)) -> SocialLink(SocialNetwork.TELEGRAM, SocialLinkKind.GROUP_INVITE)
@@ -122,10 +137,14 @@ private fun linkedInLink(segments: List<String>): SocialLink? = when {
 
 private fun youTubeLink(segments: List<String>, query: Map<String, String>): SocialLink? = when {
     segments == listOf("watch") && query["v"]?.let { LINK_TOKEN.matches(it) } == true -> SocialLink(SocialNetwork.YOUTUBE, SocialLinkKind.VIDEO)
+
     segments.size == 2 && segments[0] == "shorts" && LINK_TOKEN.matches(segments[1]) -> SocialLink(SocialNetwork.YOUTUBE, SocialLinkKind.VIDEO)
+
     segments.size == 2 && segments[0] == "channel" -> SocialLink(SocialNetwork.YOUTUBE, SocialLinkKind.CHANNEL)
+
     segments.isNotEmpty() && segments.size <= 2 && YOUTUBE_HANDLE.matches(segments[0]) ->
         SocialLink(SocialNetwork.YOUTUBE, SocialLinkKind.CHANNEL, segments[0])
+
     else -> null
 }
 

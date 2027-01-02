@@ -65,7 +65,7 @@ private fun parse(template: String, onText: (CharSequence) -> Unit, onPlaceholde
             require(
                 digits.isNotEmpty() && digits[0] != '0' && template.getOrNull(end) == '$' &&
                     (conversion == 's' || conversion == 'd'),
-            ) { "\"$template\" has an unsupported specifier at ${i}: only %n\$s, %n\$d and %% are allowed" }
+            ) { "\"$template\" has an unsupported specifier at $i: only %n\$s, %n\$d and %% are allowed" }
             onPlaceholder(digits.toInt(), conversion!!)
             start = end + 2
         }

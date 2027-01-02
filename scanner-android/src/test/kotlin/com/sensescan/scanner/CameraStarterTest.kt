@@ -4,16 +4,16 @@ import android.os.Looper
 import androidx.camera.core.CameraState
 import androidx.lifecycle.MutableLiveData
 import com.google.common.util.concurrent.ListenableFuture
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import java.time.Duration
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executor
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /** When [CameraStarter] says that the camera did not start, and when it waits or keeps quiet. */
 @RunWith(RobolectricTestRunner::class)
@@ -198,9 +198,13 @@ class CameraStarterTest {
         }
 
         override fun get() = failure?.let { throw ExecutionException(it) } ?: Unit
+
         override fun get(timeout: Long, unit: TimeUnit) = get()
+
         override fun isDone() = done
+
         override fun isCancelled() = false
+
         override fun cancel(mayInterruptIfRunning: Boolean) = false
     }
 }

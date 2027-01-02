@@ -14,6 +14,10 @@ import com.sensescan.scanner.BarcodeFormatName
 import com.sensescan.ui.lookup.ProductCache
 import com.sensescan.ui.lookup.ProductLookupResult
 import com.sensescan.ui.lookup.productCacheFile
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -21,10 +25,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
-import kotlin.test.assertTrue
 
 /**
  * When a product code is read with the lookup switch off and nothing saved for it,

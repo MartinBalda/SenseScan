@@ -15,6 +15,7 @@ package com.sensescan.guidance.content
 fun contentForRead(raw: String, format: BarcodeFormat?, currentYear: Int): ScannedContent = when (format) {
     BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.UPC_E ->
         withUpcEMark(ScannedContent.ProductNumber(raw), upcE = format == BarcodeFormat.UPC_E)
+
     else -> contentFromText(raw, currentYear)
 }
 
@@ -32,22 +33,31 @@ fun contentFromText(text: String, currentYear: Int): ScannedContent {
     val trimmed = text.trim()
     return when {
         trimmed.startsWith("BEGIN:VCARD", ignoreCase = true) -> parseVCardContact(text)
+
         trimmed.startsWith("MECARD:", ignoreCase = true) -> parseMeCardContact(text)
+
         trimmed.startsWith("BEGIN:VEVENT", ignoreCase = true) ||
             trimmed.startsWith("BEGIN:VCALENDAR", ignoreCase = true) -> parseICalendarEvent(text)
+
         trimmed.startsWith("WIFI:", ignoreCase = true) -> parseWifiContent(text) ?: contentFromUntypedText(text, currentYear)
+
         trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true) ->
             // A GS1 Digital Link is a URL first, so it must be tried before the
             // plain web-link mapping, or its GTIN/expiry/batch/serial would never be read.
             parseGs1DigitalLink(text, currentYear) ?: parseArcaInvoice(text.trim()) ?: parseSpainInvoice(text.trim()) ?: webLinkOf(text)
+
         trimmed.startsWith("smsto:", ignoreCase = true) -> smsContent(text, prefixLength = 6, currentYear)
+
         trimmed.startsWith("sms:", ignoreCase = true) -> smsContent(text, prefixLength = 4, currentYear)
+
         trimmed.startsWith("mailto:", ignoreCase = true) ->
             textOrFallback(text, afterPrefix(text, prefixLength = 7, '?'), currentYear) {
                 ScannedContent.Email(it, capped(queryParameter(text, "subject")), capped(queryParameter(text, "body")))
             }
+
         trimmed.startsWith("tel:", ignoreCase = true) ->
             textOrFallback(text, afterPrefix(text, prefixLength = 4), currentYear) { ScannedContent.Phone(it) }
+
         else -> contentFromUntypedText(text, currentYear)
     }
 }

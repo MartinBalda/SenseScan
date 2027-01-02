@@ -23,15 +23,6 @@ import com.sensescan.scanner.document.DocumentReader
 import com.sensescan.scanner.document.DocumentScanRunner
 import com.sensescan.scanner.document.DocumentSource
 import com.sensescan.scanner.document.PdfPages
-import org.junit.After
-import org.junit.Before
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.android.controller.ActivityController
-import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowDialog
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
@@ -43,6 +34,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.After
+import org.junit.Before
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * D2: the image screen opened from home offers "Choose from gallery" and "Choose a file"; a
@@ -57,6 +57,7 @@ class ImageScanDocumentTest {
 
     private class FakePdf(override val pageCount: Int) : PdfPages {
         override fun render(index: Int): Bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+
         override fun close() = Unit
     }
 
@@ -568,11 +569,17 @@ class ImageScanDocumentTest {
     /** A provider whose grant has been revoked: every access throws, as it does when a share's grant cannot be used. */
     class DeniedProvider : android.content.ContentProvider() {
         override fun onCreate() = true
+
         override fun query(uri: Uri, projection: Array<String>?, selection: String?, selectionArgs: Array<String>?, sortOrder: String?): android.database.Cursor? = throw SecurityException("denied")
+
         override fun getType(uri: Uri): String? = throw SecurityException("denied")
+
         override fun insert(uri: Uri, values: android.content.ContentValues?): Uri? = throw SecurityException("denied")
+
         override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?): Int = throw SecurityException("denied")
+
         override fun update(uri: Uri, values: android.content.ContentValues?, selection: String?, selectionArgs: Array<String>?): Int = throw SecurityException("denied")
+
         override fun openFile(uri: Uri, mode: String): android.os.ParcelFileDescriptor? = throw SecurityException("denied")
     }
 

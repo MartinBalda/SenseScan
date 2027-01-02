@@ -33,7 +33,9 @@ class BarcodeLocatorTest {
         BooleanArray(95) { i ->
             when (i) {
                 0, 2, 46, 48, 92, 94 -> true
+
                 1, 45, 47, 49, 93 -> false
+
                 else -> {
                     seed = (seed * 1103515245 + 12345) and 0x7fffffff
                     (seed shr 16) and 1 == 1
@@ -130,9 +132,11 @@ class BarcodeLocatorTest {
     fun `finds nothing in a plain frame with sensor noise`() {
         var seed = 99
         val frame = frame().apply {
-            for (y in 0 until height) for (x in 0 until width) {
-                seed = (seed * 1103515245 + 12345) and 0x7fffffff
-                this[x, y] = 120 + (seed shr 16) % 17 - 8
+            for (y in 0 until height) {
+                for (x in 0 until width) {
+                    seed = (seed * 1103515245 + 12345) and 0x7fffffff
+                    this[x, y] = 120 + (seed shr 16) % 17 - 8
+                }
             }
         }
         assertEquals(emptyList(), locate(frame))

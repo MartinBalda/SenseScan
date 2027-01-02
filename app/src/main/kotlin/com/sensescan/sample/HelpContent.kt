@@ -95,6 +95,7 @@ private val wifiExample = announced(ResultKeys.wifiSecured, "Home")
 private fun p(@StringRes text: Int, vararg args: GuideArg) = GuideItem.Paragraph(text, args.toList())
 
 /** The seven sections of the guide, in order. */
+
 /** The ten topics of the guide, in order. */
 internal fun guideSections(): List<GuideSection> = listOf(
     GuideSection(
@@ -124,7 +125,7 @@ internal fun guideSections(): List<GuideSection> = listOf(
                 cue(GuideKeys.directionCloser),
             ),
             p(R.string.help_s1_p8_phone),
-            p(R.string.help_s1_p9,cue(GuideKeys.holdStill)),
+            p(R.string.help_s1_p9, cue(GuideKeys.holdStill)),
             p(R.string.help_s1_p10, cue(GuideKeys.tooClose)),
             p(R.string.help_s1_p11, cue(GuideKeys.codeUnreadable)),
             p(R.string.help_s1_p12, text(NoticeKeys.firstTime)),
@@ -435,6 +436,7 @@ internal fun guideSections(): List<GuideSection> = listOf(
 
 /** One topic of the guide on its own, so a screen can show just that topic. */
 internal fun guideTopic(topic: GuideTopic): GuideSection = guideSections().first { it.topic == topic }
+
 /** The count the guide's example of the several-codes message uses ("3 codes found. Choose one."). */
 private const val SEVERAL_EXAMPLE = 3
 

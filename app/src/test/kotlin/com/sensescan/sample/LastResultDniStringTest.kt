@@ -4,13 +4,13 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.ui.ScanDni
 import com.sensescan.ui.ScanResult
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The home screen's DNI line with the app's real strings ([lastResultText], used by [MainActivity]): the type

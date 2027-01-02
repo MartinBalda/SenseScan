@@ -36,9 +36,9 @@ import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.ProductLookupResult
 import com.sensescan.ui.lookup.medicineLeafletLink
+import com.sensescan.ui.lookup.personalLabelsFile
 import com.sensescan.ui.lookup.productDescriptionFor
 import com.sensescan.ui.lookup.productLookupDetailLines
-import com.sensescan.ui.lookup.personalLabelsFile
 import com.sensescan.ui.lookup.productLookupSpokenTextFor
 import com.sensescan.ui.lookup.productNameFor
 
@@ -113,8 +113,9 @@ class ImageScanActivity : AppCompatActivity() {
     /** Decodes the thumbnail small and off the main thread. Internal for tests to inject a fake. */
     internal var thumbnailLoader: ImageThumbnailLoader
         get() = thumbnail.loader
-        set(loader) { thumbnail.loader = loader }
-
+        set(loader) {
+            thumbnail.loader = loader
+        }
 
     /** "Read details", and the details that follow the outcome by themselves; see [DetailsReader]. */
     private lateinit var detailsReader: DetailsReader
@@ -123,6 +124,7 @@ class ImageScanActivity : AppCompatActivity() {
 
     /** A product code was read with the lookup switch off and nothing saved; see [rebuildDetails]. */
     private var lookupOffHintShown = false
+
     /** The buttons of each outcome; see [ImageResultActions]. */
     private lateinit var actions: ImageResultActions
 
@@ -143,7 +145,9 @@ class ImageScanActivity : AppCompatActivity() {
     /** See [ScanActivity.lookupClient]. */
     internal var lookupClient: ProductLookupClient
         get() = productLookup.client
-        set(client) { productLookup.client = client }
+        set(client) {
+            productLookup.client = client
+        }
 
     /** See [ScanActivity.pdfLinkFlow]. */
     internal lateinit var pdfLinkFlow: PdfLinkFlow
@@ -372,7 +376,9 @@ class ImageScanActivity : AppCompatActivity() {
                 // D7: a direct entry has no choices to show; its picker opens at once.
                 when (directSource) {
                     PickedSource.GALLERY -> launchGalleryPicker()
+
                     PickedSource.FILE -> launchFilePicker()
+
                     // Two choices: the heading comes first. A direct entry's picker is up front and
                     // the outcome (or the progress dialog) that follows takes the focus.
                     null -> focusHeading()
@@ -629,7 +635,9 @@ class ImageScanActivity : AppCompatActivity() {
         val source = documentFlow.sourceFor(uri)
         when (classifyPickedFile(source.mimeType, source.name)) {
             PickedFile.IMAGE -> readImage(uri, afterPicker = true)
+
             PickedFile.DOCUMENT -> readDocument(uri, source)
+
             PickedFile.UNSUPPORTED -> {
                 beginRead(uri, document = false)
                 screenVoice.waitsForWindow = true
@@ -676,6 +684,7 @@ class ImageScanActivity : AppCompatActivity() {
                 documentMessage = documentFailureMessage(resources, result.failure)
                 setOutcome(Outcome.FAILURE)
             }
+
             is DocumentScanOutcome.Done -> {
                 documentNote = listOfNotNull(
                     documentLimitNote(resources, result.limit, result.itemsScanned + result.skippedImages),
@@ -686,13 +695,16 @@ class ImageScanActivity : AppCompatActivity() {
                         documentMessage = documentNoCodeMessage(resources, result.itemsScanned, result.hasFormFields)
                         setOutcome(Outcome.NONE)
                     }
+
                     1 -> settleOnlyRead(imageScanReadOf(result.codes[0]))
+
                     else -> {
                         reads = result.codes.map { imageScanReadOf(it) }
                         setOutcome(Outcome.SEVERAL)
                     }
                 }
             }
+
             DocumentScanOutcome.Cancelled -> onDocumentCancelled()
         }
     }
@@ -754,7 +766,9 @@ class ImageScanActivity : AppCompatActivity() {
     private fun handleReads(decoded: List<DecodedBarcode>) {
         when {
             decoded.isEmpty() -> setOutcome(Outcome.NONE)
+
             decoded.size == 1 -> settleOnlyRead(imageScanReadOf(decoded[0]))
+
             else -> {
                 reads = decoded.map { imageScanReadOf(it) }
                 setOutcome(Outcome.SEVERAL)
@@ -1017,13 +1031,20 @@ class ImageScanActivity : AppCompatActivity() {
     private fun outcomeTextFor(): String {
         val message = when (outcome) {
             Outcome.CHOOSING -> ""
+
             Outcome.CANCELLED -> resources.wordingText(ImageOutcomeKeys.cancelled)
+
             Outcome.READING ->
                 if (readingDocument) resources.wordingText(DocumentKeys.reading) else resources.wordingText(ImageOutcomeKeys.reading)
+
             Outcome.NONE -> documentMessage ?: resources.wordingText(ImageOutcomeKeys.noCode)
+
             Outcome.FAILURE -> documentMessage ?: resources.wordingText(ImageOutcomeKeys.openFailed)
+
             Outcome.NO_CLIPBOARD_IMAGE -> resources.wordingText(ImageOutcomeKeys.noClipboardImage)
+
             Outcome.ONE -> endSentence(resources.wordingText(OutcomeKeys.imageScan, withPaymentNotice(resources, chosenDescription.orEmpty(), chosenContent)))
+
             Outcome.SEVERAL -> severalCodesMessage(resources, reads.size)
         }
         // "The first 50 pages were read." follows a document's outcome when the read stopped at a limit.
@@ -1039,20 +1060,25 @@ class ImageScanActivity : AppCompatActivity() {
     private fun rebuildActions() {
         when (outcome) {
             Outcome.ONE -> showSingleResultActions()
+
             Outcome.SEVERAL -> {
                 val listed = reads
                 actions.showCodes(listed.map { it.listLabel ?: it.description }) { index -> settleOnlyRead(listed[index]) }
             }
+
             // D2: also what a cancelled document read goes back to. D7: a direct entry's own picker is
             // reachable again if the first was dismissed by the system or a document read was cancelled.
             Outcome.CHOOSING, Outcome.CANCELLED -> actions.showPickers(only = directSource)
+
             // With nothing read, choosing another is the way forward, so it is the primary action.
             Outcome.NONE, Outcome.FAILURE -> actions.showChooseAnother(ActionLevel.PRIMARY)
+
             // In clipboard mode there is nothing to choose or paste when the clipboard held
             // no image: the message and the toolbar's up arrow are the whole screen. In
             // gallery mode a failed paste must not strand the person without the picker.
             Outcome.NO_CLIPBOARD_IMAGE ->
                 if (intent.getBooleanExtra(EXTRA_CLIPBOARD_MODE, false)) actions.clear() else actions.showChooseAnother(ActionLevel.SECONDARY)
+
             Outcome.READING -> actions.clear()
         }
     }
@@ -1194,6 +1220,7 @@ class ImageScanActivity : AppCompatActivity() {
          * same Uri is also placed in [Intent.setClipData] so the read grant survives
          * `startActivity` forwarding it onward, which plain extras do not guarantee.
          */
+
         /**
          * Builds the intent that opens [ImageScanActivity] straight into clipboard mode: no
          * picker is opened, and once the screen has window focus (which Android 10+ requires

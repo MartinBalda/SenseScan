@@ -88,11 +88,16 @@ val checkKotlinNativeNames = tasks.register("checkKotlinNativeNames") {
         }
     }
 }
+
 fun sourceDir(sourceSet: String): File = layout.projectDirectory.dir("src/$sourceSet/kotlin").asFile
+
 fun relativeKotlinFiles(root: File): Set<String> =
-    if (!root.exists()) emptySet()
-    else root.walkTopDown().filter { it.isFile && it.extension == "kt" }
-        .map { it.relativeTo(root).invariantSeparatorsPath }.toSet()
+    if (!root.exists()) {
+        emptySet()
+    } else {
+        root.walkTopDown().filter { it.isFile && it.extension == "kt" }
+            .map { it.relativeTo(root).invariantSeparatorsPath }.toSet()
+    }
 
 // iOS has no class-path resources: the public suffix list that the JVM reads from
 // jvmMain/resources is compiled into the iOS binary as a Kotlin string instead.
@@ -106,13 +111,15 @@ val generatePslSource = tasks.register("generatePslSource") {
         // Split into 8,000-character literals so no single string constant grows large.
         val pieces = text.chunked(8_000).joinToString(",\n") { piece ->
             val escaped = buildString {
-                for (char in piece) when (char) {
-                    '\\' -> append("\\\\")
-                    '"' -> append("\\\"")
-                    '$' -> append("\\$")
-                    '\n' -> append("\\n")
-                    '\r' -> append("\\r")
-                    else -> append(char)
+                for (char in piece) {
+                    when (char) {
+                        '\\' -> append("\\\\")
+                        '"' -> append("\\\"")
+                        '$' -> append("\\$")
+                        '\n' -> append("\\n")
+                        '\r' -> append("\\r")
+                        else -> append(char)
+                    }
                 }
             }
             "    \"$escaped\""

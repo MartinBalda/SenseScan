@@ -4,17 +4,17 @@ import android.app.Application
 import android.content.Intent
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.net.toUri
-import com.sensescan.guidance.content.ScannedContent
 import androidx.test.core.app.ApplicationProvider
+import com.sensescan.guidance.content.ScannedContent
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /** Web links open in Custom Tabs; every other intent keeps its own, unchanged. */
 @RunWith(RobolectricTestRunner::class)

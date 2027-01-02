@@ -4,8 +4,8 @@ import com.sensescan.guidance.content.Gs1Decimal
 import com.sensescan.guidance.content.Gs1Price
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.content.decimalSeparatorOf
-import com.sensescan.guidance.content.formatInvoiceAmount
 import com.sensescan.guidance.content.formatGs1Date
+import com.sensescan.guidance.content.formatInvoiceAmount
 import com.sensescan.guidance.content.isExpired
 import com.sensescan.guidance.wording.ResultKeys
 import com.sensescan.guidance.wording.ResultWording

@@ -1,9 +1,6 @@
 package com.sensescan.ui.lookup
 
 import com.sensescan.guidance.result.lookup.isLookupableBarcode
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.util.concurrent.Executor
@@ -12,6 +9,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** Runs a submitted task immediately, on the calling thread -- deterministic for tests. */
 private val SYNCHRONOUS_EXECUTOR = Executor { it.run() }
@@ -67,8 +67,10 @@ class ProductLookupClientTest {
             delivered?.second,
         )
         assertEquals(
-            listOf("https://world.openfoodfacts.org/api/v2/product/7790895000997" +
-                "?product_type=all&fields=code,product_name,product_name_es,brands,quantity,product_type,status,status_verbose"),
+            listOf(
+                "https://world.openfoodfacts.org/api/v2/product/7790895000997" +
+                    "?product_type=all&fields=code,product_name,product_name_es,brands,quantity,product_type,status,status_verbose"
+            ),
             transport.requestedUrls,
         )
     }

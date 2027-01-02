@@ -3,10 +3,10 @@ package com.sensescan.ui
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.widget.Button
-import androidx.appcompat.app.AlertDialog
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.scanner.BarcodeFormatName
 import com.sensescan.ui.lookup.HttpResponse
@@ -17,6 +17,12 @@ import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.ProductLookupResult
 import com.sensescan.ui.lookup.ProductType
 import com.sensescan.ui.lookup.productCacheFile
+import java.util.concurrent.Executor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -24,12 +30,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowTextToSpeech
-import java.util.concurrent.Executor
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /**
  * [ScanActivity]'s product lookup wiring, with a fake [HttpTransport] so no real network
@@ -102,9 +102,8 @@ class ScanActivityProductLookupTest {
         mainThreadPoster = { runnable -> mainThreadWork.add(runnable) },
     )
 
-    private fun detailTexts(activity: ScanActivity): List<String> {
-        return activity.shownDetailLines()
-    }
+    private fun detailTexts(activity: ScanActivity): List<String> =
+        activity.shownDetailLines()
 
     @Test
     fun `a found product is announced instead of the number, and its detail lines are added`() {
@@ -400,7 +399,10 @@ class ScanActivityProductLookupTest {
             "7791854204067",
             false,
             ProductLookupResult.Found(
-                "Jugo de naranja", null, "750 mililitros", ProductType.GS1_AR,
+                "Jugo de naranja",
+                null,
+                "750 mililitros",
+                ProductType.GS1_AR,
                 listOf(PackageWarning.EXCESS_SODIUM, PackageWarning.EXCESS_SUGARS),
             ),
             1,

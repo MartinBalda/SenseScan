@@ -15,8 +15,14 @@ class CryptoPaymentTest {
     fun `a Bitcoin link is a payment with its amount - label and message`() {
         assertEquals(
             ScannedContent.CryptoPayment(
-                network = CryptoNetwork.BITCOIN, request = CryptoRequest.PAYMENT, address = btc, addressValid = true,
-                amount = "0.001", label = "Cafe Luna", message = "Order 12", requestHost = null,
+                network = CryptoNetwork.BITCOIN,
+                request = CryptoRequest.PAYMENT,
+                address = btc,
+                addressValid = true,
+                amount = "0.001",
+                label = "Cafe Luna",
+                message = "Order 12",
+                requestHost = null,
             ),
             parseCryptoPayment("bitcoin:$btc?amount=0.001&label=Cafe%20Luna&message=Order+12"),
         )

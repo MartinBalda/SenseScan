@@ -3,15 +3,15 @@ package com.sensescan.scanner.document
 import com.sensescan.scanner.document.DocumentFixtures.relationships
 import com.sensescan.scanner.document.DocumentFixtures.text
 import com.sensescan.scanner.document.DocumentFixtures.zip
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 private const val DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 private const val PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation"

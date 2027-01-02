@@ -8,8 +8,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
-import com.sensescan.ui.applySystemBarInsets
-import com.sensescan.ui.focusHeadingOnFirstEntry
 import androidx.core.view.ViewCompat
 import com.sensescan.feedback.audio.AudioOutputDetector
 import com.sensescan.feedback.audio.ToneRenderer
@@ -28,6 +26,8 @@ import com.sensescan.ui.SenseScanSettings
 import com.sensescan.ui.SenseScanTheme
 import com.sensescan.ui.SpeechLanguage
 import com.sensescan.ui.SpeechSettingsStore
+import com.sensescan.ui.applySystemBarInsets
+import com.sensescan.ui.focusHeadingOnFirstEntry
 import kotlin.math.roundToInt
 
 /**
@@ -61,6 +61,7 @@ class PracticeActivity : AppCompatActivity() {
     private lateinit var proximityLabel: TextView
     private lateinit var stateLabel: TextView
     private lateinit var speechStatusText: TextView
+
     /** The one tone button currently playing, or null. Only one tone plays at a time. */
     private var activeToneButton: ToneButton? = null
 
@@ -186,7 +187,6 @@ class PracticeActivity : AppCompatActivity() {
             currentProximity = savedInstanceState.getFloat(STATE_PROXIMITY, currentProximity)
             activePattern = savedInstanceState.getString(STATE_ACTIVE_PATTERN)
                 ?.let { name -> runCatching { GuidanceState.valueOf(name) }.getOrNull() }
-
         }
 
         // Tells a plain rotation (same SenseScan locale) apart from a recreation caused by
@@ -278,11 +278,13 @@ class PracticeActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed) return
         val text = when (status) {
             SpeechStatus.INITIALIZING -> getString(R.string.speech_status_initializing)
+
             SpeechStatus.READY -> if (speechRenderer.languageSupported) {
                 getString(R.string.speech_status_ready_language_supported)
             } else {
                 getString(R.string.speech_status_ready_language_unsupported)
             }
+
             SpeechStatus.UNAVAILABLE -> getString(R.string.speech_status_unavailable)
         }
         speechStatusText.text = text
@@ -366,13 +368,19 @@ class PracticeActivity : AppCompatActivity() {
      */
     private fun buildToneButtons() {
         val panNames = resources.getStringArray(R.array.pan_descriptors)
-        addToneButtons(R.id.panToneButtons, panNames.indices.map { index ->
-            Triple(panNames[index], PAN_MIN + index * STEP, PITCH_CENTER)
-        })
+        addToneButtons(
+            R.id.panToneButtons,
+            panNames.indices.map { index ->
+                Triple(panNames[index], PAN_MIN + index * STEP, PITCH_CENTER)
+            }
+        )
         val pitchNames = resources.getStringArray(R.array.pitch_descriptors)
-        addToneButtons(R.id.pitchToneButtons, pitchNames.indices.reversed().map { index ->
-            Triple(pitchNames[index], PAN_CENTER, PITCH_MIN + index * STEP)
-        })
+        addToneButtons(
+            R.id.pitchToneButtons,
+            pitchNames.indices.reversed().map { index ->
+                Triple(pitchNames[index], PAN_CENTER, PITCH_MIN + index * STEP)
+            }
+        )
     }
 
     private fun addToneButtons(containerId: Int, tones: List<Triple<String, Float, Float>>) {

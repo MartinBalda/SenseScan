@@ -7,16 +7,16 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.ViewCompat
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The home screen in landscape: two columns that follow the
@@ -89,8 +89,13 @@ abstract class HomeLandscapeLayoutContract {
     @Test
     fun `the focusable views come in the left column, then the right column`() {
         val actions = listOf(
-            R.id.liveGuidanceButton, R.id.imageScanButton, R.id.clipboardImageButton, R.id.practiceButton,
-            R.id.channelSettingsButton, R.id.helpButton, R.id.aboutButton,
+            R.id.liveGuidanceButton,
+            R.id.imageScanButton,
+            R.id.clipboardImageButton,
+            R.id.practiceButton,
+            R.id.channelSettingsButton,
+            R.id.helpButton,
+            R.id.aboutButton,
         )
         val focusables = ArrayList<View>()
         activity.findViewById<View>(android.R.id.content).addFocusables(focusables, View.FOCUS_FORWARD, View.FOCUSABLES_ALL)
@@ -123,8 +128,10 @@ abstract class HomeLandscapeLayoutContract {
         assertEquals(1, scroll.childCount)
         assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, scroll.getChildAt(0).layoutParams.width)
         assertNotNull(activity.findViewById<View>(R.id.toolbar))
-        assertNull(generateSequence(activity.findViewById<View>(R.id.toolbar).parent as? View) { it.parent as? View }
-            .firstOrNull { it is ScrollView })
+        assertNull(
+            generateSequence(activity.findViewById<View>(R.id.toolbar).parent as? View) { it.parent as? View }
+                .firstOrNull { it is ScrollView }
+        )
     }
 
     @Test

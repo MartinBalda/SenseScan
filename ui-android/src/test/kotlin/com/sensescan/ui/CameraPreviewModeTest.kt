@@ -6,11 +6,11 @@ import android.view.View
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.camera.view.PreviewView
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
  * On a POCO C75 (Android 16) the live preview froze a second or two after opening, while the

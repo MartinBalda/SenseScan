@@ -1,13 +1,13 @@
 package com.sensescan.ui.lookup
 
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.util.concurrent.Executor
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** Plays a queue of outcomes, one per [fetch]; each is an [HttpResponse] or an [IOException] to throw. */
 private class ScriptedTransport(vararg outcomes: Any) : HttpTransport {

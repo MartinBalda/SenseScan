@@ -17,6 +17,10 @@ import com.sensescan.ui.lookup.HttpTransport
 import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.personalLabelsFile
+import java.util.concurrent.Executor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -24,10 +28,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowTextToSpeech
-import java.util.concurrent.Executor
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * The order of the camera result, read top to bottom as TalkBack walks it:
@@ -104,8 +104,13 @@ class ScanActivityResultOrderTest {
 
         assertEquals(
             listOf(
-                "Details", formatLine, codeLine,
-                noNameLine, "Brand: Dove", "Quantity: 500 g", "Source: Open Food Facts",
+                "Details",
+                formatLine,
+                codeLine,
+                noNameLine,
+                "Brand: Dove",
+                "Quantity: 500 g",
+                "Source: Open Food Facts",
                 "Batch: L123",
             ),
             activity.readingOrder().between("Details", "Batch: L123"),
@@ -175,8 +180,14 @@ class ScanActivityResultOrderTest {
         val order = activity.readingOrder()
         val top = activity.findViewById<TextView>(R.id.decodedValueText).text.toString()
         val actions = listOf(
-            top, "Scan again", "Read details", "Save a name for this product", "Scan the package text",
-            "Accept and go back", "Copy", "Details",
+            top,
+            "Scan again",
+            "Read details",
+            "Save a name for this product",
+            "Scan the package text",
+            "Accept and go back",
+            "Copy",
+            "Details",
         )
         assertEquals(actions, order.filter { it in actions })
         val container = activity.findViewById<LinearLayout>(R.id.resultActionsContainer)
@@ -193,8 +204,11 @@ class ScanActivityResultOrderTest {
 
         assertEquals(
             listOf(
-                "Details", formatLine, codeLine,
-                "Product: Jabon de casa", "Source: your label",
+                "Details",
+                formatLine,
+                codeLine,
+                "Product: Jabon de casa",
+                "Source: your label",
                 "Batch: L123",
             ),
             activity.readingOrder().between("Details", "Batch: L123"),

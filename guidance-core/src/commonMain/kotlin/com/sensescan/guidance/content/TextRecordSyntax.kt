@@ -64,11 +64,14 @@ private fun nameValueColonIndex(line: String): Int {
         val c = line[i]
         when {
             c == '\\' && i + 1 < line.length -> i += 2
+
             c == '"' -> {
                 inQuotes = !inQuotes
                 i += 1
             }
+
             c == ':' && !inQuotes -> return i
+
             else -> i += 1
         }
     }
@@ -87,11 +90,13 @@ internal fun splitUnescaped(s: String, delimiter: Char): List<String> {
                 current.append(c).append(s[i + 1])
                 i += 2
             }
+
             c == delimiter -> {
                 parts.add(current.toString())
                 current.clear()
                 i += 1
             }
+
             else -> {
                 current.append(c)
                 i += 1

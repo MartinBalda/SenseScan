@@ -59,7 +59,12 @@ internal class Pdf417Finder(private val minContrast: Int) {
      * columns otherwise.
      */
     private fun scan(
-        lines: Int, length: Int, width: Int, height: Int, across: Boolean, value: (Int, Int) -> Int,
+        lines: Int,
+        length: Int,
+        width: Int,
+        height: Int,
+        across: Boolean,
+        value: (Int, Int) -> Int,
     ): List<Found> {
         val values = IntArray(length)
         // Starts and stops read forwards, then backwards; each direction pairs its own.
@@ -74,6 +79,7 @@ internal class Pdf417Finder(private val minContrast: Int) {
             for ((direction, turns) in listOf(forwards, backwards).withIndex()) {
                 for (k in turns.indices) {
                     if (!turns[k].dark) continue
+
                     fun original(position: Float) = if (direction == 0) position else length - 1 - position
                     start(turns, k)?.let { module ->
                         starts[direction] += Hit(line, original(turns[k].position - START_TO_EDGE * module), module)
@@ -116,6 +122,7 @@ internal class Pdf417Finder(private val minContrast: Int) {
         val downLines = stop.middleLine - start.middleLine
         val length = alongLine * alongLine + downLines * downLines
         val reach = (start.last.line - start.first.line) / 2f + 1f
+
         // Where a band lies from start (0) to stop (1), or null when off the line between them.
         fun between(band: Band): Float? {
             val dx = band.middleEdge - start.middleEdge
@@ -211,15 +218,19 @@ internal class Pdf417Finder(private val minContrast: Int) {
     private companion object {
         /** Spacing in modules of the start pattern's turns, 8 1 1 1 1 1 1 3 wide: (8 + 1) / 2 … */
         val START_GAPS = floatArrayOf(4.5f, 1f, 1f, 1f, 1f, 1f, 2f)
+
         /** Spacing of the stop pattern's turns, 7 1 1 3 1 1 1 2 1 wide. */
         val STOP_GAPS = floatArrayOf(4f, 1f, 2f, 2f, 1f, 1f, 1.5f, 1.5f)
+
         /** From the start's wide bar centre back to the code's edge: half of 8 modules. */
         const val START_TO_EDGE = 4f
+
         /** From the stop's wide bar centre on to the code's edge: 18 modules less half of 7. */
         const val STOP_TO_EDGE = 14.5f
         const val START_WIDTH = 17f
         const val STOP_WIDTH = 18f
         const val TOLERANCE = 0.4f
+
         /** Turns sit on whole or half pixels, so a measured gap may be off by up to 3/4 px. */
         const val POSITION_SLACK_PX = 0.75f
         const val LINE_STEP = 2
@@ -227,11 +238,14 @@ internal class Pdf417Finder(private val minContrast: Int) {
         const val MAX_LINE_GAP = 3 * LINE_STEP
         const val EDGE_DRIFT_MODULES = 2f
         const val MAX_MODULE_RATIO = 1.5f
+
         /** Lines a band must span: 10 px, the shortest code's height at 1.2 px a module. */
         const val MIN_LINES = 5
         const val MIN_LENGTH_RATIO = 0.6f
+
         /** How far from square to its bars the line from start to stop may lean, as a cosine. */
         const val MAX_SKEW = 0.2f
+
         /** One data codeword: 69 + 17 modules; 30 codewords: 579. */
         const val MIN_MODULES = 80
         const val MAX_MODULES = 600

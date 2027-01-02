@@ -105,7 +105,12 @@ private fun SampleScreen() {
     // The answer is a live region: TalkBack says it when it changes, once this screen is in front.
     val inFront = LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(inFront, waiting) {
-        if (inFront) waiting?.let { answer = it; waiting = null }
+        if (inFront) {
+            waiting?.let {
+                answer = it
+                waiting = null
+            }
+        }
     }
 
     Column(
@@ -177,7 +182,10 @@ private fun ScanOutcome.asText(resources: Resources, asCode: Boolean = false): S
     is ScanOutcome.Used -> with(result) {
         (listOf(if (asCode) value else description ?: "$formatName: $value") + warnings.map { it.message }).joinToString("\n")
     }
+
     ScanOutcome.ReadNotUsed -> resources.getString(R.string.read_not_used)
+
     ScanOutcome.Cancelled -> resources.getString(R.string.nothing_read)
+
     is ScanOutcome.Error -> message
 }

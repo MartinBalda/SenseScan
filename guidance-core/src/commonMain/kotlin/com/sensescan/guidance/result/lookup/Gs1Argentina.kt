@@ -145,9 +145,12 @@ private fun sentenceCaseIfShouted(text: String): String =
 
 /** "EDITORIAL ALBATROS" becomes "Editorial Albatros"; an abbreviation with dots ("S.A.") stays as written. */
 private fun readableCompany(company: String): String =
-    if (company.any { it.isLowerCase() }) company
-    else company.split(" ").joinToString(" ") { word ->
-        if ('.' in word) word else word.lowercase().replaceFirstChar { it.uppercase() }
+    if (company.any { it.isLowerCase() }) {
+        company
+    } else {
+        company.split(" ").joinToString(" ") { word ->
+            if ('.' in word) word else word.lowercase().replaceFirstChar { it.uppercase() }
+        }
     }
 
 private val HTTP_OK_RANGE = 200..299

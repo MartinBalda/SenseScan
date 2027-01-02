@@ -50,30 +50,54 @@ internal fun contentDetailLines(
 ): List<String> =
     when (content) {
         is ScannedContent.Contact -> contactDetailLines(wording, content, datePattern)
+
         is ScannedContent.CalendarEvent -> calendarEventDetailLines(wording, content, datePattern)
+
         is ScannedContent.Gs1Product -> gs1ProductDetailLines(wording, content, datePattern, opensIn)
+
         is ScannedContent.ArgentineDni -> argentineDniDetailLines(wording, content, datePattern)
+
         is ScannedContent.DriverLicense -> driverLicenseDetailLines(wording, content, datePattern)
+
         is ScannedContent.HealthCard -> healthCardDetailLines(wording, content, datePattern)
+
         is ScannedContent.ItalianTaxCode -> italianTaxCodeDetailLines(wording, content, datePattern)
+
         is ScannedContent.BinaryData -> emptyList()
+
         is ScannedContent.TwoFactorSetup -> listOfNotNull(
             content.issuer?.let { detailLine(wording, DetailKeys.service, it) },
             content.account?.let { detailLine(wording, DetailKeys.account, it) },
         )
+
         ScannedContent.TwoFactorExport -> emptyList()
+
         ScannedContent.PasskeySignIn -> emptyList()
+
         is ScannedContent.ArcaInvoice -> arcaInvoiceDetailLines(wording, content, datePattern, opensIn)
+
         is ScannedContent.SpainInvoice -> spainInvoiceDetailLines(wording, content, datePattern, opensIn)
+
         is ScannedContent.ChileTaxStamp -> chileTaxStampDetailLines(wording, content, datePattern)
+
         is ScannedContent.EpcPayment -> paymentRequestDetailLines(wording, content.beneficiary, content.iban, content.amount, content.currency, content.remittance)
+
         is ScannedContent.SwissQrBill ->
             paymentRequestDetailLines(
-                wording, content.creditorName, content.iban, content.amount, content.currency, content.reference?.let(::formatQrReference),
+                wording,
+                content.creditorName,
+                content.iban,
+                content.amount,
+                content.currency,
+                content.reference?.let(::formatQrReference),
             ) + listOfNotNull(content.additionalInfo?.let { detailLine(wording, DetailKeys.message, it) })
+
         is ScannedContent.Wifi -> wifiDetailLines(wording, content)
+
         is ScannedContent.WebLink -> webLinkDetailLines(wording, content, opensIn)
+
         is ScannedContent.Payment -> paymentDetailLines(wording, content)
+
         is ScannedContent.CryptoPayment -> listOfNotNull(
             detailLine(
                 wording,
@@ -89,35 +113,45 @@ internal fun contentDetailLines(
             content.message?.let { detailLine(wording, DetailKeys.message, it) },
             content.requestHost?.let { detailLine(wording, DetailKeys.cryptoWebsite, it) },
         )
+
         is ScannedContent.PagoPaNotice -> listOfNotNull(
             pagoPaAmountText(wording, content)?.let { detailLine(wording, DetailKeys.amount, it) },
             detailLine(wording, DetailKeys.pagopaNoticeCode, content.noticeCode),
             detailLine(wording, DetailKeys.creditorTaxCode, content.creditorTaxCode),
         )
+
         is ScannedContent.UpiPayment -> listOfNotNull(
             content.payeeName?.let { detailLine(wording, DetailKeys.merchant, it) },
             upiAmountText(wording, content)?.let { detailLine(wording, DetailKeys.amount, it) } ?: amountWarningLine(wording, content),
             content.note?.let { detailLine(wording, DetailKeys.message, it) },
         )
+
         is ScannedContent.Gs1Unreadable ->
             listOf(detailLine(wording, DetailKeys.content, visibleGs1Raw(content.raw)))
+
         is ScannedContent.Phone -> listOf(detailLine(wording, DetailKeys.phone, content.number))
+
         is ScannedContent.Email -> listOfNotNull(
             detailLine(wording, DetailKeys.email, content.address),
             content.subject?.let { detailLine(wording, DetailKeys.subject, it) },
             content.body?.let { detailLine(wording, DetailKeys.message, it) },
         )
+
         // An SMS destination is itself a phone number; same label as ScannedContent.Phone.
         is ScannedContent.Sms -> listOfNotNull(
             detailLine(wording, DetailKeys.phone, content.number),
             content.message?.let { detailLine(wording, DetailKeys.message, it) },
         )
+
         is ScannedContent.GeoPoint -> listOf(
             detailLine(wording, DetailKeys.latitude, content.lat.toString()),
             detailLine(wording, DetailKeys.longitude, content.lng.toString()),
         )
+
         is ScannedContent.ProductNumber -> listOf(detailLine(wording, DetailKeys.content, content.digits))
+
         is ScannedContent.PlainText -> listOf(detailLine(wording, DetailKeys.content, namedHiddenCharacters(wording.language, content.value)))
+
         ScannedContent.UnreadablePayment -> emptyList()
     }
 

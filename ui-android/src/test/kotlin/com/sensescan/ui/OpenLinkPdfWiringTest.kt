@@ -11,16 +11,16 @@ import com.google.mlkit.common.sdkinternal.MlKitContext
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.ui.links.LinkTarget
 import com.sensescan.ui.links.PdfSource
+import java.util.concurrent.Executor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
-import java.util.concurrent.Executor
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * "Open" in the open-link dialog hands the confirmed address to the PDF flow, on both
@@ -59,7 +59,10 @@ class OpenLinkPdfWiringTest {
         activity.pdfLinkFlow = PdfLinkFlow(
             activity = activity,
             openInBrowser = activity::openLinkInBrowser,
-            probe = { probed.add(it); LinkTarget.Unknown },
+            probe = {
+                probed.add(it)
+                LinkTarget.Unknown
+            },
             source = PdfSource { error("not used") },
             backgroundExecutor = Executor { it.run() },
         )
@@ -79,7 +82,10 @@ class OpenLinkPdfWiringTest {
         activity.pdfLinkFlow = PdfLinkFlow(
             activity = activity,
             openInBrowser = activity::openLinkInBrowser,
-            probe = { probed.add(it); LinkTarget.Other },
+            probe = {
+                probed.add(it)
+                LinkTarget.Other
+            },
             source = PdfSource { error("not used") },
             backgroundExecutor = Executor { it.run() },
         )
@@ -99,7 +105,10 @@ class OpenLinkPdfWiringTest {
         activity.pdfLinkFlow = PdfLinkFlow(
             activity = activity,
             openInBrowser = activity::openLinkInBrowser,
-            probe = { probed.add(it); LinkTarget.Unknown },
+            probe = {
+                probed.add(it)
+                LinkTarget.Unknown
+            },
             source = PdfSource { error("not used") },
             backgroundExecutor = Executor { it.run() },
         )

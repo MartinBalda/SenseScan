@@ -2,12 +2,12 @@ package com.sensescan.ui
 
 import android.speech.tts.Voice
 import com.sensescan.feedback.speech.EngineVoice
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * One voice list across every installed engine. With

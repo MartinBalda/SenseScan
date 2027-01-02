@@ -1,11 +1,11 @@
 package com.sensescan.sample
 
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** 1.5: the guide answers "Can I pay with SenseScan?" with the same words the result screens use. */
 @RunWith(RobolectricTestRunner::class)

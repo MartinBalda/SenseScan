@@ -71,7 +71,9 @@ private fun codePointsOrNull(text: String): IntArray? {
                 result.add(0x10000 + ((c.code - 0xD800) shl 10) + (text[i + 1].code - 0xDC00))
                 i += 2
             }
+
             c.isSurrogate() -> return null
+
             else -> {
                 result.add(c.code)
                 i++

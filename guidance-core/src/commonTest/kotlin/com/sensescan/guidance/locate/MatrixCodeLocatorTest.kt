@@ -42,13 +42,16 @@ class MatrixCodeLocatorTest {
     private fun qrModules(size: Int = 25, seed: Int = 777): Array<BooleanArray> {
         val random = Random(seed)
         val grid = Array(size) { BooleanArray(size) { random.bit() } }
+
         fun finder(left: Int, top: Int) {
-            for (y in -1..7) for (x in -1..7) {
-                val gx = left + x
-                val gy = top + y
-                if (gx !in 0 until size || gy !in 0 until size) continue
-                val ring = maxOf(abs(x - 3), abs(y - 3))
-                grid[gy][gx] = ring != 2 && ring != 4
+            for (y in -1..7) {
+                for (x in -1..7) {
+                    val gx = left + x
+                    val gy = top + y
+                    if (gx !in 0 until size || gy !in 0 until size) continue
+                    val ring = maxOf(abs(x - 3), abs(y - 3))
+                    grid[gy][gx] = ring != 2 && ring != 4
+                }
             }
         }
         // Alignment patterns, 5x5 nested squares that look like small finders, where the
@@ -59,9 +62,11 @@ class MatrixCodeLocatorTest {
             69 -> listOf(6, 34, 62)
             else -> emptyList()
         }
-        for (cy in alignment) for (cx in alignment) {
-            if ((cx < 9 && cy < 9) || (cx > size - 10 && cy < 9) || (cx < 9 && cy > size - 10)) continue
-            for (y in -2..2) for (x in -2..2) grid[cy + y][cx + x] = maxOf(abs(x), abs(y)) != 1
+        for (cy in alignment) {
+            for (cx in alignment) {
+                if ((cx < 9 && cy < 9) || (cx > size - 10 && cy < 9) || (cx < 9 && cy > size - 10)) continue
+                for (y in -2..2) for (x in -2..2) grid[cy + y][cx + x] = maxOf(abs(x), abs(y)) != 1
+            }
         }
         finder(0, 0)
         finder(size - 7, 0)
@@ -101,9 +106,13 @@ class MatrixCodeLocatorTest {
      * every row, counting the left row indicator as 0. True is dark.
      */
     private fun pdf417Modules(
-        rows: Int = 10, columns: Int = 4, seed: Int = 417, fixed: Map<Int, List<Int>> = emptyMap(),
+        rows: Int = 10,
+        columns: Int = 4,
+        seed: Int = 417,
+        fixed: Map<Int, List<Int>> = emptyMap(),
     ): Array<BooleanArray> {
         val random = Random(seed)
+
         fun pick(limit: Int): Int {
             var value = 0
             repeat(4) { value = value * 2 + if (random.bit()) 1 else 0 }
@@ -149,7 +158,12 @@ class MatrixCodeLocatorTest {
      * height, [modulePx] unless given.
      */
     private fun Frame.drawGrid(
-        grid: Array<BooleanArray>, cx: Int, cy: Int, modulePx: Float, degrees: Double = 0.0, rowPx: Float = modulePx,
+        grid: Array<BooleanArray>,
+        cx: Int,
+        cy: Int,
+        modulePx: Float,
+        degrees: Double = 0.0,
+        rowPx: Float = modulePx,
     ) {
         val rows = grid.size
         val columns = grid[0].size
@@ -218,8 +232,14 @@ class MatrixCodeLocatorTest {
      * within [slack].
      */
     private fun assertFound(
-        frame: Frame, cx: Int, cy: Int, side: Float, modules: Int = 25, slack: Float = 0.03f,
-        kind: MatrixCodeKind = MatrixCodeKind.QR_CODE, sideY: Float = side,
+        frame: Frame,
+        cx: Int,
+        cy: Int,
+        side: Float,
+        modules: Int = 25,
+        slack: Float = 0.03f,
+        kind: MatrixCodeKind = MatrixCodeKind.QR_CODE,
+        sideY: Float = side,
     ) {
         val found = locate(frame)
         assertEquals(1, found.size, "located $found")

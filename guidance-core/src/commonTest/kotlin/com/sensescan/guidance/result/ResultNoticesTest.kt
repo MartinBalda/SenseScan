@@ -33,9 +33,14 @@ class ResultNoticesTest {
     private val upi = ScannedContent.UpiPayment(payeeName = "Chai Point", amount = "120.50", currency = "INR", note = "Order 1234")
     private val pagoPa = ScannedContent.PagoPaNotice(noticeCode = "301000000000012345", creditorTaxCode = "80012345678", amount = "99.99")
     private val btc = ScannedContent.CryptoPayment(
-        network = CryptoNetwork.BITCOIN, request = CryptoRequest.PAYMENT,
-        address = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", addressValid = true,
-        amount = "0.001", label = "Cafe Luna", message = "Order 12", requestHost = null,
+        network = CryptoNetwork.BITCOIN,
+        request = CryptoRequest.PAYMENT,
+        address = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+        addressValid = true,
+        amount = "0.001",
+        label = "Cafe Luna",
+        message = "Order 12",
+        requestHost = null,
     )
 
     @Test

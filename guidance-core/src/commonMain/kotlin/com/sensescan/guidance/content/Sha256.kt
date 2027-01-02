@@ -14,7 +14,14 @@ private val ROUND_CONSTANTS: IntArray = longArrayOf(
 
 /** The SHA-256 initial hash value (FIPS 180-4, section 5.3.3). */
 private val INITIAL_HASH: IntArray = longArrayOf(
-    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+    0x6a09e667,
+    0xbb67ae85,
+    0x3c6ef372,
+    0xa54ff53a,
+    0x510e527f,
+    0x9b05688c,
+    0x1f83d9ab,
+    0x5be0cd19,
 ).let { values -> IntArray(values.size) { values[it].toInt() } }
 
 /** The SHA-256 digest of [bytes] (FIPS 180-4), in plain Kotlin so it runs on every platform. */

@@ -15,7 +15,9 @@ import java.net.URL
  * transport: [LinkTargetProbeTest] and [PdfDownloadTest] cover everything this class does
  * not own, with fakes. Exercised for real by a device check.
  */
-internal class HttpUrlConnectionLinkTransport(private val userAgent: String) : LinkProbeTransport, PdfSource {
+internal class HttpUrlConnectionLinkTransport(private val userAgent: String) :
+    LinkProbeTransport,
+    PdfSource {
 
     override fun request(method: String, url: String): ProbeResponse {
         val connection = open(url, method, followRedirects = false, readTimeoutMillis = PROBE_READ_TIMEOUT_MILLIS)

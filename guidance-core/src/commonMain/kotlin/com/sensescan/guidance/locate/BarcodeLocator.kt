@@ -203,13 +203,15 @@ class BarcodeLocator(
         var maxA = -Float.MAX_VALUE
         var minB = Float.MAX_VALUE
         var maxB = -Float.MAX_VALUE
-        for (x in xs) for (y in ys) {
-            val a = (x - cx) * ax + (y - cy) * ay
-            val b = -(x - cx) * ay + (y - cy) * ax
-            minA = min(minA, a)
-            maxA = max(maxA, a)
-            minB = min(minB, b)
-            maxB = max(maxB, b)
+        for (x in xs) {
+            for (y in ys) {
+                val a = (x - cx) * ax + (y - cy) * ay
+                val b = -(x - cx) * ay + (y - cy) * ax
+                minA = min(minA, a)
+                maxA = max(maxA, a)
+                minB = min(minB, b)
+                maxB = max(maxB, b)
+            }
         }
         // A tilted box overstates both extents; the inner half of the cross axis stays on the code.
         val spanB = maxB - minB
@@ -227,8 +229,17 @@ class BarcodeLocator(
 
     /** Brightness at each pixel step from [fromA] to [toA] across the bars, at [b] along them. */
     private fun readLine(
-        luma: ByteArray, stride: Int, width: Int, height: Int,
-        cx: Float, cy: Float, ax: Float, ay: Float, fromA: Float, toA: Float, b: Float,
+        luma: ByteArray,
+        stride: Int,
+        width: Int,
+        height: Int,
+        cx: Float,
+        cy: Float,
+        ax: Float,
+        ay: Float,
+        fromA: Float,
+        toA: Float,
+        b: Float,
     ): IntArray {
         val count = (toA - fromA).toInt().coerceAtLeast(0)
         return IntArray(count) { i ->
@@ -251,7 +262,9 @@ class BarcodeLocator(
         val runs = mutableListOf<Int>()
         var length = 1
         for (i in 1 until bits.size) {
-            if (bits[i] == bits[i - 1]) length++ else {
+            if (bits[i] == bits[i - 1]) {
+                length++
+            } else {
                 runs += length
                 length = 1
             }

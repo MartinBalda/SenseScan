@@ -3,27 +3,27 @@ package com.sensescan.sample
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Paint
-import android.util.TypedValue
-import androidx.browser.customtabs.CustomTabsIntent
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import android.net.Uri
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.view.ViewCompat
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /**
  * "About": the name and version from the build, what SenseScan is, who made it and under
@@ -165,7 +165,8 @@ class AboutActivityTest {
             }
         }
         shadowOf(activity.packageManager).addResolveInfoForIntent(
-            Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:sensescan.app@gmail.com?subject=SenseScan")), info,
+            Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:sensescan.app@gmail.com?subject=SenseScan")),
+            info,
         )
     }
 
@@ -404,7 +405,6 @@ class AboutActivityTest {
         assertTrue(roleOf(view(activity, "feedbackButton")!!)?.toString() != "Link")
     }
 }
-
 
 /** About says that SenseScan reads Data Matrix (GS1) codes on medicines and products. */
 @RunWith(RobolectricTestRunner::class)

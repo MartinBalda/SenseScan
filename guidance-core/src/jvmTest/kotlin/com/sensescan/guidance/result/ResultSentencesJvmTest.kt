@@ -49,9 +49,14 @@ class ResultSentencesJvmTest {
         assertEquals("Aviso de pago pagoPA por 99,99 euros", pagoPaSentence(spanish, notice))
 
         val btc = ScannedContent.CryptoPayment(
-            network = CryptoNetwork.BITCOIN, request = CryptoRequest.PAYMENT,
-            address = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", addressValid = true,
-            amount = "0.001", label = "Cafe Luna", message = "Order 12", requestHost = null,
+            network = CryptoNetwork.BITCOIN,
+            request = CryptoRequest.PAYMENT,
+            address = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+            addressValid = true,
+            amount = "0.001",
+            label = "Cafe Luna",
+            message = "Order 12",
+            requestHost = null,
         )
         assertEquals("Bitcoin payment to Cafe Luna for 0.001 BTC, address ending in 5mdq", cryptoSentence(english, btc))
         assertEquals("Pago en Bitcoin a Cafe Luna por 0,001 BTC, dirección terminada en 5mdq", cryptoSentence(spanish, btc))

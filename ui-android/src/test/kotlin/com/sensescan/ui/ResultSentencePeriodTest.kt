@@ -11,6 +11,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.mlkit.common.sdkinternal.MlKitContext
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.scanner.BarcodeFormatName
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -19,8 +21,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
  * 1.6.3: the result sentence on the camera and image scan screens ends with a period, as the home
@@ -60,6 +60,7 @@ class ResultSentencePeriodTest {
     }
 
     private fun ScanActivity.shown() = findViewById<TextView>(R.id.decodedValueText).text.toString()
+
     private fun ImageScanActivity.shown() = findViewById<TextView>(R.id.imageScanOutcomeText).text.toString()
 
     @Test

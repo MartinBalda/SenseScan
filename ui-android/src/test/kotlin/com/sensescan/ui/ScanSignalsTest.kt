@@ -13,6 +13,9 @@ import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.geometry.NormalizedRect
 import com.sensescan.guidance.state.DetectionFrame
 import com.sensescan.scanner.BarcodeFormatName
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -22,9 +25,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /** The tone and the vibration of the camera screen: which one goes with what the camera sees, and what each switch silences. */
 @RunWith(RobolectricTestRunner::class)
@@ -59,6 +59,7 @@ class ScanSignalsTest {
     }
 
     private val phoneVibrator get() = (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+
     private fun vibrator() = shadowOf(phoneVibrator)
 
     @Test

@@ -41,10 +41,12 @@ internal fun base64DecodeOrNull(text: String, urlSafe: Boolean): ByteArray? {
     }
     when (shift) {
         6 -> output[size++] = (bits shr 16).toByte()
+
         0 -> {
             output[size++] = (bits shr 16).toByte()
             output[size++] = (bits shr 8).toByte()
         }
+
         12 -> return null
     }
     // Anything after the padding is refused.

@@ -25,7 +25,9 @@ class ContentWarningsTest {
     @Test
     fun `a code with nothing to warn about gives none`() {
         listOf(
-            payment, product(null), product(today),
+            payment,
+            product(null),
+            product(today),
             ScannedContent.PlainText("hello"),
             ScannedContent.WebLink(host = "example.com", secure = false, url = "http://example.com"),
         ).forEach { assertEquals(emptyList(), warnings(it), "$it") }

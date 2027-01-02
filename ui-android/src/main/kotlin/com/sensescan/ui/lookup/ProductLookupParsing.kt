@@ -1,11 +1,11 @@
 package com.sensescan.ui.lookup
 
+import android.content.Context
+import android.content.pm.PackageManager
 import com.sensescan.guidance.result.lookup.PROJECT_CONTACT_URL
 import com.sensescan.guidance.result.lookup.isLookupableBarcode
 import com.sensescan.guidance.result.lookup.parseProductLookupResponse as coreParseProductLookupResponse
 import com.sensescan.guidance.result.lookup.productLookupUrl as coreProductLookupUrl
-import android.content.Context
-import android.content.pm.PackageManager
 
 /**
  * The exact HTTPS request URL for [digits], or null when [isLookupableBarcode] refuses it. The

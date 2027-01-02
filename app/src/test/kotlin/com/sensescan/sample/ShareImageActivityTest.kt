@@ -10,6 +10,12 @@ import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.ui.ImageScanActivity
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -17,12 +23,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlertDialog
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /**
  * D3: the share target accepts images and the supported documents, forwards a shared item to
@@ -65,7 +65,13 @@ class ShareImageActivityTest {
     private fun open(intent: Intent) = Robolectric.buildActivity(ShareImageActivity::class.java, intent).create().get()
 
     private fun texts(view: View): List<TextView> =
-        if (view is TextView) listOf(view) else if (view is ViewGroup) (0 until view.childCount).flatMap { texts(view.getChildAt(it)) } else emptyList()
+        if (view is TextView) {
+            listOf(view)
+        } else if (view is ViewGroup) {
+            (0 until view.childCount).flatMap { texts(view.getChildAt(it)) }
+        } else {
+            emptyList()
+        }
 
     // -- The share filter ----------------------------------------------------------------
 
@@ -158,7 +164,6 @@ class ShareImageActivityTest {
         val first = ShadowAlertDialog.getLatestAlertDialog()
         controller.destroy()
         assertFalse(first.isShowing, "destroying the screen closes its message, no leaked window")
-
 
         val recreated: Activity = Robolectric.buildActivity(ShareImageActivity::class.java, share("application/pdf", uri)).create(state).get()
 

@@ -2,9 +2,6 @@ package com.sensescan.ui.lookup
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.IOException
 import java.util.concurrent.Executor
 import kotlin.test.Test
@@ -12,6 +9,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** The behaviour table of the on-device product cache, row by row, with a fake clock and transport. */
 @RunWith(RobolectricTestRunner::class)
@@ -20,6 +20,7 @@ class CachingProductLookupTest {
 
     private class FakeTransport(var response: HttpResponse? = null, var error: IOException? = null) : HttpTransport {
         var calls = 0
+
         override fun fetch(url: String): HttpResponse {
             calls++
             error?.let { throw it }

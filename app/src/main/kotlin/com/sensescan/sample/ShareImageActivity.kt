@@ -104,6 +104,7 @@ class ShareImageActivity : Activity() {
     private fun sharedImageUris(intent: Intent): List<Uri> = when (intent.action) {
         Intent.ACTION_SEND_MULTIPLE ->
             IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+
         else ->
             IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
                 ?.let { uri -> listOf(uri) }

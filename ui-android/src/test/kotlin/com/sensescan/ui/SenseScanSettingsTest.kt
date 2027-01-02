@@ -11,11 +11,6 @@ import com.sensescan.ui.lookup.ProductCache
 import com.sensescan.ui.lookup.ProductLookupResult
 import com.sensescan.ui.lookup.productCacheFile
 import java.lang.reflect.Modifier
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -23,6 +18,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /**
  * [SenseScanSettings], the public entry point to SenseScan's settings: every value goes
@@ -218,7 +218,10 @@ class SenseScanSettingsTest {
         settings.clearSavedProducts()
         val downloaded = downloadedPdf("7f1c", "leaflet.pdf")
         val another = downloadedPdf("93ab", "menu.pdf")
-        val someoneElses = java.io.File(context.cacheDir, "host/keep.txt").apply { parentFile?.mkdirs(); writeText("host") }
+        val someoneElses = java.io.File(context.cacheDir, "host/keep.txt").apply {
+            parentFile?.mkdirs()
+            writeText("host")
+        }
 
         settings.clearSavedProducts()
 
@@ -229,5 +232,8 @@ class SenseScanSettingsTest {
 
     /** A PDF where [PdfLinkFlow] leaves one: a folder of its own in the app's cache. */
     private fun downloadedPdf(folder: String, name: String) =
-        java.io.File(context.cacheDir, "pdf/$folder/$name").apply { parentFile?.mkdirs(); writeText("%PDF-1.4") }
+        java.io.File(context.cacheDir, "pdf/$folder/$name").apply {
+            parentFile?.mkdirs()
+            writeText("%PDF-1.4")
+        }
 }

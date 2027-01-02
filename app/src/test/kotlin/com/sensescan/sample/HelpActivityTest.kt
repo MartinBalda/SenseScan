@@ -7,17 +7,17 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.test.core.app.ApplicationProvider
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /**
  * The in-app guide: an index of ten topics, each opening on its own screen with a real
@@ -309,9 +309,12 @@ class HelpActivityTest {
             ),
             listOf("Details"),
             listOf(
-                "Attention:", "It does not use a secure connection.", "It uses an IP address instead of a name.",
+                "Attention:",
+                "It does not use a secure connection.",
+                "It uses an IP address instead of a name.",
                 "Its name uses unusual characters that can imitate another site.",
-                "It hides another address before the '@'.", "It uses an unusual port.",
+                "It hides another address before the '@'.",
+                "It uses an unusual port.",
                 "Its name includes another domain, paypal.com, before the real one.",
                 "Its name looks like PayPal, but it is not its official site.",
             ),
@@ -412,7 +415,10 @@ class HelpActivityTest {
             "p7", "p7b", "p11", "p12", "p12b", "p13", "p14", "p14b", "p14c", "p14d", "p14e", "p14f", "p15", "p22", "p23", "p23b", "p23c", "p23d", "p16",
         ).map { res.getIdentifier("help_s4_$it", "string", context.packageName) }
         val actual = listOf(
-            GuideTopic.RESULT, GuideTopic.LINK_WARNINGS, GuideTopic.PRODUCTS, GuideTopic.CODE_TYPES_AND_PAYMENTS,
+            GuideTopic.RESULT,
+            GuideTopic.LINK_WARNINGS,
+            GuideTopic.PRODUCTS,
+            GuideTopic.CODE_TYPES_AND_PAYMENTS,
         ).flatMap { topic -> guideTopic(topic).items.filterIsInstance<GuideItem.Paragraph>().map { it.text } }
 
         assertTrue(expected.none { it == 0 }, "every old s4 string exists")
@@ -432,7 +438,9 @@ class HelpActivityTest {
                 "Estas palabras indican cómo mover el teléfono, no el producto. \"Arriba\" es hacia el borde superior del teléfono, donde está la cámara frontal.",
             ),
             listOf(
-                "Se encontraron 3 códigos. Elige uno.", "Enlace a example.com, código QR", "Aceptar y volver",
+                "Se encontraron 3 códigos. Elige uno.",
+                "Enlace a example.com, código QR",
+                "Aceptar y volver",
                 "Escanear de nuevo",
             ),
             listOf(
@@ -442,9 +450,12 @@ class HelpActivityTest {
             ),
             listOf("Detalles"),
             listOf(
-                "Atención:", "No usa una conexión segura.", "Usa una dirección IP en lugar de un nombre.",
+                "Atención:",
+                "No usa una conexión segura.",
+                "Usa una dirección IP en lugar de un nombre.",
                 "Su nombre usa caracteres inusuales que pueden imitar otro sitio.",
-                "Esconde otra dirección antes del '@'.", "Usa un puerto inusual.",
+                "Esconde otra dirección antes del '@'.",
+                "Usa un puerto inusual.",
                 "El nombre incluye otro dominio, paypal.com, antes del dominio real.",
                 "El nombre se parece a PayPal, pero no es su sitio oficial.",
             ),
@@ -475,13 +486,15 @@ class HelpActivityTest {
     @Test
     @Config(qualifiers = "en")
     fun `the settings topic splits the product search paragraph in English`() = checkSettingsSplit(
-        "Look up products on the internet", "When it is on, only the barcode number goes to Open Food Facts, over https.",
+        "Look up products on the internet",
+        "When it is on, only the barcode number goes to Open Food Facts, over https.",
     )
 
     @Test
     @Config(qualifiers = "es")
     fun `the settings topic splits the product search paragraph in Spanish`() = checkSettingsSplit(
-        "Buscar productos en internet", "Cuando está activado, solo el número del código de barras va a Open Food Facts, por https.",
+        "Buscar productos en internet",
+        "Cuando está activado, solo el número del código de barras va a Open Food Facts, por https.",
     )
 
     private fun checkSettingsSplit(switchName: String, second: String) {

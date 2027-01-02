@@ -4,14 +4,14 @@ import android.app.Activity
 import android.content.Intent
 import com.sensescan.guidance.content.Gs1Date
 import com.sensescan.guidance.content.ScannedContent
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** The additive typed DNI fields of the host contract, through the real wire format. */
 @RunWith(RobolectricTestRunner::class)

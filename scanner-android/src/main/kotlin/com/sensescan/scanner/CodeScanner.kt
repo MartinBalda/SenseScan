@@ -18,7 +18,6 @@ import androidx.lifecycle.LiveData
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.ZoomSuggestionOptions
-import com.sensescan.guidance.speech.ZoomChange
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.sensescan.guidance.content.ScannedContent
@@ -28,6 +27,7 @@ import com.sensescan.guidance.geometry.mapUprightBarcodeBox
 import com.sensescan.guidance.read.CodeGatherer
 import com.sensescan.guidance.read.FrameDecider
 import com.sensescan.guidance.read.GatheredCode
+import com.sensescan.guidance.speech.ZoomChange
 import com.sensescan.guidance.state.DetectionFrame
 import com.sensescan.guidance.target.TargetSelector
 import java.nio.ByteBuffer

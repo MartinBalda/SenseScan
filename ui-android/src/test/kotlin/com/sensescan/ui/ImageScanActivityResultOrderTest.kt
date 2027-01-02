@@ -17,16 +17,16 @@ import com.sensescan.ui.lookup.HttpTransport
 import com.sensescan.ui.lookup.PersonalLabelStore
 import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.personalLabelsFile
+import java.util.concurrent.Executor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
-import java.util.concurrent.Executor
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * The same order as the camera screen ([ScanActivityResultOrderTest]) on the image screen: the
@@ -99,8 +99,13 @@ class ImageScanActivityResultOrderTest {
 
         assertEquals(
             listOf(
-                "Details", formatLine, codeLine,
-                "The database has this product, but without a name", "Brand: Dove", "Quantity: 500 g", "Source: Open Food Facts",
+                "Details",
+                formatLine,
+                codeLine,
+                "The database has this product, but without a name",
+                "Brand: Dove",
+                "Quantity: 500 g",
+                "Source: Open Food Facts",
                 "Batch: L123",
             ),
             activity.readingOrder().between("Details", "Batch: L123"),
@@ -126,8 +131,14 @@ class ImageScanActivityResultOrderTest {
         val order = activity.readingOrder()
         val top = activity.findViewById<TextView>(R.id.imageScanOutcomeText).text.toString()
         val actions = listOf(
-            top, "Choose another image or file", "Read details", "Save a name for this product",
-            "Accept and go back", "Copy", "Paste from clipboard", "Details",
+            top,
+            "Choose another image or file",
+            "Read details",
+            "Save a name for this product",
+            "Accept and go back",
+            "Copy",
+            "Paste from clipboard",
+            "Details",
         )
         assertEquals(actions, order.filter { it in actions })
         assertEquals(top, order.first { it.startsWith("Scanned:") })
@@ -144,8 +155,11 @@ class ImageScanActivityResultOrderTest {
 
         assertEquals(
             listOf(
-                "Details", formatLine, codeLine,
-                "Product: Jabon de casa", "Source: your label",
+                "Details",
+                formatLine,
+                codeLine,
+                "Product: Jabon de casa",
+                "Source: your label",
                 "Batch: L123",
             ),
             activity.readingOrder().between("Details", "Batch: L123"),

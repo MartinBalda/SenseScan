@@ -135,10 +135,10 @@ class FrameGeometryTest {
         // rotation: rotation 90 maps image bottom to frame left, 180 maps image right
         // to frame left, 270 maps image top to frame left.
         val leftHalfOfFrame = mapOf(
-            0 to ImageRect(left = 5, top = 90, right = 25, bottom = 110),     // image left
-            90 to ImageRect(left = 40, top = 150, right = 60, bottom = 190),  // image bottom
-            180 to ImageRect(left = 75, top = 90, right = 95, bottom = 110),  // image right
-            270 to ImageRect(left = 40, top = 10, right = 60, bottom = 50),   // image top
+            0 to ImageRect(left = 5, top = 90, right = 25, bottom = 110), // image left
+            90 to ImageRect(left = 40, top = 150, right = 60, bottom = 190), // image bottom
+            180 to ImageRect(left = 75, top = 90, right = 95, bottom = 110), // image right
+            270 to ImageRect(left = 40, top = 10, right = 60, bottom = 50), // image top
         )
         for ((rotation, region) in leftHalfOfFrame) {
             val result = normalizeDetection(region, imageWidth, imageHeight, rotation)
@@ -152,9 +152,9 @@ class FrameGeometryTest {
     @Test
     fun `a code on the user's right reports a centre right of the frame middle`() {
         val rightHalfOfFrame = mapOf(
-            0 to ImageRect(left = 75, top = 90, right = 95, bottom = 110),    // image right
-            90 to ImageRect(left = 40, top = 10, right = 60, bottom = 50),    // image top
-            180 to ImageRect(left = 5, top = 90, right = 25, bottom = 110),   // image left
+            0 to ImageRect(left = 75, top = 90, right = 95, bottom = 110), // image right
+            90 to ImageRect(left = 40, top = 10, right = 60, bottom = 50), // image top
+            180 to ImageRect(left = 5, top = 90, right = 25, bottom = 110), // image left
             270 to ImageRect(left = 40, top = 150, right = 60, bottom = 190), // image bottom
         )
         for ((rotation, region) in rightHalfOfFrame) {

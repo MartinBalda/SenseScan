@@ -1,10 +1,10 @@
 package com.sensescan.ui.lookup
 
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
  * [parseGs1Response]: the three outcomes of the GS1 Argentina API (found, licensee only, message)
@@ -58,10 +58,12 @@ class Gs1ParsingTest {
 
     @Test
     fun `the net content drops trailing zeros and keeps a real decimal`() {
-        fun quantityOf(content: String, unit: String) = (parseGs1Response(
-            200,
-            """{"Descripcion":"X","ContenidoNeto":$content,"UnidadMedida":"$unit","SOURCE":"S"}""",
-        ) as ProductLookupResult.Found).quantity
+        fun quantityOf(content: String, unit: String) = (
+            parseGs1Response(
+                200,
+                """{"Descripcion":"X","ContenidoNeto":$content,"UnidadMedida":"$unit","SOURCE":"S"}""",
+            ) as ProductLookupResult.Found
+            ).quantity
 
         assertEquals("1.5 litros", quantityOf("1.5000000", "(LT) LITROS"))
         assertEquals("200 gramos", quantityOf("200.0", "(GR) GRAMOS"))

@@ -277,6 +277,7 @@ class ZxingReaderTest {
     private fun rawFromUpright(uprightLuma: ByteArray, uprightWidth: Int, uprightHeight: Int, rotationDegrees: Int): Triple<Int, Int, ByteArray> =
         when (rotationDegrees) {
             0 -> Triple(uprightWidth, uprightHeight, uprightLuma.copyOf())
+
             90 -> {
                 val rawWidth = uprightHeight
                 val rawHeight = uprightWidth
@@ -287,6 +288,7 @@ class ZxingReaderTest {
                 }
                 Triple(rawWidth, rawHeight, raw)
             }
+
             180 -> {
                 val raw = ByteArray(uprightWidth * uprightHeight) { index ->
                     val x = index % uprightWidth
@@ -295,6 +297,7 @@ class ZxingReaderTest {
                 }
                 Triple(uprightWidth, uprightHeight, raw)
             }
+
             270 -> {
                 val rawWidth = uprightHeight
                 val rawHeight = uprightWidth
@@ -305,6 +308,7 @@ class ZxingReaderTest {
                 }
                 Triple(rawWidth, rawHeight, raw)
             }
+
             else -> error("unsupported rotation $rotationDegrees")
         }
 

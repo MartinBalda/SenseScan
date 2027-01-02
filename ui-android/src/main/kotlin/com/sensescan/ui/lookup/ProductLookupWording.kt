@@ -47,29 +47,47 @@ internal fun productDescriptionFor(
 /** The core result with the same outcome and fields as this lookup client result. */
 internal fun ProductLookupResult.toCore(): CoreProductLookupResult = when (this) {
     is ProductLookupResult.Found -> CoreProductLookupResult.Found(name, brand, quantity, productType, packageWarnings)
+
     is ProductLookupResult.MedicineFound ->
         CoreProductLookupResult.MedicineFound(name, laboratory, requiresPrescription, leafletUrl, leafletDateMillis)
+
     is ProductLookupResult.PersonalLabel -> CoreProductLookupResult.PersonalLabel(name)
+
     is ProductLookupResult.LicenseeOnly -> CoreProductLookupResult.LicenseeOnly(company)
+
     ProductLookupResult.MedicineNotSearchable -> CoreProductLookupResult.MedicineNotSearchable
+
     ProductLookupResult.ProductNotSearchable -> CoreProductLookupResult.ProductNotSearchable
+
     ProductLookupResult.MedicineNotFound -> CoreProductLookupResult.MedicineNotFound
+
     ProductLookupResult.NotFound -> CoreProductLookupResult.NotFound
+
     ProductLookupResult.NoConnection -> CoreProductLookupResult.NoConnection
+
     ProductLookupResult.ServiceUnavailable -> CoreProductLookupResult.ServiceUnavailable
 }
 
 /** The lookup client result with the same outcome and fields as this core result. */
 internal fun CoreProductLookupResult.toClient(): ProductLookupResult = when (this) {
     is CoreProductLookupResult.Found -> ProductLookupResult.Found(name, brand, quantity, productType, packageWarnings)
+
     is CoreProductLookupResult.MedicineFound ->
         ProductLookupResult.MedicineFound(name, laboratory, requiresPrescription, leafletUrl, leafletDateMillis)
+
     is CoreProductLookupResult.PersonalLabel -> ProductLookupResult.PersonalLabel(name)
+
     is CoreProductLookupResult.LicenseeOnly -> ProductLookupResult.LicenseeOnly(company)
+
     CoreProductLookupResult.MedicineNotSearchable -> ProductLookupResult.MedicineNotSearchable
+
     CoreProductLookupResult.ProductNotSearchable -> ProductLookupResult.ProductNotSearchable
+
     CoreProductLookupResult.MedicineNotFound -> ProductLookupResult.MedicineNotFound
+
     CoreProductLookupResult.NotFound -> ProductLookupResult.NotFound
+
     CoreProductLookupResult.NoConnection -> ProductLookupResult.NoConnection
+
     CoreProductLookupResult.ServiceUnavailable -> ProductLookupResult.ServiceUnavailable
 }

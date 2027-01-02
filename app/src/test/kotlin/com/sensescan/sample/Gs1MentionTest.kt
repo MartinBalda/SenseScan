@@ -3,11 +3,11 @@ package com.sensescan.sample
 import android.app.Application
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertFalse
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * GS1 Argentina is only reached by debug builds with test credentials; release builds leave it off.
@@ -21,6 +21,7 @@ class Gs1MentionTest {
         val base = ApplicationProvider.getApplicationContext<Application>()
         val configuration = Configuration(base.resources.configuration).apply { setLocale(Locale(language)) }
         val resources = base.createConfigurationContext(configuration).resources
+
         fun string(name: String) = resources.getString(resources.getIdentifier(name, "string", base.packageName))
         return listOf("help_s4_p8", "help_s6_p7", "help_s6_p7b", "about_privacy_p2", "sensescan_lookup_switch_description").map { name ->
             // The help paragraphs are templates; unfilled placeholders do not matter for a substring check.

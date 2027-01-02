@@ -1,6 +1,5 @@
 package com.sensescan.ui
 
-import com.sensescan.guidance.result.resultLinkOf
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -25,6 +24,7 @@ import com.sensescan.guidance.content.wifiJoinPlan
 import com.sensescan.guidance.content.wifiPasswordOf
 import com.sensescan.guidance.result.linkWarningSentences as coreLinkWarningSentences
 import com.sensescan.guidance.result.linkWarningsWithSentences as coreLinkWarningsWithSentences
+import com.sensescan.guidance.result.resultLinkOf
 import com.sensescan.guidance.result.warningMessage as coreWarningMessage
 import com.sensescan.guidance.result.warningMessageKey as coreWarningMessageKey
 import com.sensescan.guidance.wording.OutcomeKeys

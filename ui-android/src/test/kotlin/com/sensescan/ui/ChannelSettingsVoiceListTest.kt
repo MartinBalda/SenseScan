@@ -5,6 +5,11 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
 import android.widget.Button
 import androidx.appcompat.app.AlertDialog
+import androidx.test.core.app.ApplicationProvider
+import com.sensescan.guidance.speech.SpeechSettings
+import java.util.Locale
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -12,11 +17,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowTextToSpeech
-import androidx.test.core.app.ApplicationProvider
-import com.sensescan.guidance.speech.SpeechSettings
-import java.util.Locale
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
  * A voice dialog opened

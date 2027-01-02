@@ -22,6 +22,11 @@ import com.google.mlkit.common.sdkinternal.MlKitContext
 import com.sensescan.guidance.channels.GuidanceChannels
 import com.sensescan.guidance.text.TextReading
 import com.sensescan.guidance.volume.VolumeLevel
+import java.util.concurrent.TimeUnit
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -31,11 +36,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowTextToSpeech
-import java.util.concurrent.TimeUnit
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /**
  * The screens that guide with the camera check the volume of the stream the app's audio plays on and warn once per
@@ -340,8 +340,11 @@ class VolumeWarningTest {
 
     private class QuietSource : PackageTextSource {
         override fun startCamera(owner: LifecycleOwner, previewView: PreviewView, onLines: (TextReading) -> Unit, onError: () -> Unit) = Unit
+
         override fun stopCamera() = Unit
+
         override fun readImage(uri: Uri, onLines: (TextReading) -> Unit, onError: () -> Unit) = Unit
+
         override fun close() = Unit
     }
 

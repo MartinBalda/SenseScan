@@ -2,11 +2,6 @@ package com.sensescan.scanner
 
 import android.graphics.Bitmap
 import android.net.Uri
-import org.robolectric.RuntimeEnvironment
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executor
 import java.util.concurrent.TimeUnit
@@ -14,6 +9,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** A picture decode that is still running when the screen closes must clean up after itself. */
 @RunWith(RobolectricTestRunner::class)
@@ -24,9 +24,11 @@ class PackageTextScannerTest {
     private class CountingSource : TextSource {
         var processed = 0
         var closed = false
+
         override fun process(request: TextRequest, onSuccess: (List<RawTextLine>) -> Unit, onFailure: (Exception) -> Unit) {
             processed++
         }
+
         override fun close() {
             closed = true
         }
@@ -74,12 +76,15 @@ class PackageTextScannerTest {
         var processed = 0
         var processedAfterClose = 0
         var closes = 0
+
         @Volatile var closed = false
+
         override fun process(request: TextRequest, onSuccess: (List<RawTextLine>) -> Unit, onFailure: (Exception) -> Unit) {
             processed++
             if (closed) processedAfterClose++
             onSuccess(emptyList())
         }
+
         override fun close() {
             closes++
             closed = true
@@ -133,13 +138,17 @@ class PackageTextScannerTest {
                     },
                 )
             }
+
             override fun close() = Unit
         }
         val bitmap = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
         val scanner = PackageTextScanner(RuntimeEnvironment.getApplication(), PackageTextRecognizer(source, direct), direct, { bitmap })
         val done = CountDownLatch(1)
         var reading: com.sensescan.guidance.text.TextReading? = null
-        scanner.readImage(uri, onLines = { reading = it; done.countDown() }, onError = { done.countDown() })
+        scanner.readImage(uri, onLines = {
+            reading = it
+            done.countDown()
+        }, onError = { done.countDown() })
 
         assertTrue(done.await(5, TimeUnit.SECONDS))
 

@@ -25,16 +25,25 @@ fun parseVCardContact(text: String): ScannedContent.Contact {
     for (line in lines) {
         when (line.name) {
             "FN" -> if (fn == null) fn = unescapeToken(line.rawValue)
+
             "N" -> if (n == null) n = line.rawValue
+
             "TEL" -> phones += unescapeToken(line.rawValue)
+
             "EMAIL" -> emails += unescapeToken(line.rawValue)
+
             "URL" -> urls += unescapeToken(line.rawValue)
+
             "ADR" -> vCardAddressOf(line.rawValue)?.let { addresses += it }
+
             "ORG" -> if (organization == null) {
                 organization = splitUnescaped(line.rawValue, ';').firstOrNull()?.let(::unescapeToken)
             }
+
             "TITLE" -> if (title == null) title = unescapeToken(line.rawValue)
+
             "BDAY" -> if (birthday == null) birthday = unescapeToken(line.rawValue)
+
             "NOTE" -> if (note == null) note = unescapeToken(line.rawValue)
         }
     }

@@ -5,17 +5,17 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The background cards on home: the scan actions and the
@@ -33,11 +33,15 @@ internal data class CardColors(
 ) {
     companion object {
         val LIGHT = CardColors(
-            window = 0xFFF3F7FC.toInt(), card = 0xFFFFFFFF.toInt(), cardBorder = 0xFFDDE4EC.toInt(),
+            window = 0xFFF3F7FC.toInt(),
+            card = 0xFFFFFFFF.toInt(),
+            cardBorder = 0xFFDDE4EC.toInt(),
             cardElevationDp = 0,
         )
         val DARK = CardColors(
-            window = 0xFF1E252D.toInt(), card = 0xFF28313B.toInt(), cardBorder = 0xFF36404B.toInt(),
+            window = 0xFF1E252D.toInt(),
+            card = 0xFF28313B.toInt(),
+            cardBorder = 0xFF36404B.toInt(),
             cardElevationDp = 0,
         )
     }
@@ -155,8 +159,13 @@ abstract class HomeBackgroundCardsContract internal constructor(
     @Test
     fun `the focus order is unchanged`() {
         val actions = listOf(
-            "liveGuidanceButton", "imageScanButton", "clipboardImageButton", "practiceButton", "channelSettingsButton",
-            "helpButton", "aboutButton",
+            "liveGuidanceButton",
+            "imageScanButton",
+            "clipboardImageButton",
+            "practiceButton",
+            "channelSettingsButton",
+            "helpButton",
+            "aboutButton",
         )
         val focusables = ArrayList<View>()
         activity.findViewById<View>(android.R.id.content).addFocusables(focusables, View.FOCUS_FORWARD, View.FOCUSABLES_ALL)

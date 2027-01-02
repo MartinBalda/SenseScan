@@ -11,13 +11,13 @@ import com.sensescan.guidance.content.formatGs1Date
 import com.sensescan.guidance.wording.LinkWarningKeys
 import com.sensescan.guidance.wording.PhraseKey
 import com.sensescan.scanner.BarcodeFormatName
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * [detailLinesFor] with real `values`/`values-es` resources under Robolectric.

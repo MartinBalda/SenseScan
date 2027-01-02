@@ -30,8 +30,14 @@ class DriverLicenseMappingTest {
         val fields = BarcodeTypedFields(
             valueType = Barcode.TYPE_DRIVER_LICENSE,
             driverLicense = DriverLicenseFields(
-                firstName = "MICHAEL", lastName = "SAMPLE", gender = "1", licenseNumber = "T64235789",
-                birthDate = "06221991", issueDate = "06222017", expiryDate = "06222025", issuingCountry = "USA",
+                firstName = "MICHAEL",
+                lastName = "SAMPLE",
+                gender = "1",
+                licenseNumber = "T64235789",
+                birthDate = "06221991",
+                issueDate = "06222017",
+                expiryDate = "06222025",
+                issuingCountry = "USA",
             ),
         )
 

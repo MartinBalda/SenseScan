@@ -24,6 +24,7 @@ android {
         val file = rootProject.file("local.properties")
         if (file.exists()) file.inputStream().use { load(it) }
     }
+
     fun buildConfigString(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
     val gs1Settings = mapOf(
         "GS1AR_BASE_URL" to "gs1ar.baseUrl",

@@ -4,15 +4,15 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.channels.Channel
 import com.sensescan.guidance.channels.GuidanceChannels
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Found by the tester on a fresh install on a second phone -- voice guidance

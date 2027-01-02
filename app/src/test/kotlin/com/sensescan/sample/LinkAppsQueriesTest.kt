@@ -27,8 +27,14 @@ class LinkAppsQueriesTest {
     @Test
     fun `the common link apps are declared as visible`() {
         val expected = listOf(
-            "com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "com.instagram.android",
-            "com.facebook.katana", "com.google.android.youtube", "com.mercadolibre", "com.spotify.music",
+            "com.whatsapp",
+            "com.whatsapp.w4b",
+            "org.telegram.messenger",
+            "com.instagram.android",
+            "com.facebook.katana",
+            "com.google.android.youtube",
+            "com.mercadolibre",
+            "com.spotify.music",
         )
         assertTrue(queriedPackages.containsAll(expected), "missing: ${expected - queriedPackages.toSet()}")
     }

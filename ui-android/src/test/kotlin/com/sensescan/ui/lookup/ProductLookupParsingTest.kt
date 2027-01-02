@@ -1,13 +1,13 @@
 package com.sensescan.ui.lookup
 
 import com.sensescan.guidance.result.lookup.isLookupableBarcode
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * [isLookupableBarcode], [productLookupUrl] and [parseProductLookupResponse]: pure

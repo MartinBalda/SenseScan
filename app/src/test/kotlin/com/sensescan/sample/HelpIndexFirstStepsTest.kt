@@ -4,16 +4,16 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /**
  * The guide index starts with "First steps": a secondary button and, under it, one plain line
@@ -78,16 +78,28 @@ abstract class HelpIndexFirstStepsContract internal constructor(
 }
 
 @Config(sdk = [35], qualifiers = "en-notnight")
-class LightEnglishHelpIndexFirstStepsTest : HelpIndexFirstStepsContract(
-    Palette.LIGHT, "First steps", "The essentials, in a minute and a half.", "Topics",
-)
+class LightEnglishHelpIndexFirstStepsTest :
+    HelpIndexFirstStepsContract(
+        Palette.LIGHT,
+        "First steps",
+        "The essentials, in a minute and a half.",
+        "Topics",
+    )
 
 @Config(sdk = [35], qualifiers = "en-night")
-class DarkEnglishHelpIndexFirstStepsTest : HelpIndexFirstStepsContract(
-    Palette.DARK, "First steps", "The essentials, in a minute and a half.", "Topics",
-)
+class DarkEnglishHelpIndexFirstStepsTest :
+    HelpIndexFirstStepsContract(
+        Palette.DARK,
+        "First steps",
+        "The essentials, in a minute and a half.",
+        "Topics",
+    )
 
 @Config(sdk = [35], qualifiers = "es-notnight")
-class LightSpanishHelpIndexFirstStepsTest : HelpIndexFirstStepsContract(
-    Palette.LIGHT, "Primeros pasos", "Lo esencial, en un minuto y medio.", "Temas",
-)
+class LightSpanishHelpIndexFirstStepsTest :
+    HelpIndexFirstStepsContract(
+        Palette.LIGHT,
+        "Primeros pasos",
+        "Lo esencial, en un minuto y medio.",
+        "Temas",
+    )

@@ -3,15 +3,15 @@ package com.sensescan.ui
 import android.Manifest
 import android.app.Application
 import android.content.Context
+import android.os.Bundle
 import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.view.View
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import android.widget.Switch
 import android.widget.TextView
-import android.os.Bundle
-import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.test.core.app.ApplicationProvider
@@ -19,6 +19,16 @@ import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.state.DetectionFrame
 import com.sensescan.guidance.torch.TorchMode
 import com.sensescan.scanner.BarcodeFormatName
+import java.time.Duration
+import java.util.concurrent.TimeUnit
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -31,16 +41,6 @@ import org.robolectric.shadows.ShadowLog
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.shadows.ShadowTextToSpeech
-import java.time.Duration
-import java.util.concurrent.TimeUnit
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertSame
-import kotlin.test.assertTrue
 
 /**
  * Below 20% and not charging the app never lights the torch by itself and says so once per
@@ -240,6 +240,7 @@ class ScanActivityLowBatteryTest {
         val activity = scanning(TorchMode.ALWAYS_ON, low)
         val shown = assertNotNull(dialog())
         val hint = "No code found yet. Move the phone slowly or turn the product."
+
         fun said() = shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).spokenTextList.contains(hint)
 
         repeat(3) {
@@ -563,7 +564,8 @@ class ScanActivityLowBatteryTest {
         val title = activity.findViewById<View>(R.id.scanTitle)
         title.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS, null)
         shown.getButton(AlertDialog.BUTTON_POSITIVE).performAccessibilityAction(
-            android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null,
+            android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,
+            null,
         )
 
         shown.getButton(AlertDialog.BUTTON_POSITIVE).performClick()

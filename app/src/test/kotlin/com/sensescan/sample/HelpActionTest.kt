@@ -4,11 +4,11 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.ui.SenseScanHelp
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** The sample app answers the library's help action with its own guide, inside its own package. */
 @RunWith(RobolectricTestRunner::class)

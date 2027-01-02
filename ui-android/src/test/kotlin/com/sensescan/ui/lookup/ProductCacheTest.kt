@@ -2,10 +2,6 @@ package com.sensescan.ui.lookup
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import org.json.JSONObject
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,6 +9,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.json.JSONObject
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** [ProductCache]: what is stored, how much, where, and what a damaged file does. */
 @RunWith(RobolectricTestRunner::class)
@@ -269,6 +269,7 @@ class ProductCacheTest {
     fun `a product saved before the warnings existed has none, and a warning of a later version is still one`() {
         fun saved(extra: String) =
             """{"v":1,"entries":[{"digits":"07791854204067","local":false,"name":"Jugo","type":"gs1ar"$extra,"day":5}]}"""
+
         fun warnings() = (ProductCache(file).get("7791854204067", false)?.product as ProductLookupResult.Found).packageWarnings
 
         file.writeText(saved(""))

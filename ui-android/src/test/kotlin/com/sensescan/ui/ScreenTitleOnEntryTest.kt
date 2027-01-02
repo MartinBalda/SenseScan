@@ -5,6 +5,8 @@ import android.app.Application
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.google.mlkit.common.sdkinternal.MlKitContext
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -12,8 +14,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
  * TalkBack announces a screen's window title when the screen opens, so every

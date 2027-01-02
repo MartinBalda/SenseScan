@@ -2,18 +2,21 @@ package com.sensescan.sample
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /** Help, a guide topic, first steps (opened from the index), About and Practice name their up arrow "Navigate up" / "Navegar hacia arriba", like the scan screens. */
 @RunWith(RobolectricTestRunner::class)
 class UpArrowLabelTest {
 
     private fun labels(): List<String> = listOf(
-        HelpActivity::class.java, GuideTopicActivity::class.java, FirstStepsActivity::class.java, AboutActivity::class.java,
+        HelpActivity::class.java,
+        GuideTopicActivity::class.java,
+        FirstStepsActivity::class.java,
+        AboutActivity::class.java,
         PracticeActivity::class.java,
     ).map { type ->
         val activity: AppCompatActivity = buildScreen(type).setup().get()

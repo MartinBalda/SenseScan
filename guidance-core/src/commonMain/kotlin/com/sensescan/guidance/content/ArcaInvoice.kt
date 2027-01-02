@@ -1,6 +1,5 @@
 package com.sensescan.guidance.content
 
-
 private val ARCA_HOSTS = setOf("www.arca.gob.ar", "arca.gob.ar", "www.afip.gob.ar", "afip.gob.ar")
 private const val HTTPS_PREFIX = "https://"
 private const val MAX_URL_LENGTH = 3000
@@ -50,6 +49,7 @@ fun parseArcaInvoice(text: String): ScannedContent.ArcaInvoice? {
     if (!fields.keys.all { it in ARCA_KEYS }) return null
 
     fun number(key: String): String? = (fields[key] as? JsonScalar.Num)?.text
+
     fun string(key: String): String? = (fields[key] as? JsonScalar.Str)?.value
 
     if (number("ver") != "1") return null

@@ -4,14 +4,14 @@ import android.app.Application
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import java.util.Locale
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * [SenseScanLanguage.wrapAndRemember] and [SenseScanLanguage.isStale]: a screen remembers

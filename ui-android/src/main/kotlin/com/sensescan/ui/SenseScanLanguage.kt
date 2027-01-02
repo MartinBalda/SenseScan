@@ -43,11 +43,13 @@ enum class SenseScanLanguage {
      */
     fun effectiveLocale(baseLocale: Locale): Locale = when (this) {
         SYSTEM -> baseLocale
+
         ENGLISH -> if (baseLocale.language.equals(Locale.ENGLISH.language, ignoreCase = true)) {
             baseLocale
         } else {
             Locale.ENGLISH
         }
+
         SPANISH -> if (baseLocale.language.equals(SPANISH_LANGUAGE_TAG, ignoreCase = true)) {
             baseLocale
         } else {

@@ -5,11 +5,11 @@ import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.wording.OutcomeKeys
 import com.sensescan.scanner.BarcodeFormatName
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
  * Hidden characters are warned about in the sentence and named in the

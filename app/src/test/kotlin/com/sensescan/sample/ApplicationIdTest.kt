@@ -1,11 +1,11 @@
 package com.sensescan.sample
 
-import androidx.test.core.app.ApplicationProvider
 import android.content.Context
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import androidx.test.core.app.ApplicationProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * The published identity of the app and the API level it targets. A Play Store `applicationId` can never change once

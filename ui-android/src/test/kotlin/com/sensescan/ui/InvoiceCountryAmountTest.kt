@@ -6,13 +6,13 @@ import com.sensescan.guidance.content.Gs1Date
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.content.formatInvoiceAmount
 import com.sensescan.scanner.BarcodeFormatName
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * 1.5.2 I4b: in Spanish an invoice total uses the separators of the invoice's own country (the phones

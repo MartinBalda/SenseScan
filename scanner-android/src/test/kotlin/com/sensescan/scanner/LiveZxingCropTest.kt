@@ -117,8 +117,14 @@ class LiveZxingCropTest {
         assertEquals(4, width)
         assertEquals(2, height)
         val expected = byteArrayOf(
-            (3 * 20 + 2).toByte(), (3 * 20 + 3).toByte(), (3 * 20 + 4).toByte(), (3 * 20 + 5).toByte(),
-            (4 * 20 + 2).toByte(), (4 * 20 + 3).toByte(), (4 * 20 + 4).toByte(), (4 * 20 + 5).toByte(),
+            (3 * 20 + 2).toByte(),
+            (3 * 20 + 3).toByte(),
+            (3 * 20 + 4).toByte(),
+            (3 * 20 + 5).toByte(),
+            (4 * 20 + 2).toByte(),
+            (4 * 20 + 3).toByte(),
+            (4 * 20 + 4).toByte(),
+            (4 * 20 + 5).toByte(),
         )
         assertTrue(expected.contentEquals(bytes))
     }

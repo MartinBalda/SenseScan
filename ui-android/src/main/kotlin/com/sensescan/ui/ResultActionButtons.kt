@@ -1,8 +1,5 @@
 package com.sensescan.ui
 
-import com.sensescan.guidance.result.ResultActionKind
-import com.sensescan.guidance.result.resultLinkOf
-import com.sensescan.guidance.result.contentActionKindsFor
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -25,6 +22,9 @@ import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.sensescan.guidance.content.ScannedContent
+import com.sensescan.guidance.result.ResultActionKind
+import com.sensescan.guidance.result.contentActionKindsFor
+import com.sensescan.guidance.result.resultLinkOf
 import kotlin.math.roundToInt
 
 /**
@@ -78,11 +78,14 @@ internal fun bindResultCard(card: View, sentence: TextView, actions: ViewGroup) 
     }
     sentence.addTextChangedListener(object : TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+
         override fun afterTextChanged(s: Editable?) = sync()
     })
     actions.setOnHierarchyChangeListener(object : ViewGroup.OnHierarchyChangeListener {
         override fun onChildViewAdded(parent: View?, child: View?) = sync()
+
         override fun onChildViewRemoved(parent: View?, child: View?) = sync(removed = child)
     })
     sync()
@@ -138,12 +141,15 @@ internal fun Context.newLinkButton(label: String, onClick: () -> Unit): Button {
     }
     button.layoutParams = actionLayoutParams(density)
     val role = getString(R.string.sensescan_pdf_link_role)
-    ViewCompat.setAccessibilityDelegate(button, object : AccessibilityDelegateCompat() {
-        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
-            super.onInitializeAccessibilityNodeInfo(host, info)
-            info.roleDescription = role
+    ViewCompat.setAccessibilityDelegate(
+        button,
+        object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.roleDescription = role
+            }
         }
-    })
+    )
     return button
 }
 
@@ -223,29 +229,37 @@ internal fun Context.contentActionSpecs(
                 val webLink = checkNotNull(link)
                 ResultActionSpec(kind, ContentActions.openLinkLabel(resources, opensIn(webLink))) { handlers.openLink(webLink) }
             }
+
             ResultActionKind.CONNECT_WIFI -> ResultActionSpec(kind, getString(R.string.sensescan_action_connect_wifi)) {
                 handlers.connectWifi(content as ScannedContent.Wifi)
             }
+
             ResultActionKind.SHOW_WIFI_PASSWORD -> ResultActionSpec(kind, getString(R.string.sensescan_action_show_wifi_password)) {
                 // Read only now, at the tap: the password is never kept.
                 wifiPasswordToShow(content, rawValue)?.let { handlers.showWifiPassword(content as ScannedContent.Wifi, it) }
             }
+
             ResultActionKind.SHOW_TWO_FACTOR_SECRET -> ResultActionSpec(kind, getString(R.string.sensescan_action_show_two_factor_secret)) {
                 // Read only now, at the tap: the secret key is never kept.
                 twoFactorSecretToShow(content, rawValue)?.let { handlers.showTwoFactorSecret(content as ScannedContent.TwoFactorSetup, it) }
             }
+
             ResultActionKind.ADD_CONTACT -> ResultActionSpec(kind, getString(R.string.sensescan_action_add_contact)) {
                 handlers.perform(ContentActions.contactInsertIntent(content as ScannedContent.Contact))
             }
+
             ResultActionKind.MESSAGE_WHATSAPP -> ResultActionSpec(kind, getString(R.string.sensescan_action_message_whatsapp)) {
                 handlers.perform(checkNotNull(whatsApp))
             }
+
             ResultActionKind.ADD_CALENDAR -> ResultActionSpec(kind, getString(R.string.sensescan_action_add_calendar)) {
                 handlers.perform(ContentActions.calendarInsertIntent(content as ScannedContent.CalendarEvent))
             }
+
             ResultActionKind.CALL -> ResultActionSpec(kind, getString(R.string.sensescan_action_call)) {
                 handlers.perform(ContentActions.dialIntent((content as ScannedContent.Phone).number))
             }
+
             ResultActionKind.SIGN_IN_WITH_PASSKEY -> ResultActionSpec(kind, getString(R.string.sensescan_action_sign_in_with_passkey)) {
                 // Handed over only now, at the tap.
                 ContentActions.passkeySignInIntent(rawValue)?.let(handlers.perform)

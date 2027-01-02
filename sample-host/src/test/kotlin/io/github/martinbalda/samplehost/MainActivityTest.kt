@@ -20,6 +20,9 @@ import androidx.compose.ui.text.TextLayoutResult
 import com.sensescan.ui.ChannelSettingsActivity
 import com.sensescan.ui.ImageScanActivity
 import com.sensescan.ui.ScanActivity
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -27,9 +30,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
 import org.robolectric.util.ReflectionHelpers.ClassParameter
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 
 /** What a screen reader finds on the sample's screen, and when it says the answer. */
 @RunWith(RobolectricTestRunner::class)

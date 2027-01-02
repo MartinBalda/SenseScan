@@ -1,8 +1,8 @@
 package com.sensescan.sample
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.io.File
 
 /**
  * The English text is en-US and uses full forms: no British spellings or words and no
@@ -40,8 +40,8 @@ class EnglishSpellingTest {
      * `<string-array>`, or the right side of `"key" = "value";`.
      */
     private fun strings(text: String): List<String> {
-        val xml = Regex("""<(string|item)\b[^>]*>(.*?)</\1>""",RegexOption.DOT_MATCHES_ALL).findAll(text).map { it.groupValues[2] }
-        val ios = Regex("""^\s*"[^"]*"\s*=\s*"(.*)";\s*$""",RegexOption.MULTILINE).findAll(text).map { it.groupValues[1] }
+        val xml = Regex("""<(string|item)\b[^>]*>(.*?)</\1>""", RegexOption.DOT_MATCHES_ALL).findAll(text).map { it.groupValues[2] }
+        val ios = Regex("""^\s*"[^"]*"\s*=\s*"(.*)";\s*$""", RegexOption.MULTILINE).findAll(text).map { it.groupValues[1] }
         return (xml + ios).toList()
     }
 }

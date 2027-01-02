@@ -13,17 +13,17 @@ import com.sensescan.scanner.BarcodeFormatName
 import com.sensescan.ui.lookup.HttpResponse
 import com.sensescan.ui.lookup.HttpTransport
 import com.sensescan.ui.lookup.ProductLookupClient
+import java.util.concurrent.Executor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
-import java.util.concurrent.Executor
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /**
  * A Spanish medicine named from CIMA on [ImageScanActivity] offers the "Patient information" link
@@ -40,6 +40,7 @@ class ImageScanActivityLeafletTest {
 
     private class FakeTransport(private val response: HttpResponse) : HttpTransport {
         val urls = mutableListOf<String>()
+
         override fun fetch(url: String): HttpResponse {
             urls.add(url)
             return response

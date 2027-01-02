@@ -3,11 +3,11 @@ package com.sensescan.ui
 import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /** [ThemeSettingsStore]: default, round trip and the unknown-stored-value fallback. */
 @RunWith(RobolectricTestRunner::class)

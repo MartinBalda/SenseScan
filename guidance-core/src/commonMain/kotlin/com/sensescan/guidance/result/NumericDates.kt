@@ -27,7 +27,9 @@ private fun expiryLineForms(wording: ResultWording, content: ScannedContent, pat
     val expiry = (content as? ScannedContent.Gs1Product)?.expiry ?: return emptyMap()
     val long = formatGs1Date(expiry, wording.locale)
     val numeric = formatGs1Date(expiry, wording.locale, pattern)
+
     fun line(date: String) = detailLine(wording, DetailKeys.expires, date)
+
     fun expired(date: String) = wording.text(DetailKeys.expiredDate, date)
     return mapOf(line(long) to line(numeric), line(expired(long)) to line(expired(numeric)))
 }

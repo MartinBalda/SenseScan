@@ -73,8 +73,10 @@ internal class CameraStarter(private val executor: Executor, private val onFaile
                 Log.w(TAG, "The camera failed: ${now.type} code=${error.code}")
                 fail()
             }
+
             // Closed with no error: on purpose, because the screen went to the background.
             now.type == CameraState.Type.OPEN || (now.type == CameraState.Type.CLOSED && error == null) -> waitNoMore()
+
             (error != null || now.type == CameraState.Type.PENDING_OPEN) && !givingUp -> {
                 Log.w(TAG, "The camera is not available yet: ${now.type} code=${error?.code}")
                 givingUp = true

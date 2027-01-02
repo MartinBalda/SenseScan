@@ -13,6 +13,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.wording.NoticeKeys
 import com.sensescan.scanner.BarcodeFormatName
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -21,9 +24,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 
 /**
  * What [ScanActivity] hands back to its caller, checked through the real result

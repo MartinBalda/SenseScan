@@ -9,9 +9,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
+import com.sensescan.ui.R as UiR
 import com.sensescan.ui.applySystemBarInsets
 import com.sensescan.ui.focusHeadingOnFirstEntry
-import com.sensescan.ui.R as UiR
 import kotlin.math.roundToInt
 
 /**

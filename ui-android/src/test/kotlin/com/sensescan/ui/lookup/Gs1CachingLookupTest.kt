@@ -3,9 +3,6 @@ package com.sensescan.ui.lookup
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.content.ScannedContent
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.util.concurrent.Executor
@@ -13,6 +10,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The scan flow with GS1 Argentina first and Open Food Facts as the fallback, through
@@ -53,7 +53,12 @@ class Gs1CachingLookupTest {
     private var today = 20_000L
     private val gs1 = Gs1ArgentinaApi(transport, Gs1Credentials("https://wst.gs1.org.ar", "u", "p"), pause = {})
     private val client = ProductLookupClient(
-        transport, Executor { it.run() }, isOnline = { true }, pause = {}, gs1 = gs1, mainThreadPoster = { it.run() },
+        transport,
+        Executor { it.run() },
+        isOnline = { true },
+        pause = {},
+        gs1 = gs1,
+        mainThreadPoster = { it.run() },
     )
     private val lookup = CachingProductLookup(client, cache, epochDay = { today })
 

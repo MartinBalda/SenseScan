@@ -4,14 +4,14 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.test.core.app.ApplicationProvider
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Google Play store graphics, rendered from the project's own drawables with native graphics.
@@ -72,5 +72,6 @@ class StoreGraphicsTest {
         assertEquals(255, android.graphics.Color.alpha(android.graphics.BitmapFactory.decodeFile(File(dir, "icon-512.png").path).getPixel(0, 0)))
     }
 
-    @Suppress("unused") private val keep: Bitmap.Config = Bitmap.Config.ARGB_8888
+    @Suppress("unused")
+    private val keep: Bitmap.Config = Bitmap.Config.ARGB_8888
 }

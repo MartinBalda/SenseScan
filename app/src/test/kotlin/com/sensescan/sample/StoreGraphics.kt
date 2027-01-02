@@ -69,8 +69,16 @@ object StoreGraphics {
         canvas.restore()
 
         val textLeft = 490f
-        val title = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 92f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
-        val tagline = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 46f; typeface = Typeface.DEFAULT }
+        val title = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = 92f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        }
+        val tagline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = 46f
+            typeface = Typeface.DEFAULT
+        }
         canvas.drawText(TITLE, textLeft, 255f, title)
         canvas.drawText(TAGLINE, textLeft, 325f, tagline)
         return bitmap

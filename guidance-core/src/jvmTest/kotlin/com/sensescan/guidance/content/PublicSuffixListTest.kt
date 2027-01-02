@@ -115,7 +115,11 @@ class PublicSuffixListTest {
 
     @Test
     fun `a resource stream that throws while being read is treated the same as a missing one`() {
-        val rules = loadRules { object : java.io.InputStream() { override fun read(): Int = throw java.io.IOException("boom") } }
+        val rules = loadRules {
+            object : java.io.InputStream() {
+                override fun read(): Int = throw java.io.IOException("boom")
+            }
+        }
 
         assertNull(registrableDomainOf("example.com", rules))
     }

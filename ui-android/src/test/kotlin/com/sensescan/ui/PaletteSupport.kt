@@ -66,6 +66,7 @@ internal val ENABLED_CHECKED = intArrayOf(android.R.attr.state_enabled, android.
 internal val ENABLED_UNCHECKED = intArrayOf(android.R.attr.state_enabled, -android.R.attr.state_checked)
 
 internal fun ColorStateList.enabled(): Int = getColorForState(ENABLED, defaultColor)
+
 internal fun ColorStateList.disabled(): Int = getColorForState(DISABLED, defaultColor)
 
 internal fun Resources.Theme.color(attr: Int): Int {

@@ -17,6 +17,10 @@ import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.state.DetectionFrame
 import com.sensescan.scanner.BarcodeFormatName
 import com.sensescan.scanner.DecodedBarcode
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -26,10 +30,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /**
  * An app can ask for the answer as soon as a code is read. The screen then vibrates, says nothing
@@ -178,8 +178,10 @@ class ReturnAtOnceTest {
     @Test
     fun `every image contract hands one code back at once when asked`() {
         val contracts = listOf(
-            ImageScanContract(returnAtOnce = true), ImageScanOutcomeContract(returnAtOnce = true),
-            ClipboardImageScanContract(returnAtOnce = true), GalleryImageScanContract(returnAtOnce = true),
+            ImageScanContract(returnAtOnce = true),
+            ImageScanOutcomeContract(returnAtOnce = true),
+            ClipboardImageScanContract(returnAtOnce = true),
+            GalleryImageScanContract(returnAtOnce = true),
             FileImageScanContract(returnAtOnce = true),
         )
         for (contract in contracts) {

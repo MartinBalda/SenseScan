@@ -2,13 +2,13 @@ package com.sensescan.guidance.result
 
 import com.sensescan.guidance.content.BarcodeFormat
 import com.sensescan.guidance.content.ScannedContent
+import com.sensescan.guidance.content.SocialLink
+import com.sensescan.guidance.content.SocialLinkKind
 import com.sensescan.guidance.content.formatCuit
 import com.sensescan.guidance.content.formatGs1Date
 import com.sensescan.guidance.content.holdsFreeText
 import com.sensescan.guidance.content.looksLikeEncodedData
 import com.sensescan.guidance.content.midSentence
-import com.sensescan.guidance.content.SocialLink
-import com.sensescan.guidance.content.SocialLinkKind
 import com.sensescan.guidance.content.socialLinkOf
 import com.sensescan.guidance.wording.ResultKeys
 import com.sensescan.guidance.wording.ResultWording
@@ -68,15 +68,18 @@ fun contentDescriptionFor(
         )
 
         is ScannedContent.Phone -> wording.text(ResultKeys.phone, content.number)
+
         is ScannedContent.Email -> buildString {
             append(wording.text(ResultKeys.email, content.address))
             content.subject?.let { append(wording.text(ResultKeys.messageSubject, it)) }
             content.body?.let { append(wording.text(ResultKeys.messageBody, it)) }
         }
+
         is ScannedContent.Sms -> buildString {
             append(wording.text(ResultKeys.sms, content.number))
             content.message?.let { append(wording.text(ResultKeys.messageBody, it)) }
         }
+
         is ScannedContent.GeoPoint -> wording.text(ResultKeys.geoPoint)
 
         is ScannedContent.Contact -> content.name?.takeIf { it.isNotBlank() }
@@ -88,14 +91,19 @@ fun contentDescriptionFor(
             ?: wording.text(ResultKeys.calendarEventNameless)
 
         is ScannedContent.Payment -> paymentSentence(wording, content)
+
         is ScannedContent.UpiPayment -> upiPaymentSentence(wording, content)
+
         is ScannedContent.PagoPaNotice -> pagoPaSentence(wording, content)
+
         is ScannedContent.CryptoPayment -> cryptoSentence(wording, content)
+
         // Nothing of the payload; whoever made it is unknown.
         ScannedContent.UnreadablePayment -> wording.text(ResultKeys.unreadablePayment)
 
         // Only who is asked to be paid and how much; the IBAN and the reference are in the details.
         is ScannedContent.EpcPayment -> paymentRequestSentence(wording, content.beneficiary, content.amount, content.currency)
+
         is ScannedContent.SwissQrBill -> paymentRequestSentence(wording, content.creditorName, content.amount, content.currency)
 
         // The kind of document, date, total and issuer; the receiver is never read, so never spoken.
@@ -174,6 +182,7 @@ fun contentDescriptionFor(
         // sentence is just the value itself; the format named below is what tells them apart.
         // A known product name (a database's or the user's own label) is said instead of the digits.
         is ScannedContent.ProductNumber -> productName ?: content.digits
+
         // 1.5.1: an opaque token (a sign-in QR) is announced, not dictated; the raw value stays
         // in the details, Copy and "Accept and go back".
         is ScannedContent.PlainText ->

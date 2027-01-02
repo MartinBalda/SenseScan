@@ -14,6 +14,11 @@ import androidx.camera.view.PreviewView
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.scanner.BarcodeFormatName
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -22,11 +27,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertSame
-import kotlin.test.assertTrue
 
 /**
  * M4: the camera's last frame must not be left on the result screen as a stale surface (it
@@ -67,7 +67,9 @@ class ScanActivityFrozenPreviewTest {
         activity.simulateDecodedForTest(ScannedContent.PlainText("hello"), "hello", BarcodeFormatName.QR_CODE)
 
     private fun preview(activity: ScanActivity) = activity.findViewById<PreviewView>(R.id.previewView)
+
     private fun still(activity: ScanActivity) = activity.findViewById<ImageView>(R.id.frozenPreview)
+
     private fun shownBitmap(activity: ScanActivity) = (still(activity).drawable as BitmapDrawable).bitmap
 
     private fun frame() = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)

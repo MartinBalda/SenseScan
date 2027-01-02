@@ -8,16 +8,16 @@ import android.view.accessibility.AccessibilityManager
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /**
  * The lookup section sits right after the guidance channels, and Settings opened from
@@ -52,8 +52,12 @@ class ChannelSettingsLookupShortcutTest {
     fun `the sections run guidance, product lookup, torch, voice, language, theme`() {
         val activity = settings(extra = false)
         val order = listOf(
-            R.id.guidanceSectionHeading, R.id.lookupSectionHeading, R.id.torchSectionHeading,
-            R.id.voiceSectionHeading, R.id.languageSectionHeading, R.id.themeSectionHeading,
+            R.id.guidanceSectionHeading,
+            R.id.lookupSectionHeading,
+            R.id.torchSectionHeading,
+            R.id.voiceSectionHeading,
+            R.id.languageSectionHeading,
+            R.id.themeSectionHeading,
         ).map { id ->
             val heading = activity.findViewById<TextView>(id)
             (heading.parent as ViewGroup).indexOfChild(heading)

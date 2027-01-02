@@ -1,18 +1,18 @@
 package com.sensescan.ui.lookup
 
-import com.sensescan.guidance.result.lookup.personalLabelKeyFor
-import com.sensescan.guidance.result.lookup.PersonalLabelSave
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.content.ScannedContent
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
+import com.sensescan.guidance.result.lookup.PersonalLabelSave
+import com.sensescan.guidance.result.lookup.personalLabelKeyFor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** [PersonalLabelStore]: what is stored, how much, where, and what a damaged file does. */
 @RunWith(RobolectricTestRunner::class)

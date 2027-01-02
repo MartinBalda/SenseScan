@@ -3,9 +3,9 @@ package com.sensescan.ui
 import android.content.Context
 import android.os.Bundle
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.CompoundButton
-import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
@@ -93,6 +93,7 @@ class ChannelSettingsActivity : AppCompatActivity() {
     private lateinit var torchSettingsStore: TorchSettingsStore
     private lateinit var audioChannelSettingsStore: AudioChannelSettingsStore
     private val searchSoundStore by lazy { SearchSoundSettingsStore(applicationContext) }
+
     /** Plays a search sound for «Escuchar sonido»; stopped by [stopSearchSoundPreview]. */
     private val searchSoundPreview = com.sensescan.feedback.audio.ToneRenderer()
     private val stopSearchSoundPreview = Runnable { searchSoundPreview.stop() }
@@ -134,14 +135,18 @@ class ChannelSettingsActivity : AppCompatActivity() {
 
     /** The accessibility focus [focusForScreenReader] has not given yet. */
     private var pendingFocus: Runnable? = null
+
     /** When the voice was tapped; the pending sample's waits count from it. */
     private var sampleTappedAt = 0L
     private var quietChecks = 0
     private var heardScreenReader = false
+
     /** Whether media speech has been playing without a break since the tap. */
     private var mediaSpeechAtTap = false
+
     /** How long the screen reader has to start speaking after this tap. */
     private var startWait = SCREEN_READER_START_WAIT_MS
+
     /** The search sound marked last; it plays in place of the voice sample once the wait ends. */
     private var pendingSearchSound: SearchSound? = null
     private val pendingSample: Runnable = Runnable {
@@ -608,9 +613,11 @@ class ChannelSettingsActivity : AppCompatActivity() {
 
         val kept = speechSettings
         var marked = kept
+
         /** The voice the renderer runs: the marked one, or the last one listened to. */
         var applied = kept
         var accepted = false
+
         fun voiceAt(which: Int): SpeechSettings {
             val item = voices.getOrNull(which - 1)?.first
             return kept.withVoice(item?.voice?.name, item?.engine)
@@ -668,6 +675,7 @@ class ChannelSettingsActivity : AppCompatActivity() {
     private fun addListenAction(list: android.widget.ListView, listen: (Int) -> Unit) {
         val label = getString(R.string.sensescan_voice_listen_sample)
         val withAction = java.util.Collections.newSetFromMap(java.util.WeakHashMap<View, Boolean>())
+
         fun addTo(row: View) {
             if (!withAction.add(row)) return
             android.util.Log.i(DIAG_TAG, "listen action: added to row ${list.getPositionForView(row)}, ${withAction.size} rows")

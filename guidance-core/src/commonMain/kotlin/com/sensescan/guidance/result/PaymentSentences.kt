@@ -70,7 +70,9 @@ fun cryptoSentence(wording: ResultWording, payment: ScannedContent.CryptoPayment
     val ending = payment.address?.takeLast(4)
     val addressPart = when {
         payment.address == null -> ""
+
         isName -> wording.text(ResultKeys.cryptoAddressName, payment.address)
+
         else -> wording.text(
             if (payment.addressValid) ResultKeys.cryptoAddressEnding else ResultKeys.cryptoAddressInvalidEnding,
             ending,
@@ -94,9 +96,13 @@ fun cryptoSentence(wording: ResultWording, payment: ScannedContent.CryptoPayment
             cryptoAmountText(wording, payment)?.let { append(wording.text(ResultKeys.paymentAmount, it)) }
             append(addressPart)
         }
+
         CryptoRequest.TOKEN_TRANSFER -> wording.text(ResultKeys.cryptoTokenTransfer, network) + addressPart
+
         CryptoRequest.CONTRACT_AUTHORIZATION -> wording.text(ResultKeys.cryptoContractCall, network) + contractPart
+
         CryptoRequest.CONTRACT_CALL -> wording.text(ResultKeys.cryptoContractFunction, network) + contractPart
+
         CryptoRequest.TRANSACTION_REQUEST ->
             wording.text(ResultKeys.cryptoWebsiteRequest, network, payment.requestHost.orEmpty())
     }

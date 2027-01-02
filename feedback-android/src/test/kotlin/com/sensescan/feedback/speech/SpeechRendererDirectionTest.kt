@@ -5,14 +5,14 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.speech.VoiceDirection
+import java.util.Locale
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import java.util.Locale
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
  * [SpeechRenderer.speakDirection] says the short word by default and, for the first

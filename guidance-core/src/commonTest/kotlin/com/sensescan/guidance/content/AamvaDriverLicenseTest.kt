@@ -183,8 +183,14 @@ class AamvaDriverLicenseTest {
     fun `fields from the typed ML Kit mapping build the same model for both countries`() {
         val usLicense = assertNotNull(
             driverLicenseOf(
-                firstName = "MICHAEL", lastName = "SAMPLE", gender = "1", licenseNumber = "T64235789",
-                birthDate = "06221991", issueDate = "06222017", expiryDate = "06222025", country = "USA",
+                firstName = "MICHAEL",
+                lastName = "SAMPLE",
+                gender = "1",
+                licenseNumber = "T64235789",
+                birthDate = "06221991",
+                issueDate = "06222017",
+                expiryDate = "06222025",
+                country = "USA",
             ),
         )
         val canadianLicense = assertNotNull(

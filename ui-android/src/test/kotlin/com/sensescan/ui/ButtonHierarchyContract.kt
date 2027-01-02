@@ -8,16 +8,16 @@ import android.view.Gravity
 import android.widget.Button
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.widget.TextViewCompat
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The four button levels: primary, secondary, row and text only,
@@ -115,7 +115,8 @@ abstract class ButtonHierarchyContract internal constructor(
         assertEquals(start, b.gravity and start)
         assertNotNull(b.foreground, "focus ring")
         val a = activity.theme.obtainStyledAttributes(
-            R.style.Widget_SenseScan_Button_Secondary, intArrayOf(android.R.attr.fontFamily),
+            R.style.Widget_SenseScan_Button_Secondary,
+            intArrayOf(android.R.attr.fontFamily),
         )
         try {
             assertEquals("sans-serif-medium", a.getString(0))

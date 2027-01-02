@@ -2,14 +2,14 @@ package com.sensescan.ui
 
 import android.graphics.Bitmap
 import android.net.Uri
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.concurrent.Executor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** The loader decodes off the calling thread, delivers on the main one, and drops stale or cancelled results. */
 @RunWith(RobolectricTestRunner::class)
@@ -32,7 +32,10 @@ class ImageThumbnailLoaderTest {
     @Test
     fun `decode runs on the background executor and the result is posted to main`() {
         val delivered = mutableListOf<Bitmap?>()
-        loader { _, side -> assertEquals(500, side); bitmap }.load(uri, 500) { delivered += it }
+        loader { _, side ->
+            assertEquals(500, side)
+            bitmap
+        }.load(uri, 500) { delivered += it }
 
         assertTrue(delivered.isEmpty())
         background.removeFirst().run()
@@ -44,7 +47,10 @@ class ImageThumbnailLoaderTest {
     @Test
     fun `a failing decode delivers null`() {
         val delivered = mutableListOf<Bitmap?>(bitmap)
-        loader { _, _ -> throw IllegalStateException("bad") }.load(uri, 500) { delivered.clear(); delivered += it }
+        loader { _, _ -> throw IllegalStateException("bad") }.load(uri, 500) {
+            delivered.clear()
+            delivered += it
+        }
         drain()
         assertEquals(1, delivered.size)
         assertNull(delivered[0])
@@ -53,7 +59,10 @@ class ImageThumbnailLoaderTest {
     @Test
     fun `an out of memory decode delivers null`() {
         val delivered = mutableListOf<Bitmap?>(bitmap)
-        loader { _, _ -> throw OutOfMemoryError() }.load(uri, 500) { delivered.clear(); delivered += it }
+        loader { _, _ -> throw OutOfMemoryError() }.load(uri, 500) {
+            delivered.clear()
+            delivered += it
+        }
         drain()
         assertNull(delivered.single())
     }

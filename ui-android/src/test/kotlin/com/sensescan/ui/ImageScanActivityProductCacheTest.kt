@@ -15,15 +15,15 @@ import com.sensescan.ui.lookup.ProductLookupClient
 import com.sensescan.ui.lookup.ProductLookupResult
 import com.sensescan.ui.lookup.ProductType
 import com.sensescan.ui.lookup.productCacheFile
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.concurrent.Executor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** [ImageScanActivity] consults the on-device product cache like [ScanActivity] does. */
 @RunWith(RobolectricTestRunner::class)
@@ -32,6 +32,7 @@ class ImageScanActivityProductCacheTest {
 
     private class CountingTransport : HttpTransport {
         var calls = 0
+
         override fun fetch(url: String): HttpResponse {
             calls++
             return HttpResponse(200, """{"status":0}""")
@@ -45,9 +46,8 @@ class ImageScanActivityProductCacheTest {
         return Robolectric.buildActivity(ImageScanActivity::class.java).create().get()
     }
 
-    private fun details(activity: ImageScanActivity): List<String> {
-        return activity.shownDetailLines()
-    }
+    private fun details(activity: ImageScanActivity): List<String> =
+        activity.shownDetailLines()
 
     private fun clientWith(transport: HttpTransport, work: MutableList<Runnable>) =
         ProductLookupClient(transport, Executor { it.run() }) { work.add(it) }
@@ -103,7 +103,10 @@ class ImageScanActivityProductCacheTest {
     fun `the warnings of a GS1 package end the result sentence and are a detail line`() {
         val activity = activity()
         val juice = ProductLookupResult.Found(
-            "Jugo de naranja", null, "750 mililitros", ProductType.GS1_AR,
+            "Jugo de naranja",
+            null,
+            "750 mililitros",
+            ProductType.GS1_AR,
             listOf(PackageWarning.EXCESS_SODIUM, PackageWarning.EXCESS_SUGARS),
         )
         ProductCache(productCacheFile(activity)).put("7791854204067", false, juice, 1)

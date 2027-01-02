@@ -24,6 +24,10 @@ import com.sensescan.ui.lookup.HttpResponse
 import com.sensescan.ui.lookup.HttpTransport
 import com.sensescan.ui.lookup.ProductLookupClient
 import java.util.concurrent.Executor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -33,10 +37,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /**
  * M5: when the live camera reads two or more different codes at once, the scan stops, says how
@@ -311,9 +311,8 @@ class ScanActivitySeveralCodesTest {
         }
     }
 
-    private fun ScanActivity.detailTexts(): List<String> {
-        return shownDetailLines()
-    }
+    private fun ScanActivity.detailTexts(): List<String> =
+        shownDetailLines()
 
     private fun lookingUp(activity: ScanActivity, transport: HttpTransport) {
         activity.lookupClient = ProductLookupClient(transport = transport, backgroundExecutor = Executor { it.run() }, mainThreadPoster = { it.run() })

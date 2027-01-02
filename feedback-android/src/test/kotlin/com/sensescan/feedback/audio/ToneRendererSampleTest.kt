@@ -2,12 +2,12 @@ package com.sensescan.feedback.audio
 
 import com.sensescan.guidance.audio.AudioCuePlan
 import com.sensescan.guidance.audio.GlideDirection
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * «Grave»: the search sound can be a recorded sample

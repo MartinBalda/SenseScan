@@ -16,7 +16,9 @@ package com.sensescan.guidance.content
 fun isMedicineIdentifier(content: ScannedContent): Boolean = when (content) {
     is ScannedContent.Gs1Product ->
         content.serial != null || content.nationalMedicineCode != null || isMedicineGtin(content.gtin)
+
     is ScannedContent.ProductNumber -> isMedicineGtin(content.digits)
+
     else -> false
 }
 

@@ -1,12 +1,12 @@
 package com.sensescan.sample
 
+import kotlin.test.Test
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.fakes.RoboMenuItem
-import kotlin.test.Test
-import kotlin.test.assertTrue
 
 /** The practice screen has an up arrow that goes back, like the guide and About. */
 @RunWith(RobolectricTestRunner::class)

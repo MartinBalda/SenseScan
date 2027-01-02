@@ -1,5 +1,7 @@
 package com.sensescan.ui.lookup
 
+import com.sensescan.guidance.content.ScannedContent
+import com.sensescan.guidance.content.spanishMedicineCn
 import com.sensescan.guidance.result.lookup.PRODUCT_LOOKUP_FRESH_DAYS
 import com.sensescan.guidance.result.lookup.answerAfterAsking
 import com.sensescan.guidance.result.lookup.answerAfterGs1AndOpenFoodFacts
@@ -8,10 +10,8 @@ import com.sensescan.guidance.result.lookup.asksTheSource
 import com.sensescan.guidance.result.lookup.isLookupableBarcode
 import com.sensescan.guidance.result.lookup.isSavedAfterAsking
 import com.sensescan.guidance.result.lookup.notSearchableMedicineResult
-import com.sensescan.guidance.result.lookup.savedDayAfterGs1
 import com.sensescan.guidance.result.lookup.personalLabelKeyFor
-import com.sensescan.guidance.content.ScannedContent
-import com.sensescan.guidance.content.spanishMedicineCn
+import com.sensescan.guidance.result.lookup.savedDayAfterGs1
 
 /**
  * The product lookup the scan screens use: [client] plus the on-device [cache], per the
@@ -154,8 +154,11 @@ internal class CachingProductLookup(
         val saved = cache.get(key, preferLocalizedName)
         if (!asksTheSource(lookupEnabled, saved?.epochDay, epochDay())) {
             val token = client.newToken()
-            if (saved != null) client.postToMain { onResult(token, saved.product) }
-            else if (!lookupEnabled && askable) onNothingToShow()
+            if (saved != null) {
+                client.postToMain { onResult(token, saved.product) }
+            } else if (!lookupEnabled && askable) {
+                onNothingToShow()
+            }
             return token
         }
         val clearCountAtStart = cache.clearCount()

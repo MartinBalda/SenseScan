@@ -19,9 +19,12 @@ private class FakeProbeTransport(private val answers: Map<Pair<String, String>, 
 }
 
 private fun head(url: String, answer: Any) = ("HEAD" to url) to answer
+
 private fun get(url: String, answer: Any) = ("GET" to url) to answer
+
 private fun ok(contentType: String?, vararg extra: Pair<String, String>) =
     ProbeResponse(200, listOfNotNull(contentType?.let { "content-type" to it }, *extra).toMap())
+
 private fun redirect(location: String, status: Int = 302) = ProbeResponse(status, mapOf("location" to location))
 
 class LinkTargetProbeTest {

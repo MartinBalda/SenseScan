@@ -145,11 +145,15 @@ private fun keccakF(a: LongArray) {
             val d = c[(x + 4) % 5] xor c[(x + 1) % 5].rotateLeft(1)
             for (y in 0 until 5) a[x + 5 * y] = a[x + 5 * y] xor d
         }
-        for (x in 0 until 5) for (y in 0 until 5) {
-            b[y + 5 * ((2 * x + 3 * y) % 5)] = a[x + 5 * y].rotateLeft(KECCAK_ROTATIONS[x + 5 * y])
+        for (x in 0 until 5) {
+            for (y in 0 until 5) {
+                b[y + 5 * ((2 * x + 3 * y) % 5)] = a[x + 5 * y].rotateLeft(KECCAK_ROTATIONS[x + 5 * y])
+            }
         }
-        for (x in 0 until 5) for (y in 0 until 5) {
-            a[x + 5 * y] = b[x + 5 * y] xor (b[(x + 1) % 5 + 5 * y].inv() and b[(x + 2) % 5 + 5 * y])
+        for (x in 0 until 5) {
+            for (y in 0 until 5) {
+                a[x + 5 * y] = b[x + 5 * y] xor (b[(x + 1) % 5 + 5 * y].inv() and b[(x + 2) % 5 + 5 * y])
+            }
         }
         a[0] = a[0] xor KECCAK_ROUND_CONSTANTS[round]
     }

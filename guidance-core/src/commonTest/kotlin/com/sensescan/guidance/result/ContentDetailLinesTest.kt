@@ -96,7 +96,10 @@ class ContentDetailLinesTest {
     fun `an embedded domain gets its own warning line naming it right after the registrable domain`() {
         val url = "https://mercadopago.com.ar.sitiotrucho.com/"
         val link = ScannedContent.WebLink(
-            host = "mercadopago.com.ar.sitiotrucho.com", secure = true, url = url, registrableDomain = "sitiotrucho.com",
+            host = "mercadopago.com.ar.sitiotrucho.com",
+            secure = true,
+            url = url,
+            registrableDomain = "sitiotrucho.com",
         )
 
         assertEquals(
@@ -171,7 +174,11 @@ class ContentDetailLinesTest {
     @Test
     fun `an EPC payment request shows beneficiary IBAN in groups amount and reference`() {
         val payment = ScannedContent.EpcPayment(
-            beneficiary = "Red Cross Sample", iban = "DE89370400440532013000", amount = "12.34", currency = "EUR", remittance = "Invoice 42",
+            beneficiary = "Red Cross Sample",
+            iban = "DE89370400440532013000",
+            amount = "12.34",
+            currency = "EUR",
+            remittance = "Invoice 42",
         )
 
         assertEquals(
@@ -199,8 +206,12 @@ class ContentDetailLinesTest {
     @Test
     fun `a Swiss QR-bill adds its message and skips missing fields`() {
         val bill = ScannedContent.SwissQrBill(
-            creditorName = "Robert Schneider AG", iban = "CH4431999123000889012", amount = "1949.75", currency = "CHF",
-            reference = "210000000003139471430009017", additionalInfo = "Instruction of 03.04.2019",
+            creditorName = "Robert Schneider AG",
+            iban = "CH4431999123000889012",
+            amount = "1949.75",
+            currency = "CHF",
+            reference = "210000000003139471430009017",
+            additionalInfo = "Instruction of 03.04.2019",
         )
 
         assertEquals(
@@ -223,9 +234,14 @@ class ContentDetailLinesTest {
     @Test
     fun `a crypto link shows network address amount name and message`() {
         val btc = ScannedContent.CryptoPayment(
-            network = CryptoNetwork.BITCOIN, request = CryptoRequest.PAYMENT,
-            address = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", addressValid = true,
-            amount = "0.001", label = "Cafe Luna", message = "Order 12", requestHost = null,
+            network = CryptoNetwork.BITCOIN,
+            request = CryptoRequest.PAYMENT,
+            address = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+            addressValid = true,
+            amount = "0.001",
+            label = "Cafe Luna",
+            message = "Order 12",
+            requestHost = null,
         )
 
         assertEquals(

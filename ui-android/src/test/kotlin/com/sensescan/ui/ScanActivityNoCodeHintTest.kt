@@ -3,18 +3,22 @@ package com.sensescan.ui
 import android.app.Application
 import android.content.Context
 import android.speech.tts.TextToSpeech
-import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityManager
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import android.widget.TextView
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.sensescan.scanner.DecodedBarcode
 import androidx.test.core.app.ApplicationProvider
+import com.google.mlkit.vision.barcode.common.Barcode
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.state.DetectionFrame
 import com.sensescan.scanner.BarcodeFormatName
+import com.sensescan.scanner.DecodedBarcode
+import java.time.Duration
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -23,10 +27,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.shadows.ShadowTextToSpeech
-import java.time.Duration
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * M3: after about 15 seconds of searching with no code detected, the camera screen says

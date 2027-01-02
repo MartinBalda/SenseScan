@@ -23,6 +23,7 @@ fun main(args: Array<String>) {
  */
 internal fun exportWording(catalog: WordingCatalog, legacyNames: Map<String, String>, file: File) {
     val tables = catalog.tables
+
     fun table(language: WordingLanguage) = checkNotNull(tables[language]) { "No ${language.tag} table" }
     val en = table(WordingLanguage.ENGLISH)
     val es = table(WordingLanguage.SPANISH)
@@ -45,16 +46,22 @@ private fun entry(id: String, kind: String, form: String?, note: String, en: Str
         .joinToString(",", prefix = "{", postfix = "}") { (name, value) -> "\"$name\":${jsonString(value)}" }
 
 /** A JSON string literal for [value], or `null`. Non-ASCII text is written as is (UTF-8). */
-private fun jsonString(value: String?): String = if (value == null) "null" else buildString {
-    append('"')
-    for (char in value) when {
-        char == '"' -> append("\\\"")
-        char == '\\' -> append("\\\\")
-        char == '\n' -> append("\\n")
-        char == '\r' -> append("\\r")
-        char == '\t' -> append("\\t")
-        char < ' ' -> append("\\u%04x".format(char.code))
-        else -> append(char)
+private fun jsonString(value: String?): String = if (value == null) {
+    "null"
+} else {
+    buildString {
+        append('"')
+        for (char in value) {
+            when {
+                char == '"' -> append("\\\"")
+                char == '\\' -> append("\\\\")
+                char == '\n' -> append("\\n")
+                char == '\r' -> append("\\r")
+                char == '\t' -> append("\\t")
+                char < ' ' -> append("\\u%04x".format(char.code))
+                else -> append(char)
+            }
+        }
+        append('"')
     }
-    append('"')
 }

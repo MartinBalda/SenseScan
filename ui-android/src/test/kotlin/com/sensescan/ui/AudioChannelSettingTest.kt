@@ -21,6 +21,9 @@ import com.sensescan.guidance.audio.AudioChannel
 import com.sensescan.guidance.channels.GuidanceChannels
 import com.sensescan.guidance.text.TextReading
 import com.sensescan.guidance.volume.VolumeLevel
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -29,9 +32,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * «Canal de audio»: one choice in Configuración, Accessibility by
@@ -259,8 +259,11 @@ class AudioChannelSettingTest {
 
     private class QuietSource : PackageTextSource {
         override fun startCamera(owner: LifecycleOwner, previewView: PreviewView, onLines: (TextReading) -> Unit, onError: () -> Unit) = Unit
+
         override fun stopCamera() = Unit
+
         override fun readImage(uri: Uri, onLines: (TextReading) -> Unit, onError: () -> Unit) = Unit
+
         override fun close() = Unit
     }
 

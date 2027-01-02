@@ -234,6 +234,7 @@ class PackageTextRecognizer internal constructor(
     ) {
         if (closed) return
         val mine = generation
+
         fun current() = !closed && mine == generation
         source.process(
             request,

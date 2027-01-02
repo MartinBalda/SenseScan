@@ -1,26 +1,26 @@
 package com.sensescan.ui
 
 import android.app.Application
-import android.widget.RadioButton
-import android.widget.RadioGroup
-import androidx.test.core.app.ApplicationProvider
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.widget.Button
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import androidx.test.core.app.ApplicationProvider
 import com.sensescan.guidance.wording.GuideKeys
 import com.sensescan.guidance.wording.SenseScanWording
 import com.sensescan.guidance.wording.WordingLanguage
-import org.robolectric.shadows.ShadowTextToSpeech
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowTextToSpeech
 
 /**
  * Confirms `attachBaseContext(SenseScanLanguage.wrap(newBase))` actually takes effect on

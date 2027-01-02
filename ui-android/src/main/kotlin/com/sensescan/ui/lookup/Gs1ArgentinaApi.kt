@@ -1,10 +1,10 @@
 package com.sensescan.ui.lookup
 
 import com.sensescan.ui.BuildConfig
-import org.json.JSONException
-import org.json.JSONObject
 import java.io.IOException
 import java.net.URLEncoder
+import org.json.JSONException
+import org.json.JSONObject
 
 /**
  * The GS1 Argentina API address and login. The text form never shows any of it, so a stray log
@@ -128,6 +128,7 @@ internal class Gs1ArgentinaApi(
 
     private sealed interface Auth {
         class Token(val value: String) : Auth
+
         class Refused(val response: HttpResponse) : Auth
     }
 

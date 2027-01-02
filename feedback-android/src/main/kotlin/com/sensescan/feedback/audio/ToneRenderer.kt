@@ -50,6 +50,7 @@ class ToneRenderer {
 
     /** The attributes the next [start] gives its track: [channel] for a sonification. */
     internal fun audioAttributes(): AudioAttributes = channel.audioAttributes(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+
     private var renderThread: Thread? = null
 
     /** Swaps the plan the render thread uses for its next samples. Safe while playing. */

@@ -90,6 +90,7 @@ internal class PdfLinkFlow(
                     val result = downloadPdf(source, target.finalUrl, cacheDirectory, isCancelled = { cancelled.get() })
                     post(run) { onDownloaded(run, url, result) }
                 }
+
                 LinkTarget.Other, LinkTarget.Unknown -> post(run) {
                     closeDialog()
                     openInBrowser(url)
@@ -142,12 +143,15 @@ internal class PdfLinkFlow(
                 updateProgress(R.string.sensescan_pdf_title, PdfStatusKeys.opening)
                 post(run) { openInReader(url, result.file) }
             }
+
             PdfDownloadResult.TooLarge -> showResult(
                 activity.resources.wordingText(PdfStatusKeys.tooLarge, MAX_PDF_BYTES / BYTES_PER_MEGABYTE),
                 url,
                 null,
             )
+
             PdfDownloadResult.Failed -> showResult(activity.resources.wordingText(PdfStatusKeys.downloadFailed), url, null)
+
             PdfDownloadResult.Cancelled -> closeDialog()
         }
     }

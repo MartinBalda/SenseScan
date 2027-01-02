@@ -1,8 +1,5 @@
 package com.sensescan.ui.lookup
 
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.util.concurrent.Executor
@@ -11,6 +8,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** [ProductLookupClient.lookupMedicine]: the second endpoint, with the same threading, token and retry rules. */
 @RunWith(RobolectricTestRunner::class)
@@ -20,6 +20,7 @@ class MedicineLookupClientTest {
     private class Script(vararg outcomes: Any) : HttpTransport {
         private val queue = ArrayDeque(outcomes.toList())
         val urls = mutableListOf<String>()
+
         override fun fetch(url: String): HttpResponse {
             urls.add(url)
             return when (val next = queue.removeFirst()) {

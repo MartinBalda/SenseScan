@@ -117,7 +117,10 @@ class ContentDescriptionTest {
         assertTrue(arcaSentence.startsWith("Electronic invoice, "), arcaSentence)
         assertTrue(arcaSentence.endsWith(", issuer CUIT 30-00000000-7, opens in WhatsApp, QR code"), arcaSentence)
         val spain = ScannedContent.SpainInvoice(
-            "89890001K", "12345678-G33", date, "241.40",
+            "89890001K",
+            "12345678-G33",
+            date,
+            "241.40",
             "https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQR?nif=89890001K",
         )
         val spainSentence = en(spain, opensIn = "WhatsApp")
@@ -208,7 +211,12 @@ class ContentDescriptionTest {
     fun `Chilean Spanish and ARCA invoices name the document date total and issuer`() {
         val chileDate = Gs1Date(2024, 9, 8)
         val receipt = ScannedContent.ChileTaxStamp(
-            issuerRut = "97975000-5", documentType = "39", folio = "27", date = chileDate, amount = "502946", firstItem = "Cajon AFECTO",
+            issuerRut = "97975000-5",
+            documentType = "39",
+            folio = "27",
+            date = chileDate,
+            amount = "502946",
+            firstItem = "Cajon AFECTO",
         )
         val chileTotal = invoiceAmountText(english, "502946", "CLP", invoiceAmountLocale(english, receipt))
         assertEquals(
@@ -223,7 +231,11 @@ class ContentDescriptionTest {
 
         val spainDate = Gs1Date(2024, 9, 1)
         val spain = ScannedContent.SpainInvoice(
-            issuerNif = "89890001K", invoiceNumber = "12345678-G33", date = spainDate, amount = "241.40", url = "https://example.es/",
+            issuerNif = "89890001K",
+            invoiceNumber = "12345678-G33",
+            date = spainDate,
+            amount = "241.40",
+            url = "https://example.es/",
         )
         val spainTotal = invoiceAmountText(spanish, "241.40", "EUR", invoiceAmountLocale(spanish, spain))
         assertEquals(
@@ -233,8 +245,14 @@ class ContentDescriptionTest {
 
         val arcaDate = Gs1Date(2020, 10, 13)
         val arca = ScannedContent.ArcaInvoice(
-            date = arcaDate, issuerCuit = "30000000007", amount = "12100", currency = "DOL",
-            pointOfSale = "10", voucherType = "1", voucherNumber = "94", url = "https://www.arca.gob.ar/fe/qr/?p=abc",
+            date = arcaDate,
+            issuerCuit = "30000000007",
+            amount = "12100",
+            currency = "DOL",
+            pointOfSale = "10",
+            voucherType = "1",
+            voucherNumber = "94",
+            url = "https://www.arca.gob.ar/fe/qr/?p=abc",
         )
         val arcaTotal = invoiceAmountText(english, "12100", "DOL", invoiceAmountLocale(english, arca))
         assertEquals(
@@ -278,12 +296,21 @@ class ContentDescriptionTest {
         assertEquals("Driver's license, Sample, PDF417 code", en(ScannedContent.DriverLicense(lastName = "SAMPLE"), BarcodeFormat.PDF417))
 
         val ontario = ScannedContent.HealthCard(
-            issuer = ScannedContent.HealthCardIssuer.ONTARIO, name = "ANA PEREZ", healthNumber = "1234-567-897-XY",
-            cardNumber = "AB1234567", birthDate = Gs1Date(1990, 1, 2), issueDate = Gs1Date(2020, 3, 4), expiryDate = Gs1Date(2025, 1, 2),
+            issuer = ScannedContent.HealthCardIssuer.ONTARIO,
+            name = "ANA PEREZ",
+            healthNumber = "1234-567-897-XY",
+            cardNumber = "AB1234567",
+            birthDate = Gs1Date(1990, 1, 2),
+            issueDate = Gs1Date(2020, 3, 4),
+            expiryDate = Gs1Date(2025, 1, 2),
         )
         val quebec = ScannedContent.HealthCard(
-            issuer = ScannedContent.HealthCardIssuer.QUEBEC, name = "ANA PEREZ", healthNumber = "PERA 9001 0212", sex = "F",
-            birthDate = Gs1Date(1990, 1, 2), expiryDate = Gs1Date(2027, 10, 31),
+            issuer = ScannedContent.HealthCardIssuer.QUEBEC,
+            name = "ANA PEREZ",
+            healthNumber = "PERA 9001 0212",
+            sex = "F",
+            birthDate = Gs1Date(1990, 1, 2),
+            expiryDate = Gs1Date(2027, 10, 31),
         )
         assertEquals("Ontario health card, Ana Perez, PDF417 code", en(ontario, BarcodeFormat.PDF417))
         assertEquals("Quebec health card, Ana Perez, PDF417 code", en(quebec, BarcodeFormat.PDF417))

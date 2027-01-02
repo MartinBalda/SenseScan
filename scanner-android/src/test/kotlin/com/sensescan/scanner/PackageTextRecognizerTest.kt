@@ -6,16 +6,16 @@ import android.graphics.Rect
 import com.sensescan.guidance.text.RecognizedLine
 import com.sensescan.guidance.text.TextOrientation
 import com.sensescan.guidance.text.TextReading
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import java.util.concurrent.Executor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The adapter around ML Kit's text recognizer, with the recognizer itself replaced by a fake: what
@@ -197,12 +197,14 @@ class PackageTextRecognizerTest {
     private class RotatingSource(private val answer: (Int) -> List<RawTextLine>?) : TextSource {
         val rotations = ArrayList<Int>()
         var closed = false
+
         override fun process(request: TextRequest, onSuccess: (List<RawTextLine>) -> Unit, onFailure: (Exception) -> Unit) {
             val rotation = request.rotationDegrees
             rotations.add(rotation)
             val lines = answer(rotation)
             if (lines == null) onFailure(IllegalStateException("fail")) else onSuccess(lines)
         }
+
         override fun close() {
             closed = true
         }
@@ -324,7 +326,15 @@ class PackageTextRecognizerTest {
 
     @Test
     fun `a poor upright reading tries the other three rotations and an upside-down winner is reported`() {
-        val turned = RotatingSource { if (it == 180) readableText else if (it == 0) listOf(raw("ll I1")) else emptyList() }
+        val turned = RotatingSource {
+            if (it == 180) {
+                readableText
+            } else if (it == 0) {
+                listOf(raw("ll I1"))
+            } else {
+                emptyList()
+            }
+        }
 
         val (reading, _) = readAnyOrientation(turned)
 
@@ -377,7 +387,15 @@ class PackageTextRecognizerTest {
 
     @Test
     fun `a rotated attempt that fails counts as empty`() {
-        val turned = RotatingSource { if (it == 270) readableText else if (it == 90) null else emptyList() }
+        val turned = RotatingSource {
+            if (it == 270) {
+                readableText
+            } else if (it == 90) {
+                null
+            } else {
+                emptyList()
+            }
+        }
 
         val (reading, failure) = readAnyOrientation(turned)
 
@@ -405,6 +423,7 @@ class PackageTextRecognizerTest {
                 processed.add(request.rotationDegrees)
                 pending.add(onSuccess)
             }
+
             override fun close() = Unit
         }
         val closing = PackageTextRecognizer(manual, direct)
@@ -426,6 +445,7 @@ class PackageTextRecognizerTest {
             override fun process(request: TextRequest, onSuccess: (List<RawTextLine>) -> Unit, onFailure: (Exception) -> Unit) {
                 pending.add(onSuccess)
             }
+
             override fun close() = Unit
         }
         val recognizer = PackageTextRecognizer(manual, direct)

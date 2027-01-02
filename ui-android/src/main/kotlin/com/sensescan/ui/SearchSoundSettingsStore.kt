@@ -59,8 +59,11 @@ internal fun loadSearchSample(context: Context, @RawRes rawRes: Int): ShortArray
  */
 internal fun decodeSearchSample(bytes: ByteArray): ShortArray? {
     if (bytes.size <= WAV_HEADER_BYTES) return null
+
     fun text(at: Int) = String(bytes, at, 4, Charsets.US_ASCII)
+
     fun u16(at: Int) = (bytes[at].toInt() and 0xFF) or ((bytes[at + 1].toInt() and 0xFF) shl 8)
+
     fun u32(at: Int) = u16(at) or (u16(at + 2) shl 16)
     val canonical = text(0) == "RIFF" && text(8) == "WAVE" && text(12) == "fmt " && u32(16) == 16 &&
         u16(20) == PCM && u16(22) == 1 && u32(24) == SAMPLE_RATE_HZ && u16(34) == 16 && text(36) == "data"

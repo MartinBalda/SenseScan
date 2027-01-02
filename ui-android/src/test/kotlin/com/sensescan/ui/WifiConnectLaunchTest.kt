@@ -7,17 +7,17 @@ import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import com.sensescan.guidance.content.ScannedContent
 import com.sensescan.guidance.wording.OutcomeKeys
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 /**
  * Found by the tester on a Moto G9 Plus (Android 11, API 30) -- "Connect" on a

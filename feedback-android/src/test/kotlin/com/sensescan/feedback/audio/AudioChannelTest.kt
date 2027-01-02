@@ -6,13 +6,13 @@ import android.speech.tts.TextToSpeech
 import androidx.test.core.app.ApplicationProvider
 import com.sensescan.feedback.speech.SpeechRenderer
 import com.sensescan.guidance.audio.AudioChannel
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
  * The guidance's own voice and tones play on the channel the user chose: the

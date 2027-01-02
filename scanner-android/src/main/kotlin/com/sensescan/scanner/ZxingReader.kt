@@ -148,6 +148,7 @@ private fun paintOver(width: Int, height: Int, pixels: IntArray, left: Float, ri
     val from = (left.toInt() - margin).coerceAtLeast(0)
     val to = (right.toInt() + margin).coerceAtMost(width - 1)
     val row = scanY.toInt().coerceIn(0, height - 1)
+
     fun hasDark(y: Int) = (from..to).any { x -> (pixels[y * width + x] shr 8 and 0xFF) < DARK_LEVEL }
     var top = row
     while (top > 0 && hasDark(top - 1)) top--

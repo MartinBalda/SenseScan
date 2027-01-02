@@ -6,14 +6,14 @@ import com.sensescan.feedback.audio.ToneRenderer
 import com.sensescan.feedback.speech.SpeechRenderer
 import com.sensescan.guidance.audio.AudioChannel
 import com.sensescan.ui.SenseScanSettings
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * «Canal de audio»: the help explains the choice, the

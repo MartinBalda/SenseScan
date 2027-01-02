@@ -3,6 +3,7 @@ package com.sensescan.guidance.content
 /** A value of a flat JSON object: a string, or a number kept as its exact source text. */
 internal sealed interface JsonScalar {
     data class Str(val value: String) : JsonScalar
+
     data class Num(val text: String) : JsonScalar
 }
 
@@ -31,16 +32,26 @@ internal fun parseFlatJsonObject(text: String): Map<String, JsonScalar>? {
             val char = text[index++]
             when {
                 char == '"' -> return out.toString()
+
                 char < ' ' -> return null
+
                 char != '\\' -> out.append(char)
+
                 index >= text.length -> return null
+
                 else -> when (val escaped = text[index++]) {
                     '"', '\\', '/' -> out.append(escaped)
+
                     'b' -> out.append('\b')
+
                     'f' -> out.append('\u000C')
+
                     'n' -> out.append('\n')
+
                     'r' -> out.append('\r')
+
                     't' -> out.append('\t')
+
                     'u' -> {
                         if (index + 4 > text.length) return null
                         val digits = text.substring(index, index + 4)
@@ -50,6 +61,7 @@ internal fun parseFlatJsonObject(text: String): Map<String, JsonScalar>? {
                         out.append(code.toChar())
                         index += 4
                     }
+
                     else -> return null
                 }
             }

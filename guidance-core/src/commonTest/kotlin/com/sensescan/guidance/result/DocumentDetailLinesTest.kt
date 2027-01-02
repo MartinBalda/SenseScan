@@ -36,12 +36,22 @@ class DocumentDetailLinesTest {
         documentNumber = "10000001", copyLetter = "A", birthDate = birth, issueDate = issue, cuilFragment = "123",
     )
     private val arca = ScannedContent.ArcaInvoice(
-        date = Gs1Date(2020, 10, 13), issuerCuit = "30000000007", amount = "12100", currency = "DOL",
-        pointOfSale = "10", voucherType = "1", voucherNumber = "94", url = "https://www.arca.gob.ar/fe/qr/?p=abc",
+        date = Gs1Date(2020, 10, 13),
+        issuerCuit = "30000000007",
+        amount = "12100",
+        currency = "DOL",
+        pointOfSale = "10",
+        voucherType = "1",
+        voucherNumber = "94",
+        url = "https://www.arca.gob.ar/fe/qr/?p=abc",
     )
     private val spainUrl = "https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQR?nif=89890001K&numserie=1&fecha=01-09-2024&importe=241.40"
     private val spain = ScannedContent.SpainInvoice(
-        issuerNif = "89890001K", invoiceNumber = "12345678-G33", date = Gs1Date(2024, 9, 1), amount = "241.40", url = spainUrl,
+        issuerNif = "89890001K",
+        invoiceNumber = "12345678-G33",
+        date = Gs1Date(2024, 9, 1),
+        amount = "241.40",
+        url = spainUrl,
     )
 
     // -- Contact and calendar event --------------------------------------------------------
@@ -222,12 +232,21 @@ class DocumentDetailLinesTest {
     @Test
     fun `a health card's details name the province and skip missing fields`() {
         val ontario = ScannedContent.HealthCard(
-            issuer = ScannedContent.HealthCardIssuer.ONTARIO, name = "ANA PEREZ", healthNumber = "1234-567-897-XY", cardNumber = "AB1234567",
-            birthDate = Gs1Date(1990, 1, 2), issueDate = Gs1Date(2020, 3, 4), expiryDate = Gs1Date(2025, 1, 2),
+            issuer = ScannedContent.HealthCardIssuer.ONTARIO,
+            name = "ANA PEREZ",
+            healthNumber = "1234-567-897-XY",
+            cardNumber = "AB1234567",
+            birthDate = Gs1Date(1990, 1, 2),
+            issueDate = Gs1Date(2020, 3, 4),
+            expiryDate = Gs1Date(2025, 1, 2),
         )
         val quebec = ScannedContent.HealthCard(
-            issuer = ScannedContent.HealthCardIssuer.QUEBEC, name = "ANA PEREZ", healthNumber = "PERA 9001 0212", sex = "F",
-            birthDate = Gs1Date(1990, 1, 2), expiryDate = Gs1Date(2027, 10, 31),
+            issuer = ScannedContent.HealthCardIssuer.QUEBEC,
+            name = "ANA PEREZ",
+            healthNumber = "PERA 9001 0212",
+            sex = "F",
+            birthDate = Gs1Date(1990, 1, 2),
+            expiryDate = Gs1Date(2027, 10, 31),
         )
         assertEquals(
             listOf(
@@ -304,7 +323,12 @@ class DocumentDetailLinesTest {
     @Test
     fun `a Chilean stamp's details are labelled and never hold the receiver`() {
         val receipt = ScannedContent.ChileTaxStamp(
-            issuerRut = "97975000-5", documentType = "39", folio = "27", date = Gs1Date(2024, 9, 8), amount = "502946", firstItem = "Cajon AFECTO",
+            issuerRut = "97975000-5",
+            documentType = "39",
+            folio = "27",
+            date = Gs1Date(2024, 9, 8),
+            amount = "502946",
+            firstItem = "Cajon AFECTO",
         )
         assertEquals(
             listOf(

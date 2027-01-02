@@ -53,4 +53,4 @@ internal fun deviceReportText(context: Context, lines: List<String>): String =
             context.getString(R.string.device_info_app_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
             context.getString(R.string.device_info_app_language, context.resources.configuration.locales[0].toLanguageTag()),
         ) + lines
-    ).joinToString("\n")
+        ).joinToString("\n")
