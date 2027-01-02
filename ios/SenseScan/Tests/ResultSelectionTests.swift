@@ -1,6 +1,6 @@
 @testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// A long press copies the result line or one detail line, as Android's selectable

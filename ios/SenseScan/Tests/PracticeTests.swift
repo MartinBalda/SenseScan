@@ -1,7 +1,7 @@
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanFeedback
 @_spi(SenseScanApp) @testable import SenseScanKit
-import SenseScanCore
 import XCTest
 
 /// «Practicar sonidos y vibraciones», as Android's practice tests
@@ -105,10 +105,10 @@ final class PracticeTests: XCTestCase {
 
     func testTheDistanceStepperStopsAtBothEnds() {
         let (practice, outputs) = model()
-        for _ in 0..<4 { _ = practice.step(closer: false) }
+        for _ in 0 ..< 4 { _ = practice.step(closer: false) }
         XCTAssertEqual(practice.proximityText, "Proximidad: lejos")
         XCTAssertEqual(outputs.vibration?.proximity, 0)
-        for _ in 0..<6 { _ = practice.step(closer: true) }
+        for _ in 0 ..< 6 { _ = practice.step(closer: true) }
         XCTAssertEqual(practice.proximityText, "Proximidad: a distancia de lectura")
         XCTAssertEqual(outputs.vibration?.proximity, 1)
     }

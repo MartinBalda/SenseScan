@@ -1,6 +1,6 @@
 @testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// What the scan gives back to the app that opened it, as Android's ScanResult.

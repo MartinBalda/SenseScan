@@ -1,7 +1,7 @@
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanFeedback
 @_spi(SenseScanApp) @testable import SenseScanKit
-import SenseScanCore
 import XCTest
 
 /// The result's «Detalles» section and «Leer detalles».
@@ -82,7 +82,6 @@ final class ResultDetailsTests: XCTestCase {
         XCTAssertEqual(DetailsReading.of(voiceOverRunning: false, speaking: false), .readAloud)
         XCTAssertEqual(DetailsReading.of(voiceOverRunning: false, speaking: true), .stop)
     }
-
 
     /// VoiceOver drops an announcement posted while it reads the focused result, so the
     /// details are posted again every half second until it says them, at most twenty times, ten

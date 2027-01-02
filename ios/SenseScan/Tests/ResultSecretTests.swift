@@ -1,6 +1,6 @@
 @testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// «Mostrar clave secreta» for a two-step verification code, as
@@ -66,4 +66,3 @@ final class ResultSecretTests: XCTestCase {
         XCTAssertTrue(password.title.contains("Casa"), password.title)
     }
 }
-

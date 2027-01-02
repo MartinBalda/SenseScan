@@ -1,6 +1,6 @@
 @testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// «Abrir enlace», as Android's resultLinkOf, primaryActionFor and

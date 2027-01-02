@@ -1,7 +1,7 @@
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanKit
 @_spi(SenseScanApp) @testable import SenseScanScanner
-import SenseScanCore
 import XCTest
 
 /// The core formats a read keeps, stored as their ordinals until the scan ends.

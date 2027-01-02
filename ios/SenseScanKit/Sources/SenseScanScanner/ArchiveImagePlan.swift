@@ -233,14 +233,14 @@ enum ArchiveImagePlan {
         while let amp = rest.firstIndex(of: "&") {
             result += rest[..<amp]
             guard let semicolon = rest[amp...].firstIndex(of: ";") else { break }
-            let entity = rest[rest.index(after: amp)..<semicolon]
+            let entity = rest[rest.index(after: amp) ..< semicolon]
             let named = ["amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'"]
             if let value = named[String(entity)] {
                 result += value
             } else if entity.hasPrefix("#"), let scalar = numericScalar(entity.dropFirst()) {
                 result.unicodeScalars.append(scalar)
             } else {
-                result += rest[amp...semicolon]
+                result += rest[amp ... semicolon]
             }
             rest = rest[rest.index(after: semicolon)...]
         }

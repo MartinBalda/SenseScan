@@ -1,8 +1,8 @@
+import Compression
+import Foundation
 @testable import SenseScan
 @_spi(SenseScanApp) @testable import SenseScanKit
 @_spi(SenseScanApp) @testable import SenseScanScanner
-import Compression
-import Foundation
 import XCTest
 
 /// Builds small zip packages in memory for the document tests:
@@ -120,7 +120,7 @@ final class ZipArchiveTests: XCTestCase {
 
     /// Android's `maxEntries`: a package with more entries is refused before any is read.
     func testTooManyEntriesIsTooLarge() {
-        let entries = (1...5).map { TestZip.Entry(name: "Pictures/\($0).png", bytes: Data("x".utf8)) }
+        let entries = (1 ... 5).map { TestZip.Entry(name: "Pictures/\($0).png", bytes: Data("x".utf8)) }
         XCTAssertEqual(ZipArchive.open(TestZip.make(entries), maxEntries: 4).failure, .tooLarge)
         XCTAssertNotNil(try? ZipArchive.open(TestZip.make(entries), maxEntries: 5).get())
     }

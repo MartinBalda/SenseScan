@@ -1,6 +1,6 @@
 @testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// «Mostrar contraseña» for a Wi-Fi network, as Android.
@@ -59,4 +59,3 @@ final class ResultWifiTests: XCTestCase {
         XCTAssertEqual(ResultActions.kinds(for: wifi, raw: raw), [.connectWifi, .showWifiPassword])
     }
 }
-

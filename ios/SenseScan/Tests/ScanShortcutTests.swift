@@ -1,6 +1,6 @@
+import AppIntents
 @testable import SenseScan
 @_spi(SenseScanApp) @testable import SenseScanKit
-import AppIntents
 import XCTest
 
 /// «Escanear con SenseScan» from Siri, Shortcuts, Spotlight or the Action button, and «Escanear»

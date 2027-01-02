@@ -1,7 +1,7 @@
-@testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
 import NetworkExtension
+@testable import SenseScan
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// «Conectarse»: iOS asks before joining, and SenseScan says
@@ -70,7 +70,7 @@ final class WifiJoinTests: XCTestCase {
         away.networks = ["Otra"]
         scanner.joinWifi(away)
         let connecting = WifiJoin.connectingMessage(wifi)
-        for _ in 0..<100 where scanner.hint != connecting { try await Task.sleep(nanoseconds: 10_000_000) }
+        for _ in 0 ..< 100 where scanner.hint != connecting { try await Task.sleep(nanoseconds: 10_000_000) }
         XCTAssertEqual(scanner.hint, connecting)
         scanner.stop()
         XCTAssertEqual(scanner.hint, "")
@@ -78,7 +78,7 @@ final class WifiJoinTests: XCTestCase {
         let home = FakeWifi()
         let connected = WifiJoin.message(.connected, wifi: wifi, language: scanner.language)
         scanner.joinWifi(home)
-        for _ in 0..<100 where scanner.wifiJoined == nil { try await Task.sleep(nanoseconds: 10_000_000) }
+        for _ in 0 ..< 100 where scanner.wifiJoined == nil { try await Task.sleep(nanoseconds: 10_000_000) }
         scanner.stop()
         XCTAssertEqual(scanner.wifiJoined, connected)
     }
@@ -99,7 +99,7 @@ final class WifiJoinTests: XCTestCase {
             let system = FakeWifi()
             system.answer = answer
             scanner.joinWifi(system)
-            for _ in 0..<100 where scanner.wifiJoined == nil { try await Task.sleep(nanoseconds: 10_000_000) }
+            for _ in 0 ..< 100 where scanner.wifiJoined == nil { try await Task.sleep(nanoseconds: 10_000_000) }
             XCTAssertEqual(scanner.wifiJoined, WifiJoin.message(outcome, wifi: wifi, language: scanner.language))
             XCTAssertEqual(scanner.hint, "")
 
@@ -124,7 +124,7 @@ final class WifiJoinTests: XCTestCase {
             system.answer = answer
             let text = WifiJoin.message(outcome, wifi: wifi, language: scanner.language)
             scanner.joinWifi(system)
-            for _ in 0..<100 where scanner.hint != text { try await Task.sleep(nanoseconds: 10_000_000) }
+            for _ in 0 ..< 100 where scanner.hint != text { try await Task.sleep(nanoseconds: 10_000_000) }
             XCTAssertEqual(scanner.hint, text)
             XCTAssertNil(scanner.wifiJoined)
         }

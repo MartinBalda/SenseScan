@@ -16,10 +16,10 @@ import UIKit
     /// SenseScan; anything else goes to iOS.
     @MainActor
     public static func open(_ url: URL,
-                     openApp: @MainActor (URL, @escaping @MainActor (Bool) -> Void) -> Void = WebLinks.openInstalledApp,
-                     appOpened: @escaping @MainActor () -> Void = {},
-                     showPage: @escaping @MainActor (WebPage) -> Void,
-                     openOther: @MainActor (URL) -> Void) {
+                            openApp: @MainActor (URL, @escaping @MainActor (Bool) -> Void) -> Void = WebLinks.openInstalledApp,
+                            appOpened: @escaping @MainActor () -> Void = {},
+                            showPage: @escaping @MainActor (WebPage) -> Void,
+                            openOther: @MainActor (URL) -> Void) {
         guard let web = webAddress(url) else {
             openOther(url)
             return
@@ -115,7 +115,7 @@ extension View {
     /// Shows [page] over the screen; [onShown] runs once it is there and [onClose] once it is gone. A sheet, not a full screen
     /// cover, so the scan screen under it is never taken as left.
     @_spi(SenseScanApp) public func webPageSheet(_ page: Binding<WebPage?>, onShown: @escaping () -> Void = {},
-                      onClose: @escaping () -> Void) -> some View {
+                                                 onClose: @escaping () -> Void) -> some View {
         sheet(item: page, onDismiss: onClose) { shown in
             WebPageView(page: shown) { page.wrappedValue = nil }
                 .ignoresSafeArea()

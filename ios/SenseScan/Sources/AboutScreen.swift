@@ -1,6 +1,6 @@
+import SenseScanCore
 @_spi(SenseScanApp) import SenseScanKit
 import SwiftUI
-import SenseScanCore
 
 /// «Acerca de», as Android's AboutActivity: the version, the
 /// licence, the third-party components, a privacy summary and a way to write. Nothing here starts

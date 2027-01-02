@@ -1,9 +1,9 @@
-@testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
-@_spi(SenseScanApp) @testable import SenseScanScanner
 import AVFoundation
 import ImageIO
+@testable import SenseScan
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
+@_spi(SenseScanApp) @testable import SenseScanScanner
 import Vision
 import XCTest
 
@@ -152,7 +152,7 @@ final class StillImageReaderTests: XCTestCase {
     /// nothing (this test failed there in build 19).
     func testAnOntarioHealthCardIsReadFromItsBytes() throws {
         #if targetEnvironment(simulator)
-        throw XCTSkip("Vision reads no barcode in the simulator (ios-app.md L146, L147)")
+            throw XCTSkip("Vision reads no barcode in the simulator (ios-app.md L146, L147)")
         #endif
         guard #available(iOS 17.0, *) else { throw XCTSkip("Vision gives a code's bytes from iOS 17") }
         let url = try XCTUnwrap(Bundle(for: StillImageReaderTests.self)
@@ -165,7 +165,7 @@ final class StillImageReaderTests: XCTestCase {
 
     /// The bytes become the card's block only when they are one; anything else stays unread.
     func testOnlyOntarioBytesAreAdmitted() {
-        let tail = Data((0..<824).map { UInt8(truncatingIfNeeded: $0 &* 37) })
+        let tail = Data((0 ..< 824).map { UInt8(truncatingIfNeeded: $0 &* 37) })
         XCTAssertEqual(StillImageReader.ontarioText(Data(ontarioBlock.utf8) + tail), ontarioBlock)
         XCTAssertNil(StillImageReader.ontarioText(Data(repeating: 0x41, count: 911)))
         XCTAssertNil(StillImageReader.ontarioText(Data(ontarioBlock.prefix(40).utf8)))

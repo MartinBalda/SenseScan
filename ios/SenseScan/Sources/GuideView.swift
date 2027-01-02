@@ -1,6 +1,6 @@
+import SenseScanCore
 @_spi(SenseScanApp) import SenseScanKit
 import SwiftUI
-import SenseScanCore
 
 /// The guide's topics, in Android's order (HelpContent.kt `GuideTopic`).
 enum GuideTopic: CaseIterable, Hashable {

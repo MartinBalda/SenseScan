@@ -23,7 +23,7 @@ final class GuideTests: XCTestCase {
             + ["help_title", "help_topics_heading", "help_next_topic %@", "first_steps_title", "first_steps_index_line"]
         for language in ["en", "es"] {
             let path = try XCTUnwrap(AppText.bundle.path(forResource: "Localizable", ofType: "strings",
-                                                                          inDirectory: nil, forLocalization: language))
+                                                         inDirectory: nil, forLocalization: language))
             let table = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
             for key in keys { XCTAssertNotNil(table[key], "\(language): \(key)") }
         }
@@ -32,7 +32,7 @@ final class GuideTests: XCTestCase {
     // «Cómo usar SenseScan» is the help row's own words on the home screen.
     func testTheGuideTitleIsTheHomeRowsLabel() throws {
         let path = try XCTUnwrap(AppText.bundle.path(forResource: "Localizable", ofType: "strings",
-                                                  inDirectory: nil, forLocalization: "es"))
+                                                     inDirectory: nil, forLocalization: "es"))
         let table = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
         XCTAssertEqual(table["help_title"], table["help"])
     }

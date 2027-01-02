@@ -1,7 +1,7 @@
 import CoreGraphics
 import CoreMedia
-import SenseScanCore
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanKit
 
 /// A code reader that answers what a test tells it and counts how often it was asked.
@@ -27,6 +27,6 @@ final class FakeCodeReader: CodeReader {
     /// A QR code in the middle of the picture; nil for one seen but not read.
     static func code(_ value: String?) -> DetectedCode {
         DetectedCode(bounds: CGRect(x: 0.4, y: 0.4, width: 0.2, height: 0.2), type: "fake",
-                                   value: value, format: .qrCode)
+                     value: value, format: .qrCode)
     }
 }

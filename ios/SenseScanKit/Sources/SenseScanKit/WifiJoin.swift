@@ -40,7 +40,7 @@ import SenseScanCore
         let password = WifiTextKt.wifiPasswordOf(text: raw)
         let plan = WifiTextKt.wifiJoinPlan(security: wifi.security, hasPassword: wifi.hasPassword,
                                            passwordPresent: password != nil)
-        guard plan != .openSettings, (1...maxNameBytes).contains(wifi.ssid.utf8.count) else { return .chooseInSettings }
+        guard plan != .openSettings, (1 ... maxNameBytes).contains(wifi.ssid.utf8.count) else { return .chooseInSettings }
         switch await system.apply(ssid: wifi.ssid, password: plan == .suggestWpa ? password : nil,
                                   hidden: WifiTextKt.wifiIsHidden(text: raw)) {
         case .already: return .alreadyConnected
@@ -48,7 +48,7 @@ import SenseScanCore
         case .failed: return .failed
         case .applied: break
         }
-        for check in 1...checks {
+        for check in 1 ... checks {
             if await system.currentNetwork() == wifi.ssid { return .connected }
             guard check < checks, !Task.isCancelled else { break }
             if check == 1 { connecting() }

@@ -1,6 +1,6 @@
 @testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// What is looked up, the 30-day cache and «Borrar datos guardados», as Android's CachingProductLookup and ProductCache.
@@ -103,7 +103,7 @@ final class ProductLookupTests: XCTestCase {
     /// At most 500 kept products, the oldest dropped first.
     func testTheCacheKeepsAtMost500Products() {
         let cache = ProductCache(file: folder.appendingPathComponent("product_cache.json"))
-        for day in 1...(ProductCache.maxEntries + 1) {
+        for day in 1 ... (ProductCache.maxEntries + 1) {
             cache.put(key: String(day), local: false, result: galletitas, day: day, clearsAtStart: cache.clears)
         }
         XCTAssertNil(cache.get(key: "1", local: false))

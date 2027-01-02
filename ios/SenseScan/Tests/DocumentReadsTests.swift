@@ -1,7 +1,7 @@
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanKit
 @_spi(SenseScanApp) @testable import SenseScanScanner
-import SenseScanCore
 import XCTest
 
 /// Codes read from a PDF, as Android's `DocumentCodeScanner`

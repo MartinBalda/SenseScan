@@ -118,7 +118,7 @@ struct NameSheet: View {
                 Text(ScreenText.of("label_field_label"))
                     .font(.headline)
                 TextField("", text: $text, axis: .vertical)
-                    .lineLimit(1...3)
+                    .lineLimit(1 ... 3)
                     .textFieldStyle(.roundedBorder)
                     .textInputAutocapitalization(.sentences)
                     .autocorrectionDisabled()

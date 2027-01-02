@@ -1,8 +1,8 @@
+import CoreGraphics
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanKit
 @_spi(SenseScanApp) @testable import SenseScanScanner
-import CoreGraphics
-import SenseScanCore
 import UIKit
 import XCTest
 
@@ -19,7 +19,7 @@ final class PdfReaderTests: XCTestCase {
         }
         let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 612, height: 792), format: format)
         return renderer.pdfData { context in
-            for page in 1...pages {
+            for page in 1 ... pages {
                 context.beginPage()
                 ("\(page)" as NSString).draw(at: CGPoint(x: 72, y: 72), withAttributes: nil)
             }

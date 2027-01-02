@@ -1,5 +1,5 @@
-import XCTest
 import SenseScanCore
+import XCTest
 
 /// The iOS app reads its spoken wording from the shared catalog; these checks pin how Swift sees it.
 final class CoreCheckTests: XCTestCase {

@@ -1,8 +1,8 @@
 import AVFoundation
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanFeedback
 @_spi(SenseScanApp) @testable import SenseScanKit
-import SenseScanCore
 import XCTest
 
 /// The app voice's speed and volume, as Android's

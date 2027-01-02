@@ -64,7 +64,7 @@ final class BarFocus {
         if let elements = item.accessibilityElements { return elements.compactMap { $0 as? NSObject } }
         let count = item.accessibilityElementCount()
         guard count > 0, count != NSNotFound else { return [] }
-        return (0..<count).compactMap { item.accessibilityElement(at: $0) as? NSObject }
+        return (0 ..< count).compactMap { item.accessibilityElement(at: $0) as? NSObject }
     }
 }
 

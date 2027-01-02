@@ -1,9 +1,9 @@
+import ImageIO
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanFeedback
 @_spi(SenseScanApp) @testable import SenseScanKit
 @_spi(SenseScanApp) @testable import SenseScanScanner
-import ImageIO
-import SenseScanCore
 import UIKit
 import XCTest
 

@@ -1,6 +1,6 @@
 import CoreVideo
-import SenseScanCore
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanKit
 @_spi(SenseScanApp) @testable import SenseScanScanner
 import XCTest
@@ -12,7 +12,7 @@ final class GraySamplerTests: XCTestCase {
     /// requires; even stripes are rejected as leaves or a grille. Module 0 is dark.
     private static let modules: [Bool] = {
         var seed: UInt32 = 12345
-        return (0..<90).map { i in
+        return (0 ..< 90).map { i in
             if i == 0 { return true }
             seed = seed &* 1103515245 &+ 12345
             return (seed >> 16) & 1 == 1
@@ -26,7 +26,7 @@ final class GraySamplerTests: XCTestCase {
     }
 
     private static func isBar(_ x: Int, _ y: Int, top: Int, bottom: Int) -> Bool {
-        (400..<760).contains(x) && (top..<bottom).contains(y) && modules[(x - 400) / 4]
+        (400 ..< 760).contains(x) && (top ..< bottom).contains(y) && modules[(x - 400) / 4]
     }
 
     /// A 1440x1080 BGRA buffer, light grey, with the corners of a 25-module QR code of 8 px
@@ -41,7 +41,7 @@ final class GraySamplerTests: XCTestCase {
         guard x >= left, y >= top else { return false }
         let column = (x - left) / module, row = (y - top) / module
         for (finderLeft, finderTop) in [(0, 0), (18, 0), (0, 18)]
-        where (finderLeft..<finderLeft + 7).contains(column) && (finderTop..<finderTop + 7).contains(row) {
+            where (finderLeft ..< finderLeft + 7).contains(column) && (finderTop ..< finderTop + 7).contains(row) {
             return max(abs(column - finderLeft - 3), abs(row - finderTop - 3)) != 2
         }
         return false
@@ -55,8 +55,8 @@ final class GraySamplerTests: XCTestCase {
         defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
         let base = try XCTUnwrap(CVPixelBufferGetBaseAddress(buffer)).assumingMemoryBound(to: UInt8.self)
         let rowBytes = CVPixelBufferGetBytesPerRow(buffer)
-        for y in 0..<1080 {
-            for x in 0..<1440 {
+        for y in 0 ..< 1080 {
+            for x in 0 ..< 1440 {
                 let value: UInt8 = isDark(x, y) ? 30 : 210
                 let pixel = base + y * rowBytes + x * 4
                 pixel[0] = value

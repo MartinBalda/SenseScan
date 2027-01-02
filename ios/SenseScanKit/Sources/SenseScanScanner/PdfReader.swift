@@ -47,7 +47,7 @@ enum PdfReader {
         guard document.pageCount > 0 else { return .failure(.unreadable) }
         let total = min(document.pageCount, maxPages)
         var scan = DocumentScan(pages: [], limitReached: document.pageCount > maxPages)
-        for index in 0..<total {
+        for index in 0 ..< total {
             if isCancelled() { break }
             progress(index + 1, total)
             guard let page = document.page(at: index), let picture = draw(page) else {

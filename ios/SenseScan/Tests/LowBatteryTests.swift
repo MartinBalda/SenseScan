@@ -1,7 +1,7 @@
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanKit
 @_spi(SenseScanApp) @testable import SenseScanScanner
-import SenseScanCore
 import XCTest
 
 /// The low-battery torch notice, as Android's BatteryStatus,

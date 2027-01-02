@@ -193,7 +193,7 @@ final class PracticeModel: ObservableObject {
         case .pan:
             // Pan runs from -1 (far left) to 1 (far right); place N is named practice_pan_N.
             let spacing = 2 / Float(PracticeModel.panPositions - 1)
-            return (0..<PracticeModel.panPositions).map {
+            return (0 ..< PracticeModel.panPositions).map {
                 TonePosition(axis: .pan, index: $0, pan: -1 + Float($0) * spacing, pitch: 0.5,
                              nameKey: "practice_pan_\($0)")
             }
@@ -201,7 +201,7 @@ final class PracticeModel: ObservableObject {
             // Buttons go top to bottom, but heights are named bottom to top (practice_pitch_0 is
             // the bottom), so button `row` plays height `top - row`.
             let top = PracticeModel.pitchPositions - 1
-            return (0..<PracticeModel.pitchPositions).map { row in
+            return (0 ..< PracticeModel.pitchPositions).map { row in
                 let height = top - row
                 return TonePosition(axis: .pitch, index: row, pan: 0, pitch: Float(height) / Float(top),
                                     nameKey: "practice_pitch_\(height)")

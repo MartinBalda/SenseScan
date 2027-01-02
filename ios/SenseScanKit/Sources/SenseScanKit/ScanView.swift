@@ -23,7 +23,7 @@ import UniformTypeIdentifiers
     var close: (() -> Void)?
 
     public init(source: ScanSource = .camera, shared: SharedInput.Loader? = nil, sharedImages: Int = 1,
-         returnAtOnce: Bool = false, close: (() -> Void)? = nil, onFinish: @escaping (ScanOutcome) -> Void = { _ in }) {
+                returnAtOnce: Bool = false, close: (() -> Void)? = nil, onFinish: @escaping (ScanOutcome) -> Void = { _ in }) {
         self.source = source
         self.shared = shared
         self.sharedImages = sharedImages
@@ -152,8 +152,8 @@ import UniformTypeIdentifiers
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Text(scanner.withSharedNote(scanner.severalChoices.isEmpty
-                             ? ReadResult.shownText(scanner.result, content: scanner.resultContent, language: scanner.language)
-                             : scanner.result))
+                                ? ReadResult.shownText(scanner.result, content: scanner.resultContent, language: scanner.language)
+                                : scanner.result))
                             .font(.title2)
                             .copiedByLongPress(resultSelectable)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -215,13 +215,13 @@ import UniformTypeIdentifiers
                 // hides both on the result): «Linterna» when the camera has one, then «Sonidos».
                 if scanner.hasTorch {
                     Toggle(ScreenText.of("torch_switch"), isOn: Binding(get: { scanner.torchOn },
-                                                         set: { scanner.toggleTorch($0) }))
+                                                                        set: { scanner.toggleTorch($0) }))
                     if let line = scanner.torchBatteryLine {
                         Text(verbatim: line)
                     }
                 }
                 Toggle(ScreenText.of("sounds_switch"), isOn: Binding(get: { scanner.soundsOn },
-                                                      set: { scanner.setSounds($0) }))
+                                                                     set: { scanner.setSounds($0) }))
             }
             if scanner.availability == .denied {
                 if let url = HostApp.current.settingsURL {

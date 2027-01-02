@@ -1,6 +1,6 @@
 @testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// «Llamar», as Android's CALL action and dialIntent: the phone's
@@ -30,4 +30,3 @@ final class ResultPhoneTests: XCTestCase {
         XCTAssertEqual(ResultActions.kinds(for: ScannedContentPhone(number: "sin número")), [])
     }
 }
-

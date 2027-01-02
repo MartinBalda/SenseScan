@@ -1,7 +1,7 @@
 import Contacts
 @testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// «Agregar a contactos» and «Escribir por WhatsApp», as Android's
@@ -52,4 +52,3 @@ final class ResultContactTests: XCTestCase {
         XCTAssertEqual(ResultContact.draft(none).phoneNumbers.count, 1)
     }
 }
-

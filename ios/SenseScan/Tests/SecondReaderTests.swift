@@ -1,7 +1,7 @@
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanKit
 @_spi(SenseScanApp) @testable import SenseScanScanner
-import SenseScanCore
 import UIKit
 import Vision
 import XCTest
@@ -43,7 +43,7 @@ final class SecondReaderTests: XCTestCase {
     /// Device only: in the simulator Vision's barcode detector reads nothing.
     func testVisionReadsTheVCardMeCardAndDataBarTestImages() throws {
         #if targetEnvironment(simulator)
-        throw XCTSkip("Vision reads no barcode in the simulator (L146, L147)")
+            throw XCTSkip("Vision reads no barcode in the simulator (L146, L147)")
         #endif
         let vcard = SecondReader.read(try pixels("sensescan_prueba_contacto_vcard_completo"))
         XCTAssertEqual(vcard.count, 1)

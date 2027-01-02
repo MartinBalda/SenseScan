@@ -159,7 +159,7 @@ public final class ToneRenderer {
                   let left = buffers[0].mData?.assumingMemoryBound(to: Float.self),
                   let right = buffers[1].mData?.assumingMemoryBound(to: Float.self)
             else { return noErr }
-            for frame in 0..<Int(frameCount) {
+            for frame in 0 ..< Int(frameCount) {
                 let frequency = ToneRenderer.instantaneousFrequency(tone, pulsePhase: pulsePhase)
                 let envelope = ToneRenderer.pulseEnvelope(pulseHz: tone.pulseHz, pulsePhase: pulsePhase)
                 let carrier = Float(sin(2 * Double.pi * phase))

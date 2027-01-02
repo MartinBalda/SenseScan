@@ -34,7 +34,7 @@ final class DocumentApiTests: XCTestCase {
 
     private func pdf(pages: Int) -> Data {
         UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 200, height: 200)).pdfData { context in
-            for _ in 1...pages { context.beginPage() }
+            for _ in 1 ... pages { context.beginPage() }
         }
     }
 

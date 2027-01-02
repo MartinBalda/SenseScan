@@ -1,7 +1,7 @@
 import EventKit
 @testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// «Agregar al calendario», as Android's ADD_CALENDAR.
@@ -59,4 +59,3 @@ final class ResultCalendarTests: XCTestCase {
                        DateComponents(year: 2026, month: 12, day: 3, hour: 0))
     }
 }
-

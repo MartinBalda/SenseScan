@@ -287,9 +287,9 @@ extension HomeView {
     /// first-launch guide; always false in a release build.
     static var screenshotRun: Bool {
         #if DEBUG
-        UserDefaults.standard.string(forKey: ScreenshotStart.argument) != nil
+            UserDefaults.standard.string(forKey: ScreenshotStart.argument) != nil
         #else
-        false
+            false
         #endif
     }
 }

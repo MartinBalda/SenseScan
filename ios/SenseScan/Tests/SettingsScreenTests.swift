@@ -1,7 +1,7 @@
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanFeedback
 @_spi(SenseScanApp) @testable import SenseScanKit
-import SenseScanCore
 import XCTest
 
 /// «Configuración»: Android's sections, in Android's order.
@@ -109,4 +109,3 @@ final class SettingsScreenTests: XCTestCase {
         XCTAssertEqual(RadioGroup.valueKey(checked: false), "radio_unchecked")
     }
 }
-

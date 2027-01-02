@@ -1241,7 +1241,7 @@ final class CameraScanner: NSObject, ObservableObject {
             let cue = cueSmoother.smooth(cue: GuidanceCueKt.computeCue(box: box, targetCoverage: 0.5))
             playTone(ToneRenderer.Tone(AudioCuePlanKt.planAudioCue(
                 cue: cue, outputMode: ToneRenderer.currentOutputMode(), tuning: audioTuning)),
-                     on: channels.guidanceTones)
+            on: channels.guidanceTones)
             if channels.voiceGuidance, state == .sighted, let instruction = voiceGuide.onCue(state: state, cue: cue, nowMillis: now) {
                 let text = GuidancePhrase.of(instruction.direction, namesPhone: instruction.namesPhone, language: language)
                 lastPhrase = text
@@ -1300,10 +1300,10 @@ final class CameraScanner: NSObject, ObservableObject {
         if lastState == .searching, let box {
             let sinceSearch = now - searchStartedMillis
             log.notice("""
-                first sight after \(sinceSearch, privacy: .public) ms type=\(type ?? "?", privacy: .public) \
-                w=\(Double(box.width), privacy: .public) h=\(Double(box.height), privacy: .public) \
-                cx=\(Double(box.centerX), privacy: .public) cy=\(Double(box.centerY), privacy: .public)
-                """)
+            first sight after \(sinceSearch, privacy: .public) ms type=\(type ?? "?", privacy: .public) \
+            w=\(Double(box.width), privacy: .public) h=\(Double(box.height), privacy: .public) \
+            cx=\(Double(box.centerX), privacy: .public) cy=\(Double(box.centerY), privacy: .public)
+            """)
         }
         log.notice("state \(String(describing: self.lastState), privacy: .public) -> \(String(describing: state), privacy: .public)")
         if state == .searching { searchStartedMillis = now }

@@ -88,12 +88,12 @@ final class ProductLookupClient {
     /// One request and, for a failure or a status [retries] accepts while online, one more after a pause.
     private func fetch(_ url: URL, retries: (Int) -> Bool, request: () async throws -> (Int, String),
                        read: (Int, String) -> ProductLookupResult) async -> ProductLookupResult {
-        for attempt in 0..<2 {
+        for attempt in 0 ..< 2 {
             let retryable: Bool
             do {
                 let (status, body) = try await request()
                 guard retries(status), attempt == 0, isOnline(), !Task.isCancelled else {
-                    if !(200...299).contains(status) {
+                    if !(200 ... 299).contains(status) {
                         Diagnostics.log.notice("lookup \(url.host ?? "", privacy: .public) status=\(status, privacy: .public) attempt=\(attempt, privacy: .public)")
                     }
                     return read(status, body)

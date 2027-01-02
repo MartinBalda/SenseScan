@@ -1,8 +1,8 @@
 import CoreVideo
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanKit
 @_spi(SenseScanApp) @testable import SenseScanScanner
-import SenseScanCore
 import XCTest
 
 /// The torch: frame brightness for the core `TorchPolicy`,
@@ -17,8 +17,8 @@ final class TorchTests: XCTestCase {
         defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
         let base = try XCTUnwrap(CVPixelBufferGetBaseAddress(buffer)).assumingMemoryBound(to: UInt8.self)
         let rowBytes = CVPixelBufferGetBytesPerRow(buffer)
-        for y in 0..<1080 {
-            for x in 0..<1440 {
+        for y in 0 ..< 1080 {
+            for x in 0 ..< 1440 {
                 let pixel = base + y * rowBytes + x * 4
                 pixel[0] = blue
                 pixel[1] = green
@@ -82,4 +82,3 @@ final class TorchTests: XCTestCase {
         XCTAssertEqual(CameraScanner.handChoiceAfter(previous: .automatic, now: .automatic, choice: true), true)
     }
 }
-

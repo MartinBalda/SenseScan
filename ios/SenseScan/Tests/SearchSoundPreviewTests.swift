@@ -1,6 +1,6 @@
 @testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// Hearing the search sounds in «Configuración» with «Escuchar sonido». As in «Elegir voz», marking one plays nothing.

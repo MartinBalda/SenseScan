@@ -66,7 +66,7 @@ class ScreenTestCase: XCTestCase {
         if children.isEmpty {
             let count = item.accessibilityElementCount()
             if count > 0, count != NSNotFound {
-                children = (0..<count).compactMap { item.accessibilityElement(at: $0) as? NSObject }
+                children = (0 ..< count).compactMap { item.accessibilityElement(at: $0) as? NSObject }
             }
         }
         // A view with elements of its own holds its subviews' too, so each is met once.

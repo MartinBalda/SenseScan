@@ -120,7 +120,7 @@ final class FrameReaderTests: XCTestCase {
         let seen = Seen()
         let reader = frameReader(FakeCodeReader { [] }, seen: seen)
         let frame = try barsFrame()
-        for _ in 0..<6 { reader.read(frame) }
+        for _ in 0 ..< 6 { reader.read(frame) }
         XCTAssertEqual(seen.luma.count, 2)
         XCTAssertGreaterThan(try XCTUnwrap(seen.luma.first), 150)
     }

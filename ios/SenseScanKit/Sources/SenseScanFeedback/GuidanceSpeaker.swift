@@ -327,7 +327,6 @@ public final class GuidanceSpeaker {
             + (AVSpeechUtteranceMaximumSpeechRate - AVSpeechUtteranceDefaultSpeechRate) * fraction
     }
 
-
     /// The device's preferred voice when it speaks the wording language, otherwise a default
     /// voice for that language. Keeping the user's own regional voice avoids switching accents.
     private static func voice(for language: WordingLanguage) -> AVSpeechSynthesisVoice? {

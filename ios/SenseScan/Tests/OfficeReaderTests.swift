@@ -1,7 +1,7 @@
+import CoreGraphics
 @testable import SenseScan
 @_spi(SenseScanApp) @testable import SenseScanKit
 @_spi(SenseScanApp) @testable import SenseScanScanner
-import CoreGraphics
 import UIKit
 import XCTest
 
@@ -119,7 +119,7 @@ final class OfficeReaderTests: XCTestCase {
     }
 
     func testMoreImagesThanTheLimitStopWithALimit() throws {
-        let data = zip((1...3).map { ("Pictures/\($0).png", png(width: 10 * $0)) })
+        let data = zip((1 ... 3).map { ("Pictures/\($0).png", png(width: 10 * $0)) })
         let read = read(data, .odt, limits: OfficeLimits(maxImages: 2))
         let scan = try XCTUnwrap(read.result).get()
         XCTAssertEqual(read.widths, [10, 20])
@@ -129,7 +129,7 @@ final class OfficeReaderTests: XCTestCase {
     /// Android's total cap: the bytes of all images together stop the read with a limit.
     func testTheTotalSizeCapStopsTheRead() throws {
         let image = png(width: 10)
-        let data = zip((1...3).map { ("Pictures/\($0).png", image) })
+        let data = zip((1 ... 3).map { ("Pictures/\($0).png", image) })
         let read = read(data, .ods, limits: OfficeLimits(maxTotalBytes: image.count * 2))
         let scan = try XCTUnwrap(read.result).get()
         XCTAssertEqual(read.widths, [10, 10])
@@ -152,7 +152,7 @@ final class OfficeReaderTests: XCTestCase {
     }
 
     func testCancellingStopsBetweenImages() throws {
-        let data = zip((1...3).map { ("word/media/image\($0).png", png(width: 10 * $0)) })
+        let data = zip((1 ... 3).map { ("word/media/image\($0).png", png(width: 10 * $0)) })
         let read = read(data, .docx, cancelAfter: 1)
         XCTAssertEqual(read.widths, [10])
         XCTAssertEqual(try XCTUnwrap(read.result).get().pages.count, 1)

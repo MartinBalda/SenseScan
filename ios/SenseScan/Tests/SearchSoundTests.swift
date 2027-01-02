@@ -1,6 +1,6 @@
 @testable import SenseScan
-@_spi(SenseScanApp) @testable import SenseScanKit
 import SenseScanCore
+@_spi(SenseScanApp) @testable import SenseScanKit
 import XCTest
 
 /// «Sonido de búsqueda» on the iPhone, as Android's
@@ -134,7 +134,7 @@ final class SearchSoundTests: XCTestCase {
         XCTAssertEqual(sample.format.channelCount, 1)
         XCTAssertEqual(sample.frameLength, 277_830)
         let samples = try XCTUnwrap(sample.floatChannelData)[0]
-        let peak = (0..<Int(sample.frameLength)).reduce(Float(0)) { max($0, abs(samples[$1])) }
+        let peak = (0 ..< Int(sample.frameLength)).reduce(Float(0)) { max($0, abs(samples[$1])) }
         XCTAssertGreaterThan(peak, 0.1)
         XCTAssertLessThanOrEqual(peak, 0.86)
     }

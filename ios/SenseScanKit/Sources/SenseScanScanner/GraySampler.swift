@@ -44,10 +44,10 @@ enum GraySampler {
         var data = Data(count: width * height)
         data.withUnsafeMutableBytes { raw in
             let out = raw.bindMemory(to: UInt8.self).baseAddress!
-            for y in 0..<height {
+            for y in 0 ..< height {
                 let row = source + y * step * rowBytes
                 let line = out + y * width
-                for x in 0..<width {
+                for x in 0 ..< width {
                     let pixel = row + x * step * 4
                     let blue = Int(pixel[0]), green = Int(pixel[1]), red = Int(pixel[2])
                     line[x] = UInt8((red * 77 + green * 150 + blue * 29) >> 8)

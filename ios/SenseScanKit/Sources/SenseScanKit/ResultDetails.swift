@@ -217,7 +217,7 @@ enum ResultSecret {
         if let wifi = content as? ScannedContentWifi, let password = WifiPassword.toShow(content, raw: raw) {
             let key = WifiPassword.titleKey(wifi)
             let title = key.hasSuffix("%@") ? ScreenText.of(key, wifi.ssid)
-                                            : ScreenText.of(key)
+                : ScreenText.of(key)
             return Shown(title: title, secret: password, copyKey: "wifi_password_copy", button: .showWifiPassword)
         }
         if let setup = content as? ScannedContentTwoFactorSetup, let key = twoFactorKey(content, raw: raw) {
@@ -229,4 +229,3 @@ enum ResultSecret {
         return nil
     }
 }
-

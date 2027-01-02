@@ -1,6 +1,6 @@
 import CoreGraphics
-import SenseScanCore
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanKit
 @_spi(SenseScanApp) @testable import SenseScanScanner
 import XCTest
@@ -39,13 +39,13 @@ final class GeometryTests: XCTestCase {
 final class BufferBoundsTests: XCTestCase {
     func testPixelFrameIsNormalizedByTheBufferSize() {
         let bounds = DetectedCode.normalizedBounds(pixelFrame: CGRect(x: 480, y: 270, width: 960, height: 540),
-                                                    bufferWidth: 1920, bufferHeight: 1080)
+                                                   bufferWidth: 1920, bufferHeight: 1080)
         XCTAssertEqual(bounds, CGRect(x: 0.25, y: 0.25, width: 0.5, height: 0.5))
     }
 
     func testEmptyBufferGivesAnEmptyBox() {
         let bounds = DetectedCode.normalizedBounds(pixelFrame: CGRect(x: 1, y: 1, width: 2, height: 2),
-                                                    bufferWidth: 0, bufferHeight: 0)
+                                                   bufferWidth: 0, bufferHeight: 0)
         XCTAssertEqual(bounds, .zero)
     }
 }

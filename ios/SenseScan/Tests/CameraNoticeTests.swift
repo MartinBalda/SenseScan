@@ -1,7 +1,7 @@
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanFeedback
 @_spi(SenseScanApp) @testable import SenseScanKit
-import SenseScanCore
 import XCTest
 
 /// The camera's spoken notices under VoiceOver.

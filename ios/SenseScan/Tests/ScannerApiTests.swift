@@ -65,11 +65,11 @@ final class ScannerApiTests: XCTestCase {
         scanner.onFailure = { error in _ = error?.code }
         _ = AVCaptureVideoPreviewLayer(session: scanner.session)
         #if targetEnvironment(simulator)
-        XCTAssertFalse(scanner.start())
-        XCTAssertFalse(scanner.hasTorch)
-        scanner.setTorch(true)
-        XCTAssertFalse(scanner.torchOn)
-        XCTAssertTrue(torch.isEmpty)
+            XCTAssertFalse(scanner.start())
+            XCTAssertFalse(scanner.hasTorch)
+            scanner.setTorch(true)
+            XCTAssertFalse(scanner.torchOn)
+            XCTAssertTrue(torch.isEmpty)
         #endif
         scanner.isPaused = true
         scanner.reset()

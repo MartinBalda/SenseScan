@@ -42,8 +42,8 @@ enum SearchSoundSample {
               (try? file.read(into: buffer)) != nil,
               let channels = buffer.floatChannelData
         else { return nil }
-        for channel in 0..<Int(buffer.format.channelCount) {
-            for frame in 0..<Int(buffer.frameLength) { channels[channel][frame] *= level }
+        for channel in 0 ..< Int(buffer.format.channelCount) {
+            for frame in 0 ..< Int(buffer.frameLength) { channels[channel][frame] *= level }
         }
         return buffer
     }

@@ -1,11 +1,11 @@
 import CoreGraphics
 import Foundation
-import os
 import ImageIO
+import os
 import QuartzCore
-import UniformTypeIdentifiers
 import SenseScanCore
 @_spi(SenseScanApp) import SenseScanLog
+import UniformTypeIdentifiers
 import Vision
 
 /// Reads the codes in a picked image: the app's reader (ML Kit, as on Android), then Apple's Vision

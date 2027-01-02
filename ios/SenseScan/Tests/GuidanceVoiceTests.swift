@@ -1,7 +1,7 @@
 @testable import SenseScan
+import SenseScanCore
 @_spi(SenseScanApp) @testable import SenseScanFeedback
 @_spi(SenseScanApp) @testable import SenseScanKit
-import SenseScanCore
 import XCTest
 
 /// Which voice says the camera guidance: as Android with TalkBack, a voice chosen in «Elegir voz»
@@ -91,7 +91,7 @@ final class GuidanceVoiceTests: XCTestCase {
         let sample = CoreWording.text(GuideKeys.shared.voiceSample, language: .spanish)
         let speaker = speaker(voiceOver: true, chosen: true)
         speaker.speakSample(language: .spanish, voice: nil)
-        for _ in 0..<200 where posted.isEmpty { try await Task.sleep(nanoseconds: 10_000_000) }
+        for _ in 0 ..< 200 where posted.isEmpty { try await Task.sleep(nanoseconds: 10_000_000) }
         XCTAssertEqual(posted, [sample])
         XCTAssertEqual(appVoice, [])
         let installed = try XCTUnwrap(VoiceChoice.installed().first {
@@ -106,7 +106,7 @@ final class GuidanceVoiceTests: XCTestCase {
     func testTheSampleOfAVoiceThatIsGoneIsVoiceOvers() async throws {
         let speaker = speaker(voiceOver: true, chosen: false)
         speaker.speakSample(language: .spanish, voice: "not.a.voice")
-        for _ in 0..<200 where posted.isEmpty { try await Task.sleep(nanoseconds: 10_000_000) }
+        for _ in 0 ..< 200 where posted.isEmpty { try await Task.sleep(nanoseconds: 10_000_000) }
         XCTAssertEqual(posted.count, 1)
         XCTAssertEqual(appVoice, [])
     }

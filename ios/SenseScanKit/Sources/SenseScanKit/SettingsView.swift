@@ -117,35 +117,35 @@ enum SettingsFocus: Hashable {
 
     public var body: some View {
         ScrollViewReader { proxy in
-        ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                // The title as the first heading of the content, as Android's settings screen.
-                ScreenTitle(Text(ScreenText.of("settings")))
-                    .accessibilityFocused($focus, equals: .title)
-                ForEach(SettingsSection.allCases, id: \.self) { section in
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(ScreenText.of(section.headingKey))
-                            .font(.title3.weight(.semibold))
-                            .accessibilityAddTraits(.isHeader)
-                            .accessibilityFocused($focus, equals: .heading(section))
-                        // Only the controls are disabled: a heading has no state, so VoiceOver
-                        // must not read it as «atenuado».
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    // The title as the first heading of the content, as Android's settings screen.
+                    ScreenTitle(Text(ScreenText.of("settings")))
+                        .accessibilityFocused($focus, equals: .title)
+                    ForEach(SettingsSection.allCases, id: \.self) { section in
                         VStack(alignment: .leading, spacing: 12) {
-                            controls(of: section)
+                            Text(ScreenText.of(section.headingKey))
+                                .font(.title3.weight(.semibold))
+                                .accessibilityAddTraits(.isHeader)
+                                .accessibilityFocused($focus, equals: .heading(section))
+                            // Only the controls are disabled: a heading has no state, so VoiceOver
+                            // must not read it as «atenuado».
+                            VStack(alignment: .leading, spacing: 12) {
+                                controls(of: section)
+                            }
+                            .disabled(!section.isEnabled)
                         }
-                        .disabled(!section.isEnabled)
+                        .id(section)
                     }
-                    .id(section)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-        }
-        .onAppear {
-            if let startSection { proxy.scrollTo(startSection, anchor: .top) }
-            let opening = SettingsView.openingFocus(startSection: startSection)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { focus = opening }
-        }
+            .onAppear {
+                if let startSection { proxy.scrollTo(startSection, anchor: .top) }
+                let opening = SettingsView.openingFocus(startSection: startSection)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { focus = opening }
+            }
         }
         .alert(Text(ScreenText.of("lookup_clear")), isPresented: $confirmingClear) {
             Button(ScreenText.of("lookup_clear_confirm_delete"), role: .destructive) { clearSavedData() }
@@ -185,21 +185,21 @@ enum SettingsFocus: Hashable {
             RadioGroup(labelKey: "search_sound_heading", optionKeys: SearchSoundChoice.optionKeys,
                        selected: SearchSoundChoice.selected(channels, searchSound),
                        listenLabelKey: "search_sound_listen", onSelect: { index in
-                let result = SearchSoundChoice.choose(index, channels: channels)
-                refusal = nil
-                channels = result.channels
-                ChannelSettingsStore().save(result.channels)
-                if let sound = result.sound {
-                    searchSound = sound
-                    SearchSoundSettingsStore().save(sound)
-                }
-                // Marking plays nothing, as in «Elegir voz»; «Escuchar sonido» does.
-                soundPreview.silence()
-            }, onListen: { index in
-                guard let sound = SearchSoundChoice.sound(at: index) else { return }
-                speaker.stop()
-                soundPreview.listen(sound)
-            }, canListen: { SearchSoundChoice.sound(at: $0) != nil })
+                           let result = SearchSoundChoice.choose(index, channels: channels)
+                           refusal = nil
+                           channels = result.channels
+                           ChannelSettingsStore().save(result.channels)
+                           if let sound = result.sound {
+                               searchSound = sound
+                               SearchSoundSettingsStore().save(sound)
+                           }
+                           // Marking plays nothing, as in «Elegir voz»; «Escuchar sonido» does.
+                           soundPreview.silence()
+                       }, onListen: { index in
+                           guard let sound = SearchSoundChoice.sound(at: index) else { return }
+                           speaker.stop()
+                           soundPreview.listen(sound)
+                       }, canListen: { SearchSoundChoice.sound(at: $0) != nil })
             Toggle(ScreenText.of("guidance_tones_switch"), isOn: binding(.guidanceTones, \.guidanceTones))
             Toggle(ScreenText.of("voice_guidance_switch"), isOn: binding(.voiceGuidance, \.voiceGuidance))
             Toggle(ScreenText.of("vibration_switch"), isOn: binding(.haptics, \.haptics))
@@ -366,8 +366,8 @@ private struct VoiceSheet: View {
     let select: (String?) -> Void
     let cancel: () -> Void
     private let options = VoiceChoice.offered(VoiceChoice.installed(),
-                                             appLanguage: VoiceChoice.code(CoreWording.currentLanguage),
-                                             locale: .current)
+                                              appLanguage: VoiceChoice.code(CoreWording.currentLanguage),
+                                              locale: .current)
     /// A tap marks a voice and «Escuchar muestra» plays it; «Aceptar» keeps the marked one.
     @State private var preview: VoicePreview
     @State private var marked: String?
@@ -402,11 +402,11 @@ private struct VoiceSheet: View {
                                    + VoiceChoice.labels(options, locale: .current),
                                selected: VoiceChoice.selectedIndex(stored: marked, options: options),
                                verbatim: true, onSelect: { index in
-                        preview.tap(identifier(at: index))
-                        marked = preview.marked
-                    }, onListen: { index in
-                        preview.listen(identifier(at: index))
-                    })
+                                   preview.tap(identifier(at: index))
+                                   marked = preview.marked
+                               }, onListen: { index in
+                                   preview.listen(identifier(at: index))
+                               })
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()

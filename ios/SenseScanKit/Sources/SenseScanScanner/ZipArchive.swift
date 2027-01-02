@@ -33,7 +33,7 @@ struct ZipArchive {
         if count > maxEntries { return .failure(.tooLarge) }
         var entries: [String: Entry] = [:]
         var offset = Int(start)
-        for _ in 0..<count {
+        for _ in 0 ..< count {
             guard bytes.u32(at: offset) == 0x0201_4b50,
                   let flags = bytes.u16(at: offset + 8), let method = bytes.u16(at: offset + 10),
                   let compressed = bytes.u32(at: offset + 20),
@@ -128,7 +128,7 @@ private extension Data {
     func slice(at offset: Int, count: Int) -> Data? {
         guard offset >= 0, count >= 0, offset <= self.count - count else { return nil }
         let start = startIndex + offset
-        return self[start..<start + count]
+        return self[start ..< start + count]
     }
 
     func u16(at offset: Int) -> UInt16? {
@@ -138,6 +138,6 @@ private extension Data {
 
     func u32(at offset: Int) -> UInt32? {
         guard let bytes = slice(at: offset, count: 4) else { return nil }
-        return (0..<4).reduce(UInt32(0)) { value, index in value | UInt32(bytes[bytes.startIndex + index]) << (8 * index) }
+        return (0 ..< 4).reduce(UInt32(0)) { value, index in value | UInt32(bytes[bytes.startIndex + index]) << (8 * index) }
     }
 }

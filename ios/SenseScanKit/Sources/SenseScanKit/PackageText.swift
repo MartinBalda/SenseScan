@@ -328,7 +328,7 @@ final class PackageTextReader: ObservableObject {
         // With VoiceOver the status takes focus and is read from it; the expiry follows it.
         guard !UIAccessibility.isVoiceOverRunning else { return }
         speaker.noticeUntilSaid([status, expiry].compactMap { $0 }.joined(separator: " "),
-                                               language: language)
+                                language: language)
     }
 }
 
@@ -376,7 +376,7 @@ struct PackageTextView: View {
                     // The scan screen's «Linterna», while the camera looks for text.
                     if PackageTextChoice.showsTorchSwitch(reader.phase, hasTorch: reader.hasTorch) {
                         Toggle(ScreenText.of("torch_switch"), isOn: Binding(get: { reader.torchOn },
-                                                             set: { reader.toggleTorch($0) }))
+                                                                            set: { reader.toggleTorch($0) }))
                     }
                     if reader.phase == .list {
                         ForEach(Array(reader.lines.enumerated()), id: \.offset) { index, line in

@@ -69,4 +69,3 @@ final class BatteryBox: @unchecked Sendable {
         return reading?.levelPercent ?? 0
     }
 }
-

@@ -93,7 +93,7 @@ public final class HapticRenderer {
     static func segment(_ timings: [TimeInterval], from: Int, to: Int) -> (events: [CHHapticEvent], duration: TimeInterval) {
         var events: [CHHapticEvent] = []
         var time: TimeInterval = 0
-        for index in from..<to {
+        for index in from ..< to {
             let length = timings[index]
             if index % 2 == 1, length > 0 {
                 events.append(CHHapticEvent(
