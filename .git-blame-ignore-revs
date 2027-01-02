@@ -1,0 +1,4 @@
+# Commits that only arrange the code; git blame can skip them:
+# git config blame.ignoreRevsFile .git-blame-ignore-revs
+09f488b18e50b8cad9f09555eb646057320c5da0
+fd5870888be25ccb38fa916bbc8415dc15e1f61b
